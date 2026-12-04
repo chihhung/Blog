@@ -1,13 +1,13 @@
 +++
 date = '2026-07-22T19:13:15+08:00'
-lastmod = '2026-10-30T09:45:48+08:00'
+lastmod = '2026-12-04T10:00:00+08:00'
 draft = false
 title = 'Orca 教學手冊'
 tags = ['教學', 'AI開發']
 categories = ['教學']
 +++
 
-> **版本對應**：Orca Desktop `v1.4.244`（2026-10-29 發布；本手冊查證日期：2026-10-30）
+> **版本對應**：Orca Desktop `v1.4.288`（2026-12-04 發布；本手冊查證日期：2026-12-04）
 >
 > **適用對象**：資深軟體工程師、技術主管、平台工程（Platform Engineering）、DevOps／SRE、資安與稽核人員、AI Solution／Agent Architect
 >
@@ -18,10 +18,10 @@ categories = ['教學']
 > **主要參考來源**：
 >
 > - 官方 GitHub Repository：<https://github.com/stablyai/orca>
-> - 官方文件站：<https://www.onorca.dev/docs>
+> - 官方文件站：<https://orca.dev/docs>（官方網域已由 onorca.dev 遷至 orca.dev，舊網址會自動轉址）
 > - 官方 Release Notes：<https://github.com/stablyai/orca/releases>
 >
-> ⚠️ **版本快照提醒**：Orca 近乎每日發版，本手冊為 `v1.4.244` 時間點之整理。正式導入前請以官方 Repository、文件站與 Release Notes 當下內容為準；凡標示「依官方說明延伸（教學推論）」或「教學示例（非官方）」之內容，請自行查證後再用於正式環境。
+> ⚠️ **版本快照提醒**：Orca 近乎每日發版，本手冊為 `v1.4.288` 時間點之整理。正式導入前請以官方 Repository、文件站與 Release Notes 當下內容為準；凡標示「依官方說明延伸（教學推論）」或「教學示例（非官方）」之內容，請自行查證後再用於正式環境。
 
 <!-- TOC-AUTO-BEGIN -->
 
@@ -114,10 +114,11 @@ categories = ['教學']
   - [0.3.3 AI 產出的人工 Review 區塊](#033-ai-產出的人工-review-區塊)
   - [0.3.4 其他提示符號](#034-其他提示符號)
 - [0.4 本版重大更新摘要](#04-本版重大更新摘要)
-  - [0.4.1 執行位置與遠端](#041-執行位置與遠端)
-  - [0.4.2 Agent 與對話](#042-agent-與對話)
-  - [0.4.3 工作流、整合與自動化](#043-工作流整合與自動化)
-  - [0.4.4 平台、語言與安全](#044-平台語言與安全)
+  - [0.4.1 Agent 與對話](#041-agent-與對話)
+  - [0.4.2 工作區、編輯與審查](#042-工作區編輯與審查)
+  - [0.4.3 瀏覽器與 Computer Use](#043-瀏覽器與-computer-use)
+  - [0.4.4 遠端、行動與平台](#044-遠端行動與平台)
+  - [0.4.5 安全與治理](#045-安全與治理)
 
 **[第一章 Orca 概述與定位](#第一章-orca-概述與定位)**
 
@@ -132,11 +133,18 @@ categories = ['教學']
 
 - [2.1 Project 與 Repository](#21-project-與-repository)
 - [2.2 Worktree 模型與生命週期](#22-worktree-模型與生命週期)
+  - [2.2.1 巢狀 Workspace 與跨機器 Parent](#221-巢狀-workspace-與跨機器-parent)
 - [2.3 orca.yaml 與 worktreeinclude 共用檔案](#23-orcayaml-與-worktreeinclude-共用檔案)
+  - [2.3.1 Setup 指令核准與內容雜湊](#231-setup-指令核准與內容雜湊)
+  - [2.3.2 Folder Workspace 的 Setup 與 Archive Scripts](#232-folder-workspace-的-setup-與-archive-scripts)
 - [2.4 Agent 與 Session](#24-agent-與-session)
+  - [2.4.1 每個 Agent 選擇 Chat 或 CLI](#241-每個-agent-選擇-chat-或-cli)
+  - [2.4.2 新 Repo 的 Agent Folder Trust](#242-新-repo-的-agent-folder-trust)
+  - [2.4.3 Orca Session ID 與 orca agent 指令](#243-orca-session-id-與-orca-agent-指令)
 - [2.5 Tabs Panes 與 Split 版面](#25-tabs-panes-與-split-版面)
 - [2.6 Quick Open 與 Jump Palette](#26-quick-open-與-jump-palette)
 - [2.7 Session Restore](#27-session-restore)
+  - [2.7.1 重新啟動後自動續接工作中的 Chat](#271-重新啟動後自動續接工作中的-chat)
 - [2.8 本章 Review 與驗證清單](#28-本章-review-與驗證清單)
 
 **[第三章 系統架構](#第三章-系統架構)**
@@ -144,6 +152,7 @@ categories = ['教學']
 - [3.1 整體架構與元件](#31-整體架構與元件)
 - [3.2 行程模型](#32-行程模型)
 - [3.3 執行模式](#33-執行模式)
+  - [3.3.1 Linux Server-only 套件](#331-linux-server-only-套件)
 - [3.4 資料儲存位置](#34-資料儲存位置)
 - [3.5 遙測與隱私](#35-遙測與隱私)
 - [3.6 本章 Review 與驗證清單](#36-本章-review-與驗證清單)
@@ -157,12 +166,15 @@ categories = ['教學']
 - [4.5 WSL 整合](#45-wsl-整合)
 - [4.6 Docker 與容器環境](#46-docker-與容器環境)
 - [4.7 更新機制與版本管理](#47-更新機制與版本管理)
+  - [4.7.1 更新行為與更新延遲](#471-更新行為與更新延遲)
+  - [4.7.2 團隊更新政策與 Agent CLI 更新檢查](#472-團隊更新政策與-agent-cli-更新檢查)
 - [4.8 安裝後健康檢查](#48-安裝後健康檢查)
 - [4.9 本章 Review 與驗證清單](#49-本章-review-與驗證清單)
 
 **[第五章 第一次工作階段實作](#第五章-第一次工作階段實作)**
 
 - [5.1 加入 Repository](#51-加入-repository)
+  - [5.1.1 首次啟動 Onboarding 與預設工作區](#511-首次啟動-onboarding-與預設工作區)
 - [5.2 建立第一個 Worktree](#52-建立第一個-worktree)
 - [5.3 選擇與啟動 Agent](#53-選擇與啟動-agent)
 - [5.4 三個 Agent 同題競賽](#54-三個-agent-同題競賽)
@@ -174,12 +186,17 @@ categories = ['教學']
 
 - [6.1 設定分類總覽](#61-設定分類總覽)
 - [6.2 General Appearance 與語言](#62-general-appearance-與語言)
+  - [6.2.1 Editor 編輯器設定](#621-editor-編輯器設定)
 - [6.3 Git 與 Repository 設定](#63-git-與-repository-設定)
+  - [6.3.1 Workspace Cleanup 自動清理](#631-workspace-cleanup-自動清理)
 - [6.4 Terminal 與 Quick Commands](#64-terminal-與-quick-commands)
 - [6.5 Agents 與 Chat 設定](#65-agents-與-chat-設定)
+  - [6.5.1 AI Provider Accounts](#651-ai-provider-accounts)
+  - [6.5.2 MCP Servers 設定頁](#652-mcp-servers-設定頁)
 - [6.6 Browser Integrations 與 Notifications](#66-browser-integrations-與-notifications)
 - [6.7 SSH 與 Remote Orca Servers 設定](#67-ssh-與-remote-orca-servers-設定)
 - [6.8 Experimental 與 Plugins](#68-experimental-與-plugins)
+  - [6.8.1 Plugins 治理與 orca plugin 指令](#681-plugins-治理與-orca-plugin-指令)
 - [6.9 企業標準設定基準範例](#69-企業標準設定基準範例)
 - [6.10 本章 Review 與驗證清單](#610-本章-review-與驗證清單)
 
@@ -188,10 +205,16 @@ categories = ['教學']
 - [7.1 支援的 Agent 完整清單](#71-支援的-agent-完整清單)
 - [7.2 權限預設與安全模式](#72-權限預設與安全模式)
 - [7.3 Claude Code 整合](#73-claude-code-整合)
+  - [7.3.1 Claude Code 新增整合能力](#731-claude-code-新增整合能力)
 - [7.4 Codex 整合](#74-codex-整合)
+  - [7.4.1 Codex 多帳號與 Chat 新功能](#741-codex-多帳號與-chat-新功能)
 - [7.5 Cursor CLI 整合](#75-cursor-cli-整合)
+  - [7.5.1 Cursor Chat](#751-cursor-chat)
 - [7.6 GLM 與其他相容模型整合](#76-glm-與其他相容模型整合)
+  - [7.6.1 其他 Agent 的 Chat 支援與版本需求](#761-其他-agent-的-chat-支援與版本需求)
+  - [7.6.2 Antigravity 改走 agy CLI](#762-antigravity-改走-agy-cli)
 - [7.7 Native Chat 結構化聊天介面](#77-native-chat-結構化聊天介面)
+  - [7.7.1 Chat 行為設定與新功能](#771-chat-行為設定與新功能)
 - [7.8 Agent 選型決策指引](#78-agent-選型決策指引)
 - [7.9 本章 Review 與驗證清單](#79-本章-review-與驗證清單)
 
@@ -199,7 +222,10 @@ categories = ['教學']
 
 - [8.1 BYO 訂閱模式說明](#81-byo-訂閱模式說明)
 - [8.2 Usage 與 Rate Limit 追蹤](#82-usage-與-rate-limit-追蹤)
+  - [8.2.1 Claude usage polling 與 Antigravity 用量](#821-claude-usage-polling-與-antigravity-用量)
 - [8.3 多帳號 Hot-swap](#83-多帳號-hot-swap)
+  - [8.3.1 Antigravity 帳號切換](#831-antigravity-帳號切換)
+  - [8.3.2 以 CLI 管理帳號](#832-以-cli-管理帳號)
 - [8.4 預估成本與 Stats](#84-預估成本與-stats)
 - [8.5 API Key 與憑證管理最佳實務](#85-api-key-與憑證管理最佳實務)
 - [8.6 企業用量治理範例](#86-企業用量治理範例)
@@ -209,6 +235,7 @@ categories = ['教學']
 
 - [9.1 Per-repo Hooks](#91-per-repo-hooks)
 - [9.2 Worktree Setup Hooks](#92-worktree-setup-hooks)
+  - [9.2.1 Setup 腳本核准與信任](#921-setup-腳本核准與信任)
 - [9.3 Memory 檔案設計](#93-memory-檔案設計)
 - [9.4 Agent Status Hooks](#94-agent-status-hooks)
 - [9.5 Session History 檢視與續接](#95-session-history-檢視與續接)
@@ -217,9 +244,11 @@ categories = ['教學']
 **[第十章 Agent 生命週期與通知](#第十章-agent-生命週期與通知)**
 
 - [10.1 Agent 狀態指示與 Dashboard](#101-agent-狀態指示與-dashboard)
+  - [10.1.1 Activity inbox 與 Workspace cards](#1011-activity-inbox-與-workspace-cards)
 - [10.2 啟動預設與 Restart Chip](#102-啟動預設與-restart-chip)
 - [10.3 Agent Hibernation](#103-agent-hibernation)
 - [10.4 Notifications 與 Inbox](#104-notifications-與-inbox)
+  - [10.4.1 靜音工作區與行動推播控制](#1041-靜音工作區與行動推播控制)
 - [10.5 Agents Feed 活動摘要](#105-agents-feed-活動摘要)
 - [10.6 本章 Review 與驗證清單](#106-本章-review-與驗證清單)
 
@@ -230,15 +259,19 @@ categories = ['教學']
 - [11.3 分工協作模式](#113-分工協作模式)
 - [11.4 在十個 Worktree 間切換](#114-在十個-worktree-間切換)
 - [11.5 Resource Manager 與清理](#115-resource-manager-與清理)
+  - [11.5.1 Workspace Cleanup 自動清理規則](#1151-workspace-cleanup-自動清理規則)
+  - [11.5.2 Hidden projects 與 Sleep 子選單](#1152-hidden-projects-與-sleep-子選單)
 - [11.6 合併策略與衝突處理](#116-合併策略與衝突處理)
 - [11.7 本章 Review 與驗證清單](#117-本章-review-與驗證清單)
 
 **[第十二章 終端機與編輯器](#第十二章-終端機與編輯器)**
 
 - [12.1 Terminal 窗格與分頁](#121-terminal-窗格與分頁)
+  - [12.1.1 終端機新能力](#1211-終端機新能力)
 - [12.2 Agent 啟動指令與 Quick Commands](#122-agent-啟動指令與-quick-commands)
 - [12.3 終端機主題與快捷鍵](#123-終端機主題與快捷鍵)
 - [12.4 Monaco 編輯器與自動儲存](#124-monaco-編輯器與自動儲存)
+  - [12.4.1 存檔格式與 git blame](#1241-存檔格式與-git-blame)
 - [12.5 File Explorer 與拖曳檔案](#125-file-explorer-與拖曳檔案)
 - [12.6 Rich Markdown 編輯器](#126-rich-markdown-編輯器)
 - [12.7 HTML Mermaid PDF 等檢視器](#127-html-mermaid-pdf-等檢視器)
@@ -247,8 +280,10 @@ categories = ['教學']
 **[第十三章 內建瀏覽器與 Design Mode](#第十三章-內建瀏覽器與-design-mode)**
 
 - [13.1 Per-worktree 瀏覽器](#131-per-worktree-瀏覽器)
+  - [13.1.1 密碼管理員與 Memory Saver](#1311-密碼管理員與-memory-saver)
 - [13.2 Browser-use Profiles](#132-browser-use-profiles)
 - [13.3 Design Mode 操作](#133-design-mode-操作)
+  - [13.3.1 標註 Palette 與未送出標註](#1331-標註-palette-與未送出標註)
 - [13.4 以 Design Mode 修正 UI 缺陷實作](#134-以-design-mode-修正-ui-缺陷實作)
 - [13.5 瀏覽器自動化與 Artifact 分享](#135-瀏覽器自動化與-artifact-分享)
 - [13.6 本章 Review 與驗證清單](#136-本章-review-與驗證清單)
@@ -256,6 +291,7 @@ categories = ['教學']
 **[第十四章 Review 與 Source Control](#第十四章-review-與-source-control)**
 
 - [14.1 Diff Viewer](#141-diff-viewer)
+  - [14.1.1 Git Graph 與 git blame](#1411-git-graph-與-git-blame)
 - [14.2 Annotate AI Diff](#142-annotate-ai-diff)
 - [14.3 逐行審查 AI Diff 實作](#143-逐行審查-ai-diff-實作)
 - [14.4 Attribution 歸屬標記](#144-attribution-歸屬標記)
@@ -267,7 +303,9 @@ categories = ['教學']
 
 - [15.1 Git Worktree 與分支策略](#151-git-worktree-與分支策略)
 - [15.2 GitHub Hosted Reviews Issues 與 Actions](#152-github-hosted-reviews-issues-與-actions)
+  - [15.2.1 Orca 帳號連結多個 GitHub 帳號](#1521-orca-帳號連結多個-github-帳號)
 - [15.3 Linear 整合](#153-linear-整合)
+  - [15.3.1 以 CLI 連線 Linear](#1531-以-cli-連線-linear)
 - [15.4 Jira 整合](#154-jira-整合)
 - [15.5 GitLab Azure DevOps 與 Bitbucket 現況](#155-gitlab-azure-devops-與-bitbucket-現況)
 - [15.6 GitHub 錯誤排除](#156-github-錯誤排除)
@@ -279,11 +317,14 @@ categories = ['教學']
 - [16.2 CLI 指令分類速查](#162-cli-指令分類速查)
   - [16.2.1 Selector 速查](#1621-selector-速查)
   - [16.2.2 指令分類總表](#1622-指令分類總表)
+  - [16.2.3 以 Session ID 查詢與傳訊給 Agent](#1623-以-session-id-查詢與傳訊給-agent)
+  - [16.2.4 Repository 隱藏與 Workspace 清理指令](#1624-repository-隱藏與-workspace-清理指令)
 - [16.3 Orchestration 監督式多 Agent 流程](#163-orchestration-監督式多-agent-流程)
   - [16.3.1 實作範例：結帳流程 QA 的監督式分工](#1631-實作範例結帳流程-qa-的監督式分工)
   - [16.3.2 人工驗收 worker_done 結果](#1632-人工驗收-worker_done-結果)
   - [16.3.3 讓 Agent 擔任 Coordinator](#1633-讓-agent-擔任-coordinator)
 - [16.4 Skills Registry 與 MCP](#164-skills-registry-與-mcp)
+  - [16.4.1 MCP Servers 統一管理](#1641-mcp-servers-統一管理)
 - [16.5 Worktree Checkpoints](#165-worktree-checkpoints)
 - [16.6 本章 Review 與驗證清單](#166-本章-review-與驗證清單)
 
@@ -293,17 +334,27 @@ categories = ['教學']
 - [17.2 建立第一個安全的自動化](#172-建立第一個安全的自動化)
 - [17.3 執行位置 Precheck 與錯過補跑](#173-執行位置-precheck-與錯過補跑)
 - [17.4 Computer Use 設定](#174-computer-use-設定)
+  - [17.4.1 背景操作與系統快捷鍵防護](#1741-背景操作與系統快捷鍵防護)
 - [17.5 Snapshot Act Snapshot 操作模式](#175-snapshot-act-snapshot-操作模式)
 - [17.6 敏感輸入與安全邊界](#176-敏感輸入與安全邊界)
-- [17.7 本章 Review 與驗證清單](#177-本章-review-與驗證清單)
+- [17.7 Orca Bots Beta](#177-orca-bots-beta)
+- [17.8 本章 Review 與驗證清單](#178-本章-review-與驗證清單)
 
 **[第十八章 遠端執行模式](#第十八章-遠端執行模式)**
 
 - [18.1 四種執行模式比較](#181-四種執行模式比較)
 - [18.2 SSH Worktrees 設定](#182-ssh-worktrees-設定)
+  - [18.2.1 SSH config 匯入去重與移除主機](#1821-ssh-config-匯入去重與移除主機)
+  - [18.2.2 以 Windows 作為 SSH 主機](#1822-以-windows-作為-ssh-主機)
 - [18.3 SSH 進階驗證與連線選項](#183-ssh-進階驗證與連線選項)
 - [18.4 Remote Orca Servers 與 Tailscale](#184-remote-orca-servers-與-tailscale)
+  - [18.4.1 Windows 伺服器連不到](#1841-windows-伺服器連不到)
 - [18.5 orca serve 無頭伺服器](#185-orca-serve-無頭伺服器)
+  - [18.5.1 公網位址拒絕與綁定介面](#1851-公網位址拒絕與綁定介面)
+  - [18.5.2 Linux 只安裝伺服器](#1852-linux-只安裝伺服器)
+  - [18.5.3 機器映像複本與伺服器身分](#1853-機器映像複本與伺服器身分)
+  - [18.5.4 不重啟伺服器即可配對](#1854-不重啟伺服器即可配對)
+  - [18.5.5 只能經 SSH 進入的 Mac](#1855-只能經-ssh-進入的-mac)
 - [18.6 Cloud VM 與每工作區環境](#186-cloud-vm-與每工作區環境)
 - [18.7 遠端模式選型指引](#187-遠端模式選型指引)
 - [18.8 本章 Review 與驗證清單](#188-本章-review-與驗證清單)
@@ -312,11 +363,15 @@ categories = ['教學']
 
 - [19.1 平台支援與安裝](#191-平台支援與安裝)
 - [19.2 配對流程](#192-配對流程)
+  - [19.2.1 配對的存取範圍與信任邊界](#1921-配對的存取範圍與信任邊界)
+  - [19.2.2 防火牆與 Orca Relay](#1922-防火牆與-orca-relay)
 - [19.3 行動端 Chat 與 Quick Commands](#193-行動端-chat-與-quick-commands)
   - [19.3.1 Chat UI 與 Composer](#1931-chat-ui-與-composer)
   - [19.3.2 Quick Commands](#1932-quick-commands)
+  - [19.3.3 行動端新功能與離線行為](#1933-行動端新功能與離線行為)
 - [19.4 行動端 Source Control 與瀏覽器檢視](#194-行動端-source-control-與瀏覽器檢視)
 - [19.5 行動端安全治理](#195-行動端安全治理)
+  - [19.5.1 推播內容與 ORCA_MOBILE_PUSH_MODE](#1951-推播內容與-orca_mobile_push_mode)
 - [19.6 本章 Review 與驗證清單](#196-本章-review-與驗證清單)
 
 **[第二十章 AI Coding Workflow 與 Prompt Engineering](#第二十章-ai-coding-workflow-與-prompt-engineering)**
@@ -436,16 +491,23 @@ categories = ['教學']
 
 - [28.1 威脅模型](#281-威脅模型)
 - [28.2 Agent 權限與沙箱](#282-agent-權限與沙箱)
+  - [28.2.1 新 Repo 的 Agent 信任詢問](#2821-新-repo-的-agent-信任詢問)
+  - [28.2.2 Setup 指令核准](#2822-setup-指令核准)
+  - [28.2.3 外掛系統治理](#2823-外掛系統治理)
 - [28.3 憑證與金鑰治理](#283-憑證與金鑰治理)
   - [28.3.1 防止憑證進入版控](#2831-防止憑證進入版控)
   - [28.3.2 Secret Scanning](#2832-secret-scanning)
   - [28.3.3 憑證檔權限檢查](#2833-憑證檔權限檢查)
   - [28.3.4 憑證外洩應變](#2834-憑證外洩應變)
+  - [28.3.5 MCP 機密與瀏覽器密碼管理員](#2835-mcp-機密與瀏覽器密碼管理員)
 - [28.4 遠端與行動端存取控制](#284-遠端與行動端存取控制)
   - [28.4.1 SSH 安全設定](#2841-ssh-安全設定)
   - [28.4.2 Remote Orca Server 存取控制](#2842-remote-orca-server-存取控制)
   - [28.4.3 Mobile Companion 存取控制](#2843-mobile-companion-存取控制)
+  - [28.4.4 Orca Bots 連接器存取](#2844-orca-bots-連接器存取)
 - [28.5 Telemetry 與資料外洩防護](#285-telemetry-與資料外洩防護)
+  - [28.5.1 新增的資料流與用量查詢](#2851-新增的資料流與用量查詢)
+  - [28.5.2 以 MDM 集中管理登入與遙測](#2852-以-mdm-集中管理登入與遙測)
 - [28.6 稽核與合規對應](#286-稽核與合規對應)
 - [28.7 本章 Review 與驗證清單](#287-本章-review-與驗證清單)
 
@@ -456,6 +518,7 @@ categories = ['教學']
   - [29.1.2 發版節奏的實際量測](#2912-發版節奏的實際量測)
   - [29.1.3 企業發版環（Release Ring）設計](#2913-企業發版環release-ring設計)
   - [29.1.4 版本盤點指令](#2914-版本盤點指令)
+  - [29.1.5 更新行為與更新延遲](#2915-更新行為與更新延遲)
 - [29.2 升級與相容性注意事項](#292-升級與相容性注意事項)
   - [29.2.1 v1.4.150 之後必須知道的相容性變更](#2921-v14150-之後必須知道的相容性變更)
   - [29.2.2 理解 terminal host 世代](#2922-理解-terminal-host-世代)
@@ -465,6 +528,7 @@ categories = ['教學']
   - [29.3.2 Orca 應用資料目錄](#2932-orca-應用資料目錄)
   - [29.3.3 備份操作步驟](#2933-備份操作步驟)
   - [29.3.4 還原操作步驟](#2934-還原操作步驟)
+  - [29.3.5 Chat 儲存轉換與降級](#2935-chat-儲存轉換與降級)
 - [29.4 Log 收集](#294-log-收集)
   - [29.4.1 Log 位置](#2941-log-位置)
   - [29.4.2 標準收集步驟](#2942-標準收集步驟)
@@ -477,6 +541,7 @@ categories = ['教學']
   - [29.5.4 Runbook 二 GitHub 面板停止更新](#2954-runbook-二-github-面板停止更新)
   - [29.5.5 Runbook 三 Worktree 建立失敗](#2955-runbook-三-worktree-建立失敗)
   - [29.5.6 支援分級與升級路徑](#2956-支援分級與升級路徑)
+  - [29.5.7 已知問題與暫行做法](#2957-已知問題與暫行做法)
 - [29.6 本章 Review 與驗證清單](#296-本章-review-與驗證清單)
 
 **[第三十章 效能與成本最佳化](#第三十章-效能與成本最佳化)**
@@ -486,10 +551,13 @@ categories = ['教學']
   - [30.1.2 用 Resource Manager 觀察實際用量](#3012-用-resource-manager-觀察實際用量)
   - [30.1.3 硬體規格與平行上限參考表](#3013-硬體規格與平行上限參考表)
   - [30.1.4 量測自己的基準值](#3014-量測自己的基準值)
+  - [30.1.5 Workspace Cleanup 自動清理](#3015-workspace-cleanup-自動清理)
 - [30.2 記憶體與 Hibernation](#302-記憶體與-hibernation)
   - [30.2.1 Agent Hibernation 的運作方式](#3021-agent-hibernation-的運作方式)
   - [30.2.2 調整 Hibernate after 閒置窗口](#3022-調整-hibernate-after-閒置窗口)
   - [30.2.3 其他記憶體相關版本改善](#3023-其他記憶體相關版本改善)
+  - [30.2.4 Memory Saver 與執行中終端機上限](#3024-memory-saver-與執行中終端機上限)
+  - [30.2.5 原生檔案監看器](#3025-原生檔案監看器)
 - [30.3 Context 與 Token 效率](#303-context-與-token-效率)
   - [30.3.1 為什麼多 Agent 情境更需要省 Context](#3031-為什麼多-agent-情境更需要省-context)
   - [30.3.2 Token 效率的八個做法](#3032-token-效率的八個做法)
@@ -500,6 +568,7 @@ categories = ['教學']
   - [30.4.2 Orca 提供的用量可視化](#3042-orca-提供的用量可視化)
   - [30.4.3 成本治理迴圈](#3043-成本治理迴圈)
   - [30.4.4 成本治理實算範例](#3044-成本治理實算範例)
+  - [30.4.5 Claude usage polling 與 Antigravity 用量](#3045-claude-usage-polling-與-antigravity-用量)
 - [30.5 本章 Review 與驗證清單](#305-本章-review-與驗證清單)
 
 **[第三十一章 建議導入策略](#第三十一章-建議導入策略)**
@@ -526,7 +595,8 @@ categories = ['教學']
 - [32.6 遠端與行動端](#326-遠端與行動端)
 - [32.7 自動化與 CLI](#327-自動化與-cli)
 - [32.8 效能與維運](#328-效能與維運)
-- [32.9 本章 Review 與驗證清單](#329-本章-review-與驗證清單)
+- [32.9 新版新增問答](#329-新版新增問答)
+- [32.10 本章 Review 與驗證清單](#3210-本章-review-與驗證清單)
 
 **[第三十三章 最佳實務一百條](#第三十三章-最佳實務一百條)**
 
@@ -627,6 +697,7 @@ categories = ['教學']
 - [B.11 疑難排解](#b11-疑難排解)
 - [B.12 Recipes](#b12-recipes)
 - [B.13 GitHub 與其他官方連結](#b13-github-與其他官方連結)
+- [B.14 已存在於原始碼但尚未上線的頁面](#b14-已存在於原始碼但尚未上線的頁面)
 
 **[附錄C 版本差異紀錄](#附錄c-版本差異紀錄)**
 
@@ -635,6 +706,13 @@ categories = ['教學']
 - [C.3 相容性與升級注意事項](#c3-相容性與升級注意事項)
 - [C.4 已移除或改名的功能](#c4-已移除或改名的功能)
 - [C.5 升級作業程序](#c5-升級作業程序)
+- [C.6 本版修訂與驗證紀錄](#c6-本版修訂與驗證紀錄)
+  - [C.6.1 改版範圍與基準](#c61-改版範圍與基準)
+  - [C.6.2 資料來源與查證方法](#c62-資料來源與查證方法)
+  - [C.6.3 主要修正紀錄](#c63-主要修正紀錄)
+  - [C.6.4 新增小節一覽](#c64-新增小節一覽)
+  - [C.6.5 本版驗證結果](#c65-本版驗證結果)
+- [C.7 待確認事項](#c7-待確認事項)
 
 **[附錄D 參考資料](#附錄d-參考資料)**
 
@@ -655,45 +733,45 @@ AI 代理（Agent）可以在幾分鐘內產出數百行程式碼、一份設定
 
 ### 0.1 文件資訊與版本對應
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[What is Orca?](https://www.onorca.dev/docs)、[GitHub Releases](https://github.com/stablyai/orca/releases)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[What is Orca?](https://orca.dev/docs)、[GitHub Releases](https://github.com/stablyai/orca/releases)
 
 | 項目 | 內容 |
 | --- | --- |
 | 文件名稱 | Orca 教學手冊（企業標準技術白皮書版） |
-| 對應產品版本 | Orca Desktop v1.4.244（2026-10-29 發布，stable 通道） |
-| 前一版手冊對應版本 | v1.4.150（本版涵蓋 v1.4.151～v1.4.244 的變更） |
-| 查證日期 | 2026-10-30 |
+| 對應產品版本 | Orca Desktop v1.4.288（2026-12-04 發布，stable 通道） |
+| 前一版手冊對應版本 | v1.4.244（本版涵蓋 v1.4.245～v1.4.288 的變更；更早的 v1.4.151～v1.4.244 變更見附錄 C） |
+| 查證日期 | 2026-12-04 |
 | 官方 Repository | [stablyai/orca](https://github.com/stablyai/orca)（MIT 授權、TypeScript、Electron） |
-| 官方文件站 | [onorca.dev/docs](https://www.onorca.dev/docs) |
-| 行動端 | iOS App Store、Android APK（見第十九章） |
+| 官方文件站 | [onorca.dev/docs](https://orca.dev/docs) |
+| 行動端 | iOS App Store、Android Google Play（套件 `dev.orca.app`）或 APK（見第十九章） |
 | 撰寫語言 | 繁體中文（台灣用語）；產品功能名詞保留英文，例如 Worktree、Design Mode、Native Chat |
-| 介面語言說明 | Orca 自 v1.4.244 起提供繁體中文 UI；本書 UI 路徑一律以英文標示，方便對照官方文件，切換語言方式見 6.2 |
+| 介面語言說明 | Orca 自 v1.4.244 起提供繁體中文 UI，v1.4.262 起可在 Settings 或 Onboarding 探索社群翻譯；本書 UI 路徑一律以英文標示，方便對照官方文件，切換語言方式見 6.2 |
 
 **版本對應原則**
 
 Orca 幾乎每日發版，功能邊界變動很快。本手冊遵循以下原則：
 
-1. 所有事實以 v1.4.244 與 2026-10-30 擷取的官方文件快照為準。
+1. 所有事實以 v1.4.288 與 2026-12-04 擷取的官方文件快照為準；官方文件以 Repository 中 tag `v1.4.288` 的 `docs/site/content/docs` 原始檔比對。
 2. 若某功能在 Release Notes 有明確版本號，會在內文以「（v1.4.xxx）」標註首次出現或重大變更的版本，方便你判斷自己安裝的版本是否具備該功能。
-3. 標示為 Beta 或 Experimental 的功能（例如 Remote Orca Servers、Chat UI、Cloud VM、Agent Hibernation），企業導入時應視為「可能變動」，並排入定期複核。
+3. 標示為 Beta、Alpha 或 Experimental 的功能（例如 Orca Bots、Plugins、Remote Orca Servers、Cloud VM、Agent Hibernation、App Rail、Activity inbox），企業導入時應視為「可能變動」，並排入定期複核。Chat UI 已於 v1.4.246 脫離 Experimental。
 
 **範例：確認你手上的 Orca 版本與本書是否對應**
 
 ```bash
-# 列出官方最近 5 個 Release，確認 v1.4.244 是否存在與其發布時間
+# 列出官方最近 5 個 Release，確認 v1.4.288 是否存在與其發布時間
 gh release list --repo stablyai/orca --limit 5
 
 # 檢視特定版本的 Release Notes
-gh release view v1.4.244 --repo stablyai/orca
+gh release view v1.4.288 --repo stablyai/orca
 ```
 
 **✅ 驗證方式**
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| 本機 Orca 版本 | 開啟 **Settings → General → Updates**，查看目前版本 | 顯示 v1.4.244 或更新版本 | 低於 v1.4.244 時，部分章節功能可能不存在，先依 4.7 更新 |
-| 官方 Release 存在 | `gh release view v1.4.244 --repo stablyai/orca` | 顯示該版 Release Notes | 若查無此版，代表網路或 gh 認證問題，先執行 `gh auth status` |
-| 文件站可存取 | 瀏覽器開啟 [onorca.dev/docs](https://www.onorca.dev/docs) | 顯示「What is Orca?」頁面 | 企業 Proxy 可能封鎖，請向資安申請白名單 |
+| 本機 Orca 版本 | 開啟 **Settings → General → Updates**，查看目前版本 | 顯示 v1.4.288 或更新版本 | 低於 v1.4.288 時，部分章節功能可能不存在，先依 4.7 更新 |
+| 官方 Release 存在 | `gh release view v1.4.288 --repo stablyai/orca` | 顯示該版 Release Notes | 若查無此版，代表網路或 gh 認證問題，先執行 `gh auth status` |
+| 文件站可存取 | 瀏覽器開啟 [onorca.dev/docs](https://orca.dev/docs) | 顯示「What is Orca?」頁面 | 企業 Proxy 可能封鎖，請向資安申請白名單；`onorca.dev` 與 `orca.dev` 兩個網域都要放行 |
 
 ### 0.2 適用對象與閱讀路徑
 
@@ -735,7 +813,7 @@ gh release view v1.4.244 --repo stablyai/orca
 每一節開頭或關鍵陳述後，會出現下列格式的引用區塊：
 
 ```markdown
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Worktrees](https://www.onorca.dev/docs/model/worktrees)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Worktrees](https://orca.dev/docs/model/worktrees)
 ```
 
 | 等級 | 意義 | 讀者應如何使用 |
@@ -788,68 +866,88 @@ gh release view v1.4.244 --repo stablyai/orca
 
 ### 0.4 本版重大更新摘要
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub Releases](https://github.com/stablyai/orca/releases)、[Ways to run Orca](https://www.onorca.dev/docs/ways-to-run)、[Settings reference](https://www.onorca.dev/docs/settings)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub Releases](https://github.com/stablyai/orca/releases)、[Settings reference](https://orca.dev/docs/settings)、[Orca CLI reference](https://orca.dev/docs/cli/reference)、[Remote Orca Servers](https://orca.dev/docs/remote-servers)
 
-自前版手冊（v1.4.150）以來，Orca 歷經約九十個版本。以下依主題整理對企業導入影響最大的變更；版本號取自 Release Notes，沒有版本號者代表該功能記載於官方文件，但 Release Notes 摘要中查無對應條目。
+自前版手冊（v1.4.244）以來，Orca 在約五週內發布了 40 個 stable 版本（v1.4.245～v1.4.288）。以下依主題整理對企業導入影響最大的變更；版本號取自 Release Notes，標示「官方文件記載」者代表該項目記載於 v1.4.288 的官方文件，但 Release Notes 摘要中沒有明確版本號。前一期（v1.4.151～v1.4.244）的變更請見附錄 C.2 至 C.4。
 
-#### 0.4.1 執行位置與遠端
-
-| 主題 | 變更內容 | 版本 | 本書章節 |
-| --- | --- | --- | --- |
-| Remote Orca Servers | 讓另一台電腦持有完整 Orca runtime，筆電、瀏覽器與手機作為 client 配對連線；設定介面由六個區段合併為單一伺服器清單，並支援以 Windows 10 1809／Windows Server 2019 作為伺服器（Beta） | v1.4.233 | 3.3、6.7、18.4 |
-| orca serve | 無頭模式啟動 Orca runtime，可用 `orca serve service install` 安裝為 macOS LaunchAgent 或 Linux systemd user unit；關閉視窗不再停止伺服器 | v1.4.224 起陸續強化 | 18.5 |
-| SSH 改用 Managed Orca server | Orca 在 SSH 主機上安裝並維護自己的伺服器，Node 版本錯誤或缺少編譯工具不再阻擋連線；可在 **Settings → SSH → Managed servers** 更新、回滾、復原 | v1.4.224 | 6.7、18.2 |
-| SSH 驗證強化 | FIDO2（v1.4.165）、多因素驗證碼（v1.4.217）、僅憑證主機改走系統 ssh（v1.4.241） | 多版 | 18.3 |
-| Cloud VM 與每工作區環境 | 以 repo 內的 orca.yaml recipe 加生命週期腳本，為每個 Worktree 建立獨立雲端沙箱、VM 或本機 Docker 容器（BYO 雲端帳號）；位於 **Settings → Experimental → Cloud VM** | 官方文件記載 | 3.3、18.6 |
-
-#### 0.4.2 Agent 與對話
+#### 0.4.1 Agent 與對話
 
 | 主題 | 變更內容 | 版本 | 本書章節 |
 | --- | --- | --- | --- |
-| Native Chat（Chat UI） | 由實驗性 Structured Chat 演進為結構化原生聊天介面，支援 Claude、Codex、Grok、OpenCode、Pi、OMP、Antigravity；新增 Rewind、`@` 選檔、排隊訊息 Steer、Inline visuals、**Settings → Chat** 設定頁；終端機 Session 可即時轉為 Chat | v1.4.198～v1.4.243 | 6.5、7.7 |
-| 權限模式 | **Settings → Agents** 提供 Manual、Auto、Yolo 三種新 Session 權限預設；Codex 新增唯讀 Ask mode | v1.4.232、v1.4.242 | 2.4、6.5、7.2 |
-| Folder trust 自動回應 | Orca 啟動 Agent 時預設自動略過「是否信任此資料夾」提示，可在 Settings → Agents 關閉 | v1.4.219 | 6.5、28.2 |
-| Hooks 與 Memory | Agent status hooks 可即時開關，並提供 `orca agent hooks status` 等 CLI；Worktree setup hooks 於 **Settings → Repository → Hooks** 設定 | v1.4.180 起 | 9.1～9.4 |
-| Session History | 跨電腦搜尋 Agent 對話紀錄並提供 `orca search`；「Continue in New Session」更名為 **Hand Off to Another Agent** | v1.4.206、v1.4.224 | 9.5 |
-| 新增支援的 Agent | OpenCode 2（v1.4.206）、Muse Code（v1.4.211）、ZCode（v1.4.214）、DeepSeek Harness、Freebuff、Qoder、CodeBuddy（v1.4.218）、Qwen Code、GLM Coding Plans、jcode（v1.4.221）、Rovo Dev（v1.4.223）、Antigravity 多項整合 | 多版 | 7.1 |
-| Codex 每分頁獨立伺服器 | 每個 Codex 終端機預設執行自己的背景 server，可用 `ORCA_CODEX_ISOLATE=0` 或設定關閉 | v1.4.217～v1.4.218 | 6.5、7.4 |
+| Chat UI 正式版 | Chat UI 脫離 Experimental；在 **Settings → Agents** 為每個 Agent 選擇 **Chat｜CLI**，並以 **Open agents as** 設定預設（新安裝預設 Terminal）；Agent 工作中時追加訊息預設排隊，`Cmd/Ctrl+Enter` 直接插入執行中的回合 | v1.4.246 | 6.5、7.7 |
+| 對話分支與模式 | 從任一回覆 Fork、Plan mode（`/plan`）、`/fork` 與 `/btw` 旁支提問、`/side` 側聊、Subagent 專屬檢視、額度重置後自動續行 | v1.4.247～v1.4.272 | 7.7 |
+| 新增 Chat 支援的 Agent | GitHub Copilot（需 Copilot CLI 1.0.88+）、Kimi Code（2.5.0+）、Cursor、Hermes（0.23.0+）、Kiro、Auggie、Goose、DeepSeek Harness（官方 `@deepseek-ai/dsh`） | v1.4.258～v1.4.288 | 7.1、7.7 |
+| Gemini CLI 移除與 Antigravity | Gemini CLI 支援移除，Antigravity 一律走 `agy`；v1.4.280 依 Antigravity 官方指引停止以 `agy` 查詢用量、產生 Bot 頭像與撰寫 Source Control 文字；v1.4.287 以預設關閉的開關恢復 Antigravity 用量表，v1.4.288 改為透過 `agy -p /usage`（需 `agy` 1.1.11 以上）預設顯示；Antigravity Chat 顯示 subagent 與背景指令卡片 | v1.4.278、v1.4.280、v1.4.287、v1.4.288 | 7.1、8.2 |
+| 帳號管理 | **Settings → AI Provider Accounts** 以 **Add Account** 新增 Claude／Codex 隔離帳號、Codex 帳號可並行執行、帳號可命名、`orca account select\|rm` | v1.4.252～v1.4.262、官方文件記載 | 8.1～8.3 |
+| Orchestrator V3 | Coordinator 派工後結束回合、由 Orca 在 worker 回報時喚醒；輸出預設精簡、`--json` 為單行；新增 `orchestration send`、`deny`、`approve`、`worker-keep-open`；巢狀 worker 預設深度 4 | v1.4.246、v1.4.251 | 第十六章 |
+| MCP servers | **Settings → MCP servers** 每台主機一份清單，登入一次即可分配給指定 Agent 與 Workspace；Chat 的 `/mcp` 可在送出前檢視；`orca mcp list --json` 輸出盤點清單 | v1.4.282、v1.4.285、v1.4.288 | 第十六章、第二十八章 |
+| Orca Bots（Beta） | 像團隊成員一樣運作的受管 Agent，可接 Slack、Gmail 與各式 Connectors，支援 groups、跨配對電腦與多種 Agent | v1.4.265～v1.4.288 | 第十七章 |
 
-#### 0.4.3 工作流、整合與自動化
-
-| 主題 | 變更內容 | 版本 | 本書章節 |
-| --- | --- | --- | --- |
-| Skills 與 MCP | Orca skills 一鍵安裝（含 paired 與 SSH 主機）；共享 skills 支援的 Agent 增加 31 種；私有 skill bundle 可在主機間安全分享；MCP servers 於 **Settings → Integrations** 管理 | v1.4.187、v1.4.229、v1.4.238、v1.4.239 | 16.4 |
-| Worktree Checkpoints | Agent 可透過 `orca worktree set --comment` 與 `--workspace-status` 回報目前進度，讓人類不必翻對話即可掌握狀態 | 官方文件記載 | 16.5 |
-| Browser Profiles | 瀏覽器設定檔可設為 shared、per-repo、per-workspace；新增歷史紀錄、內嵌 DevTools、觀看 Agent 瀏覽、實驗性 Chrome 擴充功能 | v1.4.239～v1.4.243 | 13.2 |
-| Jira 整合 | 支援 Cloud 與 Server／Data Center；新增 planning（list、board、sprint、JQL、favourites）與 CLI 讀寫 | v1.4.229 | 15.4 |
-| GitHub 強化 | Stacked PRs（v1.4.180）、Projects Roadmap 與 Board（v1.4.198、v1.4.223）、Resolve with AI 衝突處理（v1.4.238） | 多版 | 14、15 |
-| Automations | 在所有本機與遠端主機管理排程自動化；每次執行可指定 model 與 effort | v1.4.191～v1.4.192、v1.4.224 | 17.1～17.3 |
-| 編輯器與檢視器 | 原生 Jupyter notebook（v1.4.214）、大型 CSV 編輯器（v1.4.222）、音訊與影片播放（v1.4.223） | 多版 | 12.7 |
-
-#### 0.4.4 平台、語言與安全
+#### 0.4.2 工作區、編輯與審查
 
 | 主題 | 變更內容 | 版本 | 本書章節 |
 | --- | --- | --- | --- |
-| 繁體中文 UI | 新增繁體中文、德文、俄文、土耳其文介面；**Settings → Appearance → Language** 切換 | v1.4.244 | 6.2 |
-| 設定檔儲存 | Profile 儲存遷移至 SQLite；JSON 與 SQLite 不一致時會詢問使用哪一份 | v1.4.214 | 3.4 |
-| Windows CLI | Windows 上的 `orca` 改為原生程式，不需 Visual C++ Redistributable | v1.4.219 | 4.2 |
-| 安全修正 | `~/.copilot/config.json` 權限改為僅擁有者可讀（v1.4.221）；Artifact 公開分享預設關閉（v1.4.180）；SSH 主機上 orca CLI 控制權預設關閉（v1.4.230） | 多版 | 6.7、28.3 |
-| 行動端 | iOS 改由 App Store 安裝，移除 TestFlight 選項；Android 仍為 APK | v1.4.244 | 19.1 |
+| Git Graph 與 git blame | 新增 Git Graph 分頁（v1.4.255 起可 checkout、cherry-pick、revert，v1.4.279 移入 Changes 選單）；狀態列顯示游標行的 blame，可開啟行內 blame | v1.4.254、v1.4.262 | 第十四章 |
+| Workspace Cleanup | **Settings → Workspace Cleanup** 預覽並啟用自動清理規則，可一併刪除已刪除 Workspace 的對話；`orca workspace cleanup preview\|run\|report` | v1.4.259、v1.4.262 | 第十一章 |
+| 專案與工作區 | 隱藏專案（`orca repo hide`）、跨機器巢狀 Workspace、folder workspace 支援 Source Control 與 setup／archive scripts | v1.4.252～v1.4.259 | 第二章、第十一章 |
+| Plugins | 圖示主題、語法高亮、自訂編輯器與面板；社群目錄、隔離行程、`orca plugin`；Settings 標示為 Alpha | v1.4.245～v1.4.252 | 6.8 |
+| 編輯器 | Format on save、Insert Final Newline、End of Line、Markdown 預設檢視 | v1.4.248、v1.4.249、官方文件記載 | 第十二章 |
+| 語音輸入 | 依語言建議裝置端模型、個人與 repo 詞彙、靜音自動停止時間、手機裝置端聽寫 | v1.4.252～v1.4.259 | 第六章、第十九章 |
+| 介面 | App Rail 對新使用者預設開啟；Activity inbox（實驗性，**Settings → Experimental → Activity Center**）集中 Agent 與 Bot 待辦；Workspace 卡片新增 minimal 樣式 | v1.4.274、v1.4.282、v1.4.288 | 第六章、第十章 |
+
+#### 0.4.3 瀏覽器與 Computer Use
+
+| 主題 | 變更內容 | 版本 | 本書章節 |
+| --- | --- | --- | --- |
+| 密碼管理員 | 內建瀏覽器可儲存、填入、匯入 Chrome 密碼，以 OS 安全儲存加密 | v1.4.250 | 第十三章 |
+| Memory Saver | 隱藏超過預設 4 小時的頁面會釋放記憶體，回到頁面時重新載入 | v1.4.261、v1.4.272 | 第十三章、第三十章 |
+| Browser identity | 預設改為 **Native**，修正 Cloudflare 驗證迴圈；已明確選擇者保留原設定 | v1.4.263 | 第十三章 |
+| 擴充功能 | Extensions 預設啟用、支援 side panel，SSH 與 paired-server 分頁也能使用 1Password 等擴充 | v1.4.258、v1.4.263、v1.4.272 | 第十三章 |
+| Computer use | macOS 預設在背景操作 App，不搶滑鼠與鍵盤；新增 `wait`、`launch-app` 等指令 | v1.4.245、官方文件記載 | 第十七章 |
+
+#### 0.4.4 遠端、行動與平台
+
+| 主題 | 變更內容 | 版本 | 本書章節 |
+| --- | --- | --- | --- |
+| Remote Orca Servers 介面 | 伺服器端改為 **Share this computer → Create link**，存取連結在 **Active links** 管理；用戶端為 **Add server**；無頭伺服器以 `orca pair devices`、`orca pair revoke` 管理配對裝置 | 官方文件記載、v1.4.288 | 第十八章 |
+| `orca serve` 網路政策 | 預設只接受 localhost、LAN 與 Tailscale 位址；`--allow-public`、`--refuse-public`、`--bind` | v1.4.252、v1.4.254 | 第十八章、第二十八章 |
+| Linux server-only 套件 | 不含桌面相依套件的 `orca-server-linux-<arch>.tar.gz`，附 SHA-256 校驗檔 | 官方文件記載 | 第十八章 |
+| 平台需求 | macOS 最低版本由 12 提高為 13.4；Windows on Arm 原生安裝檔與自動更新 | v1.4.252、v1.4.282 | 第四章 |
+| 更新控制 | 更新延遲（v1.4.248）、Automatic updates（v1.4.265）、Off／Check／Install 與 agent CLI 更新檢查（v1.4.287） | 多版 | 4.7、第二十九章 |
+| 行動端 | Android 改為 Google Play 新套件 `dev.orca.app`；配對碼會到期且單次使用；新增 Agents 分頁、離線排隊送出、Edit computer | v1.4.252～v1.4.284 | 第十九章 |
+
+#### 0.4.5 安全與治理
+
+| 主題 | 變更內容 | 版本 | 本書章節 |
+| --- | --- | --- | --- |
+| Managed Configuration（MDM） | 以 OS 層級受管政策（macOS plist、Windows 登錄檔、Linux `/etc/orca/managed-policy.json`）強制以核准組織登入、限定組織、關閉遙測；政策損毀時 fail-closed | v1.4.288 | 第二十八章 |
+| Artifact 公開分享 | **Allow publishing public artifact links** 對新 profile 改為預設開啟；既有 profile 保留原設定 | v1.4.257 | 6.9、第二十八章 |
+| Plugins 權限 | 安裝前先顯示審查畫面；會執行程式碼的 plugin 需同意，同意後具完整電腦存取權；非官方 plugin 會警告 | v1.4.245、v1.4.246 | 6.8、第二十八章 |
+| 資料夾信任 | 每個新 repo 第一次啟動 Agent 時詢問要信任 repo，或讓各 Agent 自行詢問 | v1.4.254 | 2.4、第二十八章 |
+| Setup script 核准 | Worktree setup 內容需與核准版本相符才執行；`.orca/issue-command` 執行前詢問 | v1.4.252、v1.4.262 | 第九章、第二十八章 |
+| 本機服務防護 | 本機瀏覽器 CDP proxy 需 per-session token；未驗證的 WebSocket 連線數設上限 | v1.4.252 | 第十三章、第二十八章 |
+| 行動推播 | `ORCA_MOBILE_PUSH_MODE=disabled` 可停用單一主機的手機推播 | 官方文件記載 | 第十章、第十九章 |
+| 遙測 | 新增 Activation and active days、Plugins、Chat UI announcements 等事件類別 | 官方文件記載 | 3.5 |
 
 **⚠️ 注意事項：升級者必讀的相容性變更**
 
-- v1.4.220、v1.4.221、v1.4.241、v1.4.243 都更換了背景 terminal host；更新後**舊終端機會留在舊 host 直到關閉**，新功能只在新開的終端機生效。
-- 使用 paired server 或 SSH 主機時，許多新功能（Native Chat、Remote Add Account、Ask mode）需要**主機端 Orca 同步升級**才會生效。
-- v1.4.230 起，未設定過的 SSH 主機會把「Allow this host's orca CLI to control Orca」遷移為**關閉**，原本依賴此功能的腳本需重新啟用。
+- **macOS 13.4 起**（v1.4.252）：macOS 13.0～13.3 與更舊的 Mac 會停留在最後一個相容版本，Homebrew 也會拒絕升級。
+- **Gemini CLI 已移除**（v1.4.278）：原本以 Gemini CLI 執行的 Agent、Automation 與 Bot 需改用 Antigravity（`agy`）或其他 Agent。
+- **Chat 歷史儲存轉換**（v1.4.261）：既有對話會在背景轉入新儲存區；降級後再升級，可能出現同一對話的兩個副本。用過 Plan mode 的對話無法以 v1.4.251 開啟（v1.4.252）。
+- **新 terminal host**（v1.4.245）：更新前已開啟的終端機留在舊 host，新的 running terminal limit 等修正只套用到更新後開啟的終端機。
+- **Android 套件更換**（v1.4.261）：舊版 App 無法直接升級為 `dev.orca.app`，需另行安裝新套件。
+- **Artifact 預設值**（v1.4.257）：新建 profile 預設允許公開分享，企業基準需明確關閉（見 6.9）。
 
 **✅ 驗證方式**
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| 繁體中文 UI 可用 | **Settings → Appearance → Language** 下拉選單 | 出現「繁體中文」選項 | 版本低於 v1.4.244，先更新 |
-| 權限模式存在 | **Settings → Agents** 找到 Agent permissions | 可選 Manual、Auto、Yolo | 版本低於 v1.4.232 |
-| Remote Orca Servers 為單一清單 | **Settings → Remote Orca Servers** | 單一伺服器清單與 Add server 按鈕 | 版本低於 v1.4.233 |
-| 某變更的原始出處 | `gh release view v1.4.233 --repo stablyai/orca` | Release Notes 中可找到對應敘述 | 依本表版本號逐一查閱，若找不到請以官方文件為準 |
+| Chat UI 已是正式功能 | 開啟 **Settings → Agents**，展開 Installed 清單中的 Claude 列 | 出現 **Chat｜CLI** 選項，Experimental 頁不再有 Chat UI 開關 | 版本低於 v1.4.246，先更新 |
+| MCP servers 設定頁存在 | 開啟 **Settings → MCP servers** | 顯示主機選擇器與 **Add a server** | 版本低於 v1.4.285 |
+| 受管政策生效 | Linux 執行 `ls -l /etc/orca/managed-policy.json`；Windows 執行 `reg query HKLM\SOFTWARE\Policies\StablyAI\Orca` | 檔案為 `root:root`、`0644`，或登錄機碼存在且鍵值符合企業政策 | 依第二十八章的 MDM 小節重新部署 |
+| Gemini CLI 已移除 | 開啟 **Settings → Agents** 的 Installed 清單 | 清單中沒有 Gemini，Antigravity 指向 `agy` | 版本低於 v1.4.278 |
+| Artifact 預設值 | **Settings → Artifacts** 查看 **Allow publishing public artifact links** | 依企業基準為關閉 | 依 6.9 關閉並記錄 |
+| 某變更的原始出處 | `gh release view v1.4.265 --repo stablyai/orca` | Release Notes 中可找到對應敘述 | 依本表版本號逐一查閱，若找不到請以官方文件為準 |
 
 ---
 
@@ -859,7 +957,7 @@ gh release view v1.4.244 --repo stablyai/orca
 
 ### 1.1 Orca 是什麼
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[What is Orca?](https://www.onorca.dev/docs)、[GitHub README](https://github.com/stablyai/orca)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[What is Orca?](https://orca.dev/docs)、[GitHub README](https://github.com/stablyai/orca)
 
 Orca 是一個**桌面版 ADE（Agent Development Environment，代理開發環境）**，用來同時執行多個 AI coding agent。它的核心設計是：**每一個任務都擁有自己的 git worktree、自己的 Agent 終端機、自己的瀏覽器分頁**。如此一來，你可以把工作同時分派給 Claude Code、Codex、Cursor CLI 等不同 Agent，而不需要 stash、切換分支，也不會打斷工作節奏。
 
@@ -872,12 +970,15 @@ Orca 是一個**桌面版 ADE（Agent Development Environment，代理開發環�
 | 要素 | 說明 | 本書章節 |
 | --- | --- | --- |
 | Parallel Worktrees | 每個任務一個真實的 git worktree，Agent 之間互不覆寫檔案 | 2.2、第十一章 |
-| Agent 終端機與 Native Chat | 以終端機或結構化聊天介面執行 40 種以上預設整合的 Agent CLI，且可執行任何 CLI Agent | 第七章 |
+| Agent 終端機與 Chat UI | 以終端機或結構化聊天介面執行近 40 種預設整合的 Agent CLI，且可執行任何 CLI Agent；Chat UI 自 v1.4.246 起脫離 Experimental，每個 Agent 可在 **Settings → Agents** 選擇 Chat \| CLI | 2.4、第七章 |
 | Terminal Splits | xterm.js 終端機、WebGL 繪製、可無限分割，scrollback 可跨重啟保存 | 2.5、第十二章 |
 | 內建瀏覽器與 Design Mode | 每個 Worktree 有自己的 Chromium 分頁；點選 UI 元素即可把 HTML、CSS 與截圖送入 Prompt | 第十三章 |
 | Review 與 Source Control | Diff 檢視、Annotate AI Diff、Commit、Push、PR、Checks 皆在應用程式內完成 | 第十四、十五章 |
 | Orca CLI | `orca worktree create`、`orca terminal send`、`orca snapshot` 等指令，讓腳本與 Agent 也能驅動 Orca | 第十六章 |
 | 遠端與行動端 | SSH Worktrees、Remote Orca Servers、Cloud VM、Mobile Companion | 第十八、十九章 |
+| MCP servers | v1.4.285 起在 **Settings → MCP servers** 統一管理 MCP 伺服器，登入一次即供各 Agent 使用 | 6.5.2 |
+| Plugins（Alpha） | 主題、語法高亮、自訂編輯器與面板；可從官方與社群 catalog 安裝 | 6.8 |
+| Orca Bots（Beta） | v1.4.265 起推出，讓受管 Agent 以團隊成員身分回應 Slack、Gmail 等觸發與任務 | 37.3 |
 
 **一天的典型工作樣貌（教學示例）**
 
@@ -911,7 +1012,7 @@ gh repo view stablyai/orca --json name,description,licenseInfo,primaryLanguage
 
 ### 1.2 Orca 不是什麼
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[What is Orca?](https://www.onorca.dev/docs)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[What is Orca?](https://orca.dev/docs)
 
 釐清「不是什麼」，比說明「是什麼」更能避免導入時的錯誤期待。官方明確列出三點，本書再補充兩點常見誤解。
 
@@ -923,7 +1024,7 @@ gh repo view stablyai/orca --json name,description,licenseInfo,primaryLanguage
 | 不是 No-code 工具 | 官方明言 Orca 為「以寫程式為業、會讀 Diff、在意 Commit」的人設計 | 教育訓練對象應是工程師，而非業務使用者 |
 | 不是 LLM Provider 切換器（本書補充） | Orca 管理的是「Agent CLI 的帳號與用量」，不是「把某次模型呼叫導向哪個 Provider」 | 若需要統一的 LLM Gateway，應在 Agent CLI 層設定，而非期待 Orca 處理 |
 
-> 📌 **查證狀態**：最後一列為依官方說明延伸（教學推論）｜來源：[Usage & rate-limit tracking](https://www.onorca.dev/docs/agents/usage-tracking)
+> 📌 **查證狀態**：最後一列為依官方說明延伸（教學推論）｜來源：[Usage & rate-limit tracking](https://orca.dev/docs/agents/usage-tracking)
 
 **❌ 常見錯誤**
 
@@ -941,7 +1042,7 @@ gh repo view stablyai/orca --json name,description,licenseInfo,primaryLanguage
 
 ### 1.3 ADE 定位與設計哲學
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：[What is Orca?](https://www.onorca.dev/docs)、[Your first 3-agent session](https://www.onorca.dev/docs/first-session)
+> 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：[What is Orca?](https://orca.dev/docs)、[Your first 3-agent session](https://orca.dev/docs/first-session)
 
 傳統 IDE 的中心是「一個人在編輯器裡打字」；AI 優先 IDE 的中心是「一個人加一個 AI 助手」；ADE 的中心則是「**一個人指揮多個 Agent，並對結果負責**」。從官方文件可以歸納出 Orca 的五項設計哲學：
 
@@ -979,7 +1080,7 @@ flowchart LR
 
 ### 1.4 解決的問題與適用情境
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[What is Orca?](https://www.onorca.dev/docs)、[Race three agents on the same task](https://www.onorca.dev/docs/recipes/parallel-agents)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[What is Orca?](https://orca.dev/docs)、[Race three agents on the same task](https://orca.dev/docs/recipes/parallel-agents)
 
 **傳統痛點與 Orca 的解法**
 
@@ -987,7 +1088,7 @@ flowchart LR
 | --- | --- |
 | 多個 Agent 同時修改同一份 repo，彼此覆寫 | 每個 Agent 一個 Worktree，檔案實體隔離 |
 | 不知道哪個 Agent 適合這個任務，只能逐一重試 | 同一 Prompt 平行分派給多個 Agent，比較結果；官方指出「三個 Agent 一致處多半正確，分歧處就是難點」 |
-| 開了十幾個終端機，不知道哪個 Agent 在等我 | 狀態圖示、Agent Dashboard、通知與 Agents Feed |
+| 開了十幾個終端機，不知道哪個 Agent 在等我 | 狀態圖示、Agents feed 與通知；v1.4.282 起另有實驗性 Activity inbox（Agent Dashboard 已不再提供新使用者） |
 | AI 產出的 Diff 很難認真審查 | 內建 Diff 檢視、逐行留言並送回 Agent |
 | 筆電闔上，Agent 就停了 | SSH Worktrees、Remote Orca Servers、Cloud VM、Mobile Companion |
 | UI 問題要截圖、描述位置，溝通成本高 | Design Mode 直接點選元素送入 Prompt |
@@ -1024,7 +1125,7 @@ flowchart LR
 
 ### 1.5 與同類工具的定位差異
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：[Supported agents](https://www.onorca.dev/docs/agents/supported)、[GitHub README](https://github.com/stablyai/orca)
+> 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：[Supported agents](https://orca.dev/docs/agents/supported)、[GitHub README](https://github.com/stablyai/orca)
 
 比較 Orca 時最常見的錯誤，是把「Orca 包裝的對象」和「與 Orca 同層競爭的工具」混為一談。請先分清兩個層次：
 
@@ -1041,7 +1142,7 @@ flowchart TB
         CX["Codex"]
         CR["Cursor CLI"]
         GH["GitHub Copilot CLI"]
-        OT["其他 40 種以上 CLI"]
+        OT["其他數十種 CLI"]
     end
     O --> CC
     O --> CX
@@ -1060,7 +1161,7 @@ flowchart TB
 | AI 優先 IDE | Cursor、Windsurf | 一人加一個深度整合的 AI | 可並存；可從 Orca 的 Open in 選單用其他編輯器開啟 Worktree |
 | 通用編輯器加擴充 | VS Code 加 GitHub Copilot | 編輯器為主、AI 為輔 | 可並存；SSH Worktree 可用 VS Code Remote-SSH 開啟 |
 | AI 終端機 | Warp | 取代終端機本身 | Orca 可匯入 Warp 主題；定位為終端機之上的多 Agent 管理層 |
-| Agent CLI | Claude Code、Codex、Gemini、OpenCode | 單一終端機 Agent | 被 Orca 包裝與管理 |
+| Agent CLI | Claude Code、Codex、Antigravity（agy）、OpenCode | 單一終端機 Agent | 被 Orca 包裝與管理；Gemini CLI 支援已於 v1.4.278 移除 |
 | 自行組裝 | tmux 加 `git worktree` 腳本 | 手動管理 | Orca 把這套做法產品化，並加上狀態、Review 與遠端能力 |
 
 **選型判斷題（教學示例）**
@@ -1078,7 +1179,7 @@ flowchart TB
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| 團隊 Agent 是否被支援 | 對照 [Supported agents](https://www.onorca.dev/docs/agents/supported) 與 README 的 Supported Agents 清單 | 團隊常用 CLI 在清單中，或確認可作為「任何 CLI Agent」執行 | 未列名者仍可在終端機手動啟動，但無狀態偵測與用量追蹤 |
+| 團隊 Agent 是否被支援 | 對照 [Supported agents](https://orca.dev/docs/agents/supported) 與 README 的 Supported Agents 清單 | 團隊常用 CLI 在清單中，或確認可作為「任何 CLI Agent」執行 | 未列名者仍可在終端機手動啟動，但無狀態偵測與用量追蹤 |
 | 能區分兩個層次 | 用自己的話解釋 Cursor IDE 與 Cursor CLI 和 Orca 的關係 | 能指出一個同層、一個被管理 | 重讀本節圖說 |
 | 選型結論有依據 | 針對團隊情境填寫上方選型判斷題 | 每個結論對應明確需求 | 參考第三十四章完整比較表 |
 
@@ -1091,6 +1192,7 @@ flowchart TB
 - [ ] 已用三條件（可獨立驗證、邊界清楚、無依賴）檢查至少一個候選任務
 - [ ] 能區分「工作介面層」與「Agent CLI 層」，並正確歸類 Cursor IDE 與 Cursor CLI
 - [ ] 已執行 `gh repo view stablyai/orca` 確認授權為 MIT
+- [ ] 能說明 Agent 可用 Chat UI 或終端機（CLI）兩種形式執行，以及 Plugins（Alpha）、Orca Bots（Beta）目前的成熟度
 
 ---
 
@@ -1129,7 +1231,7 @@ classDiagram
 
 ### 2.1 Project 與 Repository
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Worktrees](https://www.onorca.dev/docs/model/worktrees)、[Orca CLI reference](https://www.onorca.dev/docs/cli/reference)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Worktrees](https://orca.dev/docs/model/worktrees)、[Orca CLI reference](https://orca.dev/docs/cli/reference)
 
 **Project** 是 Orca 側邊欄的頂層單位，通常對應一個 git repository。加入 repo 時，Orca 讀取它的 git 狀態，並把預設分支（通常是 `origin/main`）設為 **base ref**——之後每個新 Worktree 預設都從這個 ref 分出。
 
@@ -1137,13 +1239,13 @@ classDiagram
 | --- | --- |
 | Base ref | Repo 層級的預設起點，可在 **Settings → Repository** 或用 `orca repo set-base-ref` 修改 |
 | Project group | 匯入包含多個 git repo 的上層資料夾時，可把這些 repo 群組在一個 Project group 下 |
-| Folder workspace | Project group 層級的類 Worktree 入口，綁定其中一個 repo 作為 Task 來源，適合跨 repo 的功能開發 |
+| Folder workspace | Project group 層級的類 Worktree 入口，綁定其中一個 repo 作為 Task 來源，適合跨 repo 的功能開發；v1.4.254 起有 Source Control（每個附掛的 repo 一張卡），v1.4.252 起可作為其他 Workspace 的 parent，v1.4.257 起建立與移除時會執行 setup 與 archive scripts（見 2.3.2） |
 | Primary checkout | 你原本 clone 下來的主工作目錄；Shared Paths 與 orca.yaml 都以它為來源 |
 
 **操作步驟（UI）**
 
-1. 點選側邊欄頂端的 **Create** 按鈕（v1.4.199 起，「New workspace」與「Add project」合併為單一 Create 按鈕），或在 Project 下拉選單選 **Add a new project**。
-2. 選擇本機已存在的 git checkout，或輸入 clone URL。
+1. 點選側邊欄的 **Add project**（v1.4.258 起在同一個選單內即可瀏覽資料夾、輸入 clone URL 或建立新專案，並可在選單中切換專案要放在哪台機器）；也可在建立 Workspace 對話框的 Project 下拉選單選 **Add a new project**。
+2. 選擇本機已存在的 git checkout、輸入 clone URL，或直接建立新專案。
 3. 若選擇的資料夾內含多個 repo，選擇「分別匯入」或「群組為一個 Project group」。
 4. 加入後，到 **Settings → Repository** 確認 base ref 是否正確。
 
@@ -1160,6 +1262,13 @@ orca repo add --path /Users/alice/src/payment-api --json
 orca repo set-base-ref --repo id:<repoId> --ref origin/develop --json
 ```
 
+**隱藏而不停止專案（v1.4.259 起）**：在側邊欄隱藏某個專案時，它的終端機、Agent 與 Automations 仍繼續執行，可在側邊欄底部的 **Hidden projects** 找回。CLI 對應指令如下；在 paired Orca server 上隱藏專案會影響所有連到該 server 的人。
+
+```bash
+orca repo hide --repo id:<repoId> --json
+orca repo unhide --repo id:<repoId> --json
+```
+
 **⚠️ 注意事項**：加入 repo 前先在主 checkout 執行 `git fetch origin`，並確認沒有未提交的重大變更。Base ref 若指向尚未 fetch 的遠端分支，建立 Worktree 會失敗。
 
 **✅ 驗證方式**
@@ -1169,10 +1278,11 @@ orca repo set-base-ref --repo id:<repoId> --ref origin/develop --json
 | Repo 已加入 | `orca repo list --json` | 輸出包含該 repo 路徑與 id | 確認 Orca CLI 已註冊（見 4.8） |
 | Base ref 正確 | `orca repo show --repo id:<repoId> --json` | base ref 欄位為預期值，例如 `origin/main` | 執行 `orca repo set-base-ref` 修正 |
 | 遠端已 fetch | 在主 checkout 執行 `git branch -r` | 列出 `origin/main` 等遠端分支 | 執行 `git fetch origin` |
+| 隱藏的專案仍可查詢 | `orca repo list --json` | 被隱藏的專案仍列出，且帶有 `hiddenAt` | 執行 `orca repo unhide` 或從 **Hidden projects** 還原 |
 
 ### 2.2 Worktree 模型與生命週期
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Worktrees](https://www.onorca.dev/docs/model/worktrees)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Worktrees](https://orca.dev/docs/model/worktrees)
 
 Orca 是 **worktree-native** 的工具：它不在同一個 checkout 上切分支或 stash，而是讓每個任務擁有一份獨立的磁碟副本。git worktree 讓多個工作目錄共享同一個 `.git` 物件庫，但各自擁有獨立的檔案樹、分支與索引，這正是平行 Agent 能安全運作的基礎。
 
@@ -1283,9 +1393,41 @@ Orca 會在下一次重新整理時偵測這些變更。你用 `git worktree add
 
 3. 判讀：第一列是主 checkout，第二列是 Orca 建立的 Worktree；分支名稱應與你在 Create 對話框輸入或推導的名稱一致。刪除 Worktree 後再執行一次，該列與分支都應消失；若分支仍在，代表它含未合併 commit 而被保留，請依提示審查。
 
+#### 2.2.1 巢狀 Workspace 與跨機器 Parent
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Worktrees](https://orca.dev/docs/model/worktrees)、[v1.4.252 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.252)、[v1.4.255 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.255)
+
+透過 Orchestration、`orca worktree create` 指定 parent，或在 Create 對話框 **Advanced → Parent workspace** 設定，Workspace 可以在側邊欄形成巢狀結構；這只影響顯示，不影響 git 歷史。v1.4.244 之後的變化如下：
+
+| 項目 | 目前行為 | 版本 |
+| --- | --- | --- |
+| 跨機器巢狀 | Workspace 可以掛在其他機器上的 parent 底下；multi-repo folder workspace 也能當 parent | v1.4.252 |
+| Sleep 子選單 | 有子 Workspace 時，右鍵 **Sleep** 變成子選單：**This Workspace** 與 **With Descendants (N)**；只有具執行中終端機或瀏覽器分頁的子 Workspace 會被休眠 | 現行文件 |
+| Delete with Descendants… | 刪除前在確認對話框列出所有子孫 Workspace，讓刪除範圍明確 | 現行文件 |
+| 保留子 Workspace | 刪除 parent 時可保留符合條件的子 Workspace | v1.4.255 |
+| N children chip | parent 卡片上的 chip 可展開或收合子 Workspace；**Toggle Child Workspaces** 快捷鍵預設未綁定 | 現行文件 |
+
+跨主機或跨 repo 的子 Workspace、已失效的 lineage 連結與循環，都不在 Sleep 或 Delete with Descendants 的範圍內。
+
+**操作步驟：只讓 parent 休眠**
+
+1. 在側邊欄對 parent Workspace 按右鍵。
+2. 選 **Sleep → This Workspace**；若要連子 Workspace 一起釋放資源，改選 **With Descendants (N)**。
+3. 需要刪除時選 **Delete with Descendants…**，先閱讀確認對話框中的子孫清單再確認。
+
+**⚠️ 注意事項**：Delete with Descendants 會連同子 Workspace 的目錄與分支一起移除（含未合併 commit 的分支仍會保留並提示 Review N Branches）。Orchestration 自動產生的 worker Workspace 通常就是子 Workspace，刪除前請確認 coordinator 已收到最終報告。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Sleep 範圍正確 | 對有子 Workspace 的 parent 執行 **Sleep → This Workspace** | 只有 parent 進入休眠，子 Workspace 仍在執行 | 確認選的不是 With Descendants |
+| 刪除範圍可預覽 | 對 parent 選 **Delete with Descendants…** 後先按取消 | 對話框列出全部子孫 Workspace | 更新 Orca 後再試 |
+| 跨機器巢狀顯示 | 在 parent 底下建立一個 **Run on** 為 SSH 主機的子 Workspace | 子 Workspace 顯示在 parent 之下並標示所在機器 | 確認兩端 Orca 皆為 v1.4.252 以上 |
+
 ### 2.3 orca.yaml 與 worktreeinclude 共用檔案
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Worktrees](https://www.onorca.dev/docs/model/worktrees)、[Agent hooks & memory](https://www.onorca.dev/docs/agents/hooks-memory)、[Settings reference](https://www.onorca.dev/docs/settings)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Worktrees](https://orca.dev/docs/model/worktrees)、[Agent hooks & memory](https://orca.dev/docs/agents/hooks-memory)、[Settings reference](https://orca.dev/docs/settings)
 
 新建立的 Worktree 是一份**乾淨的 checkout**：所有被 gitignore 的東西——`node_modules`、快取、`.env` 等本機機密——都不存在。Orca 提供三種互補機制來補齊這個缺口。
 
@@ -1394,11 +1536,80 @@ orca worktree create --name review-api --agent claude --setup run --json
 
 4. 判讀：若 `.env` 不存在，檢查它是否被 gitignore、是否存在於主 checkout、以及 `.worktreeinclude` 是否使用了 glob。若 `node_modules` 未連結，檢查它在主 checkout 是否存在且為目錄。
 
+#### 2.3.1 Setup 指令核准與內容雜湊
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[orca.yaml & .worktreeinclude reference](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/model/orca-yaml.mdx)、[v1.4.252 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.252)、[v1.4.262 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.262)
+
+`orca.yaml` 的 `scripts.setup`、`scripts.archive` 與 `defaultTabs` 指令都會在本機執行，因此 Orca 不會因為檔案格式正確就直接執行（官方原文：A valid file does not bypass Orca's command approval）。
+
+| 規則 | 說明 | 版本 |
+| --- | --- | --- |
+| 先核准才執行 | 共用的 YAML 指令走 Orca 的核准流程；setup 只在內容與已核准的腳本相符時執行，新建 Worktree 自己的 setup 內容被核准後才會執行 | v1.4.252 |
+| Automations 比對雜湊 | Automations 會儲存已核准 setup 的雜湊，執行時若分支不同就略過 setup | v1.4.252 |
+| `.orca/issue-command` | 執行 repo 中已 commit 的 issue command 前會先詢問 | v1.4.252 |
+| 匯入 setup 腳本 | 匯入既有 setup 腳本時，先在對話框檢視再儲存 | v1.4.252 |
+| 核准延續到後續版本 | 先前對某個 repo `orca.yaml` 的核准，視為對該 repo 未來版本 setup 指令的信任；建立 VM 與跨主機共用 ID 的 repo 仍逐版核准 | v1.4.262 |
+
+**Settings → Repository** 的 **Command source & orca.yaml** 決定 setup 與 archive 使用哪一份腳本：
+
+| 選項 | 使用的腳本 |
+| --- | --- |
+| orca.yaml only（`shared-only`） | 只用 YAML hook，忽略本機 hook |
+| Local only（`local-only`） | 只用本機 hook，忽略 YAML hook |
+| Run both（`run-both`） | 先 YAML、再本機，合併為一支腳本 |
+
+尚未選擇時，若本機 hook 有內容就視為 Local only，否則使用 orca.yaml only。
+
+**⚠️ 注意事項**：v1.4.262 起「核准一次即信任後續版本」降低了提示疲勞，但也代表日後有人修改 `orca.yaml` 的 setup 指令時，**不會再跳出核准提示**。外部貢獻者可提交 PR 的 repo，請把 `orca.yaml` 納入 CODEOWNERS 審查，或在 **Settings → Repository** 改用 **Local only**。
+
+**範例：檢查 orca.yaml 最近的變更**
+
+```bash
+git log --oneline -5 -- orca.yaml
+git diff HEAD~5 -- orca.yaml
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| setup 需要核准 | 在新 clone、含 `scripts.setup` 的 repo 建立 Worktree | 第一次出現核准提示，核准後才在 **Setup** 終端機執行 | 檢查 **Settings → Repository** 的 setup 執行政策是否為略過 |
+| Command source 符合政策 | **Settings → Repository** 檢查 Command source & orca.yaml | 與團隊政策一致 | 調整選項並記錄理由 |
+| orca.yaml 變更有人審查 | 檢查 repo 的 CODEOWNERS 或分支保護規則 | `orca.yaml` 變更需指定審查者核准 | 補上 CODEOWNERS 規則 |
+
+#### 2.3.2 Folder Workspace 的 Setup 與 Archive Scripts
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[v1.4.257 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.257)、[v1.4.259 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.259)、[orca.yaml & .worktreeinclude reference](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/model/orca-yaml.mdx)
+
+v1.4.257 起，建立 folder workspace（包含透過 CLI 建立）時也會執行已設定的 setup scripts，移除前則執行 archive scripts；v1.4.259 起 project group 的 folder workspace 也適用。這些腳本在**共用的專案資料夾**中執行，而不是在獨立的 Worktree 中。
+
+**⚠️ 注意事項**
+
+- folder workspace 沒有獨立 checkout，setup 腳本若會刪除或改寫檔案，會直接影響同一資料夾中的所有工作。請讓腳本具冪等性（重複執行結果相同），並避免破壞性指令。
+- 以 CLI 移除時需加 `--run-hooks` 才會執行 archive hook；archive hook 失敗會阻擋移除，除非呼叫端明確接受失敗。
+
+**範例：冪等的 setup 與 archive 腳本（教學示例）**
+
+```yaml
+scripts:
+  setup: |
+    test -d node_modules || pnpm install --frozen-lockfile
+  archive: |
+    echo "folder workspace archived"
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 建立時執行 setup | 在 project group 建立 folder workspace | 出現 **Setup** 終端機並執行 setup | 確認 Orca 為 v1.4.257 以上且 setup 已核准 |
+| 重複執行無副作用 | 在同一資料夾先後建立兩個 folder workspace | 第二次不會重新安裝相依套件 | 在腳本中加上存在性檢查 |
+
 ### 2.4 Agent 與 Session
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Agents & sessions](https://www.onorca.dev/docs/model/agents-sessions)、[Supported agents](https://www.onorca.dev/docs/agents/supported)、[Chat UI](https://www.onorca.dev/docs/agents/native-chat)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Agents & sessions](https://orca.dev/docs/model/agents-sessions)、[Supported agents](https://orca.dev/docs/agents/supported)、[Chat UI](https://orca.dev/docs/agents/native-chat)
 
-**Agent Session** 的官方定義是：**一個 CLI Agent，在一個 Worktree 的一個終端機中執行**。Orca 追蹤每個 Session 的生命週期，讓你不必逐一點開分頁就知道誰在工作、誰在等你。若開啟 Chat UI，支援的 Agent 會改以結構化 Native Chat 分頁呈現，但概念相同。
+**Agent Session** 的官方定義是：**一個 CLI Agent，在一個 Worktree 的一個終端機中執行**。Orca 追蹤每個 Session 的生命週期，讓你不必逐一點開分頁就知道誰在工作、誰在等你。支援的 Agent 若在 **Settings → Agents** 選擇以 Chat 開啟（見 2.4.1），會以結構化 Chat UI 分頁呈現，但概念相同。
 
 **狀態指示**
 
@@ -1422,7 +1633,7 @@ orca worktree create --name review-api --agent claude --setup run --json
 
 **⚠️ 權限預設：企業導入第一個必須決定的事**
 
-Orca 預設以各 Agent 的**完全自主旗標**啟動：Claude 使用 `--dangerously-skip-permissions`、Codex 使用 `--dangerously-bypass-approvals-and-sandbox`、Gemini、Cursor、GitHub Copilot 等使用 `--yolo`。官方理由是 Worktree 可拋棄，Agent 在自己的 checkout 中實驗，最後仍由人決定是否採用 Diff。
+Orca 預設以各 Agent 的**完全自主旗標**啟動：Claude 使用 `--dangerously-skip-permissions`、Codex 使用 `--dangerously-bypass-approvals-and-sandbox`、Cursor、GitHub Copilot、Hermes 等使用 `--yolo`（Gemini CLI 支援已於 v1.4.278 移除）。官方理由是 Worktree 可拋棄，Agent 在自己的 checkout 中實驗，最後仍由人決定是否採用 Diff。
 
 v1.4.232 起可在 **Settings → Agents → Agent permissions** 為新 Session 選擇：
 
@@ -1458,9 +1669,101 @@ Get-CimInstance Win32_Process -Filter "Name like '%claude%' or Name like '%codex
 | 權限模式符合政策 | 用上方 `ps` 或 `Get-CimInstance` 指令檢查行程參數 | Manual 模式下不應出現 `--dangerously-skip-permissions` 等旗標 | 檢查該 Agent 是否有自訂啟動參數覆蓋了全域設定 |
 | Restart chip 可用 | 在 Agent 終端機中結束 Agent 行程 | 分頁出現 Restart chip，點擊後於相同目錄重新啟動 | 檢查 Agent CLI 是否在 PATH（**Settings → Agents**） |
 
+#### 2.4.1 每個 Agent 選擇 Chat 或 CLI
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Chat UI](https://orca.dev/docs/agents/native-chat)、[Settings reference](https://orca.dev/docs/settings)、[v1.4.246 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.246)、[v1.4.262 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.262)
+
+v1.4.246 起 Chat UI 脫離 Experimental，所有人都可使用。決定權在 **Settings → Agents**：
+
+| 設定 | 說明 |
+| --- | --- |
+| **Open agents as** | 支援的 Agent 預設以 **Chat** 或 **Terminal** 開啟；全新安裝預設 Terminal，既有使用者保留原本的選擇 |
+| 各 Agent 的 **Chat \| CLI** | 在 **Installed** 清單中每個支援的 Agent 列各自選擇；未個別選擇者跟隨預設 |
+| 適用範圍 | 只影響這台電腦的新 Session；Remote Orca Server 的設定頁不提供此選項；既有對話保留原本形式 |
+
+已開啟的對話可以互相延續：在結構化 chat 分頁右鍵選 **Continue in terminal**，或在支援的終端機 Agent 分頁右鍵選 **Continue in chat**；也可在右側 **Agent Session History** 選 **Resume in New Chat** 或 **Resume in New Terminal**（都會開新分頁並複製對話，原對話不變）。以終端機為底的 chat 可用 **Switch between Chat UI and terminal** 切換，預設為 Cmd+Shift+J（macOS）與 Ctrl+Shift+F11（Windows 與 Linux）。v1.4.262 起新增 Agent 時，可在同一張卡片選 Agent、Model 與 effort，再按 **Open as chat** 或 **Open as terminal**。
+
+**操作步驟**
+
+1. 開啟 **Settings → Agents**，在 **Open agents as** 選擇團隊預設（試點初期建議 Terminal）。
+2. 展開 **Installed** 清單中的 Agent 列，視需要把個別 Agent 設為 Chat 或 CLI。
+3. 開一個新分頁啟動該 Agent，確認以預期形式開啟。
+
+**⚠️ 注意事項**：Chat 與終端機只是呈現形式，權限模式、帳號與 hooks 仍依 **Settings → Agents** 的設定。Claude 與 Codex 的 Chat 會使用 Orca 下載的程式，展開該 Agent 列可看到下載狀態；企業環境若限制軟體下載，請先確認。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 預設形式生效 | 從 + 選單啟動一個未個別設定的支援 Agent | 依 **Open agents as** 以 Chat 或終端機開啟 | 檢查該 Agent 列是否有個別的 Chat \| CLI 選擇 |
+| 個別覆寫生效 | 把 Codex 設為 CLI 後開新 Codex 分頁 | 以終端機開啟 | 確認版本為 v1.4.246 以上 |
+| 既有對話不變 | 切換設定後重新開啟既有對話 | 仍維持原本形式 | 以 Continue in chat 或 Continue in terminal 另開新分頁 |
+
+#### 2.4.2 新 Repo 的 Agent Folder Trust
+
+> 📌 **查證狀態**：官方 Release Notes 明確記載｜來源：[v1.4.254 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.254)、[PR #38946](https://github.com/stablyai/orca/pull/38946)
+
+Claude Code、Codex 等 Agent 第一次在某個資料夾執行時會問「是否信任此資料夾」；回答信任後，Agent 會載入該專案自己的 Agent 設定與 hooks。過去只要開著 **Trust the folder when Orca starts an agent**，Orca 就替你在每個 repo 都回答「信任」。v1.4.254 起改為**每個 repo 問一次**：
+
+| 選項 | 行為 |
+| --- | --- |
+| **Trust repository** | Orca 繼續代為寫入資料夾信任（與舊行為相同），套用到該 repo 的所有 Worktree |
+| **Let agents ask** | 由每個 Agent 自己顯示信任提示 |
+
+重點規則：
+
+- 只在「從桌面 UI 全新啟動 Agent」時詢問；重新附加既有 Session 不會詢問。適用的 Agent 為 Orca 會預先寫入信任的 Agent（Claude Code、Codex、Cursor、Copilot、Qoder、Antigravity、Kimi）。
+- 升級時已存在的 repo 會自動設為 Trust repository，不會跳出提示；之後新增的 repo 才會詢問。
+- 答案存在 repo 設定的 **Agent Folder Trust**（Trust repository 或 Let agents ask，未決定前顯示 Not decided yet），可隨時更改。
+- 全域的 **Trust the folder when Orca starts an agent** 仍是總開關；關閉時不會詢問，Agent 一律自己詢問。
+- folder workspace 與浮動終端機沒有 repo 紀錄，沿用全域設定；CLI、自動化、Orchestration worker 與手機啟動的 Agent 不會等待提示，有 repo 決定就照決定，否則沿用預先信任。
+
+**⚠️ 注意事項**：「信任」會讓 Agent 自動執行 repo 內定義的 Agent 設定與 hooks。對外部來源、剛 clone 的開源專案或客戶交付的程式碼，建議選 **Let agents ask**。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 新 repo 會詢問 | 加入一個新 repo 後，從桌面第一次啟動 Claude Code | 跳出 Trust repository 或 Let agents ask 對話框 | 確認全域 Trust the folder 開關為開啟，且 repo 為升級後才加入 |
+| 決定已保存 | 開啟該 repo 的設定 | **Agent Folder Trust** 顯示所選的值 | 再從桌面啟動一次 Agent 並回答 |
+| Let agents ask 生效 | 選 Let agents ask 後在新 Worktree 啟動 Agent | Agent 自己顯示資料夾信任提示 | 檢查該 Agent 是否在 Orca 預先信任的清單內 |
+
+#### 2.4.3 Orca Session ID 與 orca agent 指令
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca CLI reference](https://orca.dev/docs/cli/reference)、[Orchestration](https://orca.dev/docs/cli/orchestration)
+
+每個 Agent（不論 chat 或終端機）都有一個 Orca session ID，格式為 `orca_session_id:<id>`，可用分頁選單的 **Copy Orca Session ID** 複製。chat 在 `/clear` 後保留同一個 ID；終端機 Agent 則會取得新 ID，且在第一次回報給 Orca 之前不會出現在清單中。ID 屬於執行該 Agent 的主機，其他主機上的 Agent 不會列出。
+
+**範例：查詢與讀取 Agent**
+
+```bash
+# 這台主機可啟動的 Agent CLI（已在 Settings → Agents 關閉者不列出）
+orca agent installed --json
+
+# 這台主機各 Workspace 中的 Agent 與其 ID
+orca agent list --json
+
+# 某個 Agent 的狀態與最近 10 則對話（讀取不會啟動 Agent）
+orca agent show orca_session_id:<id> --json
+orca agent read orca_session_id:<id> --limit 10
+
+# 傳送 Orca mail 給 Agent：使用 orchestration send，而非 orca terminal send
+orca orchestration send --to orca_session_id:<id> --subject "review" --body "請重新執行測試並回報結果"
+```
+
+**⚠️ 注意事項**：`agent read` 讀的是 Agent 自己的對話紀錄而非畫面；回傳的 `state` 為 `working` 時，最新回覆可能尚未寫入。休眠中的終端機 Agent 無法接收訊息，需先重新開啟其 Workspace。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 可取得 Session ID | 在 Agent 分頁選 **Copy Orca Session ID**，再執行 `orca agent list --json` | 清單中有相同的 `orca_session_id` | 終端機 Agent 需先完成一次回報；稍後再試 |
+| 可讀取對話 | `orca agent read orca_session_id:<id> --limit 10` | 輸出最近的對話內容 | 確認 ID 屬於這台主機 |
+| 傳訊方式正確 | 以 `orca orchestration send` 傳送一則測試訊息 | 目標 Agent 收到 Orca mail | 若目標休眠，先重新開啟其 Workspace |
+
 ### 2.5 Tabs Panes 與 Split 版面
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Tabs, panes & split layouts](https://www.onorca.dev/docs/model/tabs-panes-splits)、[Terminal](https://www.onorca.dev/docs/terminal)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Tabs, panes & split layouts](https://orca.dev/docs/model/tabs-panes-splits)、[Terminal](https://orca.dev/docs/terminal)
 
 Orca 的版面系統是為了「同時看多個 Agent 工作」而設計：**Tab** 裝一個東西（終端機、編輯器、瀏覽器、Diff、PR），Tab 組成 **Tab group**，Tab group 可以**分割**成巢狀版面。
 
@@ -1472,6 +1775,8 @@ Orca 的版面系統是為了「同時看多個 Agent 工作」而設計：**Tab
 - **Pinned boundaries**：分割線位置依 Worktree 保存，調整視窗大小不會打亂版面。
 - 每個 Worktree 擁有自己的版面；切換 Worktree 會整個切換 Pane tree。
 - 在 Tab 上按右鍵選 **Copy Tab ID**，可取得類似 `orcaTabId: abc123` 的穩定參照，方便告訴 Agent 去看哪個分頁。
+- **自訂 + 選單**（v1.4.261 起）：點 Tab 列 **+** 選單中圖示列旁的齒輪，可重新排序、隱藏不用的動作並設定快捷鍵；被隱藏的動作仍可透過搜尋與快捷鍵使用。
+- **空白分割窗格快速開啟**（v1.4.257 起）：在空白的分割窗格按 `/` 搜尋 Agent 或檔案，用方向鍵與 Enter 開啟。
 
 **預設快捷鍵**
 
@@ -1484,8 +1789,10 @@ Orca 的版面系統是為了「同時看多個 Agent 工作」而設計：**Tab
 | 下一個或上一個 Tab（同類型） | Cmd+Option+] 或 Cmd+Option+[ | Ctrl+Alt+] 或 Ctrl+Alt+[ |
 | 前一個最近使用的 Tab | Ctrl+Tab | Ctrl+Tab |
 | 關閉 Worktree 內所有編輯器 Tab | Cmd+Option+W | Ctrl+Alt+W |
+| 在右側分割開啟瀏覽器（v1.4.245） | Cmd+Option+B | 無（僅 macOS 提供預設） |
+| 開啟 Plugins（焦點不在文字欄位時，v1.4.245） | Cmd+Shift+X | Ctrl+Shift+X |
 
-> 📌 **查證狀態**：Windows 與 Linux 的新終端機與分割快捷鍵為依官方說明延伸（教學推論），官方文件以 macOS 鍵位為主；請以 **Settings → Shortcuts** 實際顯示為準｜來源：[Terminal](https://www.onorca.dev/docs/terminal)
+> 📌 **查證狀態**：Windows 與 Linux 的新終端機與分割快捷鍵為依官方說明延伸（教學推論），官方文件以 macOS 鍵位為主；請以 **Settings → Shortcuts** 實際顯示為準｜來源：[Terminal](https://orca.dev/docs/terminal)
 
 所有快捷鍵都可在 **Settings → Shortcuts** 重新設定；既有安裝的自訂值保存在 `~/.orca/keybindings.json`。
 
@@ -1506,10 +1813,11 @@ Orca 的版面系統是為了「同時看多個 Agent 工作」而設計：**Tab
 | 可建立巢狀分割 | 將一個 Tab 拖到右緣，再把另一個拖到右側 Pane 的下緣 | 形成左一、右二的版面 | 確認拖曳到 Pane 邊緣的高亮區域 |
 | 版面依 Worktree 保存 | 切換到另一個 Worktree 再切回 | 版面、分割線位置與聚焦 Tab 完全還原 | 見 2.7 Session Restore |
 | 自訂快捷鍵已保存 | 修改一個快捷鍵後檢查 `~/.orca/keybindings.json` | 檔案中出現對應覆寫值 | 確認修改的是 **Settings → Shortcuts** |
+| + 選單自訂已生效 | 在 + 選單的齒輪中隱藏一個動作後重新開啟選單 | 該動作不再顯示，但仍可透過搜尋找到 | 確認 Orca 為 v1.4.261 以上 |
 
 ### 2.6 Quick Open 與 Jump Palette
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Quick Open & Jump Palette](https://www.onorca.dev/docs/model/quick-open)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Quick Open & Jump Palette](https://orca.dev/docs/model/quick-open)
 
 當 Worktree 超過五個，導覽就會變成瓶頸。Orca 提供三種鍵盤優先的導覽工具：
 
@@ -1517,7 +1825,9 @@ Orca 的版面系統是為了「同時看多個 Agent 工作」而設計：**Tab
 | --- | --- | --- | --- |
 | Quick Open | Cmd-P（Windows 與 Linux 為 Ctrl-P） | 目前 Worktree 的檔案 | 依最近使用與比對分數排序；被 gitignore 的檔案作為第二輪結果出現 |
 | New-tab omnibox | Tab 列上的 **+** | 開啟中的 Tab、檔案、URL、Agent、瀏覽歷史 | 輸入多字詞會優先網頁搜尋；前綴 `?` 直接搜尋 |
-| Worktree Jump Palette | Cmd-J（Windows 與 Linux 為 Ctrl-J） | 所有 Worktree、所有 Tab | 空白查詢時列出 Recent Chats & Terminals 與 Recent Worktrees；按 Tab 可篩選主機與專案 |
+| Worktree Jump Palette | Cmd-J；v1.4.254 起新的 Mac profile 改以 Cmd-K 開啟搜尋。Windows 與 Linux 依官方 first-session 頁為 Ctrl-Shift-J | 所有 Worktree、所有 Tab | 空白查詢時列出 Recent Chats & Terminals 與 Recent Worktrees；按 Tab 可篩選主機與專案 |
+
+> 📌 **查證狀態**：新 Mac profile 以 Cmd-K 開啟搜尋為官方 Release Notes 明確記載（v1.4.254；新 profile 的 Cmd-K 不再預設為清除終端機，既有 profile 保留原快捷鍵）。Windows 與 Linux 的預設鍵位官方來源不一致：first-session 頁寫 Ctrl-Shift-J，v1.4.254 Release Notes 寫新的 Windows 與 Linux profile 使用 Ctrl+K（待確認），請以 **Settings → Shortcuts** 實際顯示為準｜來源：[Your first 3-agent session](https://orca.dev/docs/first-session)、[v1.4.254 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.254)
 
 **Jump Palette 實用技巧**
 
@@ -1531,13 +1841,13 @@ Orca 的版面系統是為了「同時看多個 Agent 工作」而設計：**Tab
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| Jump Palette 可跨 Worktree | 按 Cmd-J 或 Ctrl-J，輸入另一個 Worktree 名稱片段 | 該 Worktree 出現在結果中，Enter 後切換過去 | 檢查 **Settings → Shortcuts** 是否被重新設定 |
+| Jump Palette 可跨 Worktree | 按 Cmd-J（新 Mac profile 為 Cmd-K；Windows 與 Linux 依 **Settings → Shortcuts** 顯示的鍵位），輸入另一個 Worktree 名稱片段 | 該 Worktree 出現在結果中，Enter 後切換過去 | 檢查 **Settings → Shortcuts** 是否被重新設定 |
 | 優先處理需要你的 Session | 讓一個 Agent 停在權限詢問，打開空白 Jump Palette | 該 Session 排在 Recent Chats & Terminals 第一列 | 確認狀態 hooks 已啟用 |
 | Quick Open 可找到 gitignore 檔案 | Cmd-P 或 Ctrl-P 輸入 `.env` | `.env` 出現在追蹤檔案之後 | 確認檔案確實存在於此 Worktree |
 
 ### 2.7 Session Restore
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Session restore](https://www.onorca.dev/docs/model/session-restore)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Session restore](https://orca.dev/docs/model/session-restore)
 
 關閉 Orca 再重新開啟時，Orca 會還原整個工作現場。關鍵在於：**PTY 由背景 daemon 持有**，所以關閉應用程式視窗不會殺死正在執行的 Agent。
 
@@ -1548,6 +1858,7 @@ Orca 的版面系統是為了「同時看多個 Agent 工作」而設計：**Tab
 | 執行中的 Agent 行程 | Agent 在 Orca 關閉期間持續執行，下次啟動時 warm-reattach |
 | 終端機 scrollback | 包含 Orca 關閉期間產生的輸出 |
 | 聚焦的 Worktree 與 Tab | 回到你離開時的畫面 |
+| 休眠中的 Workspace | v1.4.262 起重新啟動後仍維持休眠，不會被自動喚醒 |
 
 | 情境 | daemon 是否存活 | 結果 |
 | --- | --- | --- |
@@ -1575,6 +1886,35 @@ Orca 的版面系統是為了「同時看多個 Agent 工作」而設計：**Tab
 4. 預期結果：同一個 Worktree 與版面重新出現，scrollback 中可看到關閉期間產生的進度輸出，Agent 仍在工作或已完成。
 5. 判讀：若 Agent 已消失但版面仍在，代表 daemon 未存活（例如期間曾重開機），請檢查 **Help → Open Logs** 中的紀錄並見第二十九章。
 
+#### 2.7.1 重新啟動後自動續接工作中的 Chat
+
+> 📌 **查證狀態**：官方 Release Notes 明確記載；設定頁位置為待確認｜來源：[v1.4.251 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.251)、[v1.4.266 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.266)、[v1.4.272 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.272)、[PR #38649](https://github.com/stablyai/orca/pull/38649)、[PR #46643](https://github.com/stablyai/orca/pull/46643)
+
+Session Restore 會還原版面與終端機，但「Agent 正在進行的回合」是否自動接著做，由另一個設定決定：
+
+| 版本 | 行為 |
+| --- | --- |
+| v1.4.251 | 新增「Resume working chats automatically after a restart」：**全新安裝預設開啟**；既有使用者保留原選擇，從未選擇過的既有 profile 維持關閉；並修正設定尚未載入就判斷為關閉的問題 |
+| v1.4.266 | 重新啟動後的續接提示改為小型 toast，而非對話框 |
+| v1.4.268 | 因當機或重新啟動中斷的 Chat 可以繼續 |
+| v1.4.272 | 在 **Resume work on restart** 開啟時，因重開機或 daemon 當機而失去終端機的 Orchestration terminal worker，會在自己的對話中恢復一次（例如 `claude --resume`、`codex resume`）；關閉時則與中斷的 Chat 一起列在 toast 與狀態列中，由你選擇 **Resume** 或 **Dismiss** |
+| v1.4.284 | 可續接的 Agent 與待安裝更新合併為狀態列上的一個 pill |
+
+**⚠️ 注意事項**：開啟後，夜間 OS 更新造成的重開機結束後，Agent 會在無人看管下繼續原本的任務。高監理環境或使用 Yolo 權限模式的機器，建議關閉此設定，改為人工確認後再續接。
+
+**操作步驟**
+
+1. 開啟 Settings，在搜尋框輸入 `resume`，找到續接設定（官方未公布確切頁面，待確認）。
+2. 依團隊政策開啟或關閉。
+3. 關閉時，重新啟動後從 toast 或狀態列的 pill 逐一決定 **Resume** 或 **Dismiss**。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 設定符合政策 | Settings 搜尋 `resume` | 開關狀態與團隊政策一致 | 調整後記錄於設定基準 |
+| 關閉時需人工確認 | 讓 Chat 工作中時結束 Orca 再重新開啟 | 出現 toast 或狀態列 pill，Agent 不會自行繼續 | 確認設定確實為關閉 |
+
 ### 2.8 本章 Review 與驗證清單
 
 - [ ] 能說明 Project、Worktree、Tab、Agent Session 四者的從屬關係
@@ -1587,6 +1927,12 @@ Orca 的版面系統是為了「同時看多個 Agent 工作」而設計：**Tab
 - [ ] 已建立一個「左一、右二」的巢狀分割版面
 - [ ] 會使用 Jump Palette 的 Shift-Enter 與 Tab 篩選
 - [ ] 已實測 Cmd-Q 後 Agent 繼續執行，並理解重開機會終止 Agent 行程
+- [ ] 能操作 Sleep 子選單（This Workspace、With Descendants）與 Delete with Descendants，並理解跨機器巢狀只影響側邊欄顯示
+- [ ] 已了解 `orca.yaml` setup 指令的核准與內容比對機制，並為 `orca.yaml` 設定 CODEOWNERS 或改用 Local only
+- [ ] 已為每個 Agent 決定以 Chat 或 CLI 開啟，並知道既有對話不會因切換而轉換
+- [ ] 新 repo 首次啟動 Agent 時已依政策回答 Agent Folder Trust（Trust repository 或 Let agents ask）
+- [ ] 會用 `orca agent list --json` 取得 `orca_session_id`，並用 `orca orchestration send` 傳訊給 Agent
+- [ ] 已確認「重新啟動後自動續接工作中的 Chat」設定符合團隊政策
 
 ---
 
@@ -1594,7 +1940,7 @@ Orca 的版面系統是為了「同時看多個 Agent 工作」而設計：**Tab
 
 本章從「行程、執行位置、資料存放、對外連線」四個角度拆解 Orca，目的是讓資安、IT 與平台團隊能回答三個問題：程式碼在哪裡執行？資料存在哪裡？哪些資料會離開這台機器？
 
-> 📌 **查證狀態**：本章架構圖整合官方文件中分散的元件描述，元件間的連線方式為依官方說明延伸（教學推論），並非官方發布的架構圖｜來源：[Session restore](https://www.onorca.dev/docs/model/session-restore)、[Remote servers](https://www.onorca.dev/docs/remote-servers)、[Agents & sessions](https://www.onorca.dev/docs/model/agents-sessions)
+> 📌 **查證狀態**：本章架構圖整合官方文件中分散的元件描述，元件間的連線方式為依官方說明延伸（教學推論），並非官方發布的架構圖｜來源：[Session restore](https://orca.dev/docs/model/session-restore)、[Remote servers](https://orca.dev/docs/remote-servers)、[Agents & sessions](https://orca.dev/docs/model/agents-sessions)
 
 ### 3.1 整體架構與元件
 
@@ -1645,6 +1991,7 @@ flowchart LR
 | Codex 專屬伺服器 | 預設每個 Codex Tab 執行自己的 Codex server，以隔離帳號與狀態 | **Settings → Agents** 的 Codex server 選項 |
 | Orca CLI | 讓 Agent 或腳本控制 Orca：建立 Worktree、讀取終端機、操作瀏覽器 | `orca status --json` |
 | 受管遠端伺服器 | SSH 主機或 Remote Orca Server 上執行的 Orca server，持有遠端 PTY 與檔案操作 | **Settings → SSH** 的 managed servers 清單 |
+| 原生檔案監看 | v1.4.285 起預設使用 Rust 實作的 `orca-sidecar` 監看檔案變更，降低負擔並改善監看復原 | 作業系統行程清單（行程名稱以實際為準） |
 
 **💡 小技巧**：狀態列的 **Resource Manager** 會顯示 CPU、記憶體、Session 數、PTY 清單與 daemon 控制項；若發現某個 Worktree 佔用異常資源，可從這裡直接定位並清理（見第三十章）。
 
@@ -1658,7 +2005,7 @@ flowchart LR
 
 ### 3.2 行程模型
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Session restore](https://www.onorca.dev/docs/model/session-restore)、[Codex](https://www.onorca.dev/docs/agents/codex)、[Remote servers](https://www.onorca.dev/docs/remote-servers)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Session restore](https://orca.dev/docs/model/session-restore)、[Codex](https://orca.dev/docs/agents/codex)、[Remote servers](https://orca.dev/docs/remote-servers)
 
 理解行程模型，才能正確回答「關掉 Orca 之後 Agent 還在跑嗎？」「Agent 有哪些權限？」這類問題。
 
@@ -1681,7 +2028,7 @@ flowchart TB
 - **Agent 以你的使用者身分執行**：Orca 本身不提供沙箱。Agent 能讀寫你帳號可存取的任何檔案；隔離只能來自 Agent 自己的權限模式、Worktree 邊界的「約定」、或把執行移到 SSH 主機與 Cloud VM。
 - **daemon 跨越應用程式生命週期**：應用程式結束、更新、當機時 daemon 存活；主機重開機時 daemon 與所有 Agent 一同結束。
 - **Codex 隔離**：預設每個 Codex Tab 擁有自己的 Codex server；可設定環境變數 `ORCA_CODEX_ISOLATE=0` 停用（官方文件記載的進階選項，一般不需調整）。
-- **Remote Orca Server 的執行環境**：`orca serve` 優先使用 orcad（Node server），無法使用時退回 Electron server；封裝版 macOS 一律使用 Electron；可用 `ORCA_SERVE_RUNTIME=electron` 強制指定。
+- **Remote Orca Server 的執行環境**：`orca serve` 優先使用 orcad（Node server），無法使用時退回 Electron server；封裝版 macOS 預設使用桌面應用程式的 Electron server（讓配對的用戶端仍可替它更新），除非設定 `ORCA_SERVE_RUNTIME=orcad`；設定 `ORCA_SERVE_RUNTIME=electron` 則一律使用桌面應用程式的 server。
 
 **⚠️ 注意事項**：因為 Agent 繼承 shell 環境，任何存在於你 shell profile 的雲端憑證（例如 `AWS_PROFILE`、`GITHUB_TOKEN`）都可能被 Agent 使用。企業環境應把正式環境憑證與開發機分開，詳見第二十八章。
 
@@ -1704,15 +2051,15 @@ flowchart TB
 
 ### 3.3 執行模式
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Ways to run Orca](https://www.onorca.dev/docs/ways-to-run)、[Remote servers](https://www.onorca.dev/docs/remote-servers)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Ways to run Orca](https://orca.dev/docs/ways-to-run)、[Remote servers](https://orca.dev/docs/remote-servers)
 
 Orca 支援四種執行位置，且**可以混用**：同一個側邊欄中，有的 Worktree 在本機、有的在 SSH 主機、有的在 Cloud VM。
 
 | 模式 | 程式碼與 Agent 在哪裡 | 設定入口 | 適用情境 | 狀態 |
 | --- | --- | --- | --- | --- |
 | Local | 你的桌機 | 預設 | 個人開發、快速試驗 | 正式 |
-| SSH target | 你管理的遠端主機（主機需安裝 git） | **Settings → SSH**；建立 Worktree 時 **Run on** 選擇 | GPU 主機、公司內部開發伺服器、桌機資源不足 | 正式 |
-| Remote Orca Server | 一台長期運作的 Orca 主機，桌機、手機、其他電腦都可連線 | 主機端 **Settings → Remote Orca Servers → Advertise**；用戶端 **Add server** | 跨裝置延續工作、長時間任務不受筆電重開機影響 | Beta |
+| SSH target | 你管理的遠端主機（需有 SSH server 與 git；Orca 透過 SSH 自行部署 server，不需安裝 Orca App） | **Settings → SSH**；建立 Worktree 時 **Run on** 選擇 | Linux VPS、GPU 主機、公司內部開發伺服器、桌機資源不足 | 正式 |
+| Remote Orca Server | 一台執行 Orca 的主機：可以是你平常就在用 Orca 的 Windows PC 或 Mac mini（不需 SSH server 或額外使用者帳號），也可以是執行 `orca serve` 的無頭 Linux 主機；桌機、手機、其他電腦都可連線 | 主機端 **Settings → Remote Orca Servers → Share this computer**，選 **Another device** 後 **Create link**；用戶端 **Add server** | 跨裝置延續工作、長時間任務不受筆電重開機影響 | Beta |
 | Cloud VM | 每個 Worktree 一台以 recipe 定義的雲端或 Docker 環境 | **Settings → Experimental → Cloud VM** | 需要完全隔離、可拋棄的環境，或 Yolo 模式 | 實驗性 |
 
 ```mermaid
@@ -1736,7 +2083,8 @@ flowchart LR
 **⚠️ 注意事項**
 
 - Remote Orca Server 的存取連結內含連線權限，等同密碼；**絕不可**暴露在公開網際網路。官方建議透過 Tailscale 等私有網路連線，且廣播位址不可使用 `127.0.0.1`。
-- 每個用戶端擁有可單獨撤銷的 token，可在主機端 **Shared Server Access** 管理。
+- 每個用戶端擁有可單獨撤銷的 token，可在主機端 **Settings → Remote Orca Servers → Share this computer** 的 **Active links** 按 **Revoke**（舊版名稱為 Shared Server Access）。
+- `orca serve` 自 v1.4.254 起預設只接受 localhost、LAN 與 Tailscale 位址的連線，拒絕其他公網位址（`--allow-public` 放行、`--refuse-public` 一律拒絕）；v1.4.252 起可用 `--bind <IP>` 指定接受連線的介面。
 - 遠端主機的 **Allow host orca CLI** 自 v1.4.230 起預設關閉，意即遠端 shell 預設不能控制你的桌面 Orca；除非明確需要，請維持關閉。
 
 詳細設定步驟見第十八章。
@@ -1747,11 +2095,46 @@ flowchart LR
 | --- | --- | --- | --- |
 | 可選擇執行位置 | 開啟建立 Worktree 對話框的 **Run on** 選單 | 列出 Local，以及已設定的 SSH 主機、Remote Orca Server、Cloud VM recipe | 先在對應的 Settings 頁面完成設定 |
 | SSH 主機具備 git | 在本機執行 `ssh <host> git --version` | 顯示 git 版本 | 在遠端主機安裝 git |
-| Remote Orca Server 未暴露公網 | 在主機端 **Settings → Remote Orca Servers** 檢查廣播位址 | 位址為 Tailscale（例如 `100.x.y.z`）或內網位址 | 立即停止 Advertise 並撤銷 **Shared Server Access** 中的 token |
+| Remote Orca Server 未暴露公網 | 在主機端 **Settings → Remote Orca Servers → Share this computer** 檢查連結使用的 **Address** | 位址為 Tailscale（例如 `100.x.y.z`）或內網位址 | 立即在 **Active links** 撤銷所有連結並停止分享 |
+
+#### 3.3.1 Linux Server-only 套件
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[v1.4.256 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.256)、[v1.4.288 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.288)
+
+v1.4.256 起，每個版本另外發布只含 server 的 Linux 套件（x64 與 arm64）：內含 orcad、其所需的 Node runtime 與 `orca-ide` CLI，不需要 GTK、X11、Xvfb 等桌面套件。下載約 60 MB（`.deb` 約 190 MB），適合無頭 Linux 伺服器、VM 與容器；需求為 glibc 2.28 以上（Ubuntu 20.04、Debian 10、RHEL 8 及更新版本）。
+
+```bash
+arch=$(uname -m | sed 's/x86_64/x64/; s/aarch64/arm64/')
+base=https://github.com/stablyai/orca/releases/latest/download
+curl -fsSLO "$base/orca-server-linux-$arch.tar.gz" -O "$base/orca-server-sha256sums.txt"
+sha256sum --check --ignore-missing orca-server-sha256sums.txt
+sudo mkdir -p /opt/orca-server
+sudo tar -xzf "orca-server-linux-$arch.tar.gz" -C /opt/orca-server --strip-components=1
+/opt/orca-server/bin/orca-ide serve --bind 100.64.1.20 --pairing-address 100.64.1.20
+```
+
+| 項目 | 說明 |
+| --- | --- |
+| 固定版本 | 把 `latest/download` 換成 `download/v<版本>`，並把該版本的 checksum 寫在自己的腳本中，而不是與壓縮檔一起下載 |
+| 更新 | 停止 server、以新版本取代 `/opt/orca-server` 後再啟動；配對的用戶端無法替它更新 |
+| 服務化 | `orca-ide serve service install` 需加 `--command /opt/orca-server/bin/orca-ide`，或把 `/opt/orca-server/bin` 加入 PATH |
+| 限制 | 沒有瀏覽器窗格、聽寫與配對 web client（這些隨桌面 App 提供） |
+| 配對裝置管理 | v1.4.288 起在 server 的 shell 以執行 Orca 的使用者（SSH 亦可）執行 `orca pair devices --environment local` 列出裝置名稱、ID、存取類型與時間，`orca pair revoke <id> --environment local` 撤銷並立即中斷其連線；已配對的桌面 CLI 不能以 `--environment <server>` 代管 |
+| 更新驗證 | v1.4.288 起 standalone server 的更新下載會先驗證，且可以取消；更新完成前該 server 保持隱藏。是否已可由配對用戶端更新 server-only 套件，官方文件尚未更新（待確認） |
+
+**⚠️ 注意事項**：企業環境建議固定版本並在內部保存 checksum，讓 server 版本與桌面版本基準一致（見 4.7）。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 壓縮檔完整 | `sha256sum --check --ignore-missing orca-server-sha256sums.txt` | 顯示 `OK` | 重新下載，並確認來源為官方 GitHub Releases |
+| glibc 版本足夠 | `ldd --version` | 第一行顯示 2.28 以上 | 升級作業系統，或改用 `.deb`、`.rpm` |
+| server 已啟動 | 執行上方 `orca-ide serve` 指令 | 終端機印出綁定的端點與配對 URL | 確認 `--bind` 位址屬於本機的網路介面 |
 
 ### 3.4 資料儲存位置
 
-> 📌 **查證狀態**：個別路徑為官方文件明確記載；表格整理與分類為依官方說明延伸（教學推論）｜來源：[Settings reference](https://www.onorca.dev/docs/settings)、[Agent hooks & memory](https://www.onorca.dev/docs/agents/hooks-memory)、[Session history](https://www.onorca.dev/docs/agents/session-history)、[Troubleshooting](https://www.onorca.dev/docs/troubleshooting)
+> 📌 **查證狀態**：個別路徑為官方文件明確記載；表格整理與分類為依官方說明延伸（教學推論）｜來源：[Settings reference](https://orca.dev/docs/settings)、[Agent hooks & memory](https://orca.dev/docs/agents/hooks-memory)、[Session history](https://orca.dev/docs/agents/session-history)、[Troubleshooting](https://orca.dev/docs/troubleshooting)
 
 | 資料 | 位置 | 說明 |
 | --- | --- | --- |
@@ -1759,7 +2142,9 @@ flowchart LR
 | 快捷鍵覆寫 | `~/.orca/keybindings.json` | 既有安裝的自訂快捷鍵 |
 | 應用程式狀態與設定 | Orca 的 userData 目錄；可選 SQLite 或 JSON 儲存 | 升級時 Orca 可能詢問是否改用 SQLite，官方建議選擇 **Use SQLite** |
 | Agent hooks 端點 | `{userData}/agent-hooks/endpoint.env`（macOS 與 Linux）或 `endpoint.cmd`（Windows） | Agent hooks 回報狀態用的本機 loopback 端點與 token |
-| Agent 對話紀錄 | 各 Agent 自己的目錄，例如 `~/.claude`、`~/.codex/sessions` | Orca 只讀取來顯示 Session History，不會搬移 |
+| Agent 對話紀錄 | 各 Agent 自己的目錄，例如 `~/.claude`、`~/.codex/sessions` | Orca 讀取來顯示 Session History，不會搬移；只有開啟下方的刪除開關時才會刪除 |
+| Orca Chat UI 對話 | Orca userData 中的 SQLite chat store（v1.4.261 起；確切檔名待確認） | 既有 chat 於背景或首次開啟時轉入新 store；降級後再升級，同一對話可能出現第二份 chat |
+| 刪除 Workspace 時的對話清理 | **Settings > Agents**：**Delete Orca chats when a workspace is deleted**（新安裝預設開啟，v1.4.284）、**Delete Claude Code and Codex history when a workspace is deleted**（預設關閉） | 只處理本機、未開啟且閒置一小時以上的 chat；刪除後無法復原 |
 | 額外 Codex 帳號 | Orca 帳號資料下各帳號獨立的 home 目錄；WSL 為 `~/.local/share/orca/codex-accounts/<id>/home` | 讓多帳號互不干擾 |
 | Agent 記憶 | 各 Agent 自己的檔案，例如 `CLAUDE.md`、`AGENTS.md` | Orca 不另建記憶庫，見第九章 |
 | 紀錄檔 | **Help → Open Logs** 開啟的資料夾 | 問題回報時使用；診斷 trace 只存本機 |
@@ -1767,6 +2152,8 @@ flowchart LR
 **⚠️ 注意事項**：`endpoint.env` 與 `endpoint.cmd` 含有本機 hooks token，不應提交到版本控制或貼到工單。若懷疑外洩，重新啟動 Orca 會產生新的端點資訊（教學推論，請以實測為準）。
 
 **💡 小技巧**：企業備份政策若排除使用者 home 目錄下的隱藏資料夾，`~/.claude`、`~/.codex` 中的 Agent 對話紀錄將不會被備份。若需保留審計軌跡，請明確將它們納入（見第二十八章）。
+
+**⚠️ 注意事項（v1.4.284 起）**：新安裝的 Orca 預設會在刪除 Workspace 時一併刪除該 Workspace 的 Orca chats。若組織需要保留 AI 對話作為稽核軌跡，請在 **Settings > Agents** 關閉 **Delete Orca chats when a workspace is deleted**，並維持 **Delete Claude Code and Codex history when a workspace is deleted** 為關閉；`orca workspace cleanup run` 也會依這兩個開關刪除對話（見 6.3.1）。
 
 **✅ 驗證方式**
 
@@ -1785,10 +2172,11 @@ flowchart LR
 
 3. 預期結果：看到 `endpoint.env` 或 `endpoint.cmd`。
 4. 判讀：若找不到，userData 目錄名稱可能不同（例如大小寫差異）；以 **Help → Open Logs** 開啟的位置往上一層尋找。上述 userData 實際路徑為教學推論，請以你的安裝為準。
+5. 在 **Settings > Agents** 確認兩個「刪除 Workspace 時刪除對話」開關的狀態，與組織的資料保存政策一致。
 
 ### 3.5 遙測與隱私
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Telemetry](https://www.onorca.dev/docs/telemetry)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Telemetry](https://orca.dev/docs/telemetry)
 
 Orca 的匿名遙測**預設開啟**，用來了解功能使用情形。官方文件明確列出收集與不收集的範圍：
 
@@ -1796,10 +2184,15 @@ Orca 的匿名遙測**預設開啟**，用來了解功能使用情形。官方�
 | --- | --- |
 | 隨機產生的匿名安裝 ID | 檔案路徑、repo 名稱、分支名稱 |
 | 應用程式版本、作業系統、CPU 架構、更新通道 | Prompt 內容、Agent 輸出、程式碼 |
-| 事件類別：應用程式生命週期、repo 與 Worktree 操作、啟動的 Agent 種類、Agent 錯誤類別 | IP 位址（官方說明不保留） |
+| 事件類別：應用程式生命週期、repo 與 Worktree 操作、使用的 Agent 種類與每日 token 總數、Agent 錯誤類別 | IP 位址（官方說明不保留） |
 | 少數白名單偏好設定的變更事件（記錄哪個設定改變、屬於布林或列舉，不含自由輸入的值）與隱私開關狀態 | 帳號、email、token |
+| Activation and active days：每個 profile 一次「首次對 Agent 送出 prompt」（只記 Agent 種類與介面），以及每個 UTC 日最多一次「有明確操作」（只記最先發生的動作類型） | Prompt、訊息與任何輸入內容 |
+| Chat UI 公告是否顯示、公告版本與分組 | — |
+| 從官方或社群 catalog 安裝或更新 Plugin：公開名稱（`publisher.id`）、版本、來源 catalog 與安裝方式 | 自行加入的 catalog、Git URL 或本機資料夾安裝的 Plugin |
 
 遙測送往 PostHog（美國區域）。
+
+上表 Activation、Chat UI 公告與 Plugins 為 v1.4.244 之後文件新增的類別，Agents 也改為只送每日 token 總數（查證日 2026-12-04，v1.4.288）。官方另說明（Delivery and accuracy）：遠端 structured chat 的 Agent 啟動事件以盡力而為方式送回發起的桌面，重新連線後不會補送，因此可能低估遠端用量。v1.4.288 起，管理者可用 OS 層級受管設定的 `disableTelemetry` 強制關閉桌面 Telemetry，不受本機設定影響（見第二十八章 28.5）。
 
 **關閉方式（三擇一，任一生效即停止送出）**
 
@@ -1828,7 +2221,7 @@ mkdir -p ~/.config/environment.d
 echo 'ORCA_TELEMETRY_DISABLED=1' >> ~/.config/environment.d/orca.conf
 ```
 
-> 📌 **查證狀態**：環境變數名稱為官方文件明確記載；各作業系統讓 GUI 應用程式繼承環境變數的方法為依官方說明延伸（教學推論）｜來源：[Telemetry](https://www.onorca.dev/docs/telemetry)
+> 📌 **查證狀態**：環境變數名稱為官方文件明確記載；各作業系統讓 GUI 應用程式繼承環境變數的方法為依官方說明延伸（教學推論）｜來源：[Telemetry](https://orca.dev/docs/telemetry)
 
 **遙測以外的對外連線**
 
@@ -1839,10 +2232,15 @@ echo 'ORCA_TELEMETRY_DISABLED=1' >> ~/.config/environment.d/orca.conf
 | Agent 到模型供應商 | 執行任何 Agent | 由 Agent CLI 自身設定與企業代理控制 |
 | GitHub（含 `gh` CLI） | PR、Issue、Checks 功能 | **Settings → Integrations**；`gh auth` |
 | Linear、Jira、GitLab、Bitbucket | 連結任務或 MR | **Settings → Integrations** 中個別設定 |
-| 自動更新 | 檢查與下載更新 | **Settings → General → Updates**；v1.4.243 起遵循 Settings 中的 proxy |
-| Artifacts 發布 | 手動發布 Artifact（預設關閉，單檔上限 10 MiB） | **Settings → Artifacts** |
+| 自動更新 | 檢查與下載更新，以及 `orca.dev` 的版本提示輪詢 | **Settings → General → Updates** 的 Update behavior；設為 **Off** 時停止所有背景檢查（v1.4.287）；v1.4.243 起遵循 Settings 中的 proxy |
+| Artifacts 發布 | 由你、Agent 或 `orca artifacts` 發布公開連結（單檔上限 10 MiB）；v1.4.257 起新 profile 預設允許 | **Settings → Artifacts → Allow publishing public artifact links** |
 | 行動 App relay | 配對手機時 | 不配對即不使用 |
-| 雲端語音模型 | 選用 GPT-4o 等雲端聽寫模型 | **Settings → Voice** 改用本機模型 |
+| 行動推播 gateway | 已配對手機的通知推播（可能含專案與 Agent 文字） | 在每台送推播的主機設定 `ORCA_MOBILE_PUSH_MODE=disabled` 後重新啟動 |
+| 雲端語音模型 | 選用 GPT Transcribe 等雲端聽寫模型，或開啟 AI cleanup（會把聽寫文字送給所選 Agent） | **Settings → Voice** 改用本機模型並維持 AI cleanup 關閉 |
+| MCP servers | Orca 代為登入並連線你加入的 MCP 伺服器（v1.4.285） | **Settings → MCP servers**（見 6.5.2） |
+| Plugin catalog | 瀏覽、安裝與更新官方或社群 Plugin | **Settings → Plugins**（見 6.8） |
+| Orca Bots connectors | Bot 連接 Slack、Gmail、Google、GitHub、Linear、Composio 等服務（Beta） | 未建立或連接 Bot 即不使用 |
+| Node.js 下載 | 首次連線 SSH 主機或 WSL distro 時下載 server 所需的 Node.js | **Settings → Advanced → Network → Node.js Download Mirror** 指向內部鏡像 |
 
 **✅ 驗證方式**
 
@@ -1851,7 +2249,7 @@ echo 'ORCA_TELEMETRY_DISABLED=1' >> ~/.config/environment.d/orca.conf
 | UI 已關閉遙測 | **Settings → Privacy** | **Share anonymous usage data** 為關閉 | 手動關閉；若由環境變數控制，UI 可能顯示為已停用 |
 | 環境變數已生效 | 在 Orca 終端機執行 `echo $ORCA_TELEMETRY_DISABLED`（PowerShell：`$env:ORCA_TELEMETRY_DISABLED`） | 輸出 `1` | 重新登入或重新啟動 Orca，讓應用程式繼承新環境 |
 | 無遙測連線 | 透過企業代理或防火牆紀錄觀察 PostHog 網域的連線 | 關閉後不再出現 | 確認三種關閉方式至少一種生效 |
-| Artifacts 未啟用 | **Settings → Artifacts** | 發布功能為關閉 | 依政策關閉 |
+| Artifacts 公開分享已明確關閉 | **Settings → Artifacts → Allow publishing public artifact links** | 為關閉（v1.4.257 起新 profile 預設開啟，必須手動關閉） | 手動關閉；此開關只能由人在 UI 變更，CLI 沒有對應旗標 |
 
 ### 3.6 本章 Review 與驗證清單
 
@@ -1863,6 +2261,9 @@ echo 'ORCA_TELEMETRY_DISABLED=1' >> ~/.config/environment.d/orca.conf
 - [ ] 知道 hooks 端點檔、Agent 對話紀錄、紀錄檔各存放在哪裡
 - [ ] 能說明遙測會送出與不會送出的內容，並已依政策設定關閉方式
 - [ ] 已列出組織需在防火牆或代理放行的對外連線清單
+- [ ] 能說明 Remote Orca Server 與 SSH target 的差異（是否需要 SSH server、是否需安裝 Orca App），並知道 Linux server-only 套件的限制
+- [ ] 已依資料保存政策設定「刪除 Workspace 時刪除對話」的兩個開關
+- [ ] 已確認 Artifacts 公開分享為明確關閉，並知道 v1.4.257 起新 profile 預設開啟
 
 ---
 
@@ -1872,15 +2273,16 @@ echo 'ORCA_TELEMETRY_DISABLED=1' >> ~/.config/environment.d/orca.conf
 
 ### 4.1 系統需求與前置條件
 
-> 📌 **查證狀態**：支援平台與下載格式為官方文件明確記載；官方未公布最低硬體需求，下表硬體建議為依官方說明延伸（教學推論）｜來源：[Install](https://www.onorca.dev/docs/install)、[Supported agents](https://www.onorca.dev/docs/agents/supported)
+> 📌 **查證狀態**：支援平台與下載格式為官方文件明確記載；官方未公布最低硬體需求，下表硬體建議為依官方說明延伸（教學推論）｜來源：[Install](https://orca.dev/docs/install)、[Supported agents](https://orca.dev/docs/agents/supported)、[Mobile companion](https://orca.dev/docs/mobile)、[v1.4.252 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.252)、[v1.4.282 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.282)
 
 **支援平台**
 
 | 作業系統 | 官方提供的安裝格式 | 備註 |
 | --- | --- | --- |
-| macOS | Apple Silicon 與 Intel 的 dmg；Homebrew cask | 已簽章並經 Apple 公證（notarized） |
-| Windows | `orca-windows-setup.exe` 安裝程式 | 安裝程式經 SignPath 簽章 |
-| Linux | AppImage、.deb、.rpm；社群 AUR 套件 | CLI 名稱為 `orca-ide` |
+| macOS | Apple Silicon 與 Intel 的 dmg；Homebrew cask | 已簽章並經 Apple 公證（notarized）；v1.4.252 起最低需求為 **macOS 13.4**（先前為 macOS 12） |
+| Windows | x64：`orca-windows-setup.exe`；Arm64：`orca-windows-setup-arm64.exe`（v1.4.282 起原生支援 Windows on Arm） | 安裝程式經 SignPath 簽章；Arm64 使用獨立的更新通道，且不支援本機語音模型（雲端轉錄可用） |
+| Linux | x64 與 arm64 的 AppImage、.deb、.rpm；server-only 壓縮檔（見 3.3.1）；社群 AUR 套件 | CLI 與 .deb、.rpm 套件名稱為 `orca-ide` |
+| 行動裝置（選用） | iOS App Store；Android Google Play（`dev.orca.app`）或 APK | 原生 iOS 版本需 iOS 16.4 以上（v1.4.258）；舊版 Android App 無法直接更新為新套件，需另外安裝 |
 
 **硬體建議（教學推論）**
 
@@ -1897,7 +2299,7 @@ Orca 本身是 Electron 應用程式，真正吃資源的是平行執行的 Agen
 | 項目 | 必要性 | 驗證指令 |
 | --- | --- | --- |
 | git | 必要（含 SSH 主機） | `git --version` |
-| 至少一個 Agent CLI | 必要，例如 Claude Code、Codex、Gemini CLI、GitHub Copilot CLI | `claude --version`、`codex --version` |
+| 至少一個 Agent CLI | 必要，例如 Claude Code、Codex、Antigravity（`agy`）、GitHub Copilot CLI；Gemini CLI 已於 v1.4.278 移除支援 | `claude --version`、`codex --version`；Orca 啟動後可用 `orca agent installed --json` 確認 |
 | GitHub CLI `gh` | 使用 PR、Issue、Checks 功能時建議安裝 | `gh auth status -h github.com` |
 | Node.js 等專案工具鏈 | 依專案需求 | `node --version` |
 
@@ -1911,14 +2313,16 @@ Orca 本身是 Electron 應用程式，真正吃資源的是平行執行的 Agen
 | 至少一個 Agent CLI 可用 | `claude --version` 或 `codex --version` | 顯示版本號 | 依該 Agent 官方說明安裝並登入 |
 | gh 已登入（選用） | `gh auth status -h github.com` | 顯示 Logged in | 執行 `gh auth login` |
 | 磁碟空間足夠 | macOS 與 Linux：`df -h ~`；Windows：`Get-PSDrive C` | 可用空間符合上表建議 | 清理空間或把 Worktree 放到其他磁碟 |
+| macOS 版本符合 | `sw_vers -productVersion` | 13.4 以上 | 升級 macOS（macOS 13 可升到 13.7），否則只能停留在最後一個相容版本 |
+| Windows 架構正確 | PowerShell 執行 `$env:PROCESSOR_ARCHITECTURE` | `AMD64` 使用 x64 安裝程式、`ARM64` 使用 Arm64 安裝程式 | 改下載對應架構的安裝程式 |
 
 ### 4.2 Windows 安裝
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Install](https://www.onorca.dev/docs/install)、[Orca CLI overview](https://www.onorca.dev/docs/cli/overview)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Install](https://orca.dev/docs/install)、[Orca CLI overview](https://orca.dev/docs/cli/overview)
 
 **操作步驟**
 
-1. 從官方網站下載 Windows installer，或從 GitHub Releases 下載 `orca-windows-setup.exe`。
+1. 從官方網站下載 Windows installer，或從 GitHub Releases 下載 `orca-windows-setup.exe`（x64）；Windows on Arm 裝置請下載 `orca-windows-setup-arm64.exe`（v1.4.282 起），兩者使用各自的更新通道，不會互相覆蓋。
 2. 執行安裝程式；若 SmartScreen 提示，確認簽章發行者後繼續。
 3. 首次啟動時允許存取 home 目錄，並依需要匯入 `~/.claude`、`~/.codex` 與 Ghostty 設定。
 4. 到 **Settings → Terminal** 將預設 shell 設為 PowerShell（多數使用者的選擇）或 CMD；若系統已安裝 WSL 且 `wsl.exe --status` 成功，也可選 WSL（見 4.5）。
@@ -1950,7 +2354,9 @@ Get-AuthenticodeSignature .\orca-windows-setup.exe | Select-Object Status, Signe
 
 ### 4.3 macOS 安裝
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Install](https://www.onorca.dev/docs/install)、[Orca CLI overview](https://www.onorca.dev/docs/cli/overview)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Install](https://orca.dev/docs/install)、[Orca CLI overview](https://orca.dev/docs/cli/overview)
+
+**前提**：v1.4.252 起需要 macOS 13.4 以上。低於此版本的 Mac 會停留在最後一個相容版本並顯示一次提示；Homebrew 在 macOS 13.0～13.3 會拒絕升級。macOS 13 的機器可先更新到 macOS 13.7，以繼續取得 Orca 更新。
 
 **方法一：Homebrew（建議，便於 IT 管理）**
 
@@ -1998,27 +2404,27 @@ echo $PATH | tr ':' '\n' | grep -x "$HOME/.local/bin" || echo 'export PATH="$HOM
 
 ### 4.4 Linux 安裝
 
-> 📌 **查證狀態**：官方文件明確記載；AUR 套件為社群維護｜來源：[Install](https://www.onorca.dev/docs/install)、[README](https://github.com/stablyai/orca)
+> 📌 **查證狀態**：官方文件明確記載；AUR 套件為社群維護｜來源：[Install](https://orca.dev/docs/install)、[README](https://github.com/stablyai/orca)
 
 | 格式 | 更新方式 | 適用情境 |
 | --- | --- | --- |
 | AppImage | Orca 自動更新 | 希望與 macOS、Windows 相同的自動更新體驗 |
-| .deb（Debian、Ubuntu） | Orca 提示有新版並提供套件管理員指令；**執行前需先結束 Orca** | 由 IT 以套件庫集中管理 |
+| .deb（Debian、Ubuntu） | Orca 下載新版並提供 **Copy Install Command** 按鈕；**執行前需先結束 Orca** | 由 IT 以套件庫集中管理 |
 | .rpm（Fedora、RHEL） | 同上 | 同上 |
-| AUR `stably-orca-bin` 或 `stably-orca-git` | 透過 AUR helper | Arch Linux 使用者 |
+| AUR `stably-orca-bin` 或 `stably-orca-git` | 透過 AUR helper；Orca 偵測到重新打包的安裝時只提示有新版，不提供下載 | Arch Linux 使用者 |
 
 **範例：安裝指令**
 
 ```bash
-# AppImage
-chmod +x Orca-*.AppImage
-./Orca-*.AppImage
+# AppImage（官方固定下載名稱：x64 為 orca-linux.AppImage，arm64 為 orca-linux-arm64.AppImage）
+chmod +x orca-linux.AppImage
+./orca-linux.AppImage
 
-# Debian 與 Ubuntu
-sudo apt install ./orca_*_amd64.deb
+# Debian 與 Ubuntu（arm64 為 _arm64.deb）
+sudo apt install ./orca-ide_*_amd64.deb
 
-# Fedora 與 RHEL
-sudo dnf install ./orca-*.x86_64.rpm
+# Fedora 與 RHEL（arm64 為 .aarch64.rpm）
+sudo dnf install ./orca-ide-*.x86_64.rpm
 
 # Arch Linux（社群 AUR）
 yay -S stably-orca-bin
@@ -2026,7 +2432,13 @@ yay -S stably-orca-bin
 
 > 📌 **查證狀態**：上述檔名萬用字元為教學示例（非官方），請以 GitHub Releases 實際檔名為準｜來源：[GitHub Releases](https://github.com/stablyai/orca/releases)
 
-**CLI 名稱差異**：Linux 上的 CLI 命名為 **`orca-ide`**，以避免與 GNOME 的 Orca 螢幕閱讀器衝突。本手冊後續以 `orca` 表示 CLI，Linux 使用者請自行替換為 `orca-ide`。
+**.deb 與 .rpm 的更新指令**：請用 **Copy Install Command** 複製，不要手打。現行文件（v1.4.288）中的格式如下，Orca 會把每個程式解析為受信任系統目錄中的絕對路徑，並以單引號包住套件路徑：
+
+```bash
+/usr/bin/sudo /usr/bin/apt -o Binary::file::APT::Sandbox::User=root install -- '/home/you/.cache/orca-updater/pending/orca-ide_<版本>_amd64.deb'
+```
+
+**CLI 名稱差異**：Linux 上的 CLI 命名為 **`orca-ide`**，以避免與 GNOME 的 Orca 螢幕閱讀器衝突。本手冊後續以 `orca` 表示 CLI，Linux 使用者請自行替換為 `orca-ide`。在 Orca 自己管理的終端機內，Orca 會在 PATH 放入 shim，因此直接輸入 `orca` 也可以。
 
 **✅ 驗證方式**
 
@@ -2035,11 +2447,11 @@ yay -S stably-orca-bin
 | CLI 可用且不衝突 | `command -v orca-ide` | 顯示 `orca-ide` 路徑 | 到 **Settings → General → Orca CLI** 註冊 |
 | 未誤呼叫螢幕閱讀器 | `command -v orca` | 若有輸出，應是螢幕閱讀器而非 Orca IDE | 腳本中一律使用 `orca-ide` |
 | 應用程式可連線 | `orca-ide status --json` | 輸出狀態 JSON | 確認 Orca 應用程式正在執行 |
-| 套件版本 | `dpkg -s orca` 或 `rpm -q orca` | 顯示已安裝版本 | 套件名稱依實際發行為準（教學推論） |
+| 套件版本 | `dpkg -s orca-ide` 或 `rpm -q orca-ide` | 顯示已安裝版本 | 官方說明 .deb 與 .rpm 套件名稱為 `orca-ide`；查無時確認是否以 AppImage 安裝 |
 
 ### 4.5 WSL 整合
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Terminal](https://www.onorca.dev/docs/terminal)、[Codex](https://www.onorca.dev/docs/agents/codex)、[Release notes](https://github.com/stablyai/orca/releases)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Terminal](https://orca.dev/docs/terminal)、[Codex](https://orca.dev/docs/agents/codex)、[Release notes](https://github.com/stablyai/orca/releases)
 
 Windows 使用者常把 repo 與工具鏈放在 WSL 中。Orca 對 WSL 的支援包括：
 
@@ -2051,6 +2463,7 @@ Windows 使用者常把 repo 與工具鏈放在 WSL 中。Orca 對 WSL 的支援
 | WSL 中的 Orca CLI | v1.4.214 起，受管的 WSL 終端機內可使用 orca CLI |
 | WSL 中的 Codex 多帳號 | 帳號資料存放於 `~/.local/share/orca/codex-accounts/<id>/home` |
 | 近期改進 | v1.4.242 降低 WSL 記憶體使用；v1.4.244 起 distro 停止時保留 Session |
+| v1.4.244 之後 | 已停止的 distro 會維持停止，直到你選 **Start**（v1.4.245、v1.4.246）；閒置的 distro 可在 Orca 開啟時自動停止並於需要時喚醒（v1.4.272）；把專案移到 WSL 主機前會先詢問，並列出受影響的 Workspace、終端機窗格與 chats 數量（v1.4.271、v1.4.280） |
 
 **建議做法（教學推論）**
 
@@ -2080,7 +2493,7 @@ wsl.exe -d Ubuntu -- bash -lc "git --version && command -v claude codex gh"
 
 ### 4.6 Docker 與容器環境
 
-> 📌 **查證狀態**：官方**未**提供 Orca 桌面應用程式的 Docker 映像。官方文件中與容器相關的是 Cloud VM 的本機 Docker provider，以及 `orca serve --supervise` 在容器中使用的說明；其餘內容為教學推論｜來源：[Remote servers](https://www.onorca.dev/docs/remote-servers)、[Ways to run Orca](https://www.onorca.dev/docs/ways-to-run)
+> 📌 **查證狀態**：官方**未**提供 Orca 桌面應用程式的 Docker 映像。官方文件中與容器相關的是 Cloud VM 的本機 Docker provider，以及 `orca serve --supervise` 在容器中使用的說明；其餘內容為教學推論｜來源：[Remote servers](https://orca.dev/docs/remote-servers)、[Ways to run Orca](https://orca.dev/docs/ways-to-run)
 
 企業常問「能不能把 Orca 放進容器」。正確的拆解方式是：
 
@@ -2103,17 +2516,24 @@ loginctl enable-linger "$USER"
 
 **範例：容器內以前景方式執行（教學示例，非官方）**
 
+v1.4.256 起官方提供 Linux server-only 壓縮檔（見 3.3.1），不含桌面相依套件，比解開 AppImage 更適合放進容器：
+
 ```dockerfile
-# 僅示意結構：基底映像、Orca 取得方式與相依套件需依實際發行調整
+# 僅示意結構：版本、checksum 與相依套件需依實際發行調整
 FROM ubuntu:24.04
 RUN apt-get update && apt-get install -y git ca-certificates && rm -rf /var/lib/apt/lists/*
-# 將官方 AppImage 解開後放入 /opt/orca（--appimage-extract）
-COPY squashfs-root /opt/orca
+# 先在 CI 下載 orca-server-linux-x64.tar.gz，並以固定的 checksum 驗證後再複製進來
+COPY orca-server-linux-x64.tar.gz /tmp/
+RUN mkdir -p /opt/orca-server \
+ && tar -xzf /tmp/orca-server-linux-x64.tar.gz -C /opt/orca-server --strip-components=1 \
+ && rm /tmp/orca-server-linux-x64.tar.gz
 WORKDIR /workspace
-CMD ["/opt/orca/orca-ide", "serve", "--supervise", "--port", "6768"]
+CMD ["/opt/orca-server/bin/orca-ide", "serve", "--supervise", "--port", "6768", "--bind", "0.0.0.0", "--pairing-address", "100.64.1.20"]
 ```
 
-**⚠️ 注意事項**：容器內的 Remote Orca Server 同樣**不可**暴露在公網；請只在 Tailscale 或內部網路上提供，並以 Shared Server Access 管理用戶端 token。
+若沿用舊做法（把官方 AppImage 以 `--appimage-extract` 解開後放入映像），需要自行補齊桌面相依套件。
+
+**⚠️ 注意事項**：容器內的 Remote Orca Server 同樣**不可**暴露在公網；請只在 Tailscale 或內部網路上提供，並在 **Active links**（舊名 Shared Server Access）管理用戶端 token；`orca serve` 自 v1.4.254 起預設拒絕公網位址，請勿加上 `--allow-public`。
 
 **✅ 驗證方式**
 
@@ -2126,9 +2546,9 @@ CMD ["/opt/orca/orca-ide", "serve", "--supervise", "--port", "6768"]
 
 ### 4.7 更新機制與版本管理
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Install](https://www.onorca.dev/docs/install)、[Release notes](https://github.com/stablyai/orca/releases)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Install](https://orca.dev/docs/install)、[Release notes](https://github.com/stablyai/orca/releases)
 
-Orca 預設**自動更新**，追蹤 **stable** 通道。RC（release candidate）版本會更早取得新功能，經常每天發布，但沒有永久的 RC 選項，只能透過 **Check for Updates** 的修飾鍵取得：
+Orca 追蹤 **stable** 通道並在背景檢查更新；v1.4.287 起由 **Settings → General → Updates**（介面標題為 **Orca Updates**）的 **Update behavior** 決定只檢查、自動安裝或完全關閉（見 4.7.1）。RC（release candidate）版本會更早取得新功能，經常每天發布，但沒有永久的 RC 選項，只能透過 **Check for Updates** 的修飾鍵取得：
 
 | 操作（**Settings → General → Updates** 或應用程式選單的 Check for Updates） | 效果 |
 | --- | --- |
@@ -2143,6 +2563,8 @@ Orca 預設**自動更新**，追蹤 **stable** 通道。RC（release candidate�
 - **代理**：v1.4.243 起，更新檢查與下載遵循 Settings 中設定的 proxy。
 - **自動更新不會中斷 Agent**：更新重新啟動時背景 daemon 存活（見 2.7）。但若某版本更換了 daemon 或終端機主機實作，release notes 會特別說明，升級前請閱讀。
 - **遠端伺服器版本**：SSH 主機上的受管 server 可在 **Settings → SSH** 執行 Update、Roll back、Recover；部分功能（例如 v1.4.242 的 Codex Ask 唯讀模式）需要配對的 server 也更新才生效。
+- **無頭 server 與 server-only 套件**：v1.4.266 起無頭 server 不再顯示它無法執行的更新提示；server-only 套件需自行停止、替換、重啟（見 3.3.1）。
+- **行動 App 不隨桌面更新**：桌面更新只會更新它提供的手機網頁，原生 iOS 與 Android App 需另外更新。
 
 **企業版本管理建議（教學推論）**
 
@@ -2161,13 +2583,77 @@ gh release view --repo stablyai/orca --json tagName,publishedAt
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| 目前版本 | 應用程式選單 **About Orca**，或 **Settings → General → Updates** | 顯示版本號，例如 1.4.244 | 執行 Check for Updates |
+| 目前版本 | 應用程式選單 **About Orca**，或 **Settings → General → Updates** | 顯示版本號，例如 1.4.288 | 執行 Check for Updates |
 | 與官方最新版比對 | `gh release list --repo stablyai/orca --limit 5` | 目前版本等於或接近最新 stable | 依組織政策更新 |
 | 更新經過代理 | 在受控網路中執行 Check for Updates | 可成功檢查，代理紀錄中可看到連線 | 確認版本為 v1.4.243 以上，且 Settings 中 proxy 正確 |
+| Update behavior 符合政策 | **Settings → General → Updates** | Update behavior 與 Update delay 和 6.9 B17 一致 | 依基準調整 |
+
+#### 4.7.1 更新行為與更新延遲
+
+> 📌 **查證狀態**：官方 Release Notes 明確記載｜來源：[v1.4.248 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.248)、[v1.4.265 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.265)、[v1.4.287 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.287)、[PR #53707](https://github.com/stablyai/orca/pull/53707)
+
+**演進**
+
+| 版本 | 變更 |
+| --- | --- |
+| v1.4.248 | 新增 **Update delay**：None、1、3、7、14、30 天，預設 None；**Skip Delay Once** 可略過一次延遲 |
+| v1.4.265 | 新增 **Automatic updates**（當時位於 **Settings → General → About**），預設關閉；開啟後依更新節奏、通道與延遲自動下載、安裝並重新啟動 |
+| v1.4.287 | 改為三段式 **Update behavior**：Off、Check、Install；Update delay 顯示為 No delay 至 30 days，設為 Off 時隱藏 |
+
+**Update behavior 三種模式**
+
+| 模式 | 行為 | 適用情境（教學推論） |
+| --- | --- | --- |
+| Off | 停止所有背景檢查（含喚醒與聚焦時的檢查、`orca.dev` 版本提示輪詢）；仍可手動按 **Check for updates** | 由 IT 派送固定版本的環境 |
+| Check | 背景檢查並通知，由使用者決定何時安裝；既有安裝升級後的預設值 | 一般企業標準 |
+| Install | 自動下載、安裝並重新啟動；若會中斷執行中或啟動中的終端機、WSL 搬移進行中，或無法保存視窗狀態，則延後安裝 | 個人或試點機器 |
+
+**操作步驟**
+
+1. 開啟 **Settings → General → Updates**。
+2. 在 **Update behavior** 選擇 Off、Check 或 Install。
+3. 選 Check 或 Install 時，依 Release Ring 設定 **Update delay**（例如試點環 No delay、一般環 3 至 7 天）。
+
+**⚠️ 注意事項**
+
+- 14 或 30 天的延遲有已知問題：某個版本可能在達到可更新條件前就離開更新來源；None 與 **Skip Delay Once** 仍可使用（v1.4.248 起列為 Known issues）。
+- 新安裝的 Update behavior 預設值官方未明載（PR 說明既有安裝預設為 Check），請以實際畫面為準（待確認）。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 模式正確 | **Settings → General → Updates** | Update behavior 為基準要求的值 | 調整並截圖存證 |
+| Off 確實不檢查 | 設為 Off 後觀察代理或防火牆紀錄 | 不再出現背景更新檢查連線 | 確認版本為 v1.4.287 以上 |
+| 延遲生效 | 設定 3 天延遲後於新版發布當天按 Check for updates | 顯示更新被延後 | 確認未按過 Skip Delay Once |
+
+#### 4.7.2 團隊更新政策與 Agent CLI 更新檢查
+
+> 📌 **查證狀態**：官方 Release Notes 與 PR 明確記載；團隊政策的設定方式官方文件尚未記載｜來源：[v1.4.287 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.287)、[v1.4.288 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.288)、[PR #53707](https://github.com/stablyai/orca/pull/53707)、[v1.4.245 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.245)
+
+v1.4.287 起，Orca 帳號所屬團隊可下發更新政策：
+
+| 政策欄位 | 效果 |
+| --- | --- |
+| `disableUpdates: true` | 強制關閉更新、清除排程、保留待安裝的更新並停用手動檢查；緊急安全底線與 `minimumVersion` 仍然適用 |
+| `forceUpdates`、`minimumVersion` | 仍優先於使用者本機選擇的 Off；v1.4.288 起 `minimumVersion` 要求的更新可穿過 `disableUpdates`（PR #54434） |
+
+v1.4.288 起，用戶端固定的更新政策也會套用到配對的 server（PR #53840）。
+
+同版本在 **Settings → Agents** 新增 **Check for agent CLI updates**（預設開啟），控制主機與應用程式是否檢查 Agent CLI 的新版本。另外，由 Automation 啟動的 Agent 會略過 CLI 啟動時的更新提示（v1.4.245），避免提示吞掉任務；v1.4.282 起手機的 **Edit computer** 可在支援的電腦上更新 Orca 與 Agent CLI。
+
+**⚠️ 注意事項**：團隊政策透過 Orca 帳號下發，官方尚未公開設定介面與文件；v1.4.288 新增的 OS 層級受管設定（MDM，見第二十八章 28.5）目前只涵蓋登入與 Telemetry，不含更新政策；在取得官方說明前，企業仍應以軟體派送工具固定版本，並把 Update behavior 設為 Off 作為第二道防線（待確認）。若 Agent CLI 由 IT 統一派送，請關閉 **Check for agent CLI updates**，並限制手機 **Edit computer** 的使用。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Agent CLI 更新檢查符合政策 | **Settings → Agents** 檢查 **Check for agent CLI updates** | 與 6.9 B19 一致 | 調整開關 |
+| CLI 版本一致 | `claude --version`、`codex --version` | 與內部核准版本相同 | 由 IT 重新派送 |
 
 ### 4.8 安裝後健康檢查
 
-> 📌 **查證狀態**：個別指令為官方文件明確記載；檢查腳本的組合為教學示例（非官方）｜來源：[Orca CLI overview](https://www.onorca.dev/docs/cli/overview)、[Troubleshooting](https://www.onorca.dev/docs/troubleshooting)
+> 📌 **查證狀態**：個別指令為官方文件明確記載；檢查腳本的組合為教學示例（非官方）｜來源：[Orca CLI overview](https://orca.dev/docs/cli/overview)、[Troubleshooting](https://orca.dev/docs/troubleshooting)
 
 安裝完成後，建議以腳本一次檢查所有前置條件，並把輸出存成新人報到紀錄。
 
@@ -2186,6 +2672,7 @@ check "Orca CLI 在 PATH"      command -v "$ORCA_BIN"
 check "Orca 應用程式可連線"   "$ORCA_BIN" status --json
 check "Claude Code 已安裝"    claude --version
 check "Codex 已安裝"          codex --version
+check "Orca 偵測到 Agent CLI" "$ORCA_BIN" agent installed --json
 check "gh 已登入 GitHub"      gh auth status -h github.com
 check "可連線 GitHub API"     gh api rate_limit --jq '.resources.core.remaining'
 echo "遙測環境變數：ORCA_TELEMETRY_DISABLED=${ORCA_TELEMETRY_DISABLED:-未設定}"
@@ -2204,6 +2691,7 @@ Test-Step "Orca CLI 在 PATH"    { Get-Command orca -ErrorAction Stop }
 Test-Step "Orca 應用程式可連線" { orca status --json }
 Test-Step "Claude Code 已安裝"  { claude --version }
 Test-Step "Codex 已安裝"        { codex --version }
+Test-Step "Orca 偵測到 Agent CLI" { orca agent installed --json }
 Test-Step "gh 已登入 GitHub"    { gh auth status -h github.com }
 "遙測環境變數：ORCA_TELEMETRY_DISABLED=$env:ORCA_TELEMETRY_DISABLED"
 ```
@@ -2218,6 +2706,7 @@ Test-Step "gh 已登入 GitHub"    { gh auth status -h github.com }
 | `orca status` 連線失敗 | Orca 應用程式未執行 | 啟動 Orca 後重試 |
 | PR 或 Checks 資料不出現 | `gh` 未登入或 API 額度用完 | `gh auth status -h github.com`、`gh api rate_limit --jq '.resources.core'` |
 | 建立 Worktree 失敗 | 遠端分支未 fetch 或網路問題 | 在主 checkout 執行 `git fetch origin` 後於進度列點 Retry |
+| `orca agent installed --json` 未列出已安裝的 Agent | Agent 在 **Settings → Agents** 被關閉，或 CLI 不在 PATH | 在 **Settings → Agents** 啟用，或在該 Agent 的 **Command** 填入完整路徑；`--worktree` 於 SSH 與 paired server Workspace 曾為已知問題（v1.4.263） |
 
 更多疑難排解見第二十九章。
 
@@ -2229,7 +2718,7 @@ Test-Step "gh 已登入 GitHub"    { gh auth status -h github.com }
    bash orca-healthcheck.sh | tee orca-healthcheck-$(date +%Y%m%d).log
    ```
 
-2. 預期結果：git、Orca CLI、Orca 應用程式可連線、組織核准的 Agent、gh 皆為 `[OK]`。
+2. 預期結果：git、Orca CLI、Orca 應用程式可連線、組織核准的 Agent、gh 皆為 `[OK]`，且 `orca agent installed --json` 列出組織核准的 Agent。
 3. 判讀：任何 `[FAIL]` 依上表處理；將 log 檔附在新人報到工單作為完成證據。
 
 ### 4.9 本章 Review 與驗證清單
@@ -2242,6 +2731,9 @@ Test-Step "gh 已登入 GitHub"    { gh auth status -h github.com }
 - [ ] 理解官方不提供 Orca 桌面 Docker 映像，容器隔離改用 Cloud VM
 - [ ] 能說明 stable 與 RC 的取得方式，以及如何降版
 - [ ] 已執行 4.8 健康檢查腳本並保存輸出
+- [ ] macOS 為 13.4 以上；Windows on Arm 裝置使用 Arm64 安裝程式
+- [ ] 已依政策設定 Update behavior（Off、Check、Install）與 Update delay，並決定 Agent CLI 更新檢查是否開啟
+- [ ] Linux 驗證套件時使用 `orca-ide` 名稱，無頭主機評估過 server-only 套件
 
 ---
 
@@ -2249,7 +2741,7 @@ Test-Step "gh 已登入 GitHub"    { gh auth status -h github.com }
 
 本章以一個完整範例走過官方「First session」流程：加入 repo、讓三個 Agent 同時解同一個 bug、並排監看、選出最佳解並合併，最後清理落選的 Worktree。整個流程約 30 至 45 分鐘。
 
-> 📌 **查證狀態**：流程步驟為官方文件明確記載；範例 repo、bug 與評分表為教學示例（非官方）｜來源：[Your first session](https://www.onorca.dev/docs/first-session)、[Run parallel agents](https://www.onorca.dev/docs/recipes/parallel-agents)
+> 📌 **查證狀態**：流程步驟為官方文件明確記載；範例 repo、bug 與評分表為教學示例（非官方）｜來源：[Your first session](https://orca.dev/docs/first-session)、[Run parallel agents](https://orca.dev/docs/recipes/parallel-agents)
 
 ```mermaid
 flowchart LR
@@ -2269,7 +2761,7 @@ flowchart LR
 
 ### 5.1 加入 Repository
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Your first session](https://www.onorca.dev/docs/first-session)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Your first session](https://orca.dev/docs/first-session)
 
 **操作步驟**
 
@@ -2281,7 +2773,7 @@ flowchart LR
    git fetch origin
    ```
 
-2. 在 Orca 點選 **Create**（或 Project 下拉選單的 **Add a new project**），選擇 `~/src/payment-api`。
+2. 在 Orca 側邊欄點選 **Add project**（官方 first-session 頁稱為 **Add Repo**；v1.4.258 起同一選單可瀏覽資料夾、clone URL 或建立專案），選擇 `~/src/payment-api`。
 3. 加入後，repo 出現在側邊欄。到 **Settings → Repository** 確認 base ref 為 `origin/main`。
 4. （建議）在 repo 根目錄準備 2.3 介紹的 `orca.yaml` 與 `.worktreeinclude`，讓新 Worktree 一建立就能執行測試。
 
@@ -2293,9 +2785,37 @@ flowchart LR
 | 主 checkout 乾淨 | `git status --short` | 無輸出 | 先提交或 stash 本機變更 |
 | base ref 正確 | **Settings → Repository** | `origin/main` | 修改 base ref |
 
+#### 5.1.1 首次啟動 Onboarding 與預設工作區
+
+> 📌 **查證狀態**：官方 Release Notes 明確記載｜來源：[v1.4.249 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.249)、[v1.4.252 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.252)、[v1.4.254 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.254)、[v1.4.262 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.262)
+
+若這是第一次安裝 Orca，加入 repo 之前會先經過 onboarding：
+
+| 步驟 | 目前行為 | 版本 |
+| --- | --- | --- |
+| 選擇介面 | 先選 **Chat UI** 或 **Terminal**，再選 Agent，並為該設定安裝對應的 skills | v1.4.249 |
+| 主題 | 主題步驟可選色彩模式與主題 | v1.4.249 |
+| 語言 | 可在 onboarding 或 Settings 探索社群翻譯 | v1.4.262 |
+| 預設工作區 | 全新 profile 一開始就開在家目錄的 folder workspace（名稱為 `~`）；既有 profile 不變 | v1.4.252 |
+| Set up later | 改為直接開啟你的預設 Agent | v1.4.252 |
+| Antigravity | onboarding 中的 Antigravity Install 按鈕已移除，改為與其他 Agent 相同的安裝說明連結 | v1.4.254 |
+
+本章練習建議先選 **Terminal**（官方 first-session 以終端機為主），熟悉後再到 **Settings → Agents** 改為 Chat（見 2.4.1）。
+
+**⚠️ 注意事項**：`~` folder workspace 的工作目錄就是家目錄，Agent 在這裡可以讀寫整個家目錄。本章請在 5.2 建立的 Worktree 中操作，不要在 `~` 工作區直接讓 Agent 修改程式。
+
+**❌ 常見錯誤**：開啟 Chat UI 卻清空預設 Agent 時，Setup Guide 的 **Install skills** 按鈕可能無法點選且沒有說明（v1.4.249 Known issues）；先選一個預設 Agent（例如 Claude）再安裝。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 介面選擇已保存 | 完成 onboarding 後開啟 **Settings → Agents** | **Open agents as** 與 onboarding 的選擇一致 | 在 Settings 直接調整 |
+| 預設工作區位置 | 在 `~` 工作區的終端機執行 `pwd` | 顯示家目錄 | 既有 profile 不會建立 `~` 工作區，屬正常 |
+
 ### 5.2 建立第一個 Worktree
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Your first session](https://www.onorca.dev/docs/first-session)、[Worktrees](https://www.onorca.dev/docs/model/worktrees)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Your first session](https://orca.dev/docs/first-session)、[Worktrees](https://orca.dev/docs/model/worktrees)
 
 **操作步驟**
 
@@ -2330,16 +2850,17 @@ npm test -- --grep "concurrent login"
 
 ### 5.3 選擇與啟動 Agent
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Your first session](https://www.onorca.dev/docs/first-session)、[Supported agents](https://www.onorca.dev/docs/agents/supported)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Your first session](https://orca.dev/docs/first-session)、[Supported agents](https://orca.dev/docs/agents/supported)
 
 官方首次體驗流程建議從 Claude Code、Codex 或 Cursor CLI 開始。啟動前請先決定權限模式（見 2.4）。
 
 **操作步驟**
 
 1. 第一次試用建議到 **Settings → Agents → Agent permissions** 選擇 **Manual** 或 **Auto**，熟悉 Agent 行為後再評估是否放寬。
-2. 在 `fix-login-race` Worktree 的 Tab 列點 **+**，選擇 **Claude Code**（或其他已安裝的 Agent）。
-3. 確認分頁標題出現 Agent 名稱與狀態圖示。
-4. 若 Agent 尚未登入，依提示完成登入；多帳號設定見第八章。
+2. 在 `fix-login-race` Worktree 的 Tab 列點 **+**，選擇 **Claude Code**（或其他已安裝的 Agent）；v1.4.262 起的 Agent 卡片可同時選 Model 與 effort，再按 **Open as chat** 或 **Open as terminal**。
+3. 若這是 `payment-api` 第一次啟動 Agent（v1.4.254 起），Orca 會詢問 **Trust repository** 或 **Let agents ask**；依 2.4.2 的團隊政策回答。
+4. 確認分頁標題出現 Agent 名稱與狀態圖示。
+5. 若 Agent 尚未登入，依提示完成登入；多帳號設定見第八章。
 
 **範例 Prompt**
 
@@ -2370,10 +2891,11 @@ npm test -- --grep "concurrent login"
 | Agent 狀態可追蹤 | 送出 Prompt 後觀察分頁與側邊欄 | 出現旋轉圖示，完成時變為勾號並收到通知 | 從 Agent 選單重新啟動，不要在終端機手動輸入指令 |
 | 權限模式正確 | 用 2.4 的 `ps` 或 `Get-CimInstance` 指令檢查參數 | 參數與你選擇的模式一致 | 檢查 **Settings → Agents** 中是否有自訂參數 |
 | 測試結果可重現 | 在 Worktree 終端機自行執行 `npm test` | 與 Agent 報告一致 | 要求 Agent 說明差異，不要直接採信 |
+| Folder Trust 決定已保存 | 開啟 `payment-api` 的 Repository 設定 | **Agent Folder Trust** 顯示你選擇的值，而非 Not decided yet | 再從桌面啟動一次 Agent 並回答提示 |
 
 ### 5.4 三個 Agent 同題競賽
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Your first session](https://www.onorca.dev/docs/first-session)、[Run parallel agents](https://www.onorca.dev/docs/recipes/parallel-agents)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Your first session](https://orca.dev/docs/first-session)、[Run parallel agents](https://orca.dev/docs/recipes/parallel-agents)
 
 Orca 的核心使用模式之一：**同一個任務交給多個 Agent，各自在獨立 Worktree 中解題，最後選出最好的**。由於 Worktree 互相隔離，Agent 不會互相覆寫檔案。
 
@@ -2392,7 +2914,7 @@ orca worktree create --repo id:<repoId> --name fix-login-race-2 --agent codex  -
 orca worktree create --repo id:<repoId> --name fix-login-race-3 --agent cursor --prompt "$PROMPT" --setup run --json
 ```
 
-> 📌 **查證狀態**：`orca worktree create` 的 `--agent`、`--prompt`、`--setup` 選項為官方文件明確記載；Agent 識別字（例如 `cursor`）請以 `orca worktree create --help` 實際輸出為準｜來源：[Orca CLI reference](https://www.onorca.dev/docs/cli/reference)
+> 📌 **查證狀態**：`orca worktree create` 的 `--agent`、`--prompt`、`--setup` 選項為官方文件明確記載；Agent 識別字（例如 `cursor`）請以 `orca worktree create --help` 實際輸出為準｜來源：[Orca CLI reference](https://orca.dev/docs/cli/reference)
 
 **⚠️ 注意事項**
 
@@ -2414,15 +2936,15 @@ orca worktree create --repo id:<repoId> --name fix-login-race-3 --agent cursor -
 
 ### 5.5 分割窗格同時監看
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Your first session](https://www.onorca.dev/docs/first-session)、[Tabs, panes & split layouts](https://www.onorca.dev/docs/model/tabs-panes-splits)、[Agents & sessions](https://www.onorca.dev/docs/model/agents-sessions)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Your first session](https://orca.dev/docs/first-session)、[Tabs, panes & split layouts](https://orca.dev/docs/model/tabs-panes-splits)、[Agents & sessions](https://orca.dev/docs/model/agents-sessions)
 
 三個 Agent 在不同 Worktree 中工作時，有三種監看方式：
 
 | 方式 | 做法 | 優點 |
 | --- | --- | --- |
-| 分割窗格 | 用 Jump Palette（Cmd-J 或 Ctrl-J）選取其他 Worktree 時按 **Shift-Enter**，在分割中開啟；或拖曳 Tab 到窗格邊緣 | 同時看到三個終端機的即時輸出 |
+| 分割窗格 | 用 Jump Palette（Cmd-J；Windows 與 Linux 鍵位見 2.6）選取其他 Worktree 時按 **Shift-Enter**，在分割中開啟；或拖曳 Tab 到窗格邊緣 | 同時看到三個終端機的即時輸出 |
 | 側邊欄狀態 | 只看側邊欄每個 Worktree 的狀態圖示，等通知 | 不佔螢幕，可同時做其他事 |
-| Agent Dashboard（實驗性） | **Settings → Experimental** 開啟後，依 Needs You、Working、Done、Idle 分欄顯示所有 Agent | 適合 Agent 數量多時集中管理 |
+| Agents feed 或 Activity inbox | 側邊欄 **Agents** 項目開啟跨 Worktree 的事件流；v1.4.282 起另有實驗性 **Activity inbox**（位於 **Activity Center**），把未讀回覆、等你處理的 Agent 與 Bot 項目集中成一個清單 | 適合 Agent 數量多時集中處理；原 Agent Dashboard 已不再提供新使用者，只有先前已開啟者保留 |
 
 **建議監看節奏（教學推論）**
 
@@ -2440,7 +2962,7 @@ orca worktree create --repo id:<repoId> --name fix-login-race-3 --agent cursor -
 
 ### 5.6 選出勝者並審查合併
 
-> 📌 **查證狀態**：審查、Annotate AI Diff、Commit 與 Push、刪除 Worktree 為官方文件明確記載；評分表為教學示例（非官方）｜來源：[Your first session](https://www.onorca.dev/docs/first-session)、[Run parallel agents](https://www.onorca.dev/docs/recipes/parallel-agents)
+> 📌 **查證狀態**：審查、Annotate AI Diff、Commit 與 Push、刪除 Worktree 為官方文件明確記載；評分表為教學示例（非官方）｜來源：[Your first session](https://orca.dev/docs/first-session)、[Run parallel agents](https://orca.dev/docs/recipes/parallel-agents)
 
 **步驟一：客觀比較**
 
@@ -2510,10 +3032,11 @@ orca worktree rm --worktree id:<worktreeId3> --json
 - [ ] 交給 Agent 前已確認存在會失敗的重現測試
 - [ ] Prompt 包含範圍限制、禁止事項與要求輸出的驗證證據
 - [ ] 已建立三個 Worktree 並以同一份 Prompt 交給不同 Agent
-- [ ] 已用分割窗格或 Agent Dashboard 同時監看
+- [ ] 已用分割窗格、Agents feed 或 Activity inbox 同時監看
 - [ ] 已在每個 Worktree 自行執行測試，而非只採信 Agent 報告
 - [ ] 已用評分表選出勝者，並以 Annotate AI Diff 完成至少一輪修正
 - [ ] 已清理落選 Worktree，並處理「Review N Branches」提示
+- [ ] 已完成 onboarding 的 Chat UI 或 Terminal 選擇，並在首次啟動 Agent 時依政策回答 Agent Folder Trust
 
 ---
 
@@ -2521,7 +3044,7 @@ orca worktree rm --worktree id:<worktreeId3> --json
 
 Orca 的設定頁面數量多，而且隨版本快速增加。本章不逐項翻譯每個選項，而是依「企業需要決策的設定」分組說明，最後在 6.9 提供可直接採用的企業標準設定基準表。各設定的深入用法請見對應章節。
 
-> 📌 **查證狀態**：設定頁面名稱與選項為官方文件明確記載（以 v1.4.244 為準）；分組方式與建議值為依官方說明延伸（教學推論）｜來源：[Settings reference](https://www.onorca.dev/docs/settings)
+> 📌 **查證狀態**：設定頁面名稱與選項為官方文件明確記載（以 v1.4.288 為準，查證日 2026-12-04）；分組方式與建議值為依官方說明延伸（教學推論）｜來源：[Settings reference](https://orca.dev/docs/settings)
 
 ### 6.1 設定分類總覽
 
@@ -2529,62 +3052,67 @@ Orca 的設定頁面數量多，而且隨版本快速增加。本章不逐項翻
 
 | 頁面 | 主要內容 | 企業關注度 | 詳見 |
 | --- | --- | --- | --- |
-| General | Orca CLI、更新、Open in、縮放、預設 Worktree 名稱、編輯器預設 | 中 | 6.2 |
-| Appearance | 主題、字型、Resource Manager、用量百分比、應用程式圖示、**Language** | 低 | 6.2 |
+| General | Orca CLI、更新（Update behavior、Update delay）、Open in、縮放、預設 Worktree 名稱、編輯器預設（Insert Final Newline、End of Line） | 中 | 6.2、4.7 |
+| Appearance | 主題（含獨立編輯器主題與背景圖）、字型、Resource Manager、用量百分比、應用程式圖示（可匯入自訂圖示）、**Language** | 低 | 6.2 |
+| Editor | Format on save、Inline git blame、Markdown 預設檢視 | 低 | 6.2.1 |
 | Privacy | 匿名遙測開關 | **高** | 3.5、6.9 |
 | Git | base ref 解析、commit 簽章、外部 git editor、Auto-Rename Branch、GitHub API Budget | 中 | 6.3 |
-| Repository | 每個 repo 的 base ref、hooks、自動執行指令、圖示、Source Control AI 覆寫、Shared Paths | 中 | 6.3 |
+| Repository | 每個 repo 的 base ref、hooks、自動執行指令、圖示、Source Control AI 覆寫、**MCP servers** 開關、**Agent Folder Trust**、Shared Paths | 中 | 6.3 |
+| Workspace Cleanup | 清理規則、預覽、自動清理與活動紀錄（v1.4.259） | 中 | 6.3.1 |
 | Terminal | 字型與主題、Ghostty 與 Warp 匯入、預設 shell 與參數、OSC 52、色彩對比 | 中 | 6.4 |
 | Quick Commands | 全域或專案範圍的常用指令 | 低 | 6.4 |
-| Agents | 已安裝 Agent、啟動參數、**權限模式**、信任資料夾、帳號、hooks、保持喚醒、skill 更新 | **高** | 6.5 |
-| Chat | Native Chat 行為、供應商、外觀、內嵌視覺、Chat 命名 | 中 | 6.5 |
+| Agents | 已安裝 Agent 與各 Agent 的 Chat \| CLI、**Open agents as**、啟動參數、**權限模式**、信任資料夾、hooks、保持喚醒、skill 更新、Agent CLI 更新檢查、刪除 Workspace 時刪除對話 | **高** | 6.5 |
+| MCP servers | 每台主機一份 MCP 伺服器清單、登入、Agent 與 Workspace 範圍（v1.4.285） | **高** | 6.5.2 |
+| AI Provider Accounts | Claude、Codex 多帳號與 Antigravity 帳號切換 | **高** | 6.5.1 |
+| Chat | Chat UI 行為（排隊追問、捲動、閒置 Agent 停止）、Turn activity、供應商、外觀、內嵌視覺、Chat 命名 | 中 | 6.5 |
 | Browser | Profiles、縮放、Design Mode、Devtools、連結路由、搜尋引擎 | 中 | 6.6 |
 | Artifacts | 公開分享連結 | **高** | 6.6 |
-| Integrations | GitHub、Linear、Jira、Bitbucket、MiniMax、MCP servers | **高** | 6.6 |
+| Integrations | GitHub、Linear、Jira、Bitbucket、MiniMax（MCP servers 已移到獨立頁面） | **高** | 6.6 |
 | Notifications | 通知類別、音效、各機器開關、PR Checks 失敗、可更新提示 | 低 | 6.6 |
 | Voice | 聽寫、麥克風、本機或雲端模型 | 中 | 6.6 |
 | SSH | 目標主機、身分、跳板、連線重用、**Allow host orca CLI**、受管 server | **高** | 6.7 |
-| Remote Orca Servers | 伺服器清單、Add server、**Advertise**、機器名稱 | **高** | 6.7 |
-| Shortcuts | 快捷鍵 | 低 | 2.5 |
+| Remote Orca Servers | 伺服器清單、Add server、**Share this computer**（Active links）、機器名稱 | **高** | 6.7 |
+| Shortcuts | 快捷鍵；**Switch between Chat UI and terminal** 預設 Cmd+Shift+J（macOS）與 Ctrl+Shift+F11（Windows 與 Linux） | 低 | 2.5、2.4.1 |
 | Floating Workspace | 浮動工作區 | 低 | — |
-| Session History、Tasks、Accounts、Agent Orchestration | Session 歷史、任務來源、帳號、Orchestration heartbeat | 中 | 第八、九、十一章 |
-| Plugins（實驗性） | 外掛系統與 marketplace | **高** | 6.8 |
-| Experimental | Activity Page、Agent Dashboard、Hibernation、Browser extensions、Chat UI、Cloud VM 等 | **高** | 6.8 |
+| Session History、Tasks、Agent Orchestration | Session 歷史、任務來源、Orchestration（巢狀 worker 深度，v1.4.251 起預設 4） | 中 | 第八、九、十一章 |
+| Plugins（Alpha） | 外掛系統（v1.4.245 起預設開啟）、官方與社群 catalog、marketplace | **高** | 6.8 |
+| Experimental | Activity Page、Compact cards、Hibernation、App Rail、Cloud VM 等；Chat UI 已移出（v1.4.246），Agent Dashboard 只對先前已開啟者顯示 | **高** | 6.8 |
 
 **✅ 驗證方式**
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
 | 可開啟設定 | 按 Cmd-, 或 Ctrl-, | 開啟 Settings 視窗 | 從應用程式選單開啟 |
-| 設定搜尋可用 | 在搜尋框輸入 `telemetry` 或 `usage data` | 跳到 **Privacy** 的 Share anonymous usage data | 確認版本為 v1.4.244 附近，舊版頁面名稱可能不同 |
+| 設定搜尋可用 | 在搜尋框輸入 `telemetry` 或 `usage data` | 跳到 **Privacy** 的 Share anonymous usage data | 確認版本為 v1.4.288 附近，舊版頁面名稱可能不同 |
 | 頁面與本表一致 | 逐頁瀏覽左側清單 | 與上表大致相符 | 以實際版本為準，並回報文件維護者更新本表 |
 
 ### 6.2 General Appearance 與語言
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://www.onorca.dev/docs/settings)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://orca.dev/docs/settings)
 
 **General**
 
 | 選項 | 說明 | 建議 |
 | --- | --- | --- |
 | Orca CLI | 註冊 `orca`（Linux 為 `orca-ide`）到 PATH | 開啟；Agent 與自動化都需要它 |
-| Updates | 自動更新與 Check for Updates | 依 4.7 的企業版本策略 |
+| Updates | 介面標題 **Orca Updates**：版本、Check for updates、**Update behavior**（Off、Check、Install，v1.4.287）、**Update delay**（v1.4.248） | 依 4.7 與 6.9 B17 |
 | Open in | 預設以哪個外部編輯器或終端機開啟 Worktree | 設為團隊標準 IDE |
 | UI zoom | 介面縮放 | 個人偏好 |
 | Default worktree name | 名稱留白時的命名方式 | 個人偏好 |
-| 編輯器預設 | Word wrap、Preview tab、Diff 摺疊未變更區塊 | 建議開啟摺疊未變更區塊，方便審查 |
+| 編輯器預設 | Word wrap、Preview tab、Diff 摺疊未變更區塊、**Insert Final Newline**、**End of Line**（見 6.2.1） | 建議開啟摺疊未變更區塊，方便審查 |
 | Workspace 來源預設 | 側邊欄顯示哪些 Worktree 來源（例如 Non-Orca worktrees） | 預設即可 |
 
 **Appearance**
 
 | 選項 | 說明 |
 | --- | --- |
-| Theme、accent color、density | 主題與密度；已安裝的外掛可新增主題 |
+| Theme、accent color、density | 主題與密度；已安裝的外掛可新增主題；v1.4.246 起可另設編輯器主題與背景圖，並以 Match Terminal 讓整個視窗套用終端機主題 |
 | Fonts | 介面與編輯器字型 |
 | Resource Manager | 狀態列顯示資源監控（建議開啟，見 3.1） |
 | Usage percentages | 在狀態列顯示 Agent 用量百分比（見第八章） |
-| App icon | 應用程式圖示 |
-| **Language** | System、English、简体中文、**繁體中文**、한국어、日本語、Español、Deutsch、Русский、Türkçe |
+| App icon | Classic、Watercolor、Blue；v1.4.254 起可匯入自訂圖示 |
+| Terminal 的 Claude Code 主題比對 | v1.4.254 起可讓 Claude Code 的主題跟隨 Orca 終端機主題；預設關閉，Claude Code 下次執行時以 toast 詢問一次，接受前不會修改 `~/.claude/settings.json` |
+| **Language** | System、English、中文（简体）、**繁體中文（台灣）**、한국어、日本語、Español、Français、Português (Brasil)、Русский、Türkçe、Deutsch；v1.4.262 起可在 Settings 或 onboarding 探索社群翻譯 |
 
 **範例：切換為繁體中文介面**
 
@@ -2602,9 +3130,39 @@ Orca 的設定頁面數量多，而且隨版本快速增加。本章不逐項翻
 | CLI 已註冊 | 新終端機執行 `orca status --json` | 輸出狀態 JSON | 見 4.2 至 4.4 |
 | Resource Manager 顯示 | 查看狀態列 | 出現 CPU 與記憶體資訊 | 在 **Appearance** 開啟 |
 
+#### 6.2.1 Editor 編輯器設定
+
+> 📌 **查證狀態**：官方文件與 Release Notes 明確記載；官方 Settings reference 把 Insert Final Newline、End of Line 列在 General，v1.4.262 Release Notes 則寫 Inline git blame 位於 **Settings → Editor**，實際位置請以設定搜尋為準｜來源：[Settings reference](https://orca.dev/docs/settings)、[v1.4.248 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.248)、[v1.4.249 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.249)、[v1.4.262 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.262)
+
+| 選項 | 說明 | 預設 | 版本 |
+| --- | --- | --- | --- |
+| Insert Final Newline | 從程式碼編輯器儲存非空檔案時，補上缺少的結尾換行 | 關閉 | v1.4.249 |
+| End of Line | 新檔案與尚無換行之檔案的換行字元：Auto（依執行該 Workspace 的系統：Linux、macOS、WSL 為 LF，Windows 為 CRLF）、LF、CRLF；已有換行的檔案維持原樣 | Auto（待確認） | 現行文件 |
+| Format on save | 儲存時自動格式化 | 關閉 | v1.4.248 |
+| Inline git blame | 在程式碼旁顯示 blame 註記；狀態列的 Git blame 項目顯示游標所在行的作者與日期，在 repo Workspace 中點擊可開啟該 commit | 關閉 | v1.4.262 |
+| Default Markdown view | Markdown 檔案的預設檢視方式；也可在檢視切換器按右鍵設定 | — | v1.4.249 |
+
+**⚠️ 注意事項**：End of Line 的 Auto 依「執行 Workspace 的系統」決定，同一個 repo 在 Windows 本機與 WSL 中建立的新檔案，換行可能不同。請以 `.gitattributes` 或 `.editorconfig` 統一，不要只依賴個人設定。
+
+**範例：以 .gitattributes 統一換行（教學示例）**
+
+```text
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 換行一致 | 在 Orca 建立新檔並 commit 後執行 `git ls-files --eol <檔案>` | 顯示 `i/lf`（或 `.gitattributes` 指定的值） | 新增或修正 `.gitattributes` |
+| Inline git blame | 開啟 repo Workspace 中的檔案 | 游標所在行旁出現作者與日期 | 在 Settings 搜尋 `blame` 開啟 |
+| Insert Final Newline | 儲存一個缺少結尾換行的檔案後執行 `git diff` | 不再出現 `No newline at end of file` | 確認選項已開啟 |
+
 ### 6.3 Git 與 Repository 設定
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://www.onorca.dev/docs/settings)、[Worktrees](https://www.onorca.dev/docs/model/worktrees)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://orca.dev/docs/settings)、[Worktrees](https://orca.dev/docs/model/worktrees)
 
 **Git（全域）**
 
@@ -2625,6 +3183,10 @@ Orca 的設定頁面數量多，而且隨版本快速增加。本章不逐項翻
 | Auto-run commands | 建立 Worktree 時自動執行的指令 |
 | Icons | repo 圖示 |
 | Source Control AI overrides | 此 repo 的 AI commit message 等覆寫設定 |
+| MCP servers | 逐一開關此主機的 MCP servers 是否用於此 repo，並唯讀列出 repo 自己的 `.mcp.json`（或 `.cursor/mcp.json`）定義的伺服器（見 6.5.2） |
+| Agent Folder Trust | Trust repository 或 Let agents ask；未決定前顯示 Not decided yet（v1.4.254，見 2.4.2） |
+| Command source & orca.yaml | 決定 setup 與 archive 使用 YAML、本機或兩者（見 2.3.1） |
+| Workspace Cleanup 規則 | 此專案自己的清理規則（v1.4.259，見 6.3.1） |
 | Worktree Shared Paths | 個人層級的共享路徑（見 2.3） |
 
 **範例：確認 commit 簽章已設定**
@@ -2647,9 +3209,44 @@ git config --get user.signingkey
 2. 預期結果：`git log` 顯示 `Good signature` 或 SSH 簽章驗證成功字樣。
 3. 判讀：若未簽章，檢查 **Settings → Git** 的簽章選項與上述 `git config` 值；驗證完成後以 `git reset --hard HEAD~1` 移除測試 commit（僅在此測試 Worktree 中執行）。
 
+#### 6.3.1 Workspace Cleanup 自動清理
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca CLI reference](https://orca.dev/docs/cli/reference)、[v1.4.259 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.259)、[v1.4.262 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.262)、[v1.4.277 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.277)
+
+v1.4.259 起，**Settings → Workspace Cleanup** 可以檢視符合清理規則的 Workspace、開啟自動清理並查看活動紀錄；也可在專案設定中為個別專案訂定規則。
+
+- 規則預設全部關閉（opt-in）；確認後，符合條件的 Workspace 可能在數秒內被刪除，且沒有封存選項。
+- v1.4.268 起磁碟快滿時 Orca 會建議清理；v1.4.277 起清理會把可安全刪除的項目分組、刪除前詢問並在背景持續進行。
+- 手動盤點可用 **Resource Manager → Clean up workspaces**。
+
+**範例：以 CLI 預覽與檢查清理結果**
+
+```bash
+# 預覽規則現在會刪除哪些 Workspace，以及其他 Workspace 為何保留
+orca workspace cleanup preview --json
+
+# 查看最近的執行紀錄與下次執行時間
+orca workspace cleanup report --json
+
+# 依規則立即執行（刪除前逐一重新檢查，不會強制刪除）
+orca workspace cleanup run --json
+```
+
+**⚠️ 注意事項**：`run` 在 **Delete Orca chats when a workspace is deleted** 開啟時，也會刪除已不存在之 Workspace 的 Orca chats；**Delete Claude Code and Codex history when a workspace is deleted** 開啟時，也會刪除這兩個 Agent 的對話紀錄（皆位於 **Settings > Agents**，見 3.4）。CLI 不會變更規則；加上 `--environment <id>` 可在配對的 server 上執行。
+
+**❌ 常見錯誤**：沒先看 preview 就開啟自動清理，導致仍在審查中的 Workspace 被移除。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 規則可預覽 | `orca workspace cleanup preview --json` | 列出將被移除的 Workspace 與原因 | 未設定任何規則時結果為空，屬正常 |
+| 執行有紀錄 | `orca workspace cleanup report --json` | 顯示最近執行與下次排程 | 確認自動清理已開啟 |
+| 對話刪除符合政策 | Settings 搜尋 `Delete Orca chats` | 開關狀態與 6.9 B18 一致 | 依基準調整 |
+
 ### 6.4 Terminal 與 Quick Commands
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://www.onorca.dev/docs/settings)、[Terminal](https://www.onorca.dev/docs/terminal)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://orca.dev/docs/settings)、[Terminal](https://orca.dev/docs/terminal)
 
 **Terminal**
 
@@ -2687,7 +3284,7 @@ Quick Commands 是可一鍵執行的常用指令，有 **Global** 與 **Project*
 
 ### 6.5 Agents 與 Chat 設定
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://www.onorca.dev/docs/settings)、[Supported agents](https://www.onorca.dev/docs/agents/supported)、[Agent hooks & memory](https://www.onorca.dev/docs/agents/hooks-memory)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://orca.dev/docs/settings)、[Supported agents](https://orca.dev/docs/agents/supported)、[Agent hooks & memory](https://orca.dev/docs/agents/hooks-memory)
 
 **Settings → Agents** 是企業導入時最重要的設定頁面。
 
@@ -2696,9 +3293,13 @@ Quick Commands 是可一鍵執行的常用指令，有 **Global** 與 **Project*
 | Installed agents | 偵測到的 Agent CLI 清單 | 自動偵測 | 只保留組織核准的 Agent |
 | Command、Args、Env | 每個 Agent 的啟動指令、參數與環境變數；**Reset** 還原預設 | 完全自主旗標 | 自訂參數會優先於全域權限模式 |
 | Agent permissions | Manual、Auto、Yolo；Auto 適用 Claude、Claude Agent Teams、Codex，其他 Agent 由 **Other agents** 決定 | 依版本而定，請實際檢查 | 見 6.9 |
-| Trust the folder when Orca starts an agent | Orca 啟動的 Agent（含 Orchestration worker、自動化、手機啟動的 Agent）略過「是否信任此資料夾」提示 | 開啟 | 高監理環境建議關閉 |
+| Trust the folder when Orca starts an agent | 總開關：開啟時 Orca 代為寫入資料夾信任，讓 Agent（含 Orchestration worker、自動化、手機啟動的 Agent）略過「是否信任此資料夾」提示；v1.4.254 起每個新 repo 另有 **Agent Folder Trust** 決定（見 2.4.2） | 開啟 | 高監理環境建議關閉 |
 | Codex own server | 每個 Codex Tab 使用獨立 server | 開啟 | 維持開啟 |
-| Accounts | Claude、Codex、OpenCode、Devin、Antigravity、GLM 等帳號管理 | — | 只登入公司核准的帳號，見第八章 |
+| Open agents as 與各 Agent 的 Chat \| CLI | 支援的 Agent 預設以 Chat 或 Terminal 開啟；Remote Orca Server 的設定頁不提供 | Terminal（全新安裝） | 依試點結果決定，見 2.4.1 |
+| Share Codex history across accounts | Orca 管理的 Codex 帳號共用對話歷史（v1.4.245） | 開啟 | 帳號分屬不同客戶或專案時關閉 |
+| Check for agent CLI updates | 檢查 Agent CLI 是否有新版本（v1.4.287） | 開啟 | 由 IT 派送 CLI 版本時關閉，見 4.7.2 |
+| Delete Orca chats when a workspace is deleted | 刪除 Workspace 時一併刪除其 Orca chats（v1.4.284） | 全新安裝開啟、既有 profile 關閉 | 有稽核保存需求時關閉，見 3.4 |
+| Delete Claude Code and Codex history when a workspace is deleted | 刪除 Workspace 時一併刪除這兩個 Agent 的對話紀錄 | 關閉 | 依資料保存政策 |
 | Agent status hooks | 讓 Agent 回報狀態給 Orca | 開啟 | 維持開啟，可用 `orca agent hooks status --json` 檢查 |
 | Keep computer awake | On、Agent（Agent 工作時保持喚醒）、Off；狀態列咖啡圖示同步 | — | 建議 Agent |
 | Skill freshness | 提示已安裝的 Orca skills 是否過期 | — | 維持開啟，見第七章 |
@@ -2710,21 +3311,23 @@ Quick Commands 是可一鍵執行的常用指令，有 **Global** 與 **Project*
 | Claude Code | `--permission-mode acceptEdits` | 自動接受檔案編輯，但執行指令前詢問 |
 | Codex | `--sandbox workspace-write --ask-for-approval on-request` | 只能寫入工作目錄，需要時請求核准 |
 
-> 📌 **查證狀態**：上述旗標為各 Agent CLI 自身的選項，非 Orca 定義；請以 `claude --help`、`codex --help` 的實際輸出為準｜來源：[Supported agents](https://www.onorca.dev/docs/agents/supported)
+> 📌 **查證狀態**：上述旗標為各 Agent CLI 自身的選項，非 Orca 定義；請以 `claude --help`、`codex --help` 的實際輸出為準｜來源：[Supported agents](https://orca.dev/docs/agents/supported)
 
 **⚠️ 注意事項**：自訂 Args 後，全域權限模式切換**不會**覆蓋這個 Agent。若組織以全域模式作為管控手段，請避免讓使用者自訂參數，或在稽核時兩者都檢查。
 
 **Settings → Chat**
 
-v1.4.223 起提供，用於 Native Chat（需在 **Settings → Experimental** 開啟 Chat UI）。
+v1.4.223 起提供；v1.4.246 起 Chat UI 脫離 Experimental，不再需要實驗開關，改由 **Settings → Agents** 的 **Open agents as** 與各 Agent 的 **Chat | CLI** 決定以哪種形式開啟（部分 Release Notes 稱此頁為 Chat UI）。
 
 | 區塊 | 內容 |
 | --- | --- |
-| Behavior | Chat 行為設定 |
+| Behavior | **Queue follow-ups**（v1.4.246 起預設開啟：Agent 工作時按 Enter 排隊，Cmd 或 Ctrl+Enter 直接送入目前回合）、送出時是否捲動、閒置的 chat Agent 何時停止（可選 **Never**，v1.4.249） |
 | Providers | Chat 使用的供應商 |
 | Appearance | Chat 外觀 |
 | Inline visuals | 內嵌圖表或視覺化呈現 |
-| Chat names | Chat 命名方式 |
+| Turn activity | **Turn diffs**（變更檔案卡片）與 **Opened pull requests**（v1.4.252） |
+| Chat names | Chat 命名方式；v1.4.245 起預設由該 Chat 自己的 Agent 與帳號命名，命名 Agent 移到 Advanced |
+| 用量上限後自動繼續 | 用量重置後自動續接 Chat（v1.4.247 新增為選用，v1.4.271 起預設開啟；確切位置以設定搜尋為準） |
 
 Native Chat 的權限模式自 v1.4.241 起統一於 **Settings → Agents** 管理，不在 Chat 頁面。
 
@@ -2741,9 +3344,86 @@ Native Chat 的權限模式自 v1.4.241 起統一於 **Settings → Agents** 管
 4. 預期結果：hooks 狀態為已啟用；實際參數與你在設定頁看到的一致，且符合 6.9 基準。
 5. 判讀：若實際參數包含 `--dangerously-skip-permissions` 而你的政策是 Manual，代表權限模式未生效或有殘留的自訂 Args，請按 **Reset** 後重新設定。
 
+#### 6.5.1 AI Provider Accounts
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://orca.dev/docs/settings)、[Hot-swap Codex accounts](https://orca.dev/docs/agents/codex-hot-swap)、[Antigravity accounts](https://github.com/stablyai/orca/blob/v1.4.287/docs/site/content/docs/agents/antigravity-accounts.mdx)、[v1.4.287 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.287)
+
+**Settings → AI Provider Accounts** 集中管理 Orca 代管的 Agent 帳號（v1.4.244 時這些帳號清單位於 Settings → Agents）。沒有新增任何帳號時，Orca 直接使用你在各 CLI 既有的登入。
+
+| Provider 或項目 | 動作 | 說明 |
+| --- | --- | --- |
+| Claude、Codex | **Add Account** | 登入一個獨立、隔離的帳號；切換只影響新 Session；v1.4.262 起可為帳號命名並看到最後觀察到的方案 |
+| Antigravity | **Save current account**、**Select** | 記住目前的 `agy` 登入，並把整台機器共用的 `agy` 登入切回該帳號；這是切換，不是平行多帳號；Antigravity chats 使用自己的登入 |
+| Antigravity 用量表 | 開關 | v1.4.287 恢復為選用功能（**Settings → Accounts → Antigravity**）；v1.4.288 起改為預設追蹤（只在已登入且狀態列項目可見時輪詢），並可從 Usage 選單切換帳號 |
+
+v1.4.283 起帳號清單可搜尋並標示使用中的帳號。CLI 對應指令如下（詳見第八章）：
+
+```bash
+orca account list
+orca account select --agent claude --account you@example.com
+orca account select --agent claude --account system
+orca account rm --agent codex --account old@example.com
+```
+
+**⚠️ 注意事項**：每新增一個帳號，本機就多一組憑證。人員離職或專案結束時，請在此移除帳號（或 `orca account rm`），並到供應商端撤銷 session。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 只有核准帳號 | 檢查 **Settings → AI Provider Accounts** 或 `orca account list` | 每個帳號都屬於公司核准的方案 | 移除未核准帳號 |
+| 可回到自己的登入 | `orca account select --agent claude --account system` | 新的 Claude Session 使用你自己的 CLI 登入 | 確認切換只影響新 Session |
+
+#### 6.5.2 MCP Servers 設定頁
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[MCP servers](https://orca.dev/docs/agents/mcp-servers)、[Settings reference](https://orca.dev/docs/settings)、[v1.4.285 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.285)
+
+v1.4.285 起，MCP 伺服器從 Integrations 移到獨立的 **Settings → MCP servers**：在 Orca 加入一次、登入一次，該主機上的新 Agent Session 就能使用，不必在每個 Agent 各自設定。
+
+| 功能 | 說明 |
+| --- | --- |
+| 每台主機一份清單 | 每台電腦或 Remote Orca Server 各自維護清單，用頁面頂端的主機選擇器切換；空清單可用 **Copy from** 複製位址與指令，但已存的值與登入不會複製 |
+| Add a server | 從熱門伺服器 catalog（GitHub、Linear、Sentry、Vercel、Notion 等）加入；需要登入者會立即開啟瀏覽器 |
+| Custom server | 貼上 server URL、啟動指令、其他工具的 `mcpServers` 區塊，或 `claude mcp add`、`codex mcp add` 指令；**Edit details** 填入的值由 Orca 保存，不會寫入 Agent 設定檔 |
+| Agents 與 Workspaces | 每個已安裝 Agent 一個開關，**新 server 預設給每個 Agent**；Workspaces 清單含 **Workspaces added later** |
+| In your agents | 列出你在各 Agent 設定中已有的 server；**Move to Orca** 會加入 Orca 清單並從 Agent 設定中移除（會備份被修改的檔案），**Copy to Orca** 則保留原設定 |
+| Repository 與 Bot | **Settings → Repository → MCP servers** 逐 repo 開關，並唯讀列出 repo 的 `.mcp.json`；Bot 需在其 **Tools** 開啟 **Your MCP servers**（預設關閉） |
+
+設定變更只套用到新 Session；chat 在下一個回合生效，執行中的終端機 Agent 維持原本的 server，Orca 會提議重新啟動閒置的終端機。Grok、Cursor、Droid 只讀自己的 MCP 檔，第一次為它們開啟 server 時 Orca 會先詢問。
+
+**範例：Custom server 貼上的 mcpServers 區塊（教學示例）**
+
+```json
+{
+  "mcpServers": {
+    "internal-docs": {
+      "url": "https://mcp.example.com/mcp"
+    }
+  }
+}
+```
+
+**⚠️ 注意事項**：新加入的 server 預設提供給**每一個 Agent** 與之後新增的 Workspace。企業環境加入後應立即限縮 Agents 與 Workspaces 範圍，並在敏感 repo 的 **Repository → MCP servers** 關閉不需要的 server。
+
+**🧑‍⚖️ 人工 Review 要點**（新增或核准 MCP server 時）
+
+- [ ] server 來源與發布者在組織的核准清單中
+- [ ] 已限縮可使用的 Agents 與 Workspaces，未保留「每個 Agent」的預設
+- [ ] **Workspaces added later** 的設定符合最小權限原則
+- [ ] 使用 **Move to Orca** 前已確認被修改的 Agent 設定檔有備份
+- [ ] 需要登入的 server 使用專用、低權限帳號，而非個人高權限帳號
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 清單符合核准 | 逐台主機檢查 **Settings → MCP servers** | 只有核准的 server | 移除未核准者 |
+| 範圍已限縮 | 開啟各 server 的頁面檢查 Agents 與 Workspaces | 只開放給需要的 Agent 與 Workspace | 調整開關 |
+| Chat 看得到 server | 在新 chat 輸入 `/mcp` | 列出 Orca 的 server 與其狀態 | 檢查 server 列是否顯示 Needs sign-in 等錯誤 |
+
 ### 6.6 Browser Integrations 與 Notifications
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://www.onorca.dev/docs/settings)、[Browser profiles](https://www.onorca.dev/docs/browser/profiles)、[Notifications](https://www.onorca.dev/docs/notifications)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://orca.dev/docs/settings)、[Browser profiles](https://orca.dev/docs/browser/profiles)、[Notifications](https://orca.dev/docs/notifications)
 
 **Browser**
 
@@ -2752,54 +3432,65 @@ Native Chat 的權限模式自 v1.4.241 起統一於 **Settings → Agents** 管
 | Profiles | 瀏覽器 profile（cookie 與登入狀態隔離），可匯入既有瀏覽器 cookie | 匯入 cookie 會讓 Agent 能以你的身分瀏覽；只在必要時匯入，見第十三章 |
 | Default zoom、Design Mode 預設 | 瀏覽器縮放與設計模式 | 個人偏好 |
 | Devtools | 開發者工具 | 個人偏好 |
-| Remote rendering、Browse via SSH host | 透過 SSH 主機瀏覽遠端服務 | 依需求 |
+| Remote server workspaces、Browse through SSH workspace hosts | paired server 的新頁面可在 **This device** 繪製或 **Server (streamed)**；SSH Workspace 的瀏覽流量與 DNS 可經過 SSH 主機 | 依需求 |
 | Link Routing | 終端機、Markdown、編輯器中的連結以 Orca 瀏覽器或系統瀏覽器開啟；按住 Shift 反轉一次 | 個人偏好 |
 | Search engine | 搜尋引擎 | 依公司政策 |
+| Password manager | 與 Chrome 相容的密碼管理員：儲存、填入、匯入 Chrome 密碼並管理登入；以作業系統安全儲存加密，需在此頁啟用（v1.4.250） | Agent 操作的瀏覽器可自動填入已存密碼；企業環境建議關閉或只存測試帳號 |
+| Memory Saver | 分頁離開視線一段時間後釋放記憶體，回來時重新載入；預設 4 小時，可調整或關閉（v1.4.261） | 預設即可 |
+| Browser identity | 瀏覽器身分；v1.4.263 起預設 **Native**，避免 Cloudflare 驗證迴圈；已明確選擇者保留原值 | 預設即可 |
+| Extensions | Chrome 擴充功能；v1.4.258 起預設啟用（原為 Experimental），v1.4.263 起支援 side panel | 需資安審查擴充功能清單 |
+| Clear cookies | 清除單一 profile 的 cookies，也適用 SSH 主機（v1.4.277） | 更換測試帳號或人員交接時使用 |
 
 **Artifacts**
 
-Artifacts 讓你把本機 HTML 或 Markdown 頁面分享為**公開連結**（單檔上限 10 MiB）。發布功能預設關閉。
+Artifacts 讓你把本機 HTML 或 Markdown 頁面分享為**公開連結**（單檔上限 10 MiB）。**v1.4.257 起，新 profile 的 Allow publishing public artifact links 預設開啟**；在此之前建立的 profile 保留原設定。開啟時，你、Agent 與本機 `orca` CLI 都能上傳並產生公開連結；關閉不會刪除既有連結。
 
 | 選項 | 說明 |
 | --- | --- |
+| Orca account | 登入 Orca 帳號（與 Orca Relay 同一帳號體系）才能發布與管理連結 |
+| Allow publishing public artifact links | 整台機器的發布總開關；只能由人在 UI 變更，CLI 沒有可開啟它的旗標 |
 | Show Artifacts | 開啟 Artifacts 清單，搜尋、預覽、複製或刪除連結 |
 | Ask Before Deleting Artifacts | 刪除公開連結前確認 |
 
-**⚠️ 注意事項**：Artifact 是公開連結，任何取得網址的人都能存取。企業環境除非已完成資料分類審查，否則應維持關閉。
+**⚠️ 注意事項**：Artifact 是公開連結，任何取得網址的人都能存取（檢視不需登入）。因新 profile 預設開啟，企業環境除非已完成資料分類審查，否則應在部署後**手動關閉**，並用 `orca artifacts list --json` 盤點既有連結、以 `orca artifacts unshare` 撤銷不應公開者。
 
 **Integrations**
 
 | 整合 | 認證方式 | 備註 |
 | --- | --- | --- |
-| GitHub | OAuth；PR 與 Checks 也使用本機 `gh` | 見第十五章 |
+| GitHub | 使用執行 Orca 那台機器上的 `gh` CLI 登入（Remote Orca Server 需在 server 上執行 `gh auth login`）；沒有需要核准或撤銷的 Orca OAuth app；需要 `repo`、`read:org`、`project` scope | 見第十五章 |
 | Linear | API token | — |
 | Jira | Cloud：email 加 API token；Data Center：PAT 或 basic | 見第十五章 |
 | Bitbucket | Token；`ORCA_BITBUCKET_*` 環境變數優先於 UI 設定 | 方便以集中派送的環境變數設定 |
-| MiniMax | API key | — |
-| MCP servers | MCP 伺服器設定 | 每個 MCP server 都是新的資料出口，需審查，見第七章 |
+| MiniMax | 貼上 MiniMax session cookie 以追蹤本機用量 | — |
+
+v1.4.285 起 MCP servers 已移出 Integrations，改在獨立的 **Settings → MCP servers** 頁面管理（見 6.5.2）；每個 MCP server 都是新的資料出口，仍需審查。
 
 **Notifications 與 Voice**
 
 | 頁面 | 重點選項 |
 | --- | --- |
-| Notifications | 通知類別（Agent 完成、需要你等）、音效、**Machines**（各機器分別關閉桌面通知）、PR Checks 失敗、可更新提示 |
-| Voice | 聽寫開關、麥克風、Toggle 或 Hold 模式；模型可選本機 Parakeet、SenseVoice、Whisper，或雲端 GPT-4o |
+| Notifications | 通知類別（Agent 完成、需要你等）、音效、**Machines**（各機器分別關閉桌面通知）、PR Checks 失敗、可更新提示；v1.4.262 起可在側邊欄右鍵 Workspace 將其通知靜音（保留未讀點）；行動推播可在各主機以環境變數 `ORCA_MOBILE_PUSH_MODE=disabled` 停用 |
+| Voice | 聽寫開關、麥克風、Toggle、Hold 或 Auto 模式；模型可選本機 Parakeet、SenseVoice、Whisper 等，或雲端 **GPT Transcribe**（已選 GPT-4o 系列者自動改用，因 OpenAI 將於 2027-02-26 停用）；**Stop After Silence**（v1.4.257）、**Unload Speech Model**（v1.4.254）、AI cleanup（v1.4.259，預設關閉，開啟後會把聽寫文字、詞彙與指示送給所選 Agent）；Windows on Arm 不支援本機模型 |
 
-**⚠️ 注意事項**：選用雲端聽寫模型時，語音內容會送到該供應商。若口述內容可能包含客戶資料，請使用本機模型。
+**⚠️ 注意事項**：選用雲端聽寫模型時，語音內容會送到該供應商。若口述內容可能包含客戶資料，請使用本機模型，並維持 AI cleanup 關閉。
+
+**⚠️ 行動推播內容**：官方說明啟用推播時，通知可能包含專案與 Agent 文字及識別碼，關閉手機鎖定畫面預覽並不能阻止這些內容送到推播 gateway 與 APNs、FCM。不允許此類資料外送的組織，請在每台會送推播的桌面或 server 設定 `ORCA_MOBILE_PUSH_MODE=disabled` 並重新啟動；這是主機設定而非集中政策，能控制主機環境的使用者可自行變更。
 
 **✅ 驗證方式**
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| Artifacts 未發布 | **Settings → Artifacts → Show Artifacts** | 清單為空，或只有經核准的項目 | 刪除不應公開的 Artifact |
+| Artifacts 未發布 | **Settings → Artifacts** 確認 **Allow publishing public artifact links** 為關閉，再開啟 **Show Artifacts** | 開關為關閉；清單為空或只有經核准的項目 | 關閉開關並刪除不應公開的 Artifact |
 | Integrations 僅連核准服務 | 逐一檢查 **Settings → Integrations** | 只有組織核准的服務已連線 | 中斷未核准的連線並撤銷其 token |
-| MCP servers 已審查 | 檢查 **Settings → Integrations** 的 MCP servers 清單 | 每個都在核准清單中 | 移除未核准者 |
-| Voice 使用本機模型 | **Settings → Voice** | 模型為 Parakeet、SenseVoice 或 Whisper | 依政策切換 |
+| MCP servers 已審查 | 檢查 **Settings → MCP servers**（每台主機各一份清單） | 每個都在核准清單中 | 移除未核准者，見 6.5.2 |
+| Voice 使用本機模型 | **Settings → Voice** | 模型為 Parakeet、SenseVoice 或 Whisper 等本機模型，且 AI cleanup 為關閉 | 依政策切換 |
 | 通知可達 | 讓 Agent 完成一個短任務 | 收到桌面通知 | 檢查作業系統通知權限 |
+| Browser 密碼與擴充功能符合政策 | **Settings → Browser** | 密碼管理員依政策啟用或關閉；Extensions 只有核准的擴充功能 | 移除未核准的擴充功能與已儲存密碼 |
 
 ### 6.7 SSH 與 Remote Orca Servers 設定
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://www.onorca.dev/docs/settings)、[Remote servers](https://www.onorca.dev/docs/remote-servers)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://orca.dev/docs/settings)、[Remote servers](https://orca.dev/docs/remote-servers)
 
 **Settings → SSH**
 
@@ -2812,6 +3503,7 @@ Artifacts 讓你把本機 HTML 或 Markdown 頁面分享為**公開連結**（�
 | **Allow this host's orca CLI to control Orca** | 允許遠端主機上的 orca CLI 控制你的桌面 Orca | 關閉（v1.4.230 起） | **維持關閉**，除非有明確需求 |
 | Managed servers | 主機上受管 Orca server 的 Update、Roll back、Recover、Stop、Forget | — | 與桌面版維持相同版本 |
 | Kerberos | 透過 `GSSAPIAuthentication` | — | 依企業身分系統 |
+| Node.js Download Mirror（**Settings → Advanced → Network**） | 首次連線 SSH 主機或 WSL distro 時，Orca 在本機（失敗時在主機）下載 server 所需的 Node.js；網路封鎖 nodejs.org 時改指向 `nodejs.org/dist` 的內部鏡像 | 未設定 | 封閉網路環境設為內部鏡像 |
 
 **範例：使用跳板主機與 Kerberos 的 `~/.ssh/config`**
 
@@ -2828,11 +3520,11 @@ Host devbox
 
 | 選項 | 說明 |
 | --- | --- |
-| Server list、Add server | 用戶端：貼上主機產生的存取連結以加入伺服器 |
-| Advertise | 主機端：開始廣播此 Orca 為 Remote Orca Server，並以 **New Link → Generate Access Link** 產生存取連結 |
-| Shared Server Access | 主機端：列出各用戶端 token，可個別撤銷 |
+| Server list、Add server | 用戶端：貼上主機產生的 **Access link** 以加入伺服器，可填 Name；也可從側邊欄 add-project 選單的 **Add remote host… → Add remote server** 加入 |
+| This computer → Share this computer | 主機端：按 **Share**（已有連結時為 **Manage**），在 **Who will open the link** 選 **Another device**、選 **Address**（Tailscale 位址），再按 **Create link**；舊版名稱為 Advertise 與 New Link |
+| Active links | 主機端：列出各用戶端的連結，按 **Revoke** 立即中斷使用中的用戶端；再建立新連結會取代尚未使用的舊連結（舊版名稱為 Shared Server Access） |
 | Machine name | 顯示給其他用戶端的機器名稱 |
-| Advanced → Active Server | 選擇目前使用的伺服器 |
+| New projects open on | 決定新專案、終端機與 provider 檢查預設使用哪台 server；加入 server 不會自動改變此值（舊版為 Advanced → Active Server） |
 
 **✅ 驗證方式**
 
@@ -2841,11 +3533,11 @@ Host devbox
 | SSH 連線可用 | `ssh devbox git --version` | 不需輸入密碼即可顯示 git 版本 | 檢查金鑰、跳板與 Kerberos 票證（`klist`） |
 | Allow host orca CLI 關閉 | **Settings → SSH** 中每台主機的設定 | 皆為關閉 | 關閉，或記錄核准開啟的理由 |
 | 受管 server 版本一致 | **Settings → SSH** 的 managed servers 清單 | 版本與桌面版相同 | 執行 Update |
-| Remote Orca Server token 無多餘項目 | 主機端 **Shared Server Access** | 只有目前使用中的用戶端 | 撤銷不明或已離職人員的 token |
+| Remote Orca Server token 無多餘項目 | 主機端 **Settings → Remote Orca Servers → Share this computer → Active links** | 只有目前使用中的用戶端 | **Revoke** 不明或已離職人員的連結 |
 
 ### 6.8 Experimental 與 Plugins
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://www.onorca.dev/docs/settings)、[Release notes](https://github.com/stablyai/orca/releases)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://orca.dev/docs/settings)、[Release notes](https://github.com/stablyai/orca/releases)
 
 **Settings → Experimental**
 
@@ -2856,16 +3548,22 @@ Host devbox
 | Activity Page | Agent 活動總覽頁 | 可開放 |
 | Compact cards | 精簡的 Worktree 卡片 | 可開放 |
 | Agent hibernation | 閒置 Agent 自動休眠（預設 30 分鐘）以釋放資源 | 建議開放，見第三十章 |
-| Agent Dashboard | 依 Needs You、Working、Done、Idle 分欄管理 Agent | 建議開放 |
-| Browser extensions | 在本機 profile 使用 Chrome 擴充功能（例如 Bitwarden、1Password）；開啟後需重新啟動 | 需資安審查擴充功能清單 |
-| Chat UI | Native Chat 介面 | 試點後開放 |
+| App Rail | 把應用程式導覽收成精簡的圖示列；v1.4.274 起**新使用者預設開啟**，既有使用者可在 **Settings → Experimental → App Rail** 開啟；v1.4.278 起可用 **…** 選單選擇要顯示的頁面 | 可開放 |
+| Activity inbox | v1.4.282 起位於 **Settings → Experimental → Activity Center**，把未讀 Agent 回覆、等你處理的 Agent 與需要輸入的 Bot 項目集中成一個清單（實驗性） | 試點後開放 |
+| Agent Dashboard | 已不再提供新使用者；只有先前已開啟者仍看得到開關，關閉後下次開啟 Settings 時開關即消失 | 不列入新基準 |
+| Codex 共用背景程式 | 相同設定的 Codex chats 共用一個背景程式（v1.4.272；Windows 於 v1.4.277 加入，預設關閉） | 依資源需求評估 |
 | Cloud VM | 每個 Worktree 一個以 recipe 定義的隔離環境 | 由平台團隊統一提供 recipe |
 
-**Settings → Plugins（實驗性）**
+v1.4.244 之後移出 Experimental 的項目：**Chat UI**（v1.4.246 起正式，見 2.4.1）、**Browser extensions**（v1.4.258 起在 **Settings → Browser** 預設啟用，見 6.6）。Workspace 卡片的 Classic 或 Experimental 樣式改在 **Workspace options** 選擇（v1.4.261）；v1.4.288 起新增極簡卡片，可在 Projects 標題旁的 **Card style** 於極簡與 PR 導向樣式間切換。
 
-- 先開啟外掛系統，再**逐一**審查並啟用每個外掛；未經你同意，任何外掛都不會執行。
+**Settings → Plugins（Alpha）**
+
+- v1.4.245 起外掛系統**預設開啟**；安裝外掛（包含從 `orca://plugins` 連結）只會先開啟審查畫面，會執行程式碼的外掛在安裝前要求你同意，核准後即以完整權限在你的電腦上執行。
+- 每個外掛仍需**逐一**審查並啟用；未經你同意，任何外掛都不會執行。
 - 可加入 git marketplace 來源，瀏覽、預覽能力（面板、指令、語言包、VM recipe）、安裝、更新或回滾。
-- 外掛 worker 一律在本機執行。
+- 外掛 worker 一律在本機執行；SSH Workspace 的動作仍經由 Orca 轉送。v1.4.246 起桌面版的外掛面板與自訂編輯器在獨立行程與儲存空間中執行，並封鎖直接網路存取。
+- v1.4.246 起社群 catalog 預設可見，顯示公開安裝次數與發布者資訊；安裝非官方外掛前會警告，要求更多權限的更新需個別審查。
+- 快捷鍵 Cmd+Shift+X（Windows 與 Linux 為 Ctrl+Shift+X）開啟 Plugins。
 - 官方明確表示：能力與 API 可能變動，**第三方外掛應視為不受信任的軟體**。
 
 **❌ 常見錯誤**：為了試用某個主題或語言包，直接加入來源不明的 marketplace 並安裝外掛。外掛在本機執行，等同安裝任意軟體。
@@ -2875,12 +3573,44 @@ Host devbox
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
 | 實驗性功能符合政策 | 逐項檢查 **Settings → Experimental** | 只開啟核准的項目 | 關閉未核准的項目 |
-| 外掛系統狀態 | **Settings → Plugins** | 依政策為關閉，或只有核准的外掛 | 停用並移除未核准的外掛 |
+| 外掛系統狀態 | **Settings → Plugins** | 依政策為關閉，或只有核准的外掛（注意 v1.4.245 起預設開啟） | 停用並移除未核准的外掛 |
 | Marketplace 來源 | **Settings → Plugins** 的 marketplace 清單 | 只有組織核准的 git 來源 | 移除未核准的來源 |
+| App Rail 狀態一致 | 檢查側邊欄是否為圖示列 | 與團隊教材截圖一致 | 在 **Settings → Experimental → App Rail** 調整 |
+
+#### 6.8.1 Plugins 治理與 orca plugin 指令
+
+> 📌 **查證狀態**：官方 Release Notes 與文件明確記載；`orca plugin` 參數為待確認｜來源：[v1.4.245 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.245)、[v1.4.246 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.246)、[v1.4.252 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.252)、[Settings reference](https://orca.dev/docs/settings)、[Telemetry](https://orca.dev/docs/telemetry)
+
+| 治理面向 | 官方行為 | 企業建議（教學推論） |
+| --- | --- | --- |
+| 預設狀態 | 外掛系統預設開啟（v1.4.245） | 高監理環境關閉外掛系統 |
+| 來源 | 官方 catalog、社群 catalog（預設可見）、自行加入的 git marketplace、Git URL、本機資料夾 | 只允許官方 catalog 與內部 marketplace |
+| 權限 | 執行程式碼的外掛需同意；核准後具完整權限；面板與自訂編輯器在隔離行程中執行並封鎖直接網路（v1.4.246） | 把外掛當成安裝軟體走審查流程 |
+| 更新 | 已安裝內容載入時重新驗證；要求更多權限的更新需個別審查，v1.4.262 起可分組核准或從通知核准 | 不要一次核准所有更新 |
+| 遙測 | 從官方或社群 catalog 安裝與更新時，送出外掛公開名稱、版本與來源（見 3.5） | 依遙測政策 |
+| CLI | v1.4.252 起 `orca plugin` 可安裝、更新、移除外掛並管理 catalog（install、update、uninstall、catalog list、add、rm） | 以腳本定期盤點 |
+
+**範例：盤點外掛來源**
+
+```bash
+orca plugin --help
+orca plugin catalog list
+```
+
+> 📌 **查證狀態**：子命令名稱來自 v1.4.252 Release Notes（PR #36647）；參數與輸出格式請以 `orca plugin --help` 為準（待確認）。
+
+**⚠️ 注意事項**：v1.4.247 起的 Known issues 指出，取代內建指令的外掛可能在 Orca 已執行原指令後才完成，導致同一動作執行兩次；涉及 commit、push 等動作的外掛請特別測試。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| catalog 清單符合政策 | `orca plugin catalog list` | 只列出核准的 catalog | 以 `orca plugin catalog rm` 移除（參數見 `--help`） |
+| 外掛權限已審查 | 在 **Settings → Plugins** 開啟每個已安裝外掛的頁面 | 每個外掛的能力與發布者都有審查紀錄 | 停用並移除未審查的外掛 |
 
 ### 6.9 企業標準設定基準範例
 
-> 📌 **查證狀態**：設定項目與預設值為官方文件明確記載；建議值、分級與稽核方式為依官方說明延伸（教學推論）。官方文件未記載集中式政策派送機制，以下基準需以人工檢查、腳本或軟體派送工具落實｜來源：[Settings reference](https://www.onorca.dev/docs/settings)、[Telemetry](https://www.onorca.dev/docs/telemetry)、[Supported agents](https://www.onorca.dev/docs/agents/supported)
+> 📌 **查證狀態**：設定項目與預設值為官方文件明確記載；建議值、分級與稽核方式為依官方說明延伸（教學推論）。官方文件未記載集中式政策派送機制，以下基準需以人工檢查、腳本或軟體派送工具落實｜來源：[Settings reference](https://orca.dev/docs/settings)、[Telemetry](https://orca.dev/docs/telemetry)、[Supported agents](https://orca.dev/docs/agents/supported)
 
 以下提供兩種設定基準：**標準**適用一般企業開發團隊；**高監理**適用處理個資、金融、醫療等受監理資料的團隊。組織可依此建立自己的版本，並在每次升級 Orca 後重新檢查。
 
@@ -2891,24 +3621,30 @@ Host devbox
 | B01 | **Settings → Privacy → Share anonymous usage data** | 開啟 | 依公司政策 | 關閉，且設定 `ORCA_TELEMETRY_DISABLED=1` | 減少對外資料傳送 | UI 檢查；終端機 `echo $ORCA_TELEMETRY_DISABLED` 為 1 |
 | B02 | **Settings → Agents → Agent permissions** | 完全自主（各 Agent 的 yolo 類旗標） | Auto | Manual | 預設旗標允許 Agent 不經詢問執行任何指令 | 用 `ps` 或 `Get-CimInstance` 檢查 Agent 啟動參數 |
 | B03 | **Settings → Agents** 各 Agent 的 Args | 空白（使用預設） | 不自訂，或使用 6.5 的保守旗標 | 使用 6.5 的保守旗標並記錄 | 自訂 Args 會覆蓋全域權限模式 | 逐一檢查 Args 欄位 |
-| B04 | **Settings → Agents → Trust the folder when Orca starts an agent** | 開啟 | 開啟 | 關閉 | 保留 Agent 自身的資料夾信任確認 | UI 檢查；啟動 Agent 時是否出現信任提示 |
+| B04 | **Settings → Agents → Trust the folder when Orca starts an agent**，以及各 repo 的 **Agent Folder Trust**（v1.4.254） | 總開關開啟；新 repo 首次啟動時詢問 | 開啟；外部來源或新 clone 的 repo 選 **Let agents ask** | 總開關關閉 | 保留 Agent 自身的資料夾信任確認，避免自動載入 repo 內的 Agent 設定與 hooks | UI 檢查；各 repo 設定的 Agent Folder Trust 值 |
 | B05 | **Settings → Agents → Agent status hooks** | 開啟 | 開啟 | 開啟 | 狀態可見性是人工監督的前提 | `orca agent hooks status --json` |
 | B06 | **Settings → Agents → Keep computer awake** | 依版本 | Agent | Agent | 長任務不中斷，且不讓電腦永遠不休眠 | 狀態列咖啡圖示 |
 | B07 | **Settings → SSH → Allow this host's orca CLI to control Orca** | 關閉 | 關閉 | 關閉 | 避免遠端主機控制桌面 | 每台主機逐一檢查 |
-| B08 | **Settings → Remote Orca Servers → Advertise** | 關閉 | 只在 Tailscale 或內網開啟 | 關閉，或僅限核准主機 | 存取連結等同密碼 | 檢查廣播位址；檢查 **Shared Server Access** |
-| B09 | **Settings → Artifacts** 發布 | 關閉 | 關閉 | 關閉 | 公開連結可能外洩資料 | **Show Artifacts** 清單為空 |
-| B10 | **Settings → Integrations → MCP servers** | 無 | 只加入核准清單 | 只加入核准清單並記錄用途 | 每個 MCP 都是資料出口 | 比對核准清單 |
+| B08 | **Settings → Remote Orca Servers → Share this computer** | 未建立連結 | 只在 Tailscale 或內網建立連結 | 不建立，或僅限核准主機 | 存取連結等同密碼 | 檢查 **Active links** 清單；無頭 server 執行 `orca pair devices --environment local` |
+| B09 | **Settings → Artifacts → Allow publishing public artifact links** | **新 profile 開啟**（v1.4.257 起）；既有 profile 保留原值 | **明確關閉** | **明確關閉** | 開啟時你、Agent 與本機 CLI 都能把 HTML 或 Markdown 發布成任何人可看的公開連結；官方預設已改為開啟，不能再依賴預設值，部署後必須手動關閉 | UI 檢查開關為關閉；`orca artifacts list --json` 無未核准連結 |
+| B10 | **Settings → MCP servers**（v1.4.285，每台主機一份清單） | 無；新增的 server 預設提供給每個 Agent 與之後新增的 Workspace | 只加入核准清單，並限縮 Agents 與 Workspaces | 只加入核准清單、限縮範圍並記錄用途；逐 repo 檢查 **Repository → MCP servers** | 每個 MCP 都是資料出口 | 比對各主機清單與核准清單 |
 | B11 | **Settings → Voice** 模型 | — | 本機模型優先 | 僅本機模型 | 雲端模型會傳送語音 | UI 檢查 |
 | B12 | **Settings → Terminal → Allow TUI Clipboard Writes（OSC 52）** | 開啟 | 開啟 | 評估後關閉 | 避免遠端程式置換剪貼簿 | UI 檢查 |
 | B13 | **Settings → Git → Commit signing** | 依使用者 | 依公司政策 | 開啟 | 追蹤 commit 來源 | `git log -1 --show-signature` |
-| B14 | **Settings → Plugins** | 關閉 | 只啟用核准外掛 | 關閉 | 外掛為本機執行的不受信任軟體 | UI 檢查 |
-| B15 | **Settings → Experimental** | 皆關閉 | 開啟 Agent Dashboard、Hibernation | 只開啟 Agent Dashboard | 實驗性功能可能變動 | 逐項檢查 |
+| B14 | **Settings → Plugins**（Alpha） | **開啟**（v1.4.245 起），社群 catalog 可見 | 只啟用核准外掛，只保留官方與內部 catalog | 關閉外掛系統 | 外掛核准後以完整權限在本機執行 | UI 檢查；`orca plugin catalog list` |
+| B15 | **Settings → Experimental** | 皆關閉，但新使用者 App Rail 開啟（v1.4.274）；Agent Dashboard 不再提供新使用者 | 開啟 Hibernation、App Rail | 只開啟 App Rail | 實驗性功能可能變動 | 逐項檢查 |
 | B16 | **Settings → Browser → Profiles** cookie 匯入 | 未匯入 | 僅匯入測試帳號 | 不匯入 | 避免 Agent 以個人身分操作網站 | 檢查 profiles 清單 |
-| B17 | **Settings → General → Updates** | 自動更新 stable | 自動更新 stable | 由 IT 派送指定版本 | 版本一致性與變更管理 | 比對 **About Orca** 版本與內部基準 |
+| B17 | **Settings → General → Updates** 的 Update behavior 與 Update delay | Check、無延遲（v1.4.287；自動安裝預設關閉） | Check，Update delay 3 至 7 天 | Off（或團隊 `disableUpdates` 政策），由 IT 派送指定版本 | 版本一致性與變更管理 | 比對 **About Orca** 版本與內部基準；UI 檢查 Update behavior |
+| B18 | **Settings > Agents → Delete Orca chats when a workspace is deleted**、**Delete Claude Code and Codex history when a workspace is deleted** | 前者全新安裝開啟、既有 profile 關閉；後者關閉 | 依資料保存政策 | 兩者皆關閉（需保留 AI 對話作為稽核軌跡時） | 刪除後無法復原 | UI 檢查；`orca workspace cleanup preview --json` |
+| B19 | **Settings → Agents → Check for agent CLI updates** | 開啟 | 開啟 | 關閉，由 IT 派送 CLI 版本 | 避免使用者自行升級未驗證的 Agent CLI | UI 檢查 |
+| B20 | **Settings → Browser** 密碼管理員與 Extensions | 密碼管理員需手動啟用；Extensions 預設啟用（v1.4.258） | 密碼管理員只存測試帳號；Extensions 只裝核准清單 | 密碼管理員關閉；不安裝 Extensions | Agent 操作的瀏覽器可使用已存密碼與擴充功能 | UI 檢查 |
+| B21 | **Settings → AI Provider Accounts** | 無（使用 CLI 既有登入） | 只登入公司核准的帳號 | 只登入公司核准的帳號並記錄 | 帳號決定程式碼送往哪個方案 | `orca account list` |
+| B22 | 環境變數 `ORCA_MOBILE_PUSH_MODE` | 未設定（等同 `full`） | 依政策 | `disabled`（不允許推播內容外送時） | 推播可能含專案與 Agent 文字 | 各主機 `echo $ORCA_MOBILE_PUSH_MODE` |
 
 **⚠️ 注意事項**
 
-- 以上「官方預設」以 v1.4.244 文件為準；部分項目（例如 Agent permissions 的預設）可能隨版本調整，請在每次升級後依「驗證方式」欄實際檢查，而非依賴本表。
+- 以上「官方預設」以 v1.4.288 文件與 Release Notes 為準（查證日 2026-12-04）；B09（Artifacts）與 B14（Plugins）的官方預設在 v1.4.244 之後已由關閉改為開啟，其他項目也可能再調整，請在每次升級後依「驗證方式」欄實際檢查，而非依賴本表。
+- 集中控管：v1.4.288 起官方提供 OS 層級受管設定（MDM），可強制登入核准組織與關閉 Telemetry（見第二十八章 28.5），但不涵蓋本表多數項目；另有透過 Orca 帳號團隊下發的更新政策（`disableUpdates`、`forceUpdates`、`minimumVersion`，見 4.7.2），其設定方式官方尚未文件化（待確認）。其餘項目仍需以本表逐台檢查。
 - B02 選擇 Auto 時，只有 Claude、Claude Agent Teams、Codex 支援；其他 Agent 依 **Other agents** 設定，請一併設為 Manual。
 
 **範例：基準檢查腳本（可自動化的部分）**
@@ -2919,25 +3655,29 @@ Host devbox
 echo "B01 遙測環境變數：${ORCA_TELEMETRY_DISABLED:-未設定}"
 echo "B05 Agent hooks："; orca agent hooks status --json
 echo "B02 執行中的 Agent 啟動參數："
-ps -eo args | grep -E "^(claude|codex|gemini|cursor-agent|copilot)" | grep -v grep || echo "  （目前無執行中的 Agent）"
+ps -eo args | grep -E "^(claude|codex|agy|cursor-agent|copilot)" | grep -v grep || echo "  （目前無執行中的 Agent）"
 echo "B02 危險旗標檢查："
 ps -eo args | grep -E "dangerously|--yolo" | grep -v grep && echo "  [警告] 發現完全自主旗標" || echo "  [OK] 未發現完全自主旗標"
 echo "B13 commit 簽章：$(git config --global --get commit.gpgsign || echo 未設定)"
+echo "B21 已儲存的 AI Provider 帳號："; orca account list || echo "  （無法查詢）"
+echo "B22 行動推播模式：${ORCA_MOBILE_PUSH_MODE:-未設定（等同 full）}"
+echo "B09 既有 Artifact 公開連結："; orca artifacts list --json || echo "  （未登入 Orca 帳號或無法查詢）"
+echo "核准 Agent 對照："; orca agent installed --json
 ```
 
 **稽核紀錄範本**
 
 ```text
 Orca 設定基準稽核紀錄
-稽核日期：2026-10-30
+稽核日期：2026-12-04
 受稽核者：alice（工程部）
-Orca 版本：1.4.244
+Orca 版本：1.4.288
 適用基準：標準／高監理（擇一）
 
 B01 遙測：符合／不符合，證據：Privacy 截圖、環境變數輸出
 B02 權限模式：符合／不符合，證據：Agents 截圖、ps 輸出
 B03 自訂 Args：符合／不符合，證據：Agents 截圖
-B04 至 B17：逐項記錄
+B04 至 B22：逐項記錄
 
 不符合事項與改善期限：
 稽核人簽名：
@@ -2965,18 +3705,23 @@ B04 至 B17：逐項記錄
 - [ ] 已確認每台 SSH 主機的 Allow host orca CLI 為關閉
 - [ ] 已審查 Experimental 與 Plugins 的開啟項目
 - [ ] 已選定 6.9 的標準或高監理基準，完成逐項檢查並保存稽核紀錄
+- [ ] 已在 **Settings → Artifacts** 手動關閉 Allow publishing public artifact links（新 profile 預設開啟）
+- [ ] 已審查 **Settings → MCP servers** 與 **AI Provider Accounts**，只保留核准的伺服器與帳號
+- [ ] 已依政策設定 Workspace Cleanup 規則與刪除對話的兩個開關
+- [ ] 已確認 Browser 的密碼管理員、Extensions、Memory Saver 設定符合政策
+- [ ] 已確認 Editor 的 End of Line 設定，並以 `.gitattributes` 統一換行
 
 ---
 
 ## 第七章 支援的 Agent CLI 與個別整合
 
-本章說明 Orca v1.4.244 內建支援的 Agent CLI、各 Agent 的整合深度差異、權限預設，以及 Claude Code、Codex、Cursor CLI、GLM 系列與 Native Chat 的個別設定方法。讀完本章，你應該能為團隊選定 Agent 組合、寫出可審查的啟動設定，並親手驗證 Agent 是以預期的帳號、權限與模型在正確的 Worktree 內執行。
+本章說明 Orca v1.4.288 內建支援的 Agent CLI、各 Agent 的整合深度差異、權限預設，以及 Claude Code、Codex、Cursor CLI、GLM 系列與 Native Chat 的個別設定方法。讀完本章，你應該能為團隊選定 Agent 組合、寫出可審查的啟動設定，並親手驗證 Agent 是以預期的帳號、權限與模型在正確的 Worktree 內執行。
 
 先建立一個關鍵心智模型：**Orca 不是模型供應商，也不是 Agent 本身**。Orca 的 Agent 下拉選單（agent combobox）本質上是「在某個 Worktree 的終端機裡啟動一個 CLI 行程」。模型、認證、計費都屬於該 CLI 與其供應商；Orca 負責的是隔離（Worktree）、啟動（預設參數）、觀測（狀態、用量）、續接（Session History、Hibernation）與審查（Diff、Review）。
 
 ### 7.1 支援的 Agent 完整清單
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Supported agents](https://www.onorca.dev/docs/agents/supported)、[GitHub README Supported Agents](https://github.com/stablyai/orca#supported-agents)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Supported agents](https://orca.dev/docs/agents/supported)、[GitHub README Supported Agents](https://github.com/stablyai/orca#supported-agents)
 
 **概念說明**
 
@@ -2994,34 +3739,34 @@ B04 至 B17：逐項記錄
 | Supervised workers | 可作為 Orchestration 的受監督 worker | 可被協調者 Agent 分派任務（見第十六章） |
 | Deep integration | 上述多項整合到最完整 | Claude Code、Codex、Cursor CLI、Muse Code 等 |
 
-**完整清單（v1.4.244，2026-10-30 查證）**
+**完整清單（v1.4.244 基準，v1.4.288 更新，2026-12-04 查證）**
 
-下表合併官方 README「Supported Agents」與官方文件「Supported agents」兩處來源，共 43 項（其中 Claude Agent Teams 是 Claude Code 的團隊模式條目；MiMo Code 與 OpenClaude 僅見於 README 清單）。廠商欄連結到該 Agent 的官方說明；官方 Orca 文件未附連結者，連到 Orca 的 Supported agents 頁供讀者自行追查。
+下表合併官方 README「Supported Agents」與官方文件「Supported agents」兩處來源，共 43 項（其中 Claude Agent Teams 是 Claude Code 的團隊模式條目；MiMo Code 與 OpenClaude 僅見於 README 清單）。v1.4.278 起 Gemini CLI 支援已移除，第 13 列保留並標示「已移除」以便對照舊版，目前可用的具名項目為 42 項。標示 Structured chat 者可在 **Settings → Agents** 選 **Chat**（見 7.7）。廠商欄連結到該 Agent 的官方說明；官方 Orca 文件未附連結者，連到 Orca 的 Supported agents 頁供讀者自行追查。
 
 | 序 | Agent | 廠商／官方連結 | Orca 整合能力與備註 |
 | --- | --- | --- | --- |
 | 1 | Claude Code | [Anthropic](https://docs.anthropic.com/claude/docs/claude-code) | Deep integration：用量、Hot-swap、Hooks、每帳號獨立設定資料夾；支援 Structured chat、Subagent 子列 |
-| 2 | Claude Agent Teams | Anthropic（[Orca 說明](https://www.onorca.dev/docs/agents/supported)） | 預設停用；於 Settings → Agents 啟用後以 `orca claude-teams` 啟動，每位 teammate 有原生窗格；支援 Auto 權限模式 |
+| 2 | Claude Agent Teams | Anthropic（[Orca 說明](https://orca.dev/docs/agents/supported)） | 預設停用；於 Settings → Agents 啟用後以 `orca claude-teams` 啟動，每位 teammate 有原生窗格；支援 Auto 權限模式 |
 | 3 | Codex | [OpenAI](https://github.com/openai/codex) | Deep integration：用量、Hot-swap、每 tab 獨立 server、Task subagent 子列、Structured chat |
-| 4 | Muse Code | [Meta](https://dev.meta.ai/docs/muse-code) | Deep integration：Hooks、狀態、用量（本機 token 計算、無價格估算）、Session history；可作 supervised worker |
+| 4 | Muse Code | [Meta](https://dev.meta.ai/docs/muse-code) | Deep integration：Hooks、狀態、用量（本機 token 計算、無價格估算；v1.4.254 起狀態列可顯示訂閱配額）、Session history；可作 supervised worker |
 | 5 | Grok | [xAI](https://x.ai/cli) | Auto-setup；Structured native chat（含 model／effort 選擇） |
-| 6 | GitHub Copilot CLI | [GitHub](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli) | Auto-setup；預設帶 `--yolo`；v1.4.221 修正 `~/.copilot/config.json` 權限 |
+| 6 | GitHub Copilot CLI | [GitHub](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli) | Auto-setup；預設帶 `--yolo`；v1.4.221 修正 `~/.copilot/config.json` 權限；Structured chat（v1.4.258，需 Copilot CLI 1.0.88+） |
 | 7 | OpenCode | [OpenCode](https://opencode.ai/docs/cli/) | Auto-setup、狀態、帳號 profile、Structured chat；支援 OpenCode 2 beta |
 | 8 | Pi | [Pi](https://pi.dev) | Auto-setup、Hooks、狀態、Structured chat；背景 helper 以子列顯示 |
 | 9 | ZCode | [Z.ai](https://zcode.z.ai/en/docs) | Auto-setup、Hooks、狀態、Session resume、用量、supervised workers；需安裝含終端 UI 的 zcode 版本 |
-| 10 | DeepSeek Harness | [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/) | Auto-setup、Hooks、狀態、提問、Resume；以 `dsh-tui` profile 啟動 |
+| 10 | DeepSeek Harness | [DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/) | Auto-setup、Hooks、狀態、提問、Resume；v1.4.288 起透過官方 `@deepseek-ai/dsh`（`dsh --profile acp`）支援 Structured chat 與 Bots；終端機模式改為選用，需社群套件 `@deepseek-harness-tui/dsh-tui`（[DeepSeek Harness](https://deepseek-harness.github.io/deepseek-harness/)） |
 | 11 | OMP（oh-my-pi） | [OMP](https://omp.sh) | Auto-setup、Hooks、狀態、Structured chat；背景 helper 以子列顯示 |
-| 12 | Prime Agent | Prime Intellect（[Orca 說明](https://www.onorca.dev/docs/agents/supported)） | Auto-setup、Hooks、狀態、Session history |
-| 13 | Gemini | Google（[Orca 說明](https://www.onorca.dev/docs/agents/supported)） | Auto-setup；預設帶 `--yolo`；可被 Hibernation 續接 |
-| 14 | Antigravity | [Google](https://antigravity.google/docs/cli-overview) | Auto-setup、Hooks、狀態、帳號；本機 supervised workers；IDE 與 2.0 對話可接續到新 CLI 對話；Structured chat 需安裝其 chat server |
-| 15 | Ante | Ante（[Orca 說明](https://www.onorca.dev/docs/agents/supported)） | Auto-setup、狀態 |
-| 16 | Aider | Aider（[Orca 說明](https://www.onorca.dev/docs/agents/supported)） | Auto-setup |
-| 17 | Goose | [Block](https://goose-docs.ai/docs/quickstart/) | Auto-setup |
+| 12 | Prime Agent | Prime Intellect（[Orca 說明](https://orca.dev/docs/agents/supported)） | Auto-setup、Hooks、狀態、Session history |
+| 13 | Gemini（已移除） | Google | v1.4.278 起移除 Gemini CLI 支援（Google 改導向 Antigravity）；也不再出現在 Session History 與 Hibernation 清單 |
+| 14 | Antigravity | [Google](https://antigravity.google/docs/cli-overview) | 指令一律為 `agy`（v1.4.278）、Hooks、狀態、帳號切換（共用單一 `agy` 登入）、用量（v1.4.287 為選用，v1.4.288 起預設開啟）；本機 supervised workers；Structured chat 一律以 `agy` 執行（見 7.6.2） |
+| 15 | Ante | Ante（[Orca 說明](https://orca.dev/docs/agents/supported)） | Auto-setup、狀態 |
+| 16 | Aider | Aider（[Orca 說明](https://orca.dev/docs/agents/supported)） | Auto-setup |
+| 17 | Goose | [Block](https://goose-docs.ai/docs/quickstart/) | Auto-setup；Structured chat（v1.4.269，ACP） |
 | 18 | Amp | [Amp](https://ampcode.com/manual#install) | Auto-setup |
 | 19 | Kilocode | [Kilo](https://kilo.ai/docs/cli) | Auto-setup |
-| 20 | Kiro | [Kiro](https://kiro.dev/docs/cli/) | Auto-setup、狀態、Session history |
+| 20 | Kiro | [Kiro](https://kiro.dev/docs/cli/) | Auto-setup、狀態、Session history；Structured chat（v1.4.269，ACP，Kiro chat 會執行你自己的 hooks） |
 | 21 | Charm Crush | [Charm](https://github.com/charmbracelet/crush) | Auto-setup；預設帶 `--yolo` |
-| 22 | Auggie | [Augment](https://docs.augmentcode.com/cli/overview) | Auto-setup |
+| 22 | Auggie | [Augment](https://docs.augmentcode.com/cli/overview) | Auto-setup；Structured chat（v1.4.269，ACP） |
 | 23 | Autohand Code | [Autohand](https://github.com/autohandai/code-cli) | Auto-setup |
 | 24 | Cline | [Cline](https://docs.cline.bot/cline-cli/overview) | Auto-setup |
 | 25 | CodeBuddy | [CodeBuddy](https://www.codebuddy.ai/cli) | Auto-setup、Hooks、狀態、Session history；安裝：`npm install -g @tencent-ai/codebuddy-code` |
@@ -3029,18 +3774,18 @@ B04 至 B17：逐項記錄
 | 27 | Freebuff | [Freebuff](https://freebuff.com) | Auto-setup、狀態 |
 | 28 | Command Code | [Command Code](https://commandcode.ai/docs/quickstart) | Auto-setup、狀態；預設帶 `--yolo` |
 | 29 | Continue | [Continue](https://docs.continue.dev/cli/quickstart) | Auto-setup |
-| 30 | Cursor CLI | [Cursor](https://cursor.com/cli) | Deep integration：OSC 狀態偵測、Restart chip、方案用量顯示；預設帶 `--yolo` |
+| 30 | Cursor CLI | [Cursor](https://cursor.com/cli) | Deep integration：OSC 狀態偵測、Restart chip、方案用量顯示；預設帶 `--yolo`；Structured chat（v1.4.261，見 7.5.1） |
 | 31 | Devin | [Devin](https://devin.ai/cli) | Auto-setup、帳號 profile；v1.4.244 新增 Devin Desktop「Open In」 |
 | 32 | Droid（Factory） | [Factory](https://docs.factory.ai/cli/getting-started/quickstart) | Auto-setup、Hooks、狀態 |
-| 33 | Kimi | [Moonshot](https://www.kimi.com/code/docs/en/kimi-code-cli/getting-started.html) | Auto-setup；預設帶 `--yolo`；用量追蹤（Kimi Code） |
+| 33 | Kimi | [Moonshot](https://www.kimi.com/code/docs/en/kimi-code-cli/guides/getting-started) | Auto-setup；預設帶 `--yolo`；用量追蹤（Kimi Code）；Structured chat（v1.4.259，需 Kimi Code 2.5.0+） |
 | 34 | Mistral Vibe | [Mistral](https://github.com/mistralai/mistral-vibe) | Auto-setup |
-| 35 | MiniMax | MiniMax（[Orca 說明](https://www.onorca.dev/docs/agents/supported)） | Auto-setup、用量與 Rate Limit 追蹤 |
-| 36 | Qoder CLI | Qoder（[Orca 說明](https://www.onorca.dev/docs/agents/supported)） | Auto-setup、Hooks、狀態、Workspace trust、Session resume、supervised workers；含 Qoder CLI CN |
+| 35 | MiniMax | MiniMax（[Orca 說明](https://orca.dev/docs/agents/supported)） | Auto-setup、用量與 Rate Limit 追蹤 |
+| 36 | Qoder CLI | Qoder（[Orca 說明](https://orca.dev/docs/agents/supported)） | Auto-setup、Hooks、狀態、Workspace trust、Session resume、supervised workers；含 Qoder CLI CN |
 | 37 | Qwen Code | [Qwen](https://github.com/QwenLM/qwen-code) | 透過已安裝的 `qwen` 執行檔 Auto-setup；supervised workers |
 | 38 | Rovo Dev | [Atlassian](https://support.atlassian.com/rovo/docs/install-and-run-rovo-dev-cli-on-your-device/) | Auto-setup；透過 `acli` 偵測；預設帶 `--yolo` |
-| 39 | Hermes Agent | [Nous Research](https://hermes-agent.nousresearch.com/docs/) | Auto-setup；預設帶 `--yolo` |
-| 40 | OpenClaw | OpenClaw（[Orca 說明](https://www.onorca.dev/docs/agents/supported)） | Auto-setup；可設定 GLM 等模型（見 7.6） |
-| 41 | Trae | Trae（[Orca 說明](https://www.onorca.dev/docs/agents/supported)） | 透過 `traecli`（TRAE CN CLI）Auto-setup |
+| 39 | Hermes Agent | [Nous Research](https://hermes-agent.nousresearch.com/docs/) | Auto-setup；終端機啟動預設帶 `--yolo`；Structured chat 需 Hermes 0.23.0+（v1.4.263，透過 `hermes acp`，chat 不以 `--yolo` 啟動，見 7.6.1） |
+| 40 | OpenClaw | OpenClaw（[Orca 說明](https://orca.dev/docs/agents/supported)） | Auto-setup；可設定 GLM 等模型（見 7.6） |
+| 41 | Trae | Trae（[Orca 說明](https://orca.dev/docs/agents/supported)） | 透過 `traecli`（TRAE CN CLI）Auto-setup |
 | 42 | MiMo Code | [Xiaomi](https://mimo.xiaomi.com/coder) | 列於 README；可被 Agent Hibernation 續接 |
 | 43 | OpenClaude | [OpenClaude](https://openclaude.gitlawb.com/) | 列於 README |
 | — | 任何 CLI Agent | — | 未列名的 CLI 可在一般終端機執行，但沒有預設參數、狀態偵測與用量整合 |
@@ -3055,6 +3800,16 @@ B04 至 B17：逐項記錄
 | 用量追蹤範圍 | Claude、Codex、Gemini、OpenCode、Kimi、MiniMax | 另含 Muse Code、Antigravity、Cursor、ZCode、GLM Coding Plan（見第八章） |
 | 權限模式 | 只有預設 Yolo | Manual／Auto／Yolo 三段（v1.4.232） |
 
+**v1.4.244 至 v1.4.288 的主要變化**
+
+| 項目 | v1.4.244 | v1.4.288 |
+| --- | --- | --- |
+| Gemini CLI | 內建 Auto-setup 條目 | v1.4.278 移除（Google 改導向 Antigravity） |
+| Antigravity | IDE 與 CLI 對話皆可接續 | 一律使用 `agy` CLI（v1.4.278）；v1.4.280 起不再以 `agy` 查用量、產生 Bot 頭像或撰寫 Source Control 文字；v1.4.287 用量恢復為選用，v1.4.288 起預設開啟；v1.4.288 起 chat 顯示 subagent 與背景指令卡片 |
+| Structured chat 支援 | Claude、Codex、Grok、OpenCode、Pi、OMP、Antigravity | 另加 Copilot（v1.4.258）、Kimi（v1.4.259）、Cursor（v1.4.261）、Hermes（v1.4.263）、Kiro、Auggie、Goose（v1.4.269）、DeepSeek Harness（v1.4.288） |
+| Chat 或終端機 | **Settings → Experimental → Chat UI** 總開關 | 每個 Agent 在 **Settings → Agents** 選 **Chat \| CLI**（v1.4.246） |
+| CLI 不在 PATH | 官方未說明 | 展開該 Agent 列，在 **Command** 填執行檔完整路徑 |
+
 > 📌 **查證狀態**：版本時間軸依官方 release notes 整理｜來源：[Orca Releases](https://github.com/stablyai/orca/releases)
 
 **操作步驟：確認本機偵測到哪些 Agent**
@@ -3063,19 +3818,20 @@ B04 至 B17：逐項記錄
 2. 對不打算使用的 Agent 關閉啟用開關，讓啟動選單只出現核准清單。
 3. 在任一 Worktree 開新分頁，展開 Agent 下拉選單，確認清單與上一步一致。
 4. 對清單中「未偵測到」的 Agent，先在一般終端機確認 CLI 在 PATH 上並已登入。
+5. 若 CLI 安裝在 PATH 以外的位置，展開該 Agent 列，在 **Command** 填入執行檔完整路徑（例如 `/opt/agent-tools/agy`），按 Enter 或離開欄位即儲存，**Reset** 可還原預設；**Command** 只放執行檔，不放啟動旗標。路徑在執行 workspace 的主機上存在時，Orca 才會列為已安裝。
 
 **範例：在終端機確認 CLI 安裝與 PATH**
 
 ```bash
 # macOS / Linux：確認常用 Agent CLI 是否在 PATH 上
-for bin in claude codex cursor-agent gemini opencode copilot; do
+for bin in claude codex cursor-agent agy opencode copilot; do
   printf '%-14s ' "$bin"; command -v "$bin" || echo "(not found)"
 done
 ```
 
 ```powershell
 # Windows PowerShell：同樣檢查
-'claude','codex','cursor-agent','gemini','opencode','copilot' |
+'claude','codex','cursor-agent','agy','opencode','copilot' |
   ForEach-Object { $c = Get-Command $_ -ErrorAction SilentlyContinue; '{0,-14} {1}' -f $_, ($(if ($c) { $c.Source } else { '(not found)' })) }
 ```
 
@@ -3084,7 +3840,7 @@ done
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
 | CLI 已安裝 | 執行上方腳本 | 核准清單內的 CLI 都顯示路徑 | 依該 CLI 官方文件安裝，並確認 PATH |
-| Orca 偵測到 CLI | **Settings → Agents → Installed agents** | 核准的 CLI 皆列出且為啟用 | 重新啟動 Orca；仍未出現則在設定中指定 binary 路徑 |
+| Orca 偵測到 CLI | **Settings → Agents → Installed agents** | 核准的 CLI 皆列出且為啟用 | 按 **Refresh** 重新偵測；仍未出現則展開該 Agent 列，在 **Command** 填完整路徑 |
 | 選單已收斂 | 新分頁的 Agent 下拉選單 | 只看到核准清單內的 Agent | 回到 Settings → Agents 關閉未核准者 |
 | 狀態可偵測 | 從選單啟動一個 Agent 並送出簡單指令 | 分頁出現 spinner，完成後變綠色 | 確認是從選單啟動而非手打指令；見 10.1 |
 
@@ -3097,7 +3853,7 @@ done
 
 ### 7.2 權限預設與安全模式
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Supported agents → Permissions default](https://www.onorca.dev/docs/agents/supported)、[Settings](https://www.onorca.dev/docs/settings)、[Agents & sessions](https://www.onorca.dev/docs/model/agents-sessions)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Supported agents → Permissions default](https://orca.dev/docs/agents/supported)、[Settings](https://orca.dev/docs/settings)、[Agents & sessions](https://orca.dev/docs/model/agents-sessions)
 
 **概念說明**
 
@@ -3107,8 +3863,11 @@ Orca 的設計前提是「**Worktree 本身就是沙箱**」：Agent 在一份�
 | --- | --- |
 | Claude Code | `--dangerously-skip-permissions` |
 | Codex | `--dangerously-bypass-approvals-and-sandbox` |
-| Gemini、Cursor、Crush、Kimi、Rovo Dev、Hermes、GitHub Copilot、Command Code | `--yolo` |
+| Cursor、Crush、Kimi、Muse、Rovo Dev、Hermes、GitHub Copilot、Command Code | `--yolo` |
+| ZCode | `--mode yolo` |
 | 其他有對應旗標的 Agent | 各自的等效旗標 |
+
+v1.4.278 起 Gemini CLI 已移除，不再出現在上表。Hermes 的終端機啟動仍帶 `--yolo`，但 Hermes 的 Structured chat 透過 `hermes acp` 執行，Orca 不以 `--yolo` 啟動，權限改對應 Hermes 自身的 approval 設定（見 7.6.1）。
 
 自 v1.4.232 起，Orca 提供三段式權限模式，於 **Settings → Agents → Agent Permissions** 設定，適用於「新的」終端機與 Structured chat 工作階段：
 
@@ -3125,6 +3884,9 @@ Orca 的設計前提是「**Worktree 本身就是沙箱**」：Agent 在一份�
 - **v1.4.241 起**：Settings → Chat 原本的獨立 permission 下拉已移除，統一到 Settings → Agents。
 - **資料夾信任**：**Settings → Agents → Trust the folder when Orca starts an agent** 預設開啟，Orca 啟動的 Agent（含 Orchestration worker、Automations、手機啟動）會略過「是否信任此資料夾」提示；關閉後保留各 Agent 自身的信任提示。
 - **Codex chat 的 Ask mode**：Structured Codex chat 在 Ask 模式下維持唯讀，直到 Codex 提出編輯請求並由你核准；也可在建立時選 Approve for me 或 Full access。權限選擇影響「下一回合」，執行中的回合維持原權限。
+- **新 repo 的資料夾信任詢問（v1.4.254 起）**：第一次在新 repo 啟動 Agent 時，Orca 會詢問要信任此 repo，或讓各 Agent 自行詢問；已在使用的 repo 不會跳出提示，答案可在該 repo 的設定中修改。
+- **Claude 的 Full access 被設定封鎖時（v1.4.269 起）**：若 Claude 自身設定禁止 Full access，Claude chat 會改用允許範圍內最接近的模式（Approve for me 或 Ask）並在畫面上說明。
+- **Plan mode（v1.4.252 起）**：在 Claude 或 Codex chat 輸入 `/plan` 切換到 Plan mode，重開聊天後仍保留；降版到 v1.4.251 時，用過 Plan mode 的聊天無法開啟，升級回來後即可。
 
 **操作步驟：為團隊設定安全的預設**
 
@@ -3147,7 +3909,7 @@ claude
 claude --permission-mode acceptEdits
 ```
 
-> 📌 **查證狀態**：前兩行依官方文件；第三行 `--permission-mode` 屬 Claude Code 自身旗標，依官方說明延伸（教學推論），請以 `claude --help` 輸出為準｜來源：[Supported agents](https://www.onorca.dev/docs/agents/supported)
+> 📌 **查證狀態**：前兩行依官方文件；第三行 `--permission-mode` 屬 Claude Code 自身旗標，依官方說明延伸（教學推論），請以 `claude --help` 輸出為準｜來源：[Supported agents](https://orca.dev/docs/agents/supported)
 
 **範例：權限決策表（建議納入團隊規範）**
 
@@ -3170,14 +3932,14 @@ claude --permission-mode acceptEdits
 3. 不得建議修改任何 Agent 的原始碼或安裝第三方外掛。
 專案資訊：
 - 專案：信用卡帳務批次（Java 21、Spring Batch）
-- 使用 Agent：Claude Code、Codex、Gemini
+- 使用 Agent：Claude Code、Codex、Cursor CLI
 - Worktree 中會存在 .env.local（測試資料庫連線）
 - 需要執行 Flyway 遷移到測試資料庫
 ```
 
 **🧑‍⚖️ 人工 Review 要點**（AI 依此 Prompt 產出後，審查者應逐項確認）
 
-- [ ] Gemini 沒有被建議為 Auto（官方 Auto 僅支援 Claude、Claude Agent Teams、Codex）
+- [ ] Cursor CLI 沒有被建議為 Auto（官方 Auto 僅支援 Claude、Claude Agent Teams、Codex）
 - [ ] 涉及 Flyway 遷移的情境被建議為 Manual，且理由提到資料庫變更
 - [ ] 建議的設定路徑與 Orca 實際 UI 一致（Settings → Agents → Agent Permissions）
 - [ ] 沒有捏造不存在的設定項（例如「每個 Worktree 獨立權限」之類 UI 中找不到的選項）
@@ -3187,14 +3949,15 @@ claude --permission-mode acceptEdits
 
 1. 在 **Settings → Agents → Agent Permissions** 選 Auto，Other agents 選 Manual。
 2. 新開一個 Claude Code 分頁，請它執行一個會改檔的動作，再請它執行 `rm -rf build`。
-3. 新開一個 Gemini 分頁，請它建立一個檔案。
+3. 新開一個 Cursor CLI 分頁，請它建立一個檔案。
 4. 判讀：
 
    | 檢查項目 | 預期結果 | 若不符合 |
    | --- | --- | --- |
    | Claude 例行編輯 | 不需確認即完成 | 確認該 Agent 沒有自訂 Arguments 覆寫 |
    | Claude 刪除指令 | 出現確認提示或被 Agent 拒絕自動執行（Auto 的判定由 Agent 自身決定） | 檢查是否仍帶 `--dangerously-skip-permissions` |
-   | Gemini 建檔 | 出現 Gemini 自身確認 | 確認 Other agents 已設為 Manual |
+   | Cursor 建檔 | 出現 Cursor CLI 自身確認 | 確認 Other agents 已設為 Manual |
+   | Plan mode | 在 Claude chat 輸入 `/plan` 後請它修改檔案，Agent 只提出計畫而不改檔 | 確認是 Claude 或 Codex 的 Structured chat 而非終端機分頁 |
    | 既有分頁 | 維持原本模式 | 屬正常行為，需重開分頁才套用新預設 |
 
 **❌ 常見錯誤**
@@ -3206,7 +3969,7 @@ claude --permission-mode acceptEdits
 
 ### 7.3 Claude Code 整合
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Claude Code in Orca](https://www.onorca.dev/docs/agents/claude-code)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Claude Code in Orca](https://orca.dev/docs/agents/claude-code)
 
 **概念說明**
 
@@ -3216,7 +3979,7 @@ Claude Code 是 Orca 整合最深的 Agent 之一，提供：
 | --- | --- |
 | 帳號感知啟動 | 依目前選擇的 Claude 帳號啟動；每個帳號有獨立的設定資料夾 |
 | 狀態偵測 | Orca 啟動時加入 status-line hook，發出 OSC 標題事件驅動狀態點 |
-| 用量與 Rate Limit | 讀取本機 `~/.claude` 用量狀態，顯示於狀態列（見 8.2） |
+| 用量與 Rate Limit | 以 Claude Code 既有登入向 Anthropic usage API 查詢並顯示於狀態列；可關閉 **Claude usage polling** 改用 status-line 資料（v1.4.259，見 8.2.1） |
 | 帳號 Hot-swap | 一鍵切換帳號；執行中工作階段受保護，不會觸發重疊的認證刷新；切換後保留共用 MCP server 登入 |
 | Subagent 與 Agent Teams | 背景 subagent 與 teammates 以可展開子列顯示在 Worktree Agent 清單與 Dashboard |
 | Hooks 與 Memory | 讀取 repo 的 `.claude/` 設定與 `CLAUDE.md`（見第九章） |
@@ -3239,7 +4002,7 @@ Claude Code 是 Orca 整合最深的 Agent 之一，提供：
 
 3. 開啟 Orca，Orca 會自動讀取 `~/.claude`，不需要額外設定。
 4. 在 Worktree 中開新分頁，從 Agent 下拉選單選 **Claude Code**。Orca 以該 Worktree 為工作目錄啟動。
-5. （選用）需要多帳號時，於 **Settings → Accounts**（Claude 帳號清單）新增帳號。若預設瀏覽器已登入另一個 Claude 帳號，可改用 **Copy sign-in link** 在其他瀏覽器完成登入。
+5. （選用）需要多帳號時，於 **Settings → AI Provider Accounts → Claude** 按 **Add Account** 新增帳號。若預設瀏覽器已登入另一個 Claude 帳號，可改用 **Copy sign-in link** 在其他瀏覽器完成登入。
 
 **Subagent 導覽**
 
@@ -3291,11 +4054,56 @@ Model: <目前模型>
 **⚠️ 注意事項**
 
 - v1.4.227 起，Claude 帳號回到「各自獨立資料夾」模式。若你手動在 `~/.claude` 修改設定，請確認改的是目前帳號實際使用的資料夾。
-- Hot-swap 只影響「之後新啟動」的工作階段；執行中的 Claude 仍使用原帳號（細節見 8.3）。
+- 切換帳號後，下一個啟動的 Claude 使用新帳號。v1.4.262 起，接受 **Restart** 或設定 **Always restart** 時，忙碌中的 Claude 終端機工作階段會直接在新帳號續接；選 **Never restart** 則維持原帳號（細節見 8.3）。
+
+#### 7.3.1 Claude Code 新增整合能力
+
+> 📌 **查證狀態**：官方文件與 Release Notes 明確記載｜來源：[Usage & rate-limit tracking](https://orca.dev/docs/agents/usage-tracking)、[v1.4.249 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.249)、[v1.4.251 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.251)、[v1.4.254 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.254)、[v1.4.259 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.259)、[v1.4.269 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.269)
+
+| 功能 | 說明 | 版本 |
+| --- | --- | --- |
+| Ultracode effort | Claude chat 的 effort 選單新增 Ultracode | v1.4.249 |
+| 自行結束的權限請求 | Claude 自行結束「needs permission」請求時清除卡住的狀態；需 Claude Code 2.1.118 以上，Orca 會多安裝一個受管 Claude hook | v1.4.251 |
+| Plan mode | Claude chat 輸入 `/plan`（見 7.2） | v1.4.252 |
+| 主題比對 | Orca 可讓 Claude Code 主題跟隨 Orca 終端機主題；所有 profile 預設關閉，下次執行 Claude Code 時以 toast 詢問一次，同意前不會改動 `~/.claude/settings.json`，之後可在 **Settings → Appearance → Terminal** 變更 | v1.4.254 |
+| Subagent 專屬檢視 | 在 chat 中開啟單一 subagent 的任務、即時步驟與最終答案，返回後回到原位置；v1.4.278 起以覆蓋在 chat 上的 sheet 開啟 | v1.4.259 |
+| Claude usage polling | **Settings → AI Provider Accounts → Claude → Claude usage polling** 預設開啟；關閉後不再向 Anthropic usage API 查詢（見 8.2.1） | v1.4.259 |
+| Full access 退回 | Claude 設定封鎖 Full access 時，自動改用最接近的允許模式並說明 | v1.4.269 |
+
+**操作步驟：使用 Ultracode 與 subagent 專屬檢視**
+
+1. 在 **Settings → Agents** 的 Claude 列選 **Chat**，開新 Claude 分頁。
+2. 在 composer 的 effort 選單選 **Ultracode**，送出需要深度推理的任務。
+3. 請 Claude 啟動 subagent，在 agents strip 點該 subagent 進入專屬檢視。
+4. 看完後返回主對話，確認捲動位置保留。
+
+**範例 Prompt：讓 Claude 以 subagent 分工**
+
+```text
+請啟動兩個 subagent：
+1. 第一個只讀取 src/billing/，列出所有金額計算函式（檔名與行號）。
+2. 第二個只讀取 tests/billing/，列出缺少測試的函式。
+兩者都不得修改檔案。最後由你彙整成一張表：函式、所在檔案、是否有測試。
+```
+
+**🧑‍⚖️ 人工 Review 要點**（AI 依此 Prompt 產出後，審查者應逐項確認）
+
+- [ ] 兩個 subagent 都沒有修改檔案（`git status` 乾淨）
+- [ ] 彙整表中的檔名與行號抽查 3 筆皆正確
+- [ ] subagent 專屬檢視中的最終答案與主對話的彙整一致
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Ultracode 可選 | 開啟 Claude chat 的 effort 選單 | 出現 Ultracode | 更新 Orca 至 v1.4.249 以上，並更新 Claude Code |
+| Subagent 檢視 | 點 agents strip 中的 subagent | 顯示該 subagent 的任務、步驟與答案 | 確認是 Structured chat 而非終端機 |
+| 權限狀態清除 | `claude --version` | 2.1.118 以上 | 更新 Claude Code；舊版維持舊行為 |
+| 主題比對未擅改設定 | 拒絕 toast 後檢查 `~/.claude/settings.json` | 內容未變 | 到 **Settings → Appearance → Terminal** 關閉主題比對 |
 
 ### 7.4 Codex 整合
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Codex in Orca](https://www.onorca.dev/docs/agents/codex)、[Hot-swap Codex accounts](https://www.onorca.dev/docs/agents/codex-hot-swap)、[Troubleshooting](https://www.onorca.dev/docs/troubleshooting)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Codex in Orca](https://orca.dev/docs/agents/codex)、[Hot-swap Codex accounts](https://orca.dev/docs/agents/codex-hot-swap)、[Troubleshooting](https://orca.dev/docs/troubleshooting)
 
 **概念說明**
 
@@ -3322,7 +4130,7 @@ Codex 整合的核心是「**帳號身分在用量、Hot-swap 與重新啟動之
 1. 依 OpenAI 文件安裝 Codex，並在一般終端機登入一次（`codex login`）。
 2. 開啟 Orca，Orca 讀取 `~/.codex` 的帳號與憑證。
 3. 在 Worktree 中從 Agent 下拉選單選 **Codex**；Orca 以 Worktree 為 cwd，並以目前選定帳號路由認證。
-4. 多帳號：開啟 **Settings → Agents → Codex Accounts**，為每個帳號取易懂的標籤（如「personal」「work」），細節見 8.3。
+4. 多帳號：開啟 **Settings → AI Provider Accounts → Codex**，按 **Add Account** 在瀏覽器完成登入，並為每個帳號命名（如「personal」「work」；v1.4.262 起可命名並顯示最後觀察到的方案），細節見 8.3。
 5. 需要共用 server 時，關閉 **Run each Codex terminal on its own server**，之後**新開**的終端機才生效。
 
 **範例：在 shell 啟動檔強制共用 server**
@@ -3337,9 +4145,9 @@ export ORCA_CODEX_ISOLATE=0
 [Environment]::SetEnvironmentVariable('ORCA_CODEX_ISOLATE', '0', 'User')
 ```
 
-**Hand Off to Another Agent**
+**Hand off to agent**
 
-從 Agent 終端機標頭或右鍵選單選 **Hand Off to Another Agent**，Orca 會開一個新的 Agent 工作階段（可同一 CLI 或不同 CLI），並注入一段由先前 transcript 擷取的有限交接 Prompt。原工作階段保持不動，這**不是** `codex resume`。此功能在 v1.4.224 前名為「Continue in New Session」。
+從 Agent 終端機標頭或右鍵選單選 **Hand off to agent**（v1.4.287 文件名稱，舊版為 Hand Off to Another Agent），Orca 會開一個新的 Agent 工作階段（可同一 CLI 或不同 CLI），並注入一段由先前 transcript 擷取的有限交接 Prompt。原工作階段保持不動，這**不是** `codex resume`。此功能在 v1.4.224 前名為「Continue in New Session」。v1.4.258 起，用量上限卡片上的 Hand Off 會帶入完整的已儲存對話。
 
 **Codex on Windows 與 WSL**
 
@@ -3395,9 +4203,52 @@ Codex 0.157 以上在 Orca 管理的帳號 home 路徑過長時，背景 daemon 
 - 已在執行的 Codex 工作階段保留其啟動時的帳號 home，直到你重新啟動它。
 - Codex structured chat 需要 Codex **0.136.0 以上**（v1.4.227 起）。
 
+#### 7.4.1 Codex 多帳號與 Chat 新功能
+
+> 📌 **查證狀態**：官方文件與 Release Notes 明確記載｜來源：[Hot-swap Codex accounts](https://orca.dev/docs/agents/codex-hot-swap)、[Codex in Orca](https://orca.dev/docs/agents/codex)、[v1.4.245 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.245)、[v1.4.250 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.250)、[v1.4.251 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.251)、[v1.4.255 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.255)、[v1.4.262 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.262)
+
+| 功能 | 說明 | 版本 |
+| --- | --- | --- |
+| 新增帳號 | **Settings → AI Provider Accounts → Codex → Add Account**，在瀏覽器完成 Codex 登入；新增帳號不會登出其他帳號；不新增任何帳號時使用 **System default** | v1.4.287 文件 |
+| 多帳號並行 | 每個帳號有獨立 home，可先啟動一個終端機工作階段、切換帳號後再啟動另一個；用量仍各自計算，Orca 不合併配額 | v1.4.287 文件 |
+| Chat 跟隨切換 | 切換帳號後，開啟中的 Codex chat 會在下一則訊息前改用新帳號（執行中的回覆先完成）；終端機工作階段需重新啟動 | v1.4.255 |
+| Share Codex history across accounts | **Settings → Agents** 的開關，預設開啟；managed 帳號的歷史也會出現在你自己的 `~/.codex`。v1.4.262 起各帳號移到單一對話儲存，首次啟動可能較慢；關閉後已共用的歷史保留 | v1.4.245、v1.4.262 |
+| `/usage` | Codex chat 顯示該聊天的用量卡片 | v1.4.251 |
+| Goal | Codex chat 支援 `/goal` 的 pause、resume、clear | v1.4.250 |
+| Approve once | 自動審查拒絕某動作時，Chat 說明原因並提供 **Approve once** 只核准該次動作 | v1.4.262 |
+| Plan mode | 輸入 `/plan`（見 7.2） | v1.4.252 |
+
+**操作步驟：新增第二個 Codex 帳號並並行執行**
+
+1. 開啟 **Settings → AI Provider Accounts → Codex**，按 **Add Account**，在瀏覽器以第二個帳號完成登入（可用私密視窗避免沿用既有登入）。
+2. 為新帳號命名，例如 `work-backup`。
+3. 在 Worktree A 開 Codex 終端機分頁（使用目前帳號）。
+4. 點狀態列 Codex chip 切到 `work-backup`，在 Worktree B 開新的 Codex 終端機分頁。
+5. 兩個分頁同時執行，各自使用啟動時的帳號。
+
+**範例：在 Codex chat 中查看用量與管理目標**
+
+```text
+/usage
+/goal pause
+/goal resume
+/goal clear
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 帳號已新增 | **Settings → AI Provider Accounts → Codex** | 出現新帳號與名稱 | 重新按 **Add Account**，確認瀏覽器登入的是第二個帳號 |
+| 並行帳號 | 兩個分頁分別執行 `/status` | 顯示不同帳號 | 確認切換帳號後才開第二個分頁 |
+| `/usage` | 在 Codex chat 輸入 `/usage` | 出現用量卡片 | 確認是 Structured chat，且 Orca 為 v1.4.251 以上 |
+| Approve once | 遇到自動審查拒絕時 | 卡片出現 **Approve once** | 屬條件式功能，未遇拒絕時不會出現 |
+
+**⚠️ 注意事項**：**Approve once** 只放行單一動作，但仍會讓 Agent 執行被自動審查擋下的指令，按下前務必閱讀卡片說明。
+
 ### 7.5 Cursor CLI 整合
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Cursor CLI in Orca](https://www.onorca.dev/docs/agents/cursor-cli)、[Usage & rate-limit tracking](https://www.onorca.dev/docs/agents/usage-tracking)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Cursor CLI in Orca](https://orca.dev/docs/agents/cursor-cli)、[Usage & rate-limit tracking](https://orca.dev/docs/agents/usage-tracking)
 
 **概念說明**
 
@@ -3410,6 +4261,7 @@ Cursor CLI 在 Orca 中屬於一級支援：可從選單啟動、完整 OSC 狀�
 | 登入 | Orca 不代為登入；登入過期時執行 `cursor-agent login` |
 | Hibernation | 不屬於可續接 Agent，不會被休眠（見 10.3） |
 | 權限預設 | 預設帶 `--yolo` |
+| Structured chat | v1.4.261 起可用 Cursor Chat（經 Cursor 的 ACP server，見 7.5.1） |
 
 **操作步驟**
 
@@ -3442,9 +4294,39 @@ cursor-agent --resume <session-id>
 
 **💡 小技巧**：Cursor 不支援 Hibernation，若你在大量 Worktree 中使用 Cursor，請改以手動 Sleep（見 10.3）或 Resource Manager 控制資源。
 
+#### 7.5.1 Cursor Chat
+
+> 📌 **查證狀態**：官方 Release Notes 明確記載；新分頁選單項目名稱依官方對 Copilot、Hermes 的描述類推（教學推論）｜來源：[v1.4.261 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.261)、[v1.4.278 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.278)
+
+v1.4.261 起 Cursor 加入 Chat：沿用電腦上既有的 Cursor 登入，可選模型、effort 與 Fast，核准指令，並可在之後重新開啟對話。v1.4.278 起重新開啟的 Cursor chat 會取得其常駐指示。
+
+**操作步驟**
+
+1. 確認已執行過 `cursor-agent login`。
+2. 在 **Settings → Agents** 的 Cursor 列選 **Chat**；或維持 CLI，改從新分頁選單選 Cursor 的 **Launch chat**。
+3. 在 composer 選模型、effort，視需要開啟 Fast。
+4. 送出任務；Cursor 要執行指令時，在卡片上核准。
+5. 關閉分頁後，從 Agent Session History 或最近的 chat 清單重新開啟。
+
+**範例 Prompt**
+
+```text
+請只讀取 src/api/ 與 tests/api/，列出沒有對應測試的 API handler（表格：檔案、函式、建議測試案例）。
+不要修改任何檔案；需要執行指令時先說明用途，等我核准。
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Chat 開啟 | Cursor 列選 Chat 後開新分頁 | 以 transcript + composer 開啟 | 確認 Orca 為 v1.4.261 以上，且已執行 `cursor-agent login` |
+| 模型與 Fast | 點 composer 的 model pill | 可選模型、effort 與 Fast | 選項依 Cursor 帳號方案而異 |
+| 指令核准 | 在非 Full access 模式請 Cursor 執行 `ls` | 出現核准卡片 | 檢查該聊天的權限模式 |
+| 閒置釋放資源 | 閒置超過 **Stop idle agents after** 設定 | chat 的 Agent 程序結束，聊天保留 | 見 7.7.1 |
+
 ### 7.6 GLM 與其他相容模型整合
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[How to use GLM-5.2 in Orca ADE](https://www.onorca.dev/docs/agents/glm-agent)、[Usage & rate-limit tracking](https://www.onorca.dev/docs/agents/usage-tracking)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[How to use GLM-5.2 in Orca ADE](https://orca.dev/docs/agents/glm-agent)、[Usage & rate-limit tracking](https://orca.dev/docs/agents/usage-tracking)
 
 **概念說明**
 
@@ -3487,7 +4369,7 @@ Orca 不轉售任何模型存取權。要在 Orca 使用 GLM-5.2 這類第三方
 
 `[1m]` 後綴代表使用 GLM-5.2 的 1M context 版本，此時應讓 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 維持 `1000000` 使壓縮視窗一致。若 Claude Code 回報 `[1m]` 模型不存在，請先更新 Claude Code。
 
-> 📌 **查證狀態**：上述 `env` 區塊僅示範模型相關鍵值；實際使用 Z.ai 端點時所需的認證與 Base URL 環境變數，請以 Z.ai 最新模型指南為準｜來源：[GLM-5.2 in Orca](https://www.onorca.dev/docs/agents/glm-agent)
+> 📌 **查證狀態**：上述 `env` 區塊僅示範模型相關鍵值；實際使用 Z.ai 端點時所需的認證與 Base URL 環境變數，請以 Z.ai 最新模型指南為準｜來源：[GLM-5.2 in Orca](https://orca.dev/docs/agents/glm-agent)
 
 **操作步驟：OpenAI 相容 harness**
 
@@ -3535,7 +4417,7 @@ Orca 不轉售任何模型存取權。要在 Orca 使用 GLM-5.2 這類第三方
 }
 ```
 
-> 📌 **查證狀態**：官方文件分三段列出各鍵值，此處合併為單一 JSON 以利理解；巢狀位置依官方描述的鍵路徑推導（教學推論），實際合併時請保留你現有設定的其他鍵｜來源：[GLM-5.2 in Orca](https://www.onorca.dev/docs/agents/glm-agent)
+> 📌 **查證狀態**：官方文件分三段列出各鍵值，此處合併為單一 JSON 以利理解；巢狀位置依官方描述的鍵路徑推導（教學推論），實際合併時請保留你現有設定的其他鍵｜來源：[GLM-5.2 in Orca](https://orca.dev/docs/agents/glm-agent)
 
 修改後重新啟動 OpenClaw gateway：
 
@@ -3558,28 +4440,124 @@ openclaw gateway restart
 - 修改 `~/.claude/settings.json` 會影響**所有**使用該設定資料夾的 Claude 工作階段，包括 Orca 外的終端機。企業環境建議為 GLM 用途建立獨立的 Claude 帳號資料夾，或以 Agent 的 per-agent 環境變數（**Settings → Agents** 展開該 Agent 的 environment）限定範圍。
 - 使用第三方模型時，程式碼會傳送到該模型供應商。導入前必須完成資料分類與供應商評估（見第二十八章）。
 
+#### 7.6.1 其他 Agent 的 Chat 支援與版本需求
+
+> 📌 **查證狀態**：官方文件與 Release Notes 明確記載｜來源：[Hermes Agent setup](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/agents/hermes.mdx)（官方網站頁面於 2026-12-04 尚未上線，引用 repo 原始檔）、[Supported agents](https://orca.dev/docs/agents/supported)、[v1.4.258 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.258)、[v1.4.259 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.259)、[v1.4.263 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.263)、[v1.4.269 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.269)、[v1.4.281 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.281)、[v1.4.288 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.288)
+
+v1.4.245 之後，越來越多 Agent 透過各自的 ACP（Agent Client Protocol）server 進入 Chat。需求與限制如下：
+
+| Agent | Chat 加入版本 | 需求與限制 |
+| --- | --- | --- |
+| GitHub Copilot CLI | v1.4.258 | Copilot CLI 1.0.88+ 並已登入；模型在啟動後才出現，方案不提供模型選擇時使用 **Auto**；Session History 尚不能匯入 Chat；不要在外部終端機把該 session 切成 allow-all，重開後會沿用，即使 Orca 顯示 **Ask** |
+| Kimi Code | v1.4.259 | Kimi Code 2.5.0+ 並已登入；支援模型選擇、權限、提問與 `/compact`；v1.4.281 起可從 Session History 以 Chat 續接 Kimi 終端機工作階段 |
+| Cursor | v1.4.261 | 見 7.5.1 |
+| Hermes Agent | v1.4.263 | Hermes 0.23.0+（`hermes acp`）；SSH workspace 不支援 Chat，paired Orca Server 可；gateway 停止後第一個 chat 可能需約一分鐘；Session History 尚不列出 Hermes 0.23 sessions |
+| Kiro、Auggie、Goose | v1.4.269 | 經 ACP 開啟；Kiro chat 會執行你自己的 hooks；v1.4.272 起 Kiro 可在首則訊息前選 reasoning effort |
+| Droid | v1.4.281 | 可從 Session History 以 Chat 開啟 Droid 工作階段 |
+| DeepSeek Harness | v1.4.288 | 原生支援：透過官方 `@deepseek-ai/dsh`（`dsh --profile acp`）提供 Chat 與 Bots；終端機模式改為選用，需社群套件 `@deepseek-harness-tui/dsh-tui` |
+
+**Hermes 的權限模式對照**
+
+| Orca 模式 | Hermes 行為 |
+| --- | --- |
+| Ask for approval | 每次編輯檔案前詢問，被 approval 規則標記的指令也會詢問 |
+| Accept edits | 允許 workspace 與暫存資料夾內的編輯；敏感路徑與被標記的指令仍會詢問 |
+| Full access | 允許編輯，Orca 代為核准 Hermes 仍送出的請求 |
+
+哪些指令需要核准由 Hermes profile 的 `approvals.mode`（`config.yaml`）決定，不是逐聊天設定。
+
+**操作步驟：以 Chat 開啟 Hermes**
+
+1. 在執行 workspace 的主機安裝 Hermes 並選擇模型 provider：
+
+   ```bash
+   curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+   hermes model
+   hermes acp --version
+   hermes acp --check
+   ```
+
+2. 在 **Settings → Agents** 的 Hermes 列選 **Chat**，或從新分頁選單選 **Hermes → Launch chat**。
+3. 在 composer 選模型與 reasoning effort（清單來自 Hermes 目前的 provider）。
+4. 修改 Hermes 列的 **Environment** 後，執行 `hermes gateway stop`，讓 gateway 重新啟動才會生效。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Copilot 版本 | `copilot --version` | 1.0.88 以上 | 更新 Copilot CLI |
+| Kimi 版本 | 以 Kimi Code 的版本指令檢查（指令名稱以 Kimi 官方文件為準） | 2.5.0 以上 | 更新 Kimi Code |
+| Hermes 版本 | `hermes acp --version` | 0.23.0 以上 | 重新執行安裝指令 |
+| Hermes Chat 可用 | 在本機或 paired server workspace 開 Hermes chat | 以 Chat 介面開啟 | SSH workspace 不支援 Chat，改用終端機 |
+
+**⚠️ 注意事項**：`curl ... | bash` 會直接執行遠端腳本。企業環境應先由平台組審查安裝腳本，或改用內部鏡像。
+
+#### 7.6.2 Antigravity 改走 agy CLI
+
+> 📌 **查證狀態**：官方 repo 文件與 Release Notes 明確記載（官方網站頁面於 2026-12-04 尚未上線）｜來源：[Antigravity CLI setup](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/agents/antigravity.mdx)、[Antigravity accounts](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/agents/antigravity-accounts.mdx)、[v1.4.278 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.278)、[v1.4.280 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.280)、[v1.4.287 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.287)、[v1.4.288 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.288)
+
+| 項目 | v1.4.288 現況 |
+| --- | --- |
+| CLI | Orca 啟動的是 Google 的 Antigravity CLI，指令為 `agy`；只安裝 Antigravity 桌面應用程式不會提供此指令 |
+| Chat | v1.4.278 起所有 Antigravity chat 都以 `agy` 執行，並可在 Orca 內完成 agy 登入；Antigravity chat 使用自己的登入，與 `agy` 帳號切換無關 |
+| 更新 | Orca 為它啟動的 chat 與終端機關閉 `agy` 背景更新；有新版時在 chat、**Settings → Agents** 與 **Settings → AI Provider Accounts → Antigravity** 提供 **Update**（執行 `agy update`） |
+| 支援範圍限制 | v1.4.280 起依 Antigravity 的整合指引，不再以 `agy` 查 standalone 用量、產生 Bot 頭像或撰寫 commit message 等 Source Control 文字 |
+| 用量 | v1.4.287 為選用；v1.4.288 起預設開啟（以 `agy -p /usage` 讀取，需 `agy` 1.1.11 以上；可從狀態列選單或 **Settings → Appearance → Status bar** 隱藏或停用）（見 8.2.1） |
+| Chat 強化（v1.4.288） | 以卡片顯示 subagent、swarm worker 與背景指令；提供 **Approve for me**；支援 `/new` 與回合執行中 steer；遵循 Antigravity CLI 的工具權限設定與 `--add-dir` |
+| 帳號 | 切換單一共用 `agy` 登入，不是並行帳號（見 8.3.1） |
+| WSL 與遠端 | 在實際執行 workspace 的機器（WSL distro、SSH 主機、Remote Orca Server）安裝並登入 `agy` |
+
+**操作步驟**
+
+1. 安裝 agy CLI：
+
+   ```bash
+   # macOS / Linux（安裝到 ~/.local/bin/agy）
+   curl -fsSL https://antigravity.google/cli/install.sh | bash
+   ```
+
+   ```powershell
+   # Windows PowerShell（安裝到 %LOCALAPPDATA%\agy\bin）
+   irm https://antigravity.google/cli/install.ps1 | iex
+   ```
+
+2. 開新終端機執行 `agy --version`，再於專案目錄執行 `agy` 完成 Google 登入並送出一個小提示。
+3. 在 **Settings → Agents** 按 **Refresh**；仍未列出時，展開 **Antigravity** 列，在 **Command** 填完整路徑（Windows 路徑含空白時，PowerShell 需寫成 `& "C:\Agent Tools\agy.exe"`）。
+4. 從新分頁選單啟動 Antigravity。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| CLI 存在 | `agy --version` | 顯示版本 | 依 Google 安裝程式重新安裝並開新終端機 |
+| Orca 偵測 | **Settings → Agents** 按 **Refresh** | Antigravity 顯示為已安裝 | 在 **Command** 填完整路徑 |
+| 可產生回覆 | 在同一主機執行 `agy` 並送出小提示 | 正常回覆 | 出現 401 或 `UNAUTHENTICATED` 時重新完成 Google 登入 |
+| WSL | 在 WSL workspace 開 Antigravity | 可啟動 | 在 distro 內安裝 `agy`；Windows 路徑不能當 Linux 執行檔 |
+
+**⚠️ 注意事項**：`agy models` 能列出模型，不代表帳號可產生回覆。回報問題前請移除帳號識別、金鑰與私有路徑。
+
 ### 7.7 Native Chat 結構化聊天介面
 
-> 📌 **查證狀態**：官方文件明確記載（Experimental 功能）｜來源：[Chat UI (native chat)](https://www.onorca.dev/docs/agents/native-chat)
+> 📌 **查證狀態**：官方文件明確記載（v1.4.246 起脫離 Experimental）｜來源：[Chat UI (native chat)](https://orca.dev/docs/agents/native-chat)、[Settings](https://orca.dev/docs/settings)、[v1.4.246 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.246)
 
 **概念說明**
 
-Chat UI 是疊在 Agent 工作階段上的**實驗性**檢視。開啟後，支援的新 Agent 會以 Orca 的結構化聊天（transcript + composer）開啟，對話狀態保存在 Orca 中，應用程式重啟後可還原。
+Chat UI 是疊在 Agent 工作階段上的對話檢視（transcript + composer）。v1.4.246 起脫離 Experimental，所有人都可使用：每個支援的 Agent 可在 **Settings → Agents** 選擇以 Chat 或 CLI 開啟，選 Chat 的新工作階段以 Orca 的結構化聊天執行，對話狀態保存在 Orca 中，應用程式重啟後可還原。新安裝預設為 Terminal；既有使用者保留原本的啟動偏好，既有對話保留原本形式。
 
 | 面向 | Structured chat | Terminal-backed Chat UI | 原生終端機（TUI） |
 | --- | --- | --- | --- |
-| 支援 Agent | Claude、Codex、Grok、OpenCode（含 2.x）、Pi、OMP、Antigravity | 其他 Agent | 所有 Agent |
+| 支援 Agent | Claude、Codex、Grok、OpenCode（含 2.x）、Pi、OMP、Antigravity；另加 Copilot、Kimi、Cursor、Hermes、Kiro、Auggie、Goose、DeepSeek Harness（見 7.6.1） | 其他 Agent | 所有 Agent |
 | 執行位置 | 本機 macOS／Linux／原生 Windows、Paired Orca Server 擁有的工作區 | WSL、SSH 工作階段 | 所有 |
 | 重啟後還原對話 | 是 | 依終端機 | 依 Agent 自身 Resume |
 | Rewind、排隊訊息、內嵌 Diff 卡 | 是 | 部分 | 否 |
-| OSC／狀態細節完整度 | 仍在調校 | — | 最完整 |
+| 顯示重點 | 訊息、工具活動、視覺化與檔案連結 | — | Agent 輸出的所有內容，含每一行狀態 |
 
 **操作步驟：啟用與分流**
 
-1. 開啟 **Settings → Experimental → Chat UI**，打開開關。
-2. 於 **Settings → Chat → Providers** 關閉你希望仍以終端機開啟的 provider。此偏好適用於該桌機發起的所有啟動，包括 CLI、Orchestration 與手機轉送。
-3. 於 **Settings → Experimental → Chat UI → Use your shell environment** 決定是否傳入登入 shell 的環境變數（預設開啟；關閉後只傳入你允許的變數與 PATH、locale、`SSH_AUTH_SOCK` 等基本變數）。
-4. 於 **Settings → Chat** 調整字型、字級、寬度、對比，或開啟 **Match terminal interface**；**Inline visuals** 讓 Agent 在回覆中繪製圖表與 mockup；**Chat names** 選擇用哪個 Agent 為新聊天命名。
+1. 開啟 **Settings → Agents**，以 **Open agents as** 設定預設為 **Chat** 或 **Terminal**（新安裝預設 Terminal；Remote Orca Server 的設定頁不提供此項）。
+2. 在 **Installed** 清單中，為個別 Agent 選 **Chat | CLI**；未個別設定的 Agent 跟隨預設。Claude、Codex 等需由 Orca 下載 chat 程式的 Agent，展開列可看到下載狀態。
+3. 於 **Settings → Chat → Behavior** 的 **Use your shell environment** 決定是否傳入登入 shell 的環境變數（預設開啟；關閉後只傳入你允許的變數與 PATH、locale、`SSH_AUTH_SOCK` 等基本變數）。
+4. 於 **Settings → Chat** 調整字型、字級、寬度、對比，或開啟 **Match terminal interface**；**Inline visuals** 讓 Agent 在回覆中繪製圖表與 mockup；**Chat naming** 預設由聊天本身的 Agent 與帳號命名，命名 Agent 的選擇移到 Advanced（v1.4.245）。
 5. Structured chat 啟動 Agent 時，使用 **Settings → Agents** 中該 Agent 儲存的 Command 與 Arguments。
 
 **Composer 常用操作速查**
@@ -3590,7 +4568,7 @@ Chat UI 是疊在 Agent 工作階段上的**實驗性**檢視。開啟後，支�
 | 搜尋聊天內容 | macOS `Cmd+F`、Windows／Linux `Ctrl+F` |
 | 引用回覆 | 選取 Agent 回覆文字 → **Add to chat** |
 | 叫回先前 Prompt | 空白草稿按上／下鍵 |
-| 執行中插話 | 送出的訊息成為卡片，可 **Steer** 進執行中回合、編輯、刪除或拖曳排序 |
+| 執行中插話 | **Queue follow-ups** 預設開啟（v1.4.246）：Agent 工作中按 Enter 會排隊成卡片，`Cmd+Enter`／`Ctrl+Enter` 直接 steer 進執行中回合；空白 composer 按 `Cmd+Enter`／`Ctrl+Enter` 會 steer 第一張排隊卡片；卡片可編輯、刪除或拖曳排序 |
 | 停止 | **Stop**；Claude 會結束整個行程（含背景指令與 subagent） |
 | 回到某點重來 | 已送出訊息的 **Rewind to here**；需 Agent 閒置；Codex 會回退整個回合 |
 | 斜線指令與 Skill | 開頭或空白後輸入 `/`，Claude 插入 `/skill`、Codex 插入 `$skill` |
@@ -3598,27 +4576,32 @@ Chat UI 是疊在 Agent 工作階段上的**實驗性**檢視。開啟後，支�
 | 模型與選項 | Composer 上的 model／options pill（thought level、Fast mode 等）；Codex 支援直接選模型並提供 Ultrafast |
 | Context 用量 | Structured Claude chat 的模型旁圓環，顯示訊息、工具、memory 檔佔用 |
 | 回答選擇題 | Agent 提出編號選項時，按數字鍵作答 |
+| 分叉與支線 | `/fork` 從最新回覆分叉、`/btw` 在旁開支線提問且原對話繼續（v1.4.254）；`/side` 把草稿標記為 side chat（v1.4.272）；也可從任一已完成回覆 Fork（v1.4.252） |
+| Plan mode | Claude、Codex chat 輸入 `/plan`（v1.4.252） |
+| MCP servers | `/mcp` 托盤列出該聊天會取得的 MCP servers，首則訊息前即可檢查並登入（v1.4.281～v1.4.282；伺服器在 **Settings → MCP servers** 管理） |
 
 **在 Chat 與終端機之間移動**
 
-- 分頁右鍵或 Agent Session History 列：**Resume in New Native Chat**（以結構化聊天開啟舊對話）、**Resume in New CLI**（將聊天分叉到終端機）。原對話保持不變。
+- Agent Session History 列：**Resume in New Chat**（以結構化聊天開啟舊對話）、**Resume in New Terminal**（把聊天複製到新的 CLI 工作階段）；舊版名稱為 Resume in New Native Chat、Resume in New CLI。分頁右鍵：Structured chat 分頁選 **Continue in terminal**，支援的終端機 Agent 分頁選 **Continue in chat**（終端機窗格標頭也有同樣的 chat 按鈕）。原對話保持不變。
 - 一旦對話被保留給 structured chat，該 Session 就不能再用終端機 Resume。
 - 若同一對話仍在某終端機中可能寫入，Chat UI 不會送出競爭訊息；請先離開該終端機的 Agent。
 - v1.4.243 起，可把執行中的終端機 Agent 工作階段即時轉為 Chat UI。
+- Terminal-backed chat 可用 **Switch between Chat UI and terminal** 快捷鍵切換：macOS `Cmd+Shift+J`、Windows／Linux `Ctrl+Shift+F11`（`Ctrl+Shift+J` 在未被 **Search everything** 使用時亦可）。
+- v1.4.251 起，Chat UI 的選單不再提供 **Fork Agent Session…**，終端機仍保留。
 
 ```mermaid
 flowchart LR
-  A["新 Agent 分頁"] --> B{"Chat UI 已開啟？"}
+  A["新 Agent 分頁"] --> B{"該 Agent 選 Chat？"}
   B -- 否 --> T["終端機 TUI"]
   B -- 是 --> C{"Provider 支援 structured 且非 WSL或SSH？"}
   C -- 是 --> S["Structured chat"]
   C -- 否 --> TB["Terminal-backed Chat UI"]
-  S -- "Resume in New CLI" --> T
-  T -- "Resume in New Native Chat" --> S
+  S -- "Continue in terminal" --> T
+  T -- "Continue in chat" --> S
   S -- "Hand Off" --> H["另一個 Agent 的新工作階段"]
 ```
 
-**如何閱讀此圖**：從左側「新 Agent 分頁」開始，先判斷 Chat UI 開關，再判斷 provider 與執行位置是否支援 structured chat。Structured chat 與終端機 TUI 之間的兩條標籤箭頭表示同一段對話可以在 Structured chat 與終端機之間「分叉」移動，原對話不受影響；Hand Off 則是把工作交給另一個 Agent 的全新工作階段。
+**如何閱讀此圖**：從左側「新 Agent 分頁」開始，先判斷該 Agent 在 **Settings → Agents** 選的是 Chat 還是 CLI，再判斷 provider 與執行位置是否支援 structured chat。Structured chat 與終端機 TUI 之間的兩條標籤箭頭表示同一段對話可以在 Structured chat 與終端機之間「分叉」移動，原對話不受影響；Hand Off 則是把工作交給另一個 Agent 的全新工作階段。
 
 **範例：用 CLI 啟動並確認開在哪一種介面**
 
@@ -3652,22 +4635,77 @@ orca agent launch --agent claude --worktree path:/projects/myapp --json
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| Chat UI 啟用 | 開新 Claude 分頁 | 以 transcript + composer 介面開啟 | 檢查 Settings → Experimental → Chat UI 與 Settings → Chat → Providers |
-| 重啟還原 | 關閉並重開 Orca | 分頁與對話仍在，或狀態列出現 chats to resume | 屬實驗功能，請回報並改用終端機 |
+| Chat 啟用 | Claude 列選 Chat 後開新 Claude 分頁 | 以 transcript + composer 介面開啟 | 檢查 **Settings → Agents** 的 Claude 列是否為 Chat，或 **Open agents as** 的預設 |
+| 重啟還原 | 關閉並重開 Orca | 分頁與對話仍在，或狀態列出現 chats to resume | 確認 **Settings → Chat → Behavior** 的 Resume working chats automatically after a restart；仍失敗請回報並改用終端機 |
 | 介面判定 | `orca agent launch ... --json` | `outcome.kind` 與預期一致 | 檢查是否為 WSL／SSH 工作區 |
-| 移轉 | 分頁右鍵 **Resume in New CLI** | 新終端機分頁接續同一對話 | 確認對話未被保留給 structured chat 以外的終端機 |
+| 移轉 | 分頁右鍵 **Continue in terminal** | 新終端機分頁接續同一對話的副本 | 若終端機 Agent 仍擁有該對話，先停止或離開它 |
 
 **⚠️ 注意事項**
 
-- Chat UI 仍是 Experimental：transcript 精確度、串流與終端機對等性仍在調校。需要每一個 OSC／狀態細節時，請使用原生 TUI。
+- Chat 與終端機兩者皆為正式支援（v1.4.246 起）：Chat 顯示訊息、工具活動、視覺化與檔案連結；終端機顯示 Agent 輸出的所有內容（含每一行狀態）。需要每一個 OSC／狀態細節時，請把該 Agent 切為 CLI。
+- v1.4.265 Release Notes 有「Default new users to Chat UI」的變更紀錄，但 v1.4.287 官方文件寫明新安裝預設為 Terminal（待確認）；導入時以實機的 **Open agents as** 為準。
 - Structured chat 在背景成功完成時只會將分頁與工作區標示為未讀，**不會**發送系統通知或聲音（見 10.4）。
 - Native chat 的新功能常需要 paired／SSH 主機同步更新 Orca（v1.4.232～v1.4.240 多次註明）。
 
 **企業治理考量**：Use your shell environment 預設把登入 shell 的所有 export 傳入 chat。若 shell 啟動檔中含有雲端憑證，建議關閉並以白名單方式只放行必要變數。
 
+#### 7.7.1 Chat 行為設定與新功能
+
+> 📌 **查證狀態**：官方原始碼與 Release Notes 明確記載｜來源：[Chat UI](https://orca.dev/docs/agents/native-chat)、[stablyai/orca](https://github.com/stablyai/orca)、[v1.4.246 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.246)、[v1.4.247 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.247)、[v1.4.249 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.249)、[v1.4.251 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.251)、[v1.4.252 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.252)、[v1.4.271 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.271)
+
+**Settings → Chat → Behavior 重點設定**
+
+| 設定 | 說明 | 預設與版本 |
+| --- | --- | --- |
+| Queue follow-ups | Agent 工作中送出的訊息先排隊成卡片；`Cmd+Enter`／`Ctrl+Enter` 對單則訊息反向操作（直接 steer） | 預設開啟（v1.4.246） |
+| Resume working chats automatically after a restart | Orca 結束或安裝更新後，自動續接原本正在工作的聊天 | v1.4.251 起新安裝預設開啟；既有使用者保留原選擇 |
+| Continue chats automatically when a usage limit resets | 用量上限重置時自動送出「Continue where you left off.」 | v1.4.247 加入（選用），v1.4.271 起預設開啟 |
+| Stop idle agents after | 聊天閒置一段時間後結束其 Agent 程序以釋放記憶體；聊天保留，下一則訊息會重新啟動 Agent；可選 **Never** | v1.4.249 |
+| Use your shell environment | 是否把登入 shell 的環境變數傳入 chat | 預設開啟 |
+
+**其他 Chat 新功能**
+
+| 功能 | 說明 | 版本 |
+| --- | --- | --- |
+| 用量上限續行 | 達到用量上限時，可改用另一個帳號或另一個 Agent harness 繼續 | v1.4.246 |
+| Turn activity | 變更檔案卡片與已開啟 PR 卡片改由 **Settings → Chat UI → Turn activity** 的 Turn diffs、Opened pull requests 控制 | v1.4.252 |
+| 刪除聊天 | 可直接刪除單一聊天 | v1.4.271 |
+| Subagent 專屬檢視 | 見 7.3.1 | v1.4.259 |
+
+**操作步驟：試用排隊、Steer 與支線提問**
+
+1. 開啟 **Settings → Chat → Behavior**，確認 **Queue follow-ups** 開啟。
+2. 在 Claude chat 送出一個較長的任務；Agent 工作中再輸入一則補充說明並按 Enter，確認出現排隊卡片。
+3. 再輸入一則訊息並按 `Cmd+Enter`（Windows／Linux 為 `Ctrl+Enter`），確認訊息直接進入執行中回合。
+4. 回合完成後輸入下方的 `/btw` 範例，確認在旁開出支線，原對話保持不變。
+5. 依團隊政策設定 **Stop idle agents after** 與用量上限自動續行。
+
+**範例 Prompt：支線提問**
+
+```text
+/btw 剛才修改的路徑處理在 Windows 上會不會因為反斜線出錯？只回答判斷與理由，不要修改檔案。
+```
+
+**🧑‍⚖️ 人工 Review 要點**（AI 依此 Prompt 產出後，審查者應逐項確認）
+
+- [ ] 排隊訊息在回合結束後才送出，沒有打斷原任務
+- [ ] Steer 的訊息出現在執行中回合，且 Agent 有依其調整
+- [ ] `/btw` 支線沒有修改檔案（`git status` 只反映主對話的變更）
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 排隊 | Agent 工作中按 Enter | 出現排隊卡片 | 確認 **Queue follow-ups** 開啟 |
+| Steer | 按 `Cmd+Enter`／`Ctrl+Enter` | 訊息進入執行中回合 | 舊版主機或客戶端可能直接送出，請更新兩端 |
+| 自動續行 | 檢視 **Settings → Chat → Behavior** | 自動續行開關符合團隊政策 | 調整設定 |
+| 閒置停止 | 閒置超過設定時間 | Agent 程序結束，聊天仍在 | 需要背景工作的 Agent 改選 **Never** |
+
+**⚠️ 注意事項**：用量上限自動續行會在重置後自動送出訊息並繼續消耗配額。若團隊採用第八章的用量閾值政策，應評估是否關閉。
+
 ### 7.8 Agent 選型決策指引
 
-> 📌 **查證狀態**：整合能力依官方文件明確記載；選型建議為依官方說明延伸（教學推論）｜來源：[Supported agents](https://www.onorca.dev/docs/agents/supported)、[Agent hibernation](https://www.onorca.dev/docs/agents/hibernation)、[Usage tracking](https://www.onorca.dev/docs/agents/usage-tracking)
+> 📌 **查證狀態**：整合能力依官方文件明確記載；選型建議為依官方說明延伸（教學推論）｜來源：[Supported agents](https://orca.dev/docs/agents/supported)、[Agent hibernation](https://orca.dev/docs/agents/hibernation)、[Usage tracking](https://orca.dev/docs/agents/usage-tracking)
 
 **概念說明**
 
@@ -3679,22 +4717,23 @@ orca agent launch --agent claude --worktree path:/projects/myapp --json
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Claude Code | 是 | 是 | 是 | 是 | 是 | 是 | 是 | 是 |
 | Codex | 是 | 是 | 是 | 是 | 是 | 是 | 是 | 是 |
-| Cursor CLI | 是 | 是（方案月用量） | 否 | 是 | 否 | 否 | 是 | 否 |
-| Gemini | 未載明 | 是 | 否 | 是 | 是 | 否 | 未載明 | 否 |
-| Antigravity | 是 | 是 | 帳號 | 是 | 是 | 是 | 是（本機） | 否 |
+| Cursor CLI | 是 | 是（方案月用量） | 否 | 是 | 否 | 是（v1.4.261） | 是 | 否 |
+| Antigravity | 是 | 是（v1.4.288 起預設開啟） | 切換共用登入 | 是 | 是 | 是 | 是（本機） | 否 |
 | OpenCode | 是 | 是 | 帳號 profile | 是 | 是 | 是 | 是 | 否 |
-| GitHub Copilot CLI | 未載明 | 否 | 否 | 是（Copilot） | 否 | 否 | 未載明 | 否 |
+| GitHub Copilot CLI | 未載明 | 否 | 否 | 是（Copilot） | 否 | 是（v1.4.258） | 未載明 | 否 |
 | Muse Code | 是 | 是（本機 token） | 否 | 是 | 否 | 否 | 是 | 否 |
 | Qoder CLI | 是 | 否 | 否 | 是 | 否 | 否 | 是 | 否 |
 
-> 📌 **查證狀態**：「是／否」依官方 Supported agents、Usage tracking、Session history、Hibernation 頁面交叉整理；「未載明」表示官方頁面未提及，不代表不支援，請以實機驗證｜來源：[Supported agents](https://www.onorca.dev/docs/agents/supported)
+> 📌 **查證狀態**：「是／否」依官方 Supported agents、Usage tracking、Session history、Hibernation 頁面交叉整理；「未載明」表示官方頁面未提及，不代表不支援，請以實機驗證｜來源：[Supported agents](https://orca.dev/docs/agents/supported)
+
+v1.4.278 起 Gemini CLI 已移除，本表不再列出。
 
 **決策表二：情境導向選型**
 
 | 情境 | 首選 | 備選 | 理由 |
 | --- | --- | --- | --- |
 | 主力日常開發，需要完整治理 | Claude Code 或 Codex | OpenCode | 用量、Hot-swap、Auto 權限、Hibernation 齊備 |
-| 同題競賽（第十一章） | Claude Code + Codex + 第三家 | Gemini、OpenCode | 不同模型家族能產生差異化方案 |
+| 同題競賽（第十一章） | Claude Code + Codex + 第三家 | Cursor CLI、OpenCode | 不同模型家族能產生差異化方案 |
 | 大量 Worktree 長時間掛著 | 可 Hibernation 的 Agent | — | Cursor、Copilot、Hermes、Trae 不會休眠，會持續佔用資源 |
 | 需要 Orchestration 分派 | 標示 supervised workers 的 Agent | — | Claude、Codex、Cursor、OpenCode、Muse、ZCode、Qoder、Qwen、Antigravity 等 |
 | 資料不可出境或需指定模型 | 支援自訂 provider 的 harness（OpenCode、Cline、OpenClaw） | Claude Code 搭配 env 覆寫 | 模型由 harness 設定（見 7.6） |
@@ -3737,7 +4776,7 @@ flowchart TD
 限制：
 - 只能使用 Orca 官方 Supported agents 頁面列出的 Agent 名稱與能力，不得自行補充未記載的能力；
   無法確認的能力請標示「未載明」。
-- 必須考慮 Agent hibernation 的支援清單：Claude, Codex, Gemini, Antigravity, OpenCode, Pi, MiMo Code,
+- 必須考慮 Agent hibernation 的支援清單：Claude, Codex, Antigravity, OpenCode, Pi, MiMo Code,
   Droid, Grok, Devin, OMP。
 團隊條件：<貼上上方工作範例的背景>
 ```
@@ -3765,14 +4804,19 @@ flowchart TD
 
 - [ ] 能說明 Orca「啟動 CLI」與「提供模型」的差別，並解釋為何 Orca 不負責模型計費
 - [ ] 已在 **Settings → Agents → Installed agents** 確認團隊核准清單，並停用其餘 Agent
-- [ ] 能列出 Claude Code、Codex、Gemini 的預設權限旗標，並說明 Manual／Auto／Yolo 差異與 Auto 的支援範圍
+- [ ] 能列出 Claude Code、Codex、Cursor CLI 的預設權限旗標，並說明 Manual／Auto／Yolo 差異與 Auto 的支援範圍
 - [ ] 已實際以 `/status` 驗證 Claude Code 在正確 Worktree、帳號與模型下執行
 - [ ] 能說明 Codex「每 tab 獨立 server」的取捨，並知道 `ORCA_CODEX_ISOLATE=0` 的用途
-- [ ] 能區分 Hand Off to Another Agent 與 `codex resume`
+- [ ] 能區分 Hand off to agent 與 `codex resume`
 - [ ] 已確認 Cursor CLI 的模型由 Cursor 自身設定，且 Cursor 不支援 Hibernation
 - [ ] 能依 7.6 為 Claude Code 或 OpenAI 相容 harness 設定 GLM-5.2，並以 `/status` 或 `openclaw tui` 驗證
-- [ ] 已啟用並試用 Native Chat 的 `@` 選檔、Steer、Rewind、Resume in New CLI
+- [ ] 已在 **Settings → Agents** 為 Agent 選 Chat，並試用 `@` 選檔、Queue follow-ups 與 Steer、Rewind、Continue in terminal
 - [ ] 已用 7.8 的決策表為自己的團隊產出核准清單，並請另一人重跑驗證結果一致
+- [ ] 知道 v1.4.278 起 Gemini CLI 已移除、Antigravity 一律使用 `agy` CLI，並能用 **Command** 欄位指定 PATH 外的執行檔
+- [ ] 能說明 Plan mode、`/fork`、`/btw`、`/side` 與 `/mcp` 的用途
+- [ ] 已確認 Copilot、Kimi、Hermes Chat 的最低 CLI 版本需求
+- [ ] 已用 **Add Account** 新增 Codex 帳號，並驗證兩個終端機工作階段可並行使用不同帳號
+- [ ] 已依團隊政策設定 **Settings → Chat → Behavior** 的自動續行與閒置停止
 
 ---
 
@@ -3782,7 +4826,7 @@ flowchart TD
 
 ### 8.1 BYO 訂閱模式說明
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Usage & rate-limit tracking](https://www.onorca.dev/docs/agents/usage-tracking)、[Settings](https://www.onorca.dev/docs/settings)、[GLM-5.2 in Orca](https://www.onorca.dev/docs/agents/glm-agent)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Usage & rate-limit tracking](https://orca.dev/docs/agents/usage-tracking)、[Settings](https://orca.dev/docs/settings)、[GLM-5.2 in Orca](https://orca.dev/docs/agents/glm-agent)
 
 **概念說明**
 
@@ -3792,15 +4836,17 @@ Orca 本身是 MIT 授權的開源桌面應用，不提供也不轉售模型額�
 | --- | --- | --- |
 | 模型存取與計費 | Agent 供應商（Anthropic、OpenAI、Google、Z.ai…） | 供應商主控台 |
 | 認證憑證 | Agent CLI | `~/.claude`、`~/.codex`、各 CLI 自己的設定目錄 |
-| 多帳號清單 | Orca（讀取並隔離） | **Settings → Accounts**：Claude、Codex、OpenCode、Devin、Antigravity、GLM Coding Plan |
+| 多帳號與用量設定 | Orca（讀取並隔離） | **Settings → AI Provider Accounts**：Claude、Codex、Antigravity 帳號，以及 OpenCode Go、MiniMax、Grok、Cursor、GLM Coding Plan 的用量設定；OpenCode 與 Devin profile 以 `orca account add` 新增 |
 | 用量顯示 | Orca（讀取本機狀態或供應商 API） | 狀態列 Usage 區塊、Usage popover |
 | 預估成本 | Orca（本機價格表推算） | Stats breakdown（見 8.4） |
 
 **與舊版手冊的差異**：舊版曾以「Orca 只有帳號切換器、沒有 Provider 管理」描述。v1.4.244 的事實是：Orca 仍**沒有**統一的「模型路由」功能，但帳號管理範圍已擴及 Claude、Codex、OpenCode、Devin、Antigravity 與 GLM Coding Plan，用量追蹤也擴及十餘家供應商。
 
+**v1.4.288 的差異**：帳號設定頁在 Settings 側欄名為 **AI Provider Accounts**（標示 Optional；部分官方文件頁仍寫作 Settings → Accounts）。Claude 與 Codex 以 **Add Account** 新增各自隔離的帳號；Antigravity 則是保存並切換單一共用 `agy` 登入。帳號一律屬於執行 Agent 的那台機器。
+
 **操作步驟：盤點目前的 BYO 帳號**
 
-1. 開啟 **Settings → Accounts**，逐一檢視 Claude、Codex、OpenCode、Devin、Antigravity、GLM Coding Plan 的帳號清單。
+1. 開啟 **Settings → AI Provider Accounts**，逐一檢視 Claude、Codex、Antigravity 的帳號清單，以及 OpenCode Go、MiniMax、Grok、Cursor、GLM Coding Plan 的用量設定；OpenCode 與 Devin profile 以 `orca account list` 檢視。
 2. 在 Linux 上，留意是否有「saved credential could not be encrypted」警告（代表憑證未加密儲存）。
 3. 點狀態列的 usage 區塊開啟 Usage popover，確認每個供應商都有數字或明確狀態。
 4. 將結果記錄到團隊的帳號盤點表（範例如下）。
@@ -3822,14 +4868,16 @@ Orca 本身是 MIT 授權的開源桌面應用，不提供也不轉售模型額�
 orca account list
 orca account add                 # 預設為 Claude
 orca account add --agent codex   # Codex 使用 device authorization，可在另一台電腦的瀏覽器完成
+orca account select --agent codex --account system   # 切回供應商自身登入
+orca account rm --agent claude --account you@example.com   # 移除已儲存帳號
 ```
 
 **✅ 驗證方式**
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| 帳號已列出 | **Settings → Accounts** | 盤點表中的帳號皆出現 | 依 8.3 新增帳號 |
-| 憑證已加密（Linux） | **Settings → Accounts** 是否有未加密警告 | 無警告 | 確認系統金鑰圈可用（v1.4.219 起 Wayland compositor 亦會加密） |
+| 帳號已列出 | **Settings → AI Provider Accounts** | 盤點表中的帳號皆出現 | 依 8.3 新增帳號 |
+| 憑證已加密（Linux） | **Settings → AI Provider Accounts** 是否有未加密警告 | 無警告 | 確認系統金鑰圈可用（v1.4.219 起 Wayland compositor 亦會加密） |
 | 遠端帳號 | 在主機執行 `orca account list` | 列出主機上的帳號 | 確認是在主機本機執行，而非透過純客戶端工作階段 |
 | 用量可讀 | Usage popover | 每列有數字或明確狀態文字 | 見 8.2 的狀態文字說明 |
 
@@ -3837,15 +4885,15 @@ orca account add --agent codex   # Codex 使用 device authorization，可在另
 
 ### 8.2 Usage 與 Rate Limit 追蹤
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Usage & rate-limit tracking](https://www.onorca.dev/docs/agents/usage-tracking)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Usage & rate-limit tracking](https://orca.dev/docs/agents/usage-tracking)
 
 **概念說明**
 
-Orca 追蹤 Claude Code、Codex、Muse Code、Gemini、Antigravity、OpenCode、Kimi Code、MiniMax、Cursor、ZCode 與 GLM Coding Plan 的用量，顯示於狀態列，讓你在 Agent 卡住之前就知道離 Rate Limit 多遠。
+Orca 追蹤 Claude Code、Codex、Muse Code、OpenCode Go、Kimi Code、MiniMax、Grok、Cursor、ZCode 與 GLM Coding Plan 的用量（Gemini 已於 v1.4.278 移除；Antigravity 用量 v1.4.287 為選用、v1.4.288 起預設開啟），顯示於狀態列，讓你在 Agent 卡住之前就知道離 Rate Limit 多遠。
 
 | 顯示內容 | 說明 |
 | --- | --- |
-| 目前用量 | 相對於啟用中帳號的方案 |
+| 目前用量 | 相對於啟用中帳號的方案；v1.4.256 起帳號用量顯示 Used、Left 與距重置時間 |
 | 重置時間 | 5 小時、每日、每週、Claude Fable 每週等視窗（依供應商） |
 | 警告 chip | 任一限額超過 80% 時出現 |
 | Credit 餘額 | Claude usage credits、OpenCode Zen 餘額、Codex credits；未回報餘額者顯示為「unavailable」而非 0 |
@@ -3854,14 +4902,15 @@ Orca 追蹤 Claude Code、Codex、Muse Code、Gemini、Antigravity、OpenCode、
 
 | 供應商 | 來源 | 需要的設定 |
 | --- | --- | --- |
-| Claude Code | 本機 `~/.claude` 用量狀態 | 已登入即可 |
+| Claude Code | 以 Claude Code 既有登入的 token 查詢 Anthropic OAuth usage API；關閉 polling 時改用 Claude Code 的 status-line 資料 | 已登入即可；**Claude usage polling** 可關閉（見 8.2.1） |
 | Codex | 本機 Codex 用量狀態（啟用中帳號） | 已登入即可 |
-| Muse Code | 本機 session logs（token 計數，無價格估算） | 無 |
-| OpenCode Go | opencode.ai console API | 於 **Settings → Accounts** 填入完整 Cookie header（含 `__Host-console_session`） |
+| Muse Code | 本機 session logs（token 計數，無價格估算）；v1.4.254 起狀態列可顯示訂閱配額 | 無 |
+| OpenCode Go | opencode.ai console API | 於 **Settings → AI Provider Accounts** 填入完整 Cookie header（含 `__Host-console_session`） |
 | Cursor | 電腦上既有的 Cursor 登入 | 過期時執行 `cursor-agent login` |
-| Antigravity | Antigravity 自身 CLI 的配額（含 model-group pools） | 不需 Gemini CLI；查詢不耗配額 |
+| Grok | Grok CLI 的 OAuth 登入（每週 credit 用量） | 執行 `grok login` |
+| Antigravity | `agy` 目前登入帳號的配額 | 以 `agy -p /usage` 讀取，需 `agy` 1.1.11 以上；v1.4.287 為選用，v1.4.288 起只要安裝 `agy` 即預設顯示，可從狀態列選單或 **Settings → Appearance → Status bar** 隱藏或停用 |
 | ZCode | 磁碟上的 transcript 與 Coding Plan 配額 | 無 |
-| GLM Coding Plan | 方案 API | **Settings → Accounts → GLM Coding Plan** 選網站並儲存 Key |
+| GLM Coding Plan | 方案 API | **Settings → AI Provider Accounts → GLM Coding Plan** 選網站並儲存 Key |
 
 **操作步驟：閱讀 Usage popover**
 
@@ -3907,32 +4956,91 @@ Orca 追蹤 Claude Code、Codex、Muse Code、Gemini、Antigravity、OpenCode、
 
 **⚠️ 注意事項**：狀態列永遠只反映「啟用中」帳號；其他帳號的用量請在帳號切換器查看。
 
+#### 8.2.1 Claude usage polling 與 Antigravity 用量
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Usage & rate-limit tracking](https://orca.dev/docs/agents/usage-tracking)、[v1.4.259 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.259)、[v1.4.280 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.280)、[v1.4.284 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.284)、[v1.4.287 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.287)、[v1.4.288 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.288)
+
+**Claude usage polling（v1.4.259 起）**
+
+| 項目 | 說明 |
+| --- | --- |
+| 位置 | **Settings → AI Provider Accounts → Claude → Claude usage polling**（usage-tracking 文件寫作 Settings → Accounts → Claude） |
+| 預設 | 開啟 |
+| 關閉效果 | 停止 Orca 對 `https://api.anthropic.com/api/oauth/usage` 的所有請求（含手動重新整理、切換帳號、非啟用帳號預覽、手機或 web 客戶端的重新整理）；取消待送請求並清除快取數字，保留終端機即時讀數；已送出的請求無法撤回 |
+| 關閉後的資料來源 | Claude Code 的 status-line 資料（5 小時與每週百分比、重置時間）；需支援的 Claude Code 版本與 Orca 的 status-line feed，使用者自訂 status line 的工作階段不提供此資料 |
+| 關閉後無法取得 | 模型別每週視窗、credits、非啟用帳號的讀數 |
+| 持久化設定 | `claudeOAuthUsageEnabled: false`；套用在執行 Agent 的主機（含無頭 Orca server），每台主機需各自設定 |
+| 開啟時的觸發 | 視窗啟用後約每 15 分鐘、視窗回到前景且上次檢查超過 5 分鐘、切換帳號、手動重新整理、展開帳號清單、手機或 web 客戶端連線 |
+
+**Antigravity 用量**
+
+| 版本 | 變化 |
+| --- | --- |
+| v1.4.280 | 依 Antigravity 對支援整合方式的指引，移除以 `agy` 查詢 standalone 用量 |
+| v1.4.284 | Usage 選單加入說明，表示目前不顯示 Antigravity 配額 |
+| v1.4.287 | 恢復 Antigravity 用量，但預設關閉，需自行在 Usage 選單或 **Settings → AI Provider Accounts → Antigravity** 開啟；顯示的是 `agy` 目前登入帳號的配額 |
+| v1.4.288 | 改以 `agy -p /usage` 讀取（需 `agy` 1.1.11 以上），只要安裝 `agy` 即預設顯示；只在已登入且狀態列項目可見時查詢；Usage 選單加入 Antigravity 帳號切換器；可從狀態列選單或 **Settings → Appearance → Status bar** 隱藏或停用 |
+
+v1.4.287 文件曾說明「從外部應用程式查詢 Antigravity 用量並非官方支援的做法」；v1.4.288 改為預設開啟並移除該說明。停用時 Antigravity 在 Orca 中仍可正常使用。
+
+**操作步驟：依企業政策設定用量查詢**
+
+1. 開啟 **Settings → AI Provider Accounts → Claude**，依政策決定 **Claude usage polling** 是否開啟。
+2. 若關閉，在 Orca 啟動的 Claude Code 終端機送出一個回合，確認狀態列仍有 5 小時與每週百分比。
+3. 開啟 **Settings → Appearance → Status bar**，依政策決定是否隱藏或停用 Antigravity 用量（v1.4.288 起預設顯示）。
+4. 在每台無頭主機（`orca serve`）重複相同設定。
+
+**範例：關閉 Claude usage polling 的持久化設定值**
+
+```json
+{
+  "claudeOAuthUsageEnabled": false
+}
+```
+
+> 📌 **查證狀態**：鍵名依官方文件；設定檔的實際位置與其他鍵官方未載明，請透過該主機的 Orca Settings 修改（教學推論）
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| polling 已關閉 | 關閉後在 Usage popover 按重新整理 | Claude 列只顯示 status-line 讀數，或顯示 unavailable | 確認是在執行 Agent 的那台主機設定 |
+| status-line 讀數 | 在 Orca 啟動的 Claude 終端機送出一個回合 | 出現 5 小時與每週百分比 | 使用自訂 status line 時不會提供此資料 |
+| Antigravity 用量 | 已安裝並登入 `agy` 後開啟 Usage popover | v1.4.288 起顯示 Antigravity 配額（若未依政策停用） | 執行 `agy --version` 確認 1.1.11 以上，並檢查 **Settings → Appearance → Status bar** |
+| Used／Left 顯示 | 開啟帳號切換器 | 顯示 Used、Left 與重置時間 | 更新至 v1.4.256 以上 |
+
+**企業治理考量**：Claude usage polling 會以使用者的 OAuth token 定期呼叫 Anthropic API。若資安政策要求盡量減少對外請求，可關閉並以供應商主控台作為權威用量來源。
+
 ### 8.3 多帳號 Hot-swap
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Hot-swap Codex accounts](https://www.onorca.dev/docs/agents/codex-hot-swap)、[Claude Code in Orca](https://www.onorca.dev/docs/agents/claude-code)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Hot-swap Codex accounts](https://orca.dev/docs/agents/codex-hot-swap)、[Claude Code in Orca](https://orca.dev/docs/agents/claude-code)
 
 **概念說明**
 
-很多使用者以多個帳號分散 Rate Limit，或區分個人與公司帳號。Orca 讓你一鍵切換啟用帳號，**不需重新登入、不需編輯設定**。Codex 與 Claude Code 流程相同，只是資料目錄不同（`~/.codex` 與 `~/.claude`）。
+很多使用者以多個帳號分散 Rate Limit，或區分個人與公司帳號。Orca 讓你把每個帳號新增一次，之後一鍵切換啟用帳號，**不需編輯設定**。Codex 與 Claude Code 都在 **Settings → AI Provider Accounts** 以 **Add Account** 新增各自隔離的帳號；Antigravity 則是切換單一共用登入（見 8.3.1）。目前（v1.4.288）的流程**不再是**「先在終端機以各帳號登入、再由 Orca 偵測」。
 
 | 規則 | 說明 |
 | --- | --- |
-| 切換是即時的 | Orca 改寫的是「啟用中憑證的指標」，不會重新認證 |
-| 只影響新工作階段 | 已在執行的 Agent 保留原帳號，直到重新啟動 |
+| 切換不重新認證 | Orca 在選定帳號的 home 中啟動新工作階段 |
+| 終端機與 chat 不同 | 已在執行的 Codex 終端機保留原帳號，直到重新啟動；開啟中的 Codex chat 會在下一則訊息前改用新帳號（執行中的回覆先完成） |
 | 狀態列跟隨啟用帳號 | 用量讀數隨之改變 |
 | Restart chip 保留帳號 | 重新啟動時使用「當下」的啟用帳號 |
 | System default | 對應你主機上 `~/.codex`（或 `~/.claude`）的真實登入；managed 帳號不會改寫它 |
 | 設定鏡像 | Managed Codex 帳號會從你真實的 `~/.codex/config.toml` 鏡像設定；來源檔遺失、空白（例如雲端同步尚未下載完成）或無法讀取時，Accounts 會顯示警告，Codex 沿用最後一次成功同步的設定 |
 | Claude 專屬 | 執行中有 Claude 工作階段時也能切換，Orca 以保護機制避免重疊的認證刷新；切換後保留共用 MCP server 登入 |
+| 可並行 | 每個新增的帳號有獨立 home，兩個 Codex 終端機可同時以不同帳號執行；配額不合併 |
+| 帳號屬於主機 | 帳號屬於執行 Agent 的那台機器；使用 Remote Orca Server 時，請在該 server 新增 |
+| 命名與方案 | v1.4.262 起可為 Claude、Codex 帳號命名，並顯示最後觀察到的方案 |
+| Claude 重新啟動 | v1.4.262 起，接受 Restart 或設定 Always restart 時，忙碌中的 Claude 終端機會直接在新帳號續接；Never restart 則維持原狀 |
 
 **操作步驟：新增與切換 Codex 帳號**
 
-1. 在終端機以每個帳號各登入一次 Codex，讓認證存在於 `~/.codex`。
-2. 開啟 **Settings → Agents → Codex Accounts**，Orca 會列出偵測到的帳號與用量、目前限額。
-3. 為每個帳號取易懂的標籤，例如「work」「backup」「personal」。
+1. 開啟 **Settings → AI Provider Accounts → Codex**。
+2. 按 **Add Account**，在瀏覽器完成 Codex 登入；每個帳號重複一次（新增帳號不會登出其他帳號）。
+3. 為每個帳號命名，例如「work」「backup」「personal」。不新增任何帳號時，Orca 使用你原本的 Codex 登入（**System default**）。
 4. 點狀態列的 **Codex chip** 開啟帳號切換器，選擇要使用的帳號。
-5. 之後新開的 Codex 工作階段即使用該帳號；要讓既有工作階段改用新帳號，請按其 Restart chip 或重新開啟分頁。
-6. Claude Code 帳號在 **Settings → Accounts** 的 Claude 帳號清單新增，切換方式相同（點狀態列 Claude chip）。
+5. 之後新開的 Codex 工作階段即使用該帳號，開啟中的 Codex chat 會在下一則訊息前改用新帳號；既有終端機工作階段請按其 Restart chip 或重新開啟分頁。
+6. Claude Code 帳號在 **Settings → AI Provider Accounts → Claude** 以 **Add Account** 新增，切換方式相同（點狀態列 Claude chip），切換套用到下一個啟動的 Claude。
 
 ```mermaid
 sequenceDiagram
@@ -3942,16 +5050,16 @@ sequenceDiagram
   participant S1 as 既有 Codex 工作階段
   participant S2 as 新 Codex 工作階段
   U->>SB: 選擇帳號 backup
-  SB->>O: 更新啟用中憑證指標
+  SB->>O: 設定選定帳號
   O-->>SB: 狀態列用量改顯示 backup
-  Note over S1: 仍使用原帳號 work
+  Note over S1: 終端機仍使用原帳號 work，chat 會在下一則訊息前切換
   U->>O: 開新 Codex 分頁
   O->>S2: 以 backup 的 home 啟動
   U->>S1: 按 Restart chip
   O->>S1: 以當下啟用帳號 backup 重新啟動
 ```
 
-**如何閱讀此圖**：由上而下是時間順序。切換帳號只改變 Orca 的「啟用中指標」與狀態列讀數；既有工作階段（S1）不受影響，直到你按 Restart chip 才會以「當下」的啟用帳號重新啟動；新分頁（S2）則直接使用新帳號。
+**如何閱讀此圖**：由上而下是時間順序。切換帳號只改變 Orca 的選定帳號與狀態列讀數；既有終端機工作階段（S1）不受影響，直到你按 Restart chip 才會以「當下」的啟用帳號重新啟動；新分頁（S2）則直接使用新帳號。
 
 **範例：確認 Codex 工作階段使用哪個帳號 home**
 
@@ -3961,28 +5069,100 @@ sequenceDiagram
 echo "$CODEX_HOME"
 ```
 
-> 📌 **查證狀態**：`CODEX_HOME` 重新匯出行為依官方 Session history 文件；以 `echo` 檢查屬教學推論，managed 帳號 home 的實際路徑以你的環境為準｜來源：[Agent session history](https://www.onorca.dev/docs/agents/session-history)
+> 📌 **查證狀態**：`CODEX_HOME` 重新匯出行為依官方 Session history 文件；以 `echo` 檢查屬教學推論，managed 帳號 home 的實際路徑以你的環境為準｜來源：[Agent session history](https://orca.dev/docs/agents/session-history)
 
 **✅ 驗證方式**
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| 帳號已偵測 | **Settings → Agents → Codex Accounts** | 每個登入過的帳號皆列出且有標籤 | 在終端機用該帳號再登入一次 |
+| 帳號已新增 | **Settings → AI Provider Accounts → Codex** | 每個新增的帳號皆列出且有名稱 | 再按一次 **Add Account**，用私密視窗登入正確帳號 |
 | 切換即時生效 | 狀態列 Codex chip 選 backup | 狀態列用量立即改為 backup 的數字 | 按 popover 重新整理 |
-| 既有工作階段不受影響 | 切換前已開的 Codex 分頁 | 仍以原帳號運作 | 屬正常行為 |
+| 既有終端機不受影響 | 切換前已開的 Codex 終端機分頁 | 仍以原帳號運作；開啟中的 chat 則在下一則訊息切換 | 屬正常行為 |
 | Restart 採用新帳號 | 按既有分頁的 Restart chip | 新程序使用 backup | 先確認切換器已選 backup 再按 Restart |
-| 設定鏡像正常 | **Settings → Accounts** 無警告橫幅 | 無「config.toml」相關警告 | 修正橫幅指出路徑的檔案，再重新選擇帳號 |
+| 設定鏡像正常 | **Settings → AI Provider Accounts** 無警告橫幅 | 無「config.toml」相關警告 | 修正橫幅指出路徑的檔案，再重新選擇帳號 |
 
 **❌ 常見錯誤**
 
-- 切換帳號後立刻在既有分頁繼續工作，以為已經換帳號。正確作法是切換後按 Restart chip 或開新分頁。
+- 切換帳號後立刻在既有終端機分頁繼續工作，以為已經換帳號。正確作法是切換後按 Restart chip 或開新分頁（Codex chat 則會自動切換）。
 - 在 managed 帳號中修改 `config.toml` 卻沒生效。應修改真實的 `~/.codex/config.toml`，Orca 會鏡像過去。
 
 **企業治理考量**：Hot-swap 讓「分散限額」變得非常容易，但也可能違反供應商的使用條款或公司的授權配置。企業應明確規範：哪些帳號可以互換、是否允許以多個帳號規避單一帳號限額，並依供應商條款審核。
 
+#### 8.3.1 Antigravity 帳號切換
+
+> 📌 **查證狀態**：官方 repo 文件明確記載（官方網站頁面於 2026-12-04 尚未上線）｜來源：[Antigravity accounts](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/agents/antigravity-accounts.mdx)
+
+Antigravity 與 Codex 不同：`agy` 每台機器只保留一個登入，Orca 能做的是**保存多個登入並切換**，而不是並行隔離的帳號。
+
+| 面向 | Codex 與 Claude | Antigravity |
+| --- | --- | --- |
+| 新增方式 | **Add Account** | 先在終端機以 `agy` 登入，再按 **Save current account** |
+| 並行 | 可同時以不同帳號執行 | 不可；新的 Antigravity 終端機一律使用目前選定的帳號 |
+| 切換 | 新工作階段使用新帳號 | **Select** 把該登入寫回 `agy` 自身的憑證儲存並確認；執行中的工作階段可能維持舊帳號直到重啟 |
+| Chat | 跟隨選定帳號 | Antigravity chat 使用自己的登入，在同一設定區的 **Antigravity** chat 列登入 |
+| 配額 | 各帳號各自計算 | 不合併；用量只反映 `agy` 目前登入的帳號（切換後重新整理用量） |
+
+**操作步驟**
+
+1. 在執行 Agent 的機器執行 `agy`，完成瀏覽器登入。
+2. 開啟 **Settings → AI Provider Accounts → Antigravity**，按 **Save current account**。
+3. 加入下一個帳號：在 `agy` 內執行 `/logout`，以下一個帳號登入，按 **Refresh accounts**，再按 **Save current account**。
+4. 需要切換時，在清單中對目標帳號按 **Select**。
+
+**平台注意事項**
+
+- Windows：管理的是 Windows 上的 `agy` 登入，或被選為帳號位置（account location）的 WSL distro 內的登入；各 distro 各自保存，管理前請先啟動該 distro，Orca 不會代為啟動。
+- Linux 桌面：`agy` 的登入存在系統金鑰圈（Secret Service），需要 `secret-tool`（`libsecret-tools` 或同等套件）與已解鎖的金鑰圈；無頭伺服器、容器與 SSH 工作階段改用 `agy` 的憑證檔。
+- Remote Orca Server：在該 server 上保存與選擇帳號。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 已保存多個帳號 | **Settings → AI Provider Accounts → Antigravity** | 清單出現兩個以上帳號 | 每次 Save 前先 `/logout` 換帳號並按 **Refresh accounts** |
+| 切換生效 | **Select** 後開新的 Antigravity 終端機 | 使用選定帳號 | 關閉舊工作階段再開新的 |
+| Linux 金鑰圈 | `command -v secret-tool` | 顯示路徑 | 安裝 `libsecret-tools` 並解鎖金鑰圈 |
+
+#### 8.3.2 以 CLI 管理帳號
+
+> 📌 **查證狀態**：官方 CLI 規格明確記載｜來源：[Orca CLI reference](https://orca.dev/docs/cli/reference)、[stablyai/orca src/cli/specs/account.ts](https://github.com/stablyai/orca/blob/v1.4.287/src/cli/specs/account.ts)、[v1.4.252 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.252)
+
+無頭主機或腳本可用 `orca account` 管理帳號；v1.4.252 起可選擇與移除任何已儲存的帳號。
+
+| 指令 | 用途 |
+| --- | --- |
+| `orca account list [--agent <agent>]` | 列出此主機的帳號 id、email 或名稱與目前啟用者；`system` 代表供應商自身的登入 |
+| `orca account add [--agent claude\|codex\|opencode\|devin] [--label <name>]` | 在此主機登入並新增帳號 |
+| `orca account select --agent <agent> --account <id\|email\|label\|system>` | 選擇此主機之後啟動的 Agent 使用哪個帳號 |
+| `orca account rm --agent <agent> --account <id\|email\|label>` | 移除帳號與 Orca 為它保存的憑證 |
+
+**範例**
+
+```bash
+orca account list --agent codex --json
+orca account select --agent codex --account work-backup --json
+orca account select --agent claude --account system --json
+orca account rm --agent codex --account old@example.com --json
+```
+
+**⚠️ 注意事項**
+
+- `select` 套用到該主機之後啟動的所有同供應商 Agent，不是單一 workspace，效果與狀態列帳號切換器相同。
+- 多個帳號共用同一 email 時，以 email 選擇會被拒絕，請改用 id。Antigravity 沒有 `system` 預設。
+- `rm` 會刪除 Orca 為該帳號保存的憑證（OpenCode 與 Devin 另會刪除其 profile 內的對話資料），請先停止使用該帳號的 Agent；系統登入永遠不會被移除，`agy` 目前使用中的 Antigravity 帳號也無法移除。
+- `--environment`／`--pairing-code` 會被拒絕，請在擁有帳號的主機上執行。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 清單 | `orca account list --json` | 列出帳號與啟用者 | 確認在擁有帳號的主機執行 |
+| 選擇 | `select` 後開新的 Codex 分頁 | 使用選定帳號 | 檢查 `--account` 值是否唯一 |
+| 移除 | `rm` 後再執行 `list` | 帳號消失 | 先停止使用該帳號的 Agent |
+
 ### 8.4 預估成本與 Stats
 
-> 📌 **查證狀態**：官方文件明確記載；Stats 的 UI 入口官方文件未明示，以下入口描述屬依官方說明延伸（教學推論）｜來源：[Usage & rate-limit tracking → Estimated cost](https://www.onorca.dev/docs/agents/usage-tracking)
+> 📌 **查證狀態**：官方文件明確記載；Stats 的 UI 入口官方文件未明示，以下入口描述屬依官方說明延伸（教學推論）｜來源：[Usage & rate-limit tracking → Estimated cost](https://orca.dev/docs/agents/usage-tracking)
 
 **概念說明**
 
@@ -4022,7 +5202,7 @@ Orca 的 Stats breakdown 可能為已知模型家族顯示**預估成本**，包
 
 ### 8.5 API Key 與憑證管理最佳實務
 
-> 📌 **查證狀態**：憑證位置與 Orca 行為依官方文件與 release notes；最佳實務屬依官方說明延伸（教學推論）｜來源：[Settings](https://www.onorca.dev/docs/settings)、[Codex in Orca](https://www.onorca.dev/docs/agents/codex)、[Orca Releases](https://github.com/stablyai/orca/releases)
+> 📌 **查證狀態**：憑證位置與 Orca 行為依官方文件與 release notes；最佳實務屬依官方說明延伸（教學推論）｜來源：[Settings](https://orca.dev/docs/settings)、[Codex in Orca](https://orca.dev/docs/agents/codex)、[Orca Releases](https://github.com/stablyai/orca/releases)
 
 **概念說明：Orca 環境中憑證可能出現的位置**
 
@@ -4030,7 +5210,7 @@ Orca 的 Stats breakdown 可能為已知模型家族顯示**預估成本**，包
 | --- | --- | --- | --- |
 | `~/.claude`、`~/.codex` 與 managed 帳號 home | CLI 登入憑證 | 主機被入侵即外洩 | 磁碟加密、限制 OS 帳號存取 |
 | `~/.copilot/config.json` | GitHub Copilot token | v1.4.219～v1.4.220 曾可能被他人讀取（含 SSH 主機），v1.4.221 已改為 owner-only | 檢查檔案權限（範例如下） |
-| **Settings → Accounts** 儲存的 Key／Cookie | GLM 方案 Key、OpenCode Cookie header | Linux 若無法加密會顯示警告 | 確保系統金鑰圈可用 |
+| **Settings → AI Provider Accounts** 儲存的 Key／Cookie | GLM 方案 Key、OpenCode Cookie header | Linux 若無法加密會顯示警告 | 確保系統金鑰圈可用 |
 | **Settings → Agents** per-agent environment | 自訂環境變數 | 可能被誤填 API Key | 優先使用 CLI 自身登入流程 |
 | 登入 shell 的 export | 雲端憑證等 | Structured chat 預設會繼承（Use your shell environment） | 關閉並改用白名單 |
 | `.worktreeinclude` 複製的 `.env` | 本機開發憑證 | 每個 Worktree 都有一份副本，Agent 可讀取 | 只放開發用低權限憑證 |
@@ -4059,8 +5239,8 @@ Orca 的 Stats breakdown 可能為已知模型家族顯示**預估成本**，包
    git check-ignore -v .env .env.local
    ```
 
-4. 開啟 **Settings → Experimental → Chat UI**，評估是否關閉 **Use your shell environment**。
-5. 開啟 **Settings → Accounts**，確認沒有未加密警告。
+4. 開啟 **Settings → Chat → Behavior**，評估是否關閉 **Use your shell environment**（v1.4.246 起 Chat UI 已脫離 Experimental）。
+5. 開啟 **Settings → AI Provider Accounts**，確認沒有未加密警告。
 
 **範例：團隊憑證規範（節錄）**
 
@@ -4069,7 +5249,7 @@ Orca 的 Stats breakdown 可能為已知模型家族顯示**預估成本**，包
 2. .worktreeinclude 只能列出開發環境 .env；正式環境憑證不得存在於開發者電腦。
 3. Settings → Agents 的 environment 欄位不得填入長期金鑰；需要時使用短效 Token。
 4. 不得在 Prompt、Design Mode 截圖、聊天或 Review 註解中貼上任何金鑰。
-5. 離職或轉調時，於 Settings → Accounts 移除帳號，並在供應商主控台撤銷 Token。
+5. 離職或轉調時，於 Settings → AI Provider Accounts 或以 orca account rm 移除帳號，並在供應商主控台撤銷 Token。
 6. 每次 Orca 版本更新，平台組檢查 release notes 中的 security 項目並通知全員。
 ```
 
@@ -4097,13 +5277,13 @@ Orca 的 Stats breakdown 可能為已知模型家族顯示**預估成本**，包
 | Copilot 設定檔權限 | `ls -l ~/.copilot/config.json` | `-rw-------` | `chmod 600`，並升級至 v1.4.221 以上 |
 | repo 無金鑰 | 步驟 2 的 `git grep` | `no match` | 移除、改寫歷史並立即輪替金鑰 |
 | 共享檔受控 | `cat .worktreeinclude` | 只有開發用檔案 | 移除不必要項目 |
-| 憑證加密 | **Settings → Accounts** | 無未加密警告 | 修復系統金鑰圈 |
+| 憑證加密 | **Settings → AI Provider Accounts** | 無未加密警告 | 修復系統金鑰圈 |
 
 **❌ 常見錯誤**：在 Annotate AI Diff 的註解或聊天中貼上「這是測試 key 你幫我試試」——這些內容會進入供應商端與本機 transcript，且會出現在 Session History 搜尋結果中。
 
 ### 8.6 企業用量治理範例
 
-> 📌 **查證狀態**：教學示例（非官方），非真實客戶專案；所使用的 Orca 功能均依官方文件｜來源：[Usage & rate-limit tracking](https://www.onorca.dev/docs/agents/usage-tracking)、[Hot-swap Codex accounts](https://www.onorca.dev/docs/agents/codex-hot-swap)
+> 📌 **查證狀態**：教學示例（非官方），非真實客戶專案；所使用的 Orca 功能均依官方文件｜來源：[Usage & rate-limit tracking](https://orca.dev/docs/agents/usage-tracking)、[Hot-swap Codex accounts](https://orca.dev/docs/agents/codex-hot-swap)
 
 **概念說明**
 
@@ -4131,7 +5311,7 @@ Orca 提供「看得到」與「切得快」兩種能力，但沒有內建預算
 **工作範例：30 人支付團隊的四週導入**
 
 1. **第 1 週：盤點**。每人依 8.1 填寫帳號盤點表；平台組彙整，發現 4 人使用個人帳號處理公司 repo。
-2. **第 2 週：配置**。建立團隊備用池（2 個 Claude、2 個 Codex 帳號），在每人 **Settings → Agents → Codex Accounts** 加上標籤「pool-1」「pool-2」；個人帳號於 Settings → Accounts 移除。
+2. **第 2 週：配置**。建立團隊備用池（2 個 Claude、2 個 Codex 帳號），在每人 **Settings → AI Provider Accounts → Codex** 以 **Add Account** 新增並命名為「pool-1」「pool-2」；個人帳號於 Settings → AI Provider Accounts 移除。
 3. **第 3 週：閾值演練**。每人以 8.2 驗證步驟確認 Usage popover 可見；Tech Lead 示範 80% 與 90% 的處置。
 4. **第 4 週：月報**。每週五由各組長截取 Usage popover 與 Stats 細目，並與供應商主控台比對，填入下方週報範本。
 
@@ -4171,7 +5351,7 @@ Orca 提供「看得到」與「切得快」兩種能力，但沒有內建預算
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| 盤點完整 | 抽查 3 人的 **Settings → Accounts** 與盤點表 | 完全一致 | 要求更新盤點表 |
+| 盤點完整 | 抽查 3 人的 **Settings → AI Provider Accounts** 與盤點表 | 完全一致 | 要求更新盤點表 |
 | 無個人帳號 | 抽查帳號標籤 | 沒有個人帳號出現在公司電腦 | 移除並記錄 |
 | 閾值可操作 | 請任一開發者示範 90% 處置 | 能完成 Hot-swap 並 Restart 既有工作階段 | 重新訓練 8.3 |
 | 週報可追溯 | 比對週報與供應商主控台 | 金額欄位來自主控台，差異率有說明 | 退回組長補充 |
@@ -4182,7 +5362,7 @@ Orca 提供「看得到」與「切得快」兩種能力，但沒有內建預算
 ### 8.7 本章 Review 與驗證清單
 
 - [ ] 能說明 BYO 模式下「計費主體」與「Orca 角色」的差別
-- [ ] 已在 **Settings → Accounts** 完成帳號盤點，並確認 Linux 無未加密警告
+- [ ] 已在 **Settings → AI Provider Accounts** 完成帳號盤點，並確認 Linux 無未加密警告
 - [ ] 能閱讀 Usage popover 的排序、視窗、警告 chip 與狀態文字
 - [ ] 已切換 Detailed／Compact 與 % used／% remaining 並理解差異
 - [ ] 已實際操作 Codex 或 Claude Hot-swap，並驗證既有工作階段需 Restart 才會換帳號
@@ -4190,6 +5370,9 @@ Orca 提供「看得到」與「切得快」兩種能力，但沒有內建預算
 - [ ] 能解讀 Stats 的 `• inferred pricing` 與 `• excludes unpriced models` 標記，且知道權威數據在供應商主控台
 - [ ] 已完成 8.5 的憑證健康檢查（Copilot 權限、`git grep`、`.worktreeinclude`）
 - [ ] 已為團隊制定用量閾值決策表，並產出第一份週報
+- [ ] 已依政策設定 **Claude usage polling** 與 Antigravity 用量開關，並在每台無頭主機重複設定
+- [ ] 能說明 Codex 與 Claude 的 **Add Account** 隔離帳號，和 Antigravity「切換單一共用登入」的差異
+- [ ] 已以 `orca account list`、`select`、`rm` 在主機上管理帳號
 
 ---
 
@@ -4208,7 +5391,7 @@ Orca 提供「看得到」與「切得快」兩種能力，但沒有內建預算
 
 ### 9.1 Per-repo Hooks
 
-> 📌 **查證狀態**：Orca 行為依官方文件明確記載；Claude Code hook 語法屬依官方說明延伸（教學推論），以 Anthropic 官方文件為準｜來源：[Agent hooks & memory](https://www.onorca.dev/docs/agents/hooks-memory)
+> 📌 **查證狀態**：Orca 行為依官方文件明確記載；Claude Code hook 語法屬依官方說明延伸（教學推論），以 Anthropic 官方文件為準｜來源：[Agent hooks & memory](https://orca.dev/docs/agents/hooks-memory)
 
 **概念說明**
 
@@ -4280,7 +5463,7 @@ echo '{"tool_input":{"file_path":"db/migration/x.sql"}}' | ./scripts/hooks/guard
 
 ### 9.2 Worktree Setup Hooks
 
-> 📌 **查證狀態**：UI 路徑與 CLI 旗標依官方文件明確記載；`orca.yaml` 的 `scripts`、`setupAgentStartupPolicy` 鍵與環境變數依官方原始碼（`src/shared/orca-yaml-hook-types.ts`、`src/main/setup-hook-env-vars.ts`）｜來源：[Agent hooks & memory](https://www.onorca.dev/docs/agents/hooks-memory)、[Orca CLI reference](https://www.onorca.dev/docs/cli/reference)、[stablyai/orca](https://github.com/stablyai/orca)
+> 📌 **查證狀態**：UI 路徑與 CLI 旗標依官方文件明確記載；`orca.yaml` 的 `scripts`、`setupAgentStartupPolicy` 鍵與環境變數依官方原始碼（`src/shared/orca-yaml-hook-types.ts`、`src/main/setup-hook-env-vars.ts`）｜來源：[Agent hooks & memory](https://orca.dev/docs/agents/hooks-memory)、[Orca CLI reference](https://orca.dev/docs/cli/reference)、[stablyai/orca](https://github.com/stablyai/orca)
 
 **概念說明**
 
@@ -4312,7 +5495,7 @@ echo '{"tool_input":{"file_path":"db/migration/x.sql"}}' | ./scripts/hooks/guard
 **操作步驟：設定共用的 setup／archive hook**
 
 1. 在 repo 根目錄建立或編輯 `orca.yaml`（範例如下），提交到主分支。
-2. 第一次遇到含 `orca.yaml` 腳本的 repo 時，Orca 會詢問是否信任；確認內容後再允許。
+2. 第一次遇到含 `orca.yaml` 腳本的 repo 時，Orca 會詢問是否信任；確認內容後再允許。v1.4.252 起只有內容與核准版本相符時才會執行；v1.4.262 起舊核准延續為該 repo 後續版本的信任（見 9.2.1）。
 3. 開啟 **Settings → Repository → Hooks**，確認 Orca 讀到 `orca.yaml` 的腳本，並檢視 setup 執行政策（詢問、預設執行或預設略過）。
 4. 建立新 Worktree，觀察分頁中的即時 setup 狀態。
 5. 以 CLI 建立時可明確控制：`--setup run` 執行、`--setup skip` 略過、`--setup inherit` 依 repo 政策。
@@ -4396,9 +5579,46 @@ orca worktree create --name quick-check --agent codex --prompt "Summarize the di
 
 **企業治理考量**：`orca.yaml` 的腳本會在每位開發者的電腦上自動執行，必須納入 Code Review 與 CODEOWNERS，並由平台組負責。
 
+#### 9.2.1 Setup 腳本核准與信任
+
+> 📌 **查證狀態**：官方 Release Notes 明確記載；`.orca/issue-command` 的觸發時機依官方說明延伸（教學推論）｜來源：[v1.4.252 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.252)（Security & trust）、[v1.4.257 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.257)、[v1.4.262 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.262)
+
+| 規則 | 說明 | 版本 |
+| --- | --- | --- |
+| 內容比對 | Worktree setup 只在內容與已核准的腳本相符時執行；新建 worktree 的 setup 需其自身內容獲核准 | v1.4.252 |
+| Automations | 保存已核准 setup 的雜湊，執行時分支不同則略過 setup | v1.4.252 |
+| 匯入的 setup 腳本 | 儲存前先在對話框中審查 | v1.4.252 |
+| `.orca/issue-command` | 執行 repo 內提交的 `.orca/issue-command` 前先詢問 | v1.4.252 |
+| 信任延續 | 先前對 `orca.yaml` 的核准，視為信任該 repo 後續版本的 setup 指令；VM 建立與跨主機共用 ID 的 repo 仍逐版核准 | v1.4.262 |
+| Folder workspace | 已設定的 setup 腳本在建立 folder workspace 時也會執行（含 CLI），archive 腳本在移除前執行；腳本在共用的專案資料夾中運作 | v1.4.257 |
+
+**操作步驟：審查一次 setup 變更**
+
+1. 在分支修改 `orca.yaml` 的 `scripts.setup`，提交並推送。
+2. 從該分支建立新 Worktree，觀察 Orca 是否要求核准（v1.4.262 起，該 repo 若已核准過，後續版本可能直接沿用信任）。
+3. 以下方指令比對變更內容。
+4. 若 repo 含 `.orca/issue-command`，從 issue 建立 Worktree 時確認 Orca 先詢問再執行。
+
+**範例：審查 setup 相關檔案的變更**
+
+```bash
+git log --oneline -5 -- orca.yaml .orca/issue-command
+git diff origin/main -- orca.yaml .orca/issue-command
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 內容不符不執行 | 在新 repo 修改 setup 但不核准，建立 Worktree | setup 不執行或要求核准 | 確認 Orca 為 v1.4.252 以上 |
+| issue-command 詢問 | 從 issue 建立 Worktree | 先出現詢問 | 確認檔案確實提交於 `.orca/issue-command` |
+| folder workspace | 建立 folder workspace | setup 腳本執行 | 確認 Orca 為 v1.4.257 以上 |
+
+**⚠️ 注意事項**：v1.4.262 的信任延續代表「核准一次、之後的版本沿用」。若團隊需要逐版審查，必須以 CODEOWNERS 與分支保護把關 `orca.yaml`，不能只依賴 Orca 的核准對話框。
+
 ### 9.3 Memory 檔案設計
 
-> 📌 **查證狀態**：Orca 行為依官方文件明確記載；檔案內容設計為教學示例（非官方）｜來源：[Agent hooks & memory](https://www.onorca.dev/docs/agents/hooks-memory)、[Chat UI](https://www.onorca.dev/docs/agents/native-chat)
+> 📌 **查證狀態**：Orca 行為依官方文件明確記載；檔案內容設計為教學示例（非官方）｜來源：[Agent hooks & memory](https://orca.dev/docs/agents/hooks-memory)、[Chat UI](https://orca.dev/docs/agents/native-chat)
 
 **概念說明**
 
@@ -4454,7 +5674,7 @@ Claude 的 `CLAUDE.md` 與 Codex 的 `AGENTS.md`（可放在 repo 根目錄或�
 - 啟動 subagent 前，說明每個 subagent 的範圍，避免同時修改同一檔案。
 ```
 
-> 📌 **查證狀態**：`CLAUDE.md` 是否自動讀入同目錄的 `AGENTS.md` 依 Claude Code 版本而異，屬依官方說明延伸（教學推論）；範本以「請先遵守」明示，並以下方驗證方式確認｜來源：[Agent hooks & memory](https://www.onorca.dev/docs/agents/hooks-memory)
+> 📌 **查證狀態**：`CLAUDE.md` 是否自動讀入同目錄的 `AGENTS.md` 依 Claude Code 版本而異，屬依官方說明延伸（教學推論）；範本以「請先遵守」明示，並以下方驗證方式確認｜來源：[Agent hooks & memory](https://orca.dev/docs/agents/hooks-memory)
 
 **範例 Prompt：請 AI 從既有 repo 萃取 Memory 草稿**
 
@@ -4489,7 +5709,7 @@ Claude 的 `CLAUDE.md` 與 Codex 的 `AGENTS.md`（可放在 repo 根目錄或�
 
 ### 9.4 Agent Status Hooks
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Agent hooks & memory](https://www.onorca.dev/docs/agents/hooks-memory)、[Settings](https://www.onorca.dev/docs/settings)、[Orca CLI reference](https://www.onorca.dev/docs/cli/reference)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Agent hooks & memory](https://orca.dev/docs/agents/hooks-memory)、[Settings](https://orca.dev/docs/settings)、[Orca CLI reference](https://orca.dev/docs/cli/reference)
 
 **概念說明**
 
@@ -4503,6 +5723,10 @@ Agent status hooks 是 **Orca 管理**的 hook，讓 Agent 回報 working／wait
 | Codex | Orca 只在內容變更時才寫入 `~/.codex` 的 hook，避免 Codex 每次都要求核准 |
 | 重啟存活 | Hook endpoint 寫在 `{userData}/agent-hooks/endpoint.env`（POSIX）或 `endpoint.cmd`（Windows），每次 hook 呼叫重新讀取，長時間執行的 Agent 在 Orca 重啟後仍能連到新的 Orca server |
 | 進度註記 | Agent 可透過 `orca worktree set --comment` 更新 Worktree 的進度註記（另見 16.5 Worktree Checkpoints） |
+| Claude 權限狀態 | v1.4.251 起多安裝一個受管 Claude hook，Claude 自行結束權限請求時清除「needs permission」狀態；需 Claude Code 2.1.118 以上 |
+| Kiro | v1.4.269 起 Kiro chat 會執行你自己的 hooks，並略過 Orca 的狀態 hook 工作 |
+| Droid 與刷新 | v1.4.279 起保留自訂的 Droid hook 指令；刷新 Agent 設定時可辨識既有的 Codex、Cursor、Copilot、Kiro hooks |
+| Hermes | 需 Hermes 0.23.1 以上並開啟 Hermes 的 Agent status hooks；hooks 寫入 Hermes home 與目前 profile，切換 profile 後需重啟 Orca 或關閉再開啟 hooks |
 
 ```mermaid
 sequenceDiagram
@@ -4551,18 +5775,20 @@ sequenceDiagram
 | 重啟存活 | Agent 執行中重啟 Orca，再觀察狀態 | 狀態仍會更新 | 檢查 `{userData}/agent-hooks/` 下 endpoint 檔是否存在 |
 | Codex 不重複要求核准 | 連續開兩個 Codex 分頁 | 第二次不再要求核准 hook | 確認 Orca 版本為新版 |
 | 進度註記 | 執行 `orca worktree set --comment` | 側欄 Worktree 顯示註記 | 確認 `--worktree` 選擇器正確 |
+| Claude 權限狀態清除 | `claude --version` | 2.1.118 以上 | 更新 Claude Code；舊版維持舊行為 |
+| Droid 自訂 hook | 刷新 Agent 設定後檢查 Droid 設定檔 | 自訂 hook 指令仍在 | 確認 Orca 為 v1.4.279 以上 |
 
 **⚠️ 注意事項**：關閉 Agent status hooks 會讓 Dashboard、通知、Hibernation 的準確度下降（只剩 OSC 標題偵測）。除非排錯，不建議關閉。
 
 ### 9.5 Session History 檢視與續接
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Agent session history](https://www.onorca.dev/docs/agents/session-history)、[Orca CLI reference → Session search](https://www.onorca.dev/docs/cli/reference)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Agent session history](https://orca.dev/docs/agents/session-history)、[Orca CLI reference → Session search](https://orca.dev/docs/cli/reference)
 
 **概念說明**
 
 Orca 會掃描支援的 Agent CLI 留在磁碟上的 transcript，列在右側欄的 **Agent Session History** 面板。選一個舊工作階段按 Resume，Orca 會在新終端機以相同 cwd、相同 session ID 執行該 Agent 的續接指令。不需要額外啟用：只要 CLI 有寫 transcript，下次掃描就會出現。
 
-**支援掃描的 Agent**：Claude、Codex、Muse Code、Hermes、Pi、OMP、Prime Agent、Cursor、Gemini、Antigravity、Rovo Dev、Copilot、OpenCode、Grok、OpenClaw、Devin、Droid、Kimi、Kiro、CodeBuddy、ZCode、Qoder。
+**支援掃描的 Agent**：Claude、Codex、Muse Code、Hermes、Pi、OMP、Prime Agent、Cursor、Antigravity、Rovo Dev、Copilot、OpenCode、Grok、OpenClaw、Devin、Droid、Kimi、Kiro、CodeBuddy、ZCode、Qoder。v1.4.278 起移除 Gemini；v1.4.287 官方文件的 View options 清單加入 Kiro，v1.4.285 起同時索引 Kiro V2 與 V3 sessions。Hermes 0.23 的 sessions 尚未列出，關閉的 Hermes chat 無法從此處重開。
 
 **Transcript 來源範例**
 
@@ -4596,7 +5822,8 @@ Orca 會掃描支援的 Agent CLI 留在磁碟上的 transcript，列在右側�
 5. 點一列開啟細節：工作目錄、分支、模型、訊息數、**First prompt**（展開時載入完整第一則訊息，可按 **Copy**）與最近幾回合。
 6. 從列的動作選：
    - **Resume**：在該工作階段的 cwd 開新終端機並續接
-   - **Resume in New Native Chat**：以結構化聊天開啟（Claude 須在原工作區；Codex 可在其他工作區）
+   - **Resume in New Chat**（舊版名稱 Resume in New Native Chat）：以結構化聊天開啟（Claude 須在原工作區；Codex 可在其他工作區）；v1.4.263 起 Hermes、v1.4.281 起 Droid 與 Kimi 的終端機工作階段也可用 Chat 續接
+   - **Resume in New Terminal**（舊版名稱 Resume in New CLI）：把支援的 chat 對話複製到新的 CLI 工作階段
    - **Copy resume command**：複製指令到外部終端機執行
    - **Copy session ID**／**Copy log path**、**Open log**／**Reveal log**、**Open cwd**
 7. 也可以把列拖曳到工作區中直接續接。
@@ -4605,6 +5832,8 @@ Orca 會掃描支援的 Agent CLI 留在磁碟上的 transcript，列在右側�
 **跨電腦搜尋**
 
 在 **Settings → Session History** 為想要的電腦開啟 **Search inside sessions**（或 **Enable on all computers**），即可搜尋其他已連線電腦與 paired Orca Server 上已索引的 transcript。可搜尋資料保留在各自電腦上；離線或未授權的電腦會顯示範圍提示。
+
+v1.4.255 起，Session History 搜尋改在 worker 執行緒進行，輸入時結果保持顯示，重啟後先顯示上次清單再背景重新掃描；SSH 與遠端 server 主機上也可搜尋。Workspace 與 Project 篩選直接查詢各自範圍的 sessions。
 
 **範例：以 CLI 搜尋對話**
 
@@ -4641,6 +5870,7 @@ orca search --index-status --json
 | --- | --- | --- | --- |
 | 面板可見 | 右側欄 **Agents** 分頁 | 顯示 Agent Session History 與計數 | 按 Refresh Session History |
 | 搜尋 | 輸入舊對話中的關鍵字 | 找到該工作階段 | 確認 View options 中該 Agent 已勾選 |
+| 遠端搜尋 | 在 SSH workspace 輸入關鍵字 | 回傳該主機上的工作階段 | 確認 Orca 為 v1.4.255 以上，且遠端主機已更新 |
 | Resume | 對 Claude 列按 Resume | 新終端機執行 `claude --resume <id>` 並出現舊對話 | 確認目前是本機工作區（遠端工作區只能瀏覽，不能 Resume） |
 | CLI 搜尋 | `orca search --query "<關鍵字>" --json` | 回傳包含該工作階段 | 先執行 `orca search --index-status --json` 檢查索引 |
 | 跨電腦 | 在另一台電腦開啟 Search inside sessions 後搜尋 | 結果包含另一台電腦的工作階段 | 檢查該電腦是否在線並已授權 |
@@ -4665,6 +5895,9 @@ orca search --index-status --json
 - [ ] 能說明 hook endpoint 檔讓 Agent 在 Orca 重啟後仍能回報狀態的原理
 - [ ] 已從 Agent Session History 成功 Resume 一個 Claude 或 Codex 工作階段
 - [ ] 已以 `orca search` 從 CLI 找到一段舊對話
+- [ ] 能說明 setup 腳本的內容核准、`.orca/issue-command` 詢問與 v1.4.262 的信任延續
+- [ ] 已確認 Session History 清單不含 Gemini、含 Kiro，並試用 **Resume in New Chat**
+- [ ] 知道 Hermes 0.23 的 sessions 尚未出現在 Session History
 
 ---
 
@@ -4674,7 +5907,7 @@ orca search --index-status --json
 
 ### 10.1 Agent 狀態指示與 Dashboard
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Agents & sessions](https://www.onorca.dev/docs/model/agents-sessions)、[Agent Dashboard](https://www.onorca.dev/docs/model/agents-sessions)、[Settings](https://www.onorca.dev/docs/settings)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Agents & sessions](https://orca.dev/docs/model/agents-sessions)、[Agent Dashboard](https://orca.dev/docs/model/agents-sessions)、[Settings](https://orca.dev/docs/settings)
 
 **概念說明**
 
@@ -4717,11 +5950,11 @@ stateDiagram-v2
 
 **Agent Dashboard**
 
-Agent Dashboard 是所有 Agent 的看板，目前屬實驗功能。
+Agent Dashboard 是所有 Agent 的看板，屬實驗功能。**v1.4.280 起不再提供給新使用者**：只有先前已開啟的人才會在 **Settings → Experimental → Agent Dashboard** 看到開關，關閉後下次開啟 Settings 時開關即消失。新使用者請改用 10.1.1 的 Activity inbox 與 Workspace cards。
 
 | 項目 | 說明 |
 | --- | --- |
-| 啟用 | **Settings → Experimental → Agent Dashboard** |
+| 啟用 | **Settings → Experimental → Agent Dashboard**（僅限先前已開啟過的使用者） |
 | 快捷鍵 | 在 **Settings → Shortcuts** 為 **Toggle Agent Dashboard** 指定按鍵（預設未綁定） |
 | 欄位 | **Needs You**、**Working**、**Done**、**Idle**（Idle 預設隱藏，從看板齒輪開啟 **Show idle agents**） |
 | 開啟方式 | 視窗內開啟或彈出獨立視窗 |
@@ -4731,7 +5964,7 @@ Agent Dashboard 是所有 Agent 的看板，目前屬實驗功能。
 
 **操作步驟**
 
-1. 開啟 **Settings → Experimental**，啟用 **Agent Dashboard**。
+1. （僅限 v1.4.280 前已開啟過 Dashboard 的使用者）開啟 **Settings → Experimental**，確認 **Agent Dashboard** 為開啟；新使用者請改看 10.1.1。
 2. 到 **Settings → Shortcuts** 為 **Toggle Agent Dashboard** 綁定按鍵，例如 `Ctrl+Alt+D`（自行選擇不衝突的按鍵）。
 3. 從新 Worktree 選單啟動兩個 Agent，一個給簡單任務，一個給需要核准的任務。
 4. 開啟 Dashboard，觀察卡片在欄位間移動；點卡片可跳到對應窗格。
@@ -4746,9 +5979,41 @@ Agent Dashboard 是所有 Agent 的看板，目前屬實驗功能。
 | Idle 欄 | 齒輪開啟 Show idle agents | 出現 Idle 欄 | 等待足夠時間或確認設定 |
 | 未辨識 Agent | 在一般終端機手動輸入 `claude` | 可能沒有狀態符號 | 屬預期；改從選單啟動 |
 
+#### 10.1.1 Activity inbox 與 Workspace cards
+
+> 📌 **查證狀態**：官方 Release Notes 明確記載（皆為實驗功能）｜來源：[v1.4.261 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.261)、[v1.4.262 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.262)、[v1.4.274 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.274)、[v1.4.280 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.280)、[v1.4.282 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.282)、[v1.4.288 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.288)
+
+| 功能 | 位置 | 說明 | 版本 |
+| --- | --- | --- | --- |
+| Activity inbox（實驗性） | **Settings → Experimental → Activity Center** 開啟後，於 App rail 的 **Activity Center** | 依時間由新到舊彙整未讀的 Agent 回覆、等待你的 Agent，以及所有 Bot 需要你回應（Needs you）的項目；v1.4.288 起保留已讀列並提供 Unreads、選取與清除，已讀狀態在 paired 裝置間同步 | v1.4.282、v1.4.288 |
+| Card style | Projects 標題旁的 **Card style** | Workspace 卡片可切換 Minimal（精簡）與 PR focused 兩種樣式 | v1.4.288 |
+| Experimental workspace cards | 側欄 Workspace options 選 **Classic** 或 **Experimental** | 卡片顯示活動、未讀結果、失敗與離線主機；休眠中窗格的 Agent 保持顯示 Done | v1.4.261 |
+| 卡片樣式預覽 | Workspace card 預覽 | 試用不同的卡片樣式 | v1.4.262 |
+| App rail | 新使用者預設開啟；既有使用者於 **Settings → Experimental → App rail** 開啟 | 以精簡圖示列放置應用程式導覽 | v1.4.274 |
+
+另外，v1.4.261 起 Agent 程序結束或其 SSH 主機斷線時，該列會離開 workspace cards、Agents 清單與 Dashboard。
+
+**操作步驟**
+
+1. 確認 App rail 已開啟（新使用者預設開啟），並在 **Settings → Experimental** 開啟 **Activity Center**。
+2. 點 App rail 的 **Activity Center**，開啟 Activity inbox。
+3. 在 Projects 標題旁的 **Card style** 切換 Minimal 與 PR focused 卡片（v1.4.288 前的版本為 Workspace options 的 Classic／Experimental）。
+4. 讓一個 Agent 等待核准，確認它同時出現在 inbox 與卡片上。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Inbox 出現 | 點 **Activity Center** | 顯示未讀與等待中的 Agent | 確認已在 **Settings → Experimental** 開啟 Activity Center 與 App rail |
+| 已讀同步 | 在一台裝置將列標為已讀，於 paired 裝置查看 | 狀態一致 | 確認兩端皆為 v1.4.288 以上 |
+| 卡片樣式 | Projects 標題旁 **Card style** 切到 Minimal | 卡片改為精簡樣式 | 舊版請改用 Workspace options |
+| 結束的 Agent | 結束一個 Agent 程序 | 該列從卡片與 Agents 清單消失 | 休眠窗格保留 Done 屬預期 |
+
+**⚠️ 注意事項**：Activity inbox 與 Experimental workspace cards 都是實驗功能，官方表示會依回饋持續調整，團隊作業手冊不宜依賴其版面細節。
+
 ### 10.2 啟動預設與 Restart Chip
 
-> 📌 **查證狀態**：官方文件明確記載；v1.4.242 續接保留旗標依官方 Release Notes｜來源：[Agents & sessions](https://www.onorca.dev/docs/model/agents-sessions)、[Orca CLI reference](https://www.onorca.dev/docs/cli/reference)、[Releases](https://github.com/stablyai/orca/releases)
+> 📌 **查證狀態**：官方文件明確記載；v1.4.242 續接保留旗標依官方 Release Notes｜來源：[Agents & sessions](https://orca.dev/docs/model/agents-sessions)、[Orca CLI reference](https://orca.dev/docs/cli/reference)、[Releases](https://github.com/stablyai/orca/releases)
 
 **概念說明**
 
@@ -4764,6 +6029,8 @@ Agent Dashboard 是所有 Agent 的看板，目前屬實驗功能。
 - **Settings → Agents**：展開某個 Agent 列，可編輯預設啟動參數（例如模型、權限旗標），並有 **Reset** 回復預設。
 - 新 Worktree 對話框的 Agent 選擇器可按 **Set as default**，把該 Agent 設為預設。
 - 自 v1.4.242 起，Resume 會保留 Claude 的 effort 與啟動旗標，以及 Codex 的權限設定。
+- v1.4.262 起，可在同一張卡片選 Agent、模型與支援的 effort 或 Fast，再按 **Open as chat** 或 **Open as terminal**；有提供 **Default** effort 時由 Agent 自行決定等級。
+- v1.4.254 起，新分頁的 Agent 啟動選單不再提供 Permissions 與 Arguments，一律取自 Agent 設定。
 
 **Restart chip**
 
@@ -4779,7 +6046,7 @@ orca agent launch --agent codex --model gpt-6-astra --effort high --prompt "Fix 
 orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 300000 --json
 ```
 
-> 📌 **查證狀態**：模型名稱 `gpt-6-astra` 為官方 CLI 文件中的示例值；實際可用模型請以 `codex --help` 與帳號權限為準｜來源：[Orca CLI reference](https://www.onorca.dev/docs/cli/reference)
+> 📌 **查證狀態**：模型名稱 `gpt-6-astra` 為官方 CLI 文件中的示例值；實際可用模型請以 `codex --help` 與帳號權限為準｜來源：[Orca CLI reference](https://orca.dev/docs/cli/reference)
 
 **範例：團隊建議的啟動預設**
 
@@ -4789,7 +6056,7 @@ orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 300000 --json
 | Codex | 一般任務 effort 中等，複雜重構才調高 | 控制用量（見第八章） |
 | 其他 Agent | 維持 CLI 預設 | 減少不同電腦的差異 |
 
-> 📌 **查證狀態**：教學示例（非官方）｜來源：[Agents & sessions](https://www.onorca.dev/docs/model/agents-sessions)
+> 📌 **查證狀態**：教學示例（非官方）｜來源：[Agents & sessions](https://orca.dev/docs/model/agents-sessions)
 
 **✅ 驗證方式**
 
@@ -4806,7 +6073,7 @@ orca terminal wait --terminal <handle> --for tui-idle --timeout-ms 300000 --json
 
 ### 10.3 Agent Hibernation
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Agent hibernation](https://www.onorca.dev/docs/agents/hibernation)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Agent hibernation](https://orca.dev/docs/agents/hibernation)
 
 **概念說明**
 
@@ -4818,10 +6085,11 @@ Hibernation 會讓「已完成且一段時間沒人碰」的 Agent 程序休眠�
 | Hibernate after | 預設 30 分鐘，範圍 1 分鐘至 24 小時 |
 | 計時重置 | 按鍵、終端機輸出或造訪該分頁都會重置 |
 | 多窗格 | 同一 Worktree 的多個窗格以單位一起休眠 |
-| 手動 | 側欄可手動 Sleep，或 **Sleep with Descendants** 連同子工作區一起休眠 |
+| 手動 | 側欄可手動 Sleep；有子工作區時 **Sleep** 為子選單，含 **This Workspace** 與 **With Descendants (N)** |
+| 重啟後 | v1.4.262 起，休眠中的工作區在重新啟動 Orca 後維持休眠 |
 | 顯示 | 側欄篩選可決定是否顯示休眠中的 Worktree；快捷鍵 **Toggle Sleeping Workspaces** |
 
-**支援自動休眠（可續接）的 Agent**：Claude、Codex、Gemini、Antigravity、OpenCode、Pi、MiMo Code、Droid、Grok、Devin、OMP。
+**支援自動休眠（可續接）的 Agent**：Claude、Codex、Antigravity、OpenCode、Pi、MiMo Code、Droid、Grok、Devin、OMP（v1.4.278 起移除 Gemini）。
 
 **不會休眠**：Cursor CLI、Hermes、Copilot、Trae 等未提供可靠續接機制的 Agent。
 
@@ -4862,13 +6130,13 @@ flowchart TD
 | 釋放資源 | 休眠前後比較系統工作管理員中 Agent 程序 | 該 Agent 程序消失 | 檢查是否有存活的 subagent 或行動裝置連線 |
 | 自動續接 | 點回 Worktree，問「我們剛剛做了什麼？」 | Agent 能回答前一個任務 | 若開啟新提示，代表續接失敗，可從 Session History（9.5）手動 Resume |
 | 不支援的 Agent | 對 Cursor CLI 重複步驟 | 不休眠 | 屬預期 |
-| 手動休眠 | 側欄右鍵 Sleep with Descendants | 父子工作區一起休眠 | 確認版本為 v1.4.164 以上 |
+| 手動休眠 | 側欄右鍵 **Sleep → With Descendants** | 父子工作區一起休眠 | 確認父工作區確實有子工作區 |
 
 **企業治理考量**：Hibernation 對多 Agent 並行的筆電使用者效益最大。長時間執行的監督式工作流（第十六章）會因「未完成的編排派工」而不休眠，這是保護行為，不需調整。
 
 ### 10.4 Notifications 與 Inbox
 
-> 📌 **查證狀態**：官方文件明確記載；v1.4.221 依機器靜音依官方 Release Notes｜來源：[Notifications](https://www.onorca.dev/docs/notifications)、[Releases](https://github.com/stablyai/orca/releases)
+> 📌 **查證狀態**：官方文件明確記載；v1.4.221 依機器靜音依官方 Release Notes｜來源：[Notifications](https://orca.dev/docs/notifications)、[Releases](https://github.com/stablyai/orca/releases)
 
 **概念說明**
 
@@ -4878,7 +6146,7 @@ flowchart TD
 | Structured chat 回合成功 | 無 | 無 | 分頁與工作區標為未讀 |
 | Structured chat 回合失敗或取消 | 無 | 無 | 無 |
 
-**Inbox（標頭鈴鐺）**：標頭的鈴鐺彙總所有 Worktree 的未讀項目；點擊會跳到對應窗格。macOS 的 Dock 圖示 badge 會同步未讀數。通知可按右鍵標回未讀。
+**Inbox（標頭鈴鐺）**：標頭的鈴鐺彙總所有 Worktree 的未讀項目；點擊會跳到對應窗格。macOS 的 Dock 圖示未讀數 badge 自 v1.4.285 起改為選用（**Settings → Notifications → Unread count on Dock icon**，預設關閉，顯示有未讀活動的工作區數）；v1.4.283 起鈴鐺以單一圓點表示有更新。通知可按右鍵標回未讀。
 
 **Settings → Notifications**
 
@@ -4887,6 +6155,10 @@ flowchart TD
 | 類別開關 | 每類事件可選系統通知、音效，或只顯示 chip |
 | Machines | 依機器（本機、SSH 目標、paired server）決定是否通知，以排除清單儲存 |
 | 自訂音效 | 支援 MP3、WAV、OGG、M4A、AAC、FLAC，可調音量 |
+| Agent needs input | Agent 要求權限或提問時通知 |
+| Suppress while focused | Orca 焦點在該工作區時不通知 |
+| Disk almost full | 磁碟將滿時建議清理工作區（v1.4.268） |
+| Unread count on Dock icon | macOS Dock 圖示的未讀數，預設關閉（v1.4.285） |
 | 手機推播 | 不受上述設定影響（見第十九章） |
 
 **範例：團隊通知政策**
@@ -4898,7 +6170,7 @@ flowchart TD
 | 透過 SSH 跑長任務 | 開 | 開 | 只開 SSH 目標 | 本機雜訊靜音 |
 | 會議中 | 關 | 關 | 全部 | 改用手機推播或事後看 Inbox |
 
-> 📌 **查證狀態**：教學示例（非官方）｜來源：[Notifications](https://www.onorca.dev/docs/notifications)
+> 📌 **查證狀態**：教學示例（非官方）｜來源：[Notifications](https://orca.dev/docs/notifications)
 
 **範例：以 CLI 標記未讀（適合放在腳本或 Agent 規則）**
 
@@ -4921,9 +6193,55 @@ orca worktree set --worktree active --read --json
 | 自訂音效 | 選一個 WAV 檔並調低音量 | 下次通知播放該音效 | 確認檔案格式在支援清單 |
 | CLI 未讀 | 執行 `orca worktree set --worktree active --unread --json` | 側欄出現未讀標記 | 檢查 `--worktree` 選擇器 |
 
+#### 10.4.1 靜音工作區與行動推播控制
+
+> 📌 **查證狀態**：官方文件與 Release Notes 明確記載｜來源：[Notifications](https://orca.dev/docs/notifications)、[v1.4.246 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.246)、[v1.4.262 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.262)
+
+| 控制 | 說明 | 版本 |
+| --- | --- | --- |
+| 過濾 worker 通知 | Orchestration 期間，Orca 會過濾 worker Agent 的通知 | v1.4.246 |
+| 靜音單一工作區 | 在側欄對工作區按右鍵即可靜音其通知，未讀圓點仍保留 | v1.4.262 |
+| 主機層級關閉手機推播 | 在發送推播的桌機或遠端 runtime 環境設定 `ORCA_MOBILE_PUSH_MODE`，並重啟該主機 | v1.4.287 文件 |
+
+**`ORCA_MOBILE_PUSH_MODE` 的值**
+
+| 值 | 行為 |
+| --- | --- |
+| `full`（預設） | 推播包含既有的通知標題、內文與導覽識別碼 |
+| `disabled` | 不送出通知或測試推播，也不建立新的推播註冊；既有註冊的刪除與排程清理仍會執行 |
+| 其他非空值 | 視同停用推播 |
+
+**操作步驟：在一台主機停用手機推播**
+
+```bash
+# macOS / Linux：在啟動 Orca 或 orca serve 的環境中設定，之後重啟該主機的 Orca
+export ORCA_MOBILE_PUSH_MODE=disabled
+```
+
+```powershell
+# Windows：設定使用者層級環境變數，之後重啟 Orca
+[Environment]::SetEnvironmentVariable('ORCA_MOBILE_PUSH_MODE', 'disabled', 'User')
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 靜音生效 | 右鍵工作區靜音後讓其 Agent 完成 | 沒有系統通知，但仍有未讀圓點 | 確認 Orca 為 v1.4.262 以上 |
+| worker 通知過濾 | 執行一次 orchestration | 不會收到每個 worker 的通知 | 確認 Orca 為 v1.4.246 以上 |
+| 推播停用 | 設定 `disabled` 並重啟後送測試通知 | 手機不再收到推播 | 每台發送推播的主機都需設定；舊版 Orca 不支援 |
+
+**⚠️ 注意事項**
+
+- `ORCA_MOBILE_PUSH_MODE` 是主機設定，不是集中強制的組織政策；能控制主機環境的使用者都能修改。
+- 它只影響該主機經推播閘道的流量，不影響本機桌面通知與 direct 或 Relay 的應用程式內容；作業系統通知權限與鎖定畫面預覽是另外的控制。
+- 沒有「通用內容」模式：開啟推播時可能包含專案與 Agent 文字；關閉手機鎖定畫面預覽並不能阻止內容送到推播閘道與 APNs、FCM。
+
+**企業治理考量**：若推播內容不得離開公司網路，應在每台主機以端點管理工具設定 `disabled` 並定期稽核；只要求使用者關閉手機預覽並不足夠。
+
 ### 10.5 Agents Feed 活動摘要
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Agents feed](https://www.onorca.dev/docs/activity)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Agents feed](https://orca.dev/docs/activity)
 
 **概念說明**
 
@@ -4941,7 +6259,7 @@ Agents feed 是「發生了什麼事」的時間軸，從側欄的 **Agents** �
 
 | 機制 | 適合回答的問題 |
 | --- | --- |
-| Dashboard（10.1） | 現在每個 Agent 在什麼狀態？ |
+| Dashboard 或 Activity inbox（10.1、10.1.1） | 現在每個 Agent 在什麼狀態？ |
 | Inbox 與系統通知（10.4） | 現在有什麼需要我？ |
 | Agents feed（10.5） | 過去這段時間發生了什麼？ |
 | Session History（9.5） | 過去某段對話在哪？如何續接？ |
@@ -4984,7 +6302,7 @@ Agents feed 是補充，不取代鈴鐺與系統通知。
 ### 10.6 本章 Review 與驗證清單
 
 - [ ] 能說出六種狀態符號的意義，並知道只有從選單啟動的 Agent 才有狀態
-- [ ] 已啟用 Agent Dashboard 並綁定 Toggle Agent Dashboard 快捷鍵
+- [ ] 已試用 Activity inbox 與 Experimental workspace cards（Agent Dashboard 僅限 v1.4.280 前已開啟的使用者）
 - [ ] 已在 Settings → Agents 調整一個 Agent 的啟動參數，並驗證 Reset
 - [ ] 已使用 Restart chip 在相同 cwd 重新啟動 Agent
 - [ ] 已以 `orca terminal wait --for tui-idle` 等待一個 Agent 完成
@@ -4993,14 +6311,17 @@ Agents feed 是補充，不取代鈴鐺與系統通知。
 - [ ] 已依角色設定通知類別、音效與 Machines
 - [ ] 能說明 Structured chat 與終端機 Agent 的通知差異
 - [ ] 能說明 Dashboard、Inbox、Agents feed、Session History 各自回答的問題
+- [ ] 已在側欄右鍵靜音一個工作區的通知，並確認未讀圓點保留
+- [ ] 能說明 `ORCA_MOBILE_PUSH_MODE` 的值、適用範圍與限制
+- [ ] 已依政策設定 macOS Dock 未讀數 badge
 
 ---
 
 ## 第十一章 Parallel Worktrees 平行代理實戰
 
-本章把第二章介紹的 Worktree 模型落實到「一次指揮多個 Agent」的日常作業：如何分派、如何比較、如何在大量 Worktree 間移動、如何清理，以及最關鍵的——如何把多份 AI 產出安全地合併回主線。全章以 Orca `v1.4.244` 為準。
+本章把第二章介紹的 Worktree 模型落實到「一次指揮多個 Agent」的日常作業：如何分派、如何比較、如何在大量 Worktree 間移動、如何清理，以及最關鍵的——如何把多份 AI 產出安全地合併回主線。全章以 Orca `v1.4.288` 為準。
 
-> 📌 **查證狀態**：官方文件明確記載（Worktree 模型、同題競賽與十個 Worktree 切換流程）｜來源：[Worktrees](https://www.onorca.dev/docs/model/worktrees)、[Race three agents on the same task](https://www.onorca.dev/docs/recipes/parallel-agents)、[Jump between 10 worktrees](https://www.onorca.dev/docs/recipes/jump-worktrees)
+> 📌 **查證狀態**：官方文件明確記載（Worktree 模型、同題競賽與十個 Worktree 切換流程）｜來源：[Worktrees](https://orca.dev/docs/model/worktrees)、[Race three agents on the same task](https://orca.dev/docs/recipes/parallel-agents)、[Jump between 10 worktrees](https://orca.dev/docs/recipes/jump-worktrees)
 
 ### 11.1 平行分派的運作原理
 
@@ -5306,7 +6627,7 @@ Worktree 一多，瓶頸就從「Agent 寫程式」變成「人找得到該處�
 | Restart chip | Worktree 內 | 一鍵重新啟動已結束的 Agent（筆電睡眠後批次恢復很實用） |
 | 通知鈴鐺 | 狀態列 | 逐一消化「Agent 已完成」佇列，點擊即跳到該 Worktree |
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Quick Open & Jump Palette](https://www.onorca.dev/docs/model/quick-open)；Windows／Linux 上 `Cmd-J` 對應的實際組合鍵請以 **Settings → Shortcuts** 顯示為準（依官方說明延伸（教學推論））
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Quick Open & Jump Palette](https://orca.dev/docs/model/quick-open)；Windows／Linux 上 `Cmd-J` 對應的實際組合鍵請以 **Settings → Shortcuts** 顯示為準（依官方說明延伸（教學推論））
 
 **操作步驟：早上開工的巡檢流程**
 
@@ -5349,12 +6670,14 @@ spike-perf-report-query
 | 動作 | 位置 | 效果 |
 | --- | --- | --- |
 | Sleep | Worktree 右鍵選單 | 關閉該 Worktree 的終端機與瀏覽器面板，保留檔案 |
-| Sleep with Descendants (N) | 有子 Workspace 時的右鍵選單 | 連同已驗證的子 Workspace 一起 Sleep |
+| Sleep → With Descendants (N) | 有子 Workspace 時，右鍵 **Sleep** 成為子選單（**This Workspace**、**With Descendants (N)**） | 連同已驗證的子 Workspace 一起 Sleep |
 | Archive | 右鍵選單 | 封存，不出現在一般清單 |
 | Delete | 右鍵選單或 `Cmd-Shift-Backspace`（Windows／Linux：`Ctrl-Shift-Backspace`） | 刪除目錄與分支（會確認） |
 | Delete with Descendants… | 有子 Workspace 時 | 背景執行串聯刪除 |
 | Resource Manager | 狀態列（Settings → Appearance 的狀態列開關） | 檢視 CPU、記憶體、Session、磁碟掃描；v1.4.238 起新增本機終端機的 PTYs 檢視 |
 | Clean up workspaces | Resource Manager 內 | 跨本機、主 checkout、資料夾 Workspace 與離線 SSH 主機，依狀態、活動、大小、Git 狀態排序後批次清理 |
+| Workspace Cleanup | **Settings → Workspace Cleanup**（v1.4.259） | 依規則自動封存或刪除閒置 Workspace，見 11.5.1 |
+| Hide project | 側欄或 `orca repo hide` | 從側欄隱藏專案但不停止任何工作，見 11.5.2 |
 
 刪除時若 git 認為某個本機分支「可能有未合併的 commit」而拒絕刪除，Orca 會保留該分支，並跳出 **Review N Branches** 的提示，讓你逐一決定要強制刪除哪些。Workspace 資料夾本身仍會被刪除，不會還原。
 
@@ -5410,6 +6733,85 @@ orca worktree rm --worktree name:fix-bug-3 --force --json
    ```
 
 3. 判讀：`git worktree prune --dry-run` 無輸出代表沒有殘留的失效紀錄；`--no-merged` 只剩你刻意保留的分支。Resource Manager 的記憶體數字應明顯下降。
+
+#### 11.5.1 Workspace Cleanup 自動清理規則
+
+> 📌 **查證狀態**：官方文件、原始碼與 Release Notes 明確記載｜來源：[Orca CLI reference](https://orca.dev/docs/cli/reference)、[stablyai/orca](https://github.com/stablyai/orca)、[v1.4.259 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.259)、[v1.4.262 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.262)、[v1.4.268 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.268)、[v1.4.277 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.277)
+
+v1.4.259 起 **Settings → Workspace Cleanup** 讓你檢視符合條件的 Workspace、啟用自動清理並查看活動紀錄，個別專案也可有自己的規則。
+
+| 項目 | 說明 |
+| --- | --- |
+| 預設 | 規則預設關閉（opt-in）；啟用前務必先看刪除預覽，符合的 Workspace 可能在確認後數秒內被刪除 |
+| 規則 | 例如 **Inactive for** N 天後 **Archive**（釋放磁碟、保留在側欄）或 **Delete**（移除 Workspace 與資料夾）；自動化與 orchestration worker 的 Workspace 有獨立規則 |
+| 執行時的保護 | 每個 Workspace 在移除前會再檢查一次，不會強制刪除 |
+| v1.4.277 改善 | 清理會分組列出可安全刪除的項目、刪除前詢問，並在背景持續執行 |
+| 磁碟將滿提示 | v1.4.268 起磁碟將滿時建議清理（**Settings → Notifications → Disk almost full**） |
+| 刪除已刪 Workspace 的聊天 | v1.4.262 加入（當時位於 Workspace Cleanup，預設關閉）；v1.4.287 位於 **Settings → Agents**：**Delete Orca chats when a workspace is deleted**（新安裝預設開啟）與 **Delete Claude Code and Codex history when a workspace is deleted**；刪除後無法復原 |
+
+**CLI**
+
+```bash
+orca workspace cleanup preview --json   # 依目前規則會移除哪些，以及其他為何保留
+orca workspace cleanup run --json       # 立即套用規則（不改變規則本身）
+orca workspace cleanup report --json    # 最近的執行紀錄與下次排程
+```
+
+加上 `--environment <id>` 可在 paired server 上執行。未開啟任何規則時，`run` 不會移除任何 Workspace；但開啟上述刪除聊天的開關時，`run` 也會刪除已不存在之 Workspace 的聊天紀錄。
+
+**操作步驟：安全導入自動清理**
+
+1. 開啟 **Settings → Workspace Cleanup**，先只設定一條規則（例如 Inactive for 30 days 後 Archive）。
+2. 執行 `orca workspace cleanup preview --json`，逐筆確認清單。
+3. 確認無誤再啟用規則；一週後以 `orca workspace cleanup report --json` 檢視紀錄。
+4. 依資料保存政策決定 **Settings → Agents** 的兩個刪除聊天開關。
+
+**🧑‍⚖️ 人工 Review 要點**（啟用規則前，審查者應逐項確認）
+
+- [ ] preview 清單中沒有尚未合併、仍需保留的 Workspace
+- [ ] 規則動作先選 Archive，觀察一段時間後才考慮 Delete
+- [ ] 刪除聊天的開關符合公司的紀錄保存規範
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 預覽可讀 | `orca workspace cleanup preview --json` | 列出會移除的項目與保留原因 | 確認在正確主機執行，或加 `--environment` |
+| 規則未擅自啟用 | **Settings → Workspace Cleanup** | 除非你已啟用，規則為關閉 | 屬預期 |
+| 執行紀錄 | `orca workspace cleanup report --json` | 顯示最近執行與下次時間 | 確認至少開啟一條規則 |
+
+**⚠️ 注意事項**：v1.4.262 Release Notes 寫刪除聊天的開關位於 Workspace Cleanup 且預設關閉，v1.4.287 的 CLI 文件與原始碼則位於 Settings → Agents，且 Orca chats 對新安裝預設開啟（待確認）；導入時以實機畫面為準。
+
+#### 11.5.2 Hidden projects 與 Sleep 子選單
+
+> 📌 **查證狀態**：官方文件與 Release Notes 明確記載｜來源：[Orca CLI reference](https://orca.dev/docs/cli/reference)、[Worktrees](https://orca.dev/docs/model/worktrees)、[v1.4.255 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.255)、[v1.4.259 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.259)
+
+| 功能 | 說明 | 版本 |
+| --- | --- | --- |
+| 隱藏專案 | 把專案從側欄、專案選擇器與 workspace 切換器移除，但其終端機、Agent 與 Automations 繼續執行；在側欄底部 **Hidden projects** 找回。在共用的 paired server 上隱藏，會影響所有連線者 | v1.4.259 |
+| Sleep 子選單 | 有巢狀子 Workspace 時，右鍵 **Sleep** 變成子選單：**This Workspace** 與 **With Descendants (N)**；**Delete with Descendants…** 會在確認對話框列出子 Workspace | v1.4.287 文件 |
+| 從空的 folder workspace 建立 worktree | 可為空 folder workspace 中的每個 repository 建立 worktree | v1.4.255 |
+| 刪除 parent 時保留子 Workspace | 刪除父 Workspace 時可保留符合條件的子 Workspace | v1.4.255 |
+
+**範例**
+
+```bash
+orca repo list --json
+orca repo hide --repo id:<repoId> --json
+orca repo unhide --repo id:<repoId> --json
+```
+
+專案設定在多台主機時，加 `--host <host>` 指定要隱藏哪一份；`repo list` 仍會列出已隱藏的專案，並帶 `hiddenAt` 欄位。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 隱藏不停止工作 | 隱藏有 Agent 執行中的專案 | 側欄消失，Agent 繼續執行 | 從 **Hidden projects** 取消隱藏 |
+| CLI 可見 | `orca repo list --json` | 被隱藏的專案帶 `hiddenAt` | 確認查詢的是正確主機 |
+| Sleep 子選單 | 對有子 Workspace 的父 Workspace 按右鍵 | **Sleep** 顯示 This Workspace 與 With Descendants (N) | 沒有子 Workspace 時不會出現子選單 |
+
+**⚠️ 注意事項**：隱藏只是視覺整理，被隱藏專案的 Agent 仍在消耗資源與用量；需要停止時請改用 Sleep 或刪除。
 
 ### 11.6 合併策略與衝突處理
 
@@ -5565,6 +6967,9 @@ Refs: ENG-88
 - [ ] 已用 Resource Manager → Clean up workspaces 完成一次清理，並處理過 Review N Branches
 - [ ] 已在整合分支上解過一次衝突，並依 🧑‍⚖️ 清單審查解衝突結果
 - [ ] 團隊已決定是否禁止 **Always force delete**，並寫入規範
+- [ ] 已以 `orca workspace cleanup preview` 檢視清理規則的結果，並決定是否啟用自動清理
+- [ ] 已依資料保存政策設定刪除已刪 Workspace 聊天的兩個開關
+- [ ] 能用 Hidden projects 或 `orca repo hide` 整理側欄，並知道隱藏不會停止 Agent
 
 ---
 
@@ -5572,7 +6977,7 @@ Refs: ENG-88
 
 Orca 刻意定位為「編輯器優先、而非 IDE 優先」：它提供與 VS Code 同源的終端機（xterm.js）與編輯器（Monaco），但不打算取代你的型別檢查器、Linter 或除錯器——那些請在終端機窗格中執行。本章說明在 Agent 工作流中最常用的終端機與編輯能力，以及企業導入時要注意的設定。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Terminal](https://www.onorca.dev/docs/terminal)、[Monaco editor & autosave](https://www.onorca.dev/docs/editing/monaco)、[File explorer](https://www.onorca.dev/docs/editing/file-explorer)、[Rich markdown editor](https://www.onorca.dev/docs/editing/markdown)、[Viewers](https://www.onorca.dev/docs/editing/viewers)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Terminal](https://orca.dev/docs/terminal)、[Monaco editor & autosave](https://orca.dev/docs/editing/monaco)、[File explorer](https://orca.dev/docs/editing/file-explorer)、[Rich markdown editor](https://orca.dev/docs/editing/markdown)、[Viewers](https://orca.dev/docs/editing/viewers)
 
 ### 12.1 Terminal 窗格與分頁
 
@@ -5627,6 +7032,54 @@ orca terminal read --terminal <handle> --screen --json
 | 分割成功 | 按 `Cmd-\` | 同分頁出現兩個 shell | 確認焦點在終端機窗格而非編輯器 |
 | 預設 shell 正確 | 新開分頁執行 `echo $SHELL` 或 PowerShell 的 `$PSVersionTable` | 顯示設定的 shell | 檢查 Settings → Terminal 的 Default shell |
 | CLI 可控制終端機 | `orca terminal list --worktree active --json` | 回傳終端機清單 JSON | 依第十六章確認 CLI 安裝 |
+
+#### 12.1.1 終端機新能力
+
+> 📌 **查證狀態**：官方文件與 Release Notes 明確記載；Inline Images 的確切加入版本未在 Release Notes 找到（待確認）｜來源：[Terminal](https://orca.dev/docs/terminal)、[v1.4.245 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.245)、[v1.4.250 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.250)、[v1.4.254 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.254)、[v1.4.257 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.257)、[v1.4.262 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.262)、[v1.4.266 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.266)
+
+| 功能 | 說明 | 版本 |
+| --- | --- | --- |
+| 每台電腦的 running terminal limit | **Settings → Terminal → Advanced** 設定；預設為系統終端機上限的一半（最多 4096，讀不到時為 256）；調整不會關閉執行中的終端機 | v1.4.245 |
+| 連線中貼上 | 貼到啟動中或重新連線中的終端機時，會等 shell 就緒再送出；適用本機、SSH 與遠端終端機，上限 64 KB | v1.4.257 |
+| 記住目錄 | 窗格記住最後 `cd` 的位置，重啟後回到同一資料夾（含 folder workspace） | v1.4.262 |
+| 貼上或拖放圖片的 chip | 窗格標頭顯示圖片 chip，滑過可看縮圖與路徑，點擊在 Orca 開啟；每個窗格保留最近四張；可在 **Settings → Terminal → Pasted and dropped image previews** 關閉 | v1.4.266 |
+| Windows 字重 | Windows 終端機文字預設改用字型的 Regular（原為 Medium，Windows 會畫成 SemiBold）；macOS 與 Linux 不變 | v1.4.254 |
+| Ligature | 不再為每個終端機讀取並解析整個字型檔以降低記憶體；常見 ligature 仍可用，內建清單外的字型專屬 ligature 在 GPU renderer 可能不再連字 | v1.4.250 |
+| Inline images | 啟用 **Settings → Terminal → Inline Images** 後支援 Kitty graphics、Sixel 與 iTerm2 inline pictures；桌面版每個視窗最多兩個隱藏窗格可保留圖片 | v1.4.287 文件 |
+
+**提供給工具的能力訊號**
+
+| 訊號 | 意義 |
+| --- | --- |
+| `TERM_PROGRAM=Orca` | 直接在 Orca 終端機中執行的識別；啟動工具時請保留 |
+| `COLORTERM=truecolor` | 可輸出 24-bit 色彩 |
+| `FORCE_HYPERLINK=1` | Orca 可開啟 OSC 8 超連結 |
+| `ORCA_IMAGE_PROTOCOL=kitty` | 新開終端機啟用 inline images 時的啟動提示，偏好 Kitty 編碼 |
+
+官方建議工具以 Kitty graphics query 做即時偵測（先送 `a=q` 查詢，再送 primary device attributes 查詢），因為設定與檢視器在啟動後可能改變。在 tmux 中，`TERM_PROGRAM` 描述的是 tmux，請改用多工器自身的能力資訊。
+
+**範例：檢查目前終端機的能力訊號**
+
+```bash
+printf 'TERM_PROGRAM=%s COLORTERM=%s FORCE_HYPERLINK=%s ORCA_IMAGE_PROTOCOL=%s\n' \
+  "$TERM_PROGRAM" "$COLORTERM" "$FORCE_HYPERLINK" "${ORCA_IMAGE_PROTOCOL:-}"
+```
+
+```powershell
+'TERM_PROGRAM','COLORTERM','FORCE_HYPERLINK','ORCA_IMAGE_PROTOCOL' |
+  ForEach-Object { '{0}={1}' -f $_, [Environment]::GetEnvironmentVariable($_) }
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 能力訊號 | 在 Orca 新終端機執行上方指令 | 出現 `TERM_PROGRAM=Orca` 與 `COLORTERM=truecolor` | 在 tmux 內屬預期差異 |
+| 終端機上限 | **Settings → Terminal → Advanced** | 顯示目前上限 | 遠端主機為舊版時無法調整，先更新該主機 |
+| 圖片 chip | 拖一張 PNG 到終端機 | 窗格標頭出現 chip | 檢查 Pasted and dropped image previews 開關 |
+| 連線中貼上 | 終端機重新連線時貼上一行指令 | shell 就緒後執行 | 超過 64 KB 需等連線完成 |
+
+**⚠️ 注意事項**：v1.4.245 的 running terminal limit 需要新的終端機 host，更新前已開啟的終端機仍在舊 host 上執行；Windows 的殘留字元修正（v1.4.262）也需關閉並重開既有終端機才生效。
 
 ### 12.2 Agent 啟動指令與 Quick Commands
 
@@ -5784,6 +7237,43 @@ Orca 的編輯器是 Monaco，檔案在失去焦點與短暫閒置後自動儲�
 | 磁碟衝突保護 | 編輯中在終端機執行 `echo "// x" >> 該檔案` | 出現 changed-on-disk 橫幅 | 回報 Orca 版本並查第二十九章 |
 | Changes view mode | 在分頁切換 Changes view mode | 顯示 HEAD 對工作目錄的 Diff | 確認檔案有未提交變更 |
 
+#### 12.4.1 存檔格式與 git blame
+
+> 📌 **查證狀態**：官方文件、原始碼與 Release Notes 明確記載｜來源：[Monaco editor & autosave](https://orca.dev/docs/editing/monaco)、[Settings](https://orca.dev/docs/settings)、[v1.4.248 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.248)、[v1.4.249 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.249)、[v1.4.262 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.262)
+
+| 設定 | 位置 | 說明 | 版本 |
+| --- | --- | --- | --- |
+| Format on save | **Settings → Editor**（需先在 **Settings → Projects** 設定 formatter 指令） | 手動儲存與自動儲存前先格式化；預設關閉 | v1.4.248 |
+| Insert Final Newline | **Settings → General → Editor** | 從程式碼編輯器儲存非空檔案時補上結尾換行；預設關閉，保留檔案原有的 LF 或 CRLF，不影響 Rich Markdown、Notebook 與 CSV 編輯器 | v1.4.249 |
+| End of Line | **Settings → General → Editor** | 新檔與尚無換行之檔案使用的換行：Auto（依執行 workspace 的系統，Linux、macOS、WSL 為 LF，Windows 為 CRLF）、LF 或 CRLF；已有換行的檔案維持原樣；shell script 一律 LF | v1.4.262 |
+| Inline git blame | **Settings → Editor** | 在游標所在行尾顯示最後修改者與時間；狀態列的 Git blame 項目一律顯示，在 repo workspace 中點擊可開啟該 commit | v1.4.262 |
+
+**操作步驟：讓 Agent 產出的檔案符合團隊格式**
+
+1. 在 **Settings → Projects** 為 repo 設定 formatter 指令（欄位格式以 Orca 畫面說明為準）。
+2. 開啟 **Format on save** 與 **Insert Final Newline**。
+3. 若 repo 一律使用 LF，Windows 團隊成員把 **End of Line** 設為 LF。
+4. 開啟 **Inline git blame**，審查 AI 修改時確認每行的最後修改者。
+
+**範例：確認檔案結尾與換行**
+
+```bash
+tail -c 1 src/report/query.ts | od -c        # 最後一個位元組應為 \n
+od -c src/report/query.ts | head -3          # LF 只見 \n，CRLF 會見 \r \n
+git ls-files --eol src/report/query.ts       # 已追蹤檔案的索引與工作目錄換行格式
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 結尾換行 | 刪掉檔案最後的換行後儲存，執行 `tail -c 1 檔名 \| od -c` | 顯示 `\n` | 確認 Insert Final Newline 開啟，且不是在 Rich Markdown 編輯器 |
+| 換行格式 | Windows 新建檔案後執行 `od -c 檔名 \| head -3` | 符合 End of Line 設定 | 已有換行的檔案不會被改寫，屬預期 |
+| git blame | 游標移到某一行 | 狀態列顯示作者與日期 | 確認是 repo workspace |
+| Format on save | 儲存一個格式錯誤的檔案 | 儲存後已格式化 | 確認已設定 formatter 指令 |
+
+**⚠️ 注意事項**：Format on save 會在自動儲存前執行 formatter；若 Agent 同時寫入同一檔案，可能觸發 changed-on-disk 橫幅（教學推論）。與 Agent 協作時，建議先約定由誰負責格式化。
+
 ### 12.5 File Explorer 與拖曳檔案
 
 **概念說明**
@@ -5834,7 +7324,7 @@ Orca 的編輯器是 Monaco，檔案在失去焦點與短暫閒置後自動儲�
 
 **概念說明**
 
-AI 產出的設計文件、ADR、Runbook 多半是 Markdown。Orca 預設以 Rich 編輯器開啟 `.md`，讓審查者在「渲染後的畫面」上閱讀與留言，並可隨時用 `Cmd-Shift-M` 切回 Monaco 原始碼。
+AI 產出的設計文件、ADR、Runbook 多半是 Markdown。Orca 預設以 Rich 編輯器開啟 `.md`（v1.4.249 起可在 **Default Markdown view** 改為 Source），讓審查者在「渲染後的畫面」上閱讀與留言，並可隨時用 `Cmd-Shift-M` 切回 Monaco 原始碼。
 
 | 功能 | 操作 |
 | --- | --- |
@@ -5846,7 +7336,8 @@ AI 產出的設計文件、ADR、Runbook 多半是 Markdown。Orca 預設以 Ric
 | Front matter | 預設顯示，⋯ 選單 Hide front matter（逐檔設定） |
 | 目錄 | 編輯器標題列的 Table of Contents 按鈕 |
 | 大檔保護 | 超過 600 KB 先以原始碼編輯器開啟，可選 Open anyway |
-| Share as artifact | 發布公開檢視連結（需先開啟 Settings → Artifacts → Allow publishing public artifact links，預設關閉） |
+| 預設檢視 | **Default Markdown view** 設定（Source 或 Rich editor，v1.4.249）；也可在 Markdown 分頁對檢視切換器按右鍵變更 |
+| Share as artifact | 發布公開檢視連結（需 **Settings → Artifacts → Allow publishing public artifact links**；v1.4.257 起新 profile 預設開啟，既有 profile 保留原設定） |
 
 **操作步驟：審查 AI 產出的設計文件**
 
@@ -5863,7 +7354,7 @@ AI 產出的設計文件、ADR、Runbook 多半是 Markdown。Orca 預設以 Ric
 | 補充一下 | 替代方案只列了 Kafka，請補上「直接用資料庫佇列表」並比較維運成本 |
 | 圖錯了 | Mermaid 圖中 Worker 直接寫入報表 DB，與第 3 段「經 API 寫入」矛盾，請統一 |
 
-**⚠️ 注意事項**：Share as artifact 會產生**公開連結**（單檔上限 10 MiB），任何拿到連結的人都能檢視。企業應維持預設關閉，若需開啟，須規定只能分享已去識別化的內容，並定期從側邊欄 Artifacts 頁面稽核、撤銷連結。
+**⚠️ 注意事項**：Share as artifact 會產生**公開連結**（單檔上限 10 MiB），任何拿到連結的人都能檢視。企業應確認此開關為關閉（v1.4.257 起新 profile 預設為開啟，需主動關閉），若需開啟，須規定只能分享已去識別化的內容，並定期從側邊欄 Artifacts 頁面稽核、撤銷連結。
 
 **✅ 驗證方式**
 
@@ -5871,7 +7362,7 @@ AI 產出的設計文件、ADR、Runbook 多半是 Markdown。Orca 預設以 Ric
 | --- | --- | --- | --- |
 | Rich 模式可切換 | 按 `Cmd-Shift-M` | 在 Rich 與原始碼間切換 | 檔案大於 600 KB 時需 Open anyway |
 | Review Note 已建立 | 選取文字按 `Cmd+Shift+A` | 段落旁出現註記 | 到 Settings → Shortcuts 確認綁定 |
-| 分享閘門關閉 | Settings → Artifacts | Allow publishing public artifact links 為關閉 | 依企業政策調整並記錄 |
+| 分享閘門關閉 | Settings → Artifacts | Allow publishing public artifact links 為關閉 | 新 profile 預設開啟，依企業政策關閉並記錄 |
 
 ### 12.7 HTML Mermaid PDF 等檢視器
 
@@ -5881,13 +7372,15 @@ Agent 常產出 HTML 報告、Mermaid 圖、CSV 資料或 Notebook。Orca 內建
 
 | 格式 | 能力 | 安全或限制 |
 | --- | --- | --- |
-| HTML | Open in Orca Browser 或 Open Preview to the Side，經 Workspace 檔案連線讀取相對資源 | 沙箱化；讀取其他資料夾前會詢問；外部連結需確認；預覽內停用下載 |
+| HTML | Open in Orca Browser 或 Open Preview to the Side，經 Workspace 檔案連線讀取相對資源；v1.4.247 起 paired runtime 上的 HTML 連結也可預覽已註冊 Workspace 以外的檔案（依 server 的逐檔授權，先只讀開啟的檔案，讀取同目錄其他檔案前詢問） | 沙箱化；讀取其他資料夾前會詢問；外部連結需確認；預覽內停用下載 |
 | Mermaid | Markdown 預覽中即時渲染；`.mmd` 檔有獨立檢視器（平移、縮放） | — |
-| PDF | 捲動、縮放、選取文字，縮放與位置會記住 | 位置只在本次執行期保留 |
+| PDF | 捲動、縮放、選取文字，縮放與位置會記住；v1.4.255 起預設填滿預覽窗格寬度 | 位置只在本次執行期保留 |
 | 圖片 | png、jpg、svg、webp、gif；Image-diff 並排比較 | — |
 | 音訊與視訊 | 常見格式內建播放，遠端串流 | 無法解碼時顯示錯誤 |
 | CSV／TSV | 可直接編輯、排序、篩選、自動偵測分隔符 | 1 MiB 以上為唯讀分頁預覽 |
 | Jupyter `.ipynb` | 閱讀、編輯、本機 Python 執行（v1.4.214） | 執行前必須通過信任提示；需要 `ipykernel` |
+| 不支援的文件 | **Open with default app**（v1.4.258）；SSH 或 paired 主機上的檔案會先下載副本 | 由作業系統預設程式開啟，不在 Orca 預覽沙箱內 |
+| 外掛自訂編輯器 | 已啟用的 Plugins 可提供 custom editor（v1.4.245 起 Plugins 預設開啟）；安裝、信任與隔離見 6.8 | 執行程式碼的外掛需同意後才安裝，核准後擁有電腦的完整存取權；v1.4.246 起桌面版外掛面板與自訂編輯器在獨立行程中執行並封鎖直接網路存取 |
 
 **操作步驟：驗證 Agent 產出的架構圖**
 
@@ -5929,6 +7422,7 @@ flowchart LR
 | Mermaid 可渲染 | 開啟 `.mmd` 檔 | 顯示圖形並可縮放 | 檢查語法，中文節點加雙引號 |
 | HTML 沙箱生效 | 預覽含外部連結的 HTML，點擊連結 | 先出現確認提示 | 回報並檢查 Orca 版本 |
 | CSV 未被意外改寫 | 只排序不編輯後執行 `git diff 檔名` | 無差異 | 排序與篩選本就不應改寫檔案，若有差異請回報 |
+| Open with default app | 在 Orca 開啟一個不支援的檔案類型（例如 `.docx`） | 分頁提供 **Open with default app** | 確認 Orca 為 v1.4.258 以上 |
 
 ### 12.8 本章 Review 與驗證清單
 
@@ -5939,8 +7433,11 @@ flowchart LR
 - [ ] 已實際觸發一次 changed-on-disk 橫幅並正確處理
 - [ ] 能把檔案拖進 Agent 終端機傳遞路徑，並確認機密檔不會被提交
 - [ ] 已在 Rich Markdown 編輯器對 AI 文件留下具體的 Review Note
-- [ ] Settings → Artifacts 的公開分享閘門狀態符合企業政策
+- [ ] Settings → Artifacts 的公開分享閘門狀態符合企業政策（注意 v1.4.257 起新 profile 預設開啟）
 - [ ] 能用內建檢視器審查 Mermaid、HTML、CSV、PDF 產出
+- [ ] 已檢查 `TERM_PROGRAM=Orca` 等終端機能力訊號，並設定每台電腦的 running terminal limit
+- [ ] 已依團隊規範設定 Format on save、Insert Final Newline、End of Line 與 Inline git blame
+- [ ] 已設定 Default Markdown view，並知道 Open with default app 會離開 Orca 的預覽沙箱
 
 ---
 
@@ -5948,7 +7445,27 @@ flowchart LR
 
 前端工作的回饋迴圈通常是「在瀏覽器看到問題 → 截圖 → 描述位置 → 等 Agent 猜」。Orca 把一個真正的 Chromium 瀏覽器嵌進每個 Worktree，並以 Design Mode 把「指著畫面說這裡不對」直接轉成 Agent 可用的結構化脈絡。本章也涵蓋瀏覽器 Profile 隔離、Agent 自動操作瀏覽器，以及 Artifact 分享的治理。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Per-worktree browser](https://www.onorca.dev/docs/browser/overview)、[Browser-use profiles](https://www.onorca.dev/docs/browser/profiles)、[Design Mode](https://www.onorca.dev/docs/browser/design-mode)、[Fix a UI bug with Design Mode](https://www.onorca.dev/docs/recipes/design-mode-fix)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Per-worktree browser](https://orca.dev/docs/browser/overview)、[Browser-use profiles](https://orca.dev/docs/browser/profiles)、[Design Mode](https://orca.dev/docs/browser/design-mode)、[Fix a UI bug with Design Mode](https://orca.dev/docs/recipes/design-mode-fix)
+
+**v1.4.244 之後的重要變化**
+
+| 版本 | 變化 |
+| --- | --- |
+| v1.4.245 | macOS 以 `Cmd+Opt+B` 在右側分割開啟瀏覽器；標註的 Send／Copy 預設改為每則精簡摘要，Send 選單勾選 **Include page details** 才輸出完整內容；標註可貼上圖片 |
+| v1.4.250 | 內建密碼管理員（以作業系統安全儲存加密） |
+| v1.4.252 | 本機 CDP proxy 需要每個 Session 的 token，只有 Orca 自己啟動的 agent-browser 能使用 |
+| v1.4.256 | 標註、繪圖與元素擷取整合為工具列的 **Annotate** 控制項 |
+| v1.4.257 | 未送出的標註在重新載入或重啟後保留；新增 `orca tab annotations`；Artifact 公開分享對新 Profile 預設開啟 |
+| v1.4.258 | Chrome 擴充套件移出 Experimental，於 **Settings → Browser** 預設啟用 |
+| v1.4.261 | Memory Saver：預設釋放 4 小時未檢視分頁的記憶體 |
+| v1.4.263 | **Browser identity** 預設改為 **Native**；擴充套件支援 side panel |
+| v1.4.268 | 遠端主機的頁面也能使用瀏覽器標註 |
+| v1.4.272 | 1Password 等擴充套件可用於 SSH Workspace 分頁與以 **This device** 開啟的配對伺服器分頁；Memory Saver 擴及 **This device** 分頁 |
+| v1.4.277 | **Clear cookies…** 可對 Settings 中任一主機（含 SSH 主機）的單一 Profile 執行 |
+| v1.4.278 | Server（streamed）頁面的下載可直接 **Save to this computer** |
+| v1.4.279、v1.4.280、v1.4.285 | 標註 palette 可移動、開啟時預設 Grab 並停靠底部，Annotate／Grab／Draw 也可用於遠端頁面 |
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[v1.4.250](https://github.com/stablyai/orca/releases/tag/v1.4.250)、[v1.4.257](https://github.com/stablyai/orca/releases/tag/v1.4.257)、[v1.4.258](https://github.com/stablyai/orca/releases/tag/v1.4.258)、[v1.4.261](https://github.com/stablyai/orca/releases/tag/v1.4.261)、[v1.4.263](https://github.com/stablyai/orca/releases/tag/v1.4.263)、[v1.4.272](https://github.com/stablyai/orca/releases/tag/v1.4.272)、[v1.4.278](https://github.com/stablyai/orca/releases/tag/v1.4.278)、[v1.4.279](https://github.com/stablyai/orca/releases/tag/v1.4.279)、[v1.4.280](https://github.com/stablyai/orca/releases/tag/v1.4.280)、[v1.4.285](https://github.com/stablyai/orca/releases/tag/v1.4.285)、[Browser-use profiles](https://orca.dev/docs/browser/profiles)
 
 ### 13.1 Per-worktree 瀏覽器
 
@@ -5964,11 +7481,13 @@ flowchart LR
 | DevTools | 瀏覽器工具列 | v1.4.241 起可停靠在窗格內、調整大小或彈出 |
 | 瀏覽歷史 | v1.4.240 新增（`Cmd+Y`／`Ctrl+H`） | `+` omnibox 也會搜尋本 Worktree 歷史 |
 | Viewport 模擬 | 分頁自訂 viewport 尺寸 | 以 Chrome DevTools Protocol 模擬，媒體查詢會跟著生效 |
-| 下載 | 工具列下方的下載列 | 可取消、開啟、顯示於資料夾 |
-| Chrome 擴充套件 | Settings → Experimental → Browser extensions（重啟後生效） | 實驗功能，僅限本機 Profile；廣告封鎖器尚未實際封鎖 |
+| 下載 | 工具列下方的下載列 | 可取消、開啟、顯示於資料夾；v1.4.278 起從 Server（streamed）頁面下載的檔案可選 **Save to this computer** 直接串流存到本機 |
+| Chrome 擴充套件 | **Settings → Browser** 的 Extensions（v1.4.258 起移出 Experimental 並預設啟用） | v1.4.263 起支援可調整寬度的 side panel；v1.4.272 起 1Password 等擴充套件也能用於 SSH Workspace 分頁與 **This device** 分頁；廣告封鎖器是否已實際封鎖請實測（v1.4.244 時尚未封鎖，待確認） |
 | 連結開啟方式 | Settings → Browser → Link Routing | 終端機、Markdown、編輯器中的連結開在 Orca 或系統瀏覽器 |
+| 瀏覽器分割 | macOS `Cmd+Opt+B`（v1.4.245） | 在右側分割開啟瀏覽器分頁；可於 **Settings → Keyboard** 變更 |
+| 密碼與 Memory Saver | **Settings → Browser** | 見 13.1.1 |
 
-**遠端 Workspace**：連到 Remote Orca Server 的 Workspace，新頁面預設在本機渲染，但 HTTP(S)、WebSocket、DNS 與 loopback 流量仍經由遠端主機；可在 **Settings → Browser → Remote server workspaces** 改為 Server（streamed）。SSH Workspace 則由 **Browse through SSH workspace hosts** 決定流量走哪台機器。
+**遠端 Workspace**：連到 Remote Orca Server 的 Workspace，新頁面預設在本機渲染，但 HTTP(S)、WebSocket、DNS 與 loopback 流量仍經由遠端主機；可在 **Settings → Browser → Remote server workspaces** 改為 Server（streamed）。SSH Workspace 則由 **Browse through SSH workspace hosts** 決定流量走哪台機器；關閉時由本機（**This device**）上網，此時 SSH 主機終端機中的連結若依連結路由開在 Orca，會開成從本機上網的 Orca 分頁。
 
 **操作步驟：三個競賽 Worktree 的畫面比較**
 
@@ -5987,7 +7506,7 @@ orca ports
 
 > 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：[v1.4.240 release notes](https://github.com/stablyai/orca/releases/tag/v1.4.240)（官方文件快照的 CLI reference 尚未收錄此指令）
 
-**⚠️ 注意事項**：Chrome 擴充套件屬實驗功能，擴充套件可讀取頁面內容。企業應只允許白名單內的擴充套件（如公司核准的密碼管理器），並在第二十八章的威脅模型中登錄。
+**⚠️ 注意事項**：Chrome 擴充套件自 v1.4.258 起預設啟用（不再是實驗功能），擴充套件可讀取頁面內容。企業應只允許白名單內的擴充套件（如公司核准的密碼管理器），並在第二十八章的威脅模型中登錄。
 
 **✅ 驗證方式**
 
@@ -5996,6 +7515,44 @@ orca ports
 | 分頁隨 Worktree 隔離 | 在 A 開分頁後切到 B | B 看不到 A 的分頁 | 確認不是在 Floating Workspace 開的分頁 |
 | Viewport 模擬生效 | DevTools Console 輸入 `window.innerWidth` | 等於設定寬度 | 重新設定 viewport |
 | 遠端流量路徑正確 | 檢視工具列的主機指示 | 顯示預期主機 | 調整 Settings → Browser 相關選項 |
+
+#### 13.1.1 密碼管理員與 Memory Saver
+
+> 📌 **查證狀態**：官方文件明確記載（Release Notes）；官方文件站尚無專頁，設定名稱取自 v1.4.287 原始碼｜來源：[v1.4.250](https://github.com/stablyai/orca/releases/tag/v1.4.250)、[v1.4.261](https://github.com/stablyai/orca/releases/tag/v1.4.261)、[v1.4.268](https://github.com/stablyai/orca/releases/tag/v1.4.268)、[v1.4.272](https://github.com/stablyai/orca/releases/tag/v1.4.272)
+
+**概念說明**
+
+| 功能 | 位置 | 重點 |
+| --- | --- | --- |
+| 密碼管理員（v1.4.250） | **Settings → Browser → Passwords** | 登入後詢問是否儲存（**Offer to save passwords**），下次在登入欄位提供填入；可匯入 Chrome 密碼；以作業系統安全儲存加密，安全儲存不可用時 vault 無法使用；macOS 可開 **Ask for Touch ID before filling** |
+| 密碼可用範圍 | 桌面瀏覽器 | 本機與 SSH Workspace 頁面可用；配對伺服器的 Server（streamed）頁面與 Web client 沒有 vault |
+| Memory Saver（v1.4.261） | **Settings → Browser → Memory Saver** | 預設釋放 4 小時未檢視分頁的記憶體，回到分頁時重新載入；可調整間隔或關閉 |
+| Memory Saver 範圍 | 桌面、`orca serve` 主機、**This device** 分頁（v1.4.272） | 保留標題、歷史、Cookie 與網站資料；捲動位置與頁面內暫存狀態可能重置；偵測到未儲存編輯或無法判斷時不釋放 |
+
+**操作步驟**
+
+1. 開啟 **Settings → Browser**，在 Passwords 區確認團隊政策要求的 **Offer to save passwords** 與（macOS）**Ask for Touch ID before filling** 狀態。
+2. 在同一頁調整 **Memory Saver** 的閒置間隔；需要長時間保持表單或即時畫面的分頁（例如監控儀表板）時，評估是否延長間隔。
+3. 在測試網站登入一次，確認網址列旁出現儲存提示，再到 Passwords 區確認已列出。
+
+**範例：確認 Memory Saver 釋放後頁面仍可由 Agent 使用**
+
+```bash
+orca tab list --worktree active --json
+orca snapshot --worktree active --json
+```
+
+被釋放的分頁仍留在分頁清單中，Agent 或使用者再次使用時會重新載入同一頁面與歷史；重新載入後務必重新 snapshot，舊的元素參照會失效。
+
+**⚠️ 注意事項**：密碼管理員與 Profile 的 Cookie 一樣等同登入憑證，Agent 透過瀏覽器操作時也能使用已填入的帳密。企業應只存放測試帳號；若公司已核准其他密碼管理擴充套件（例如 1Password），應擇一使用並關閉 **Offer to save passwords**，避免帳密分散在兩處。密碼與 vault 的預設開關兩份來源說法不同（Release Notes 寫「在 Settings → Browser 啟用」，PR 說明寫預設開啟），請以實機為準（待確認）。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 密碼設定符合政策 | 檢視 **Settings → Browser → Passwords** | 開關狀態與團隊基準一致 | 調整後重新登入測試網站確認 |
+| vault 可用 | 在本機或 SSH Workspace 頁面登入測試網站 | 出現儲存提示 | 作業系統安全儲存不可用時 vault 不會啟用，屬預期 |
+| Memory Saver 生效 | 讓測試分頁閒置超過設定間隔後切回 | 頁面重新載入，標題與歷史仍在 | 有未儲存編輯的頁面不會被釋放，屬預期 |
 
 ### 13.2 Browser-use Profiles
 
@@ -6018,13 +7575,17 @@ v1.4.239 起，**Settings → Browser → Profile for new tabs** 可選：
 3. 在瀏覽器工具列選擇 `qa-admin`，該窗格所有分頁即使用此 Profile。
 4. 再建立 `qa-viewer` Profile，在另一個窗格以一般使用者登入，並排比較權限差異。
 
-**範例：以 CLI 建立不偽裝 UA 的 Profile**
+**Browser identity（全 App 設定）**
+
+v1.4.263 起 **Settings → Browser → Browser identity** 預設為 **Native**：保留 Electron 原生識別、只移除 Orca token，Cloudflare 安全檢查、Google 登入與 WhatsApp Web 都接受；Microsoft Teams 與 Chase 兩個網站另有例外處理。**Cleaned** 會移除 Orca 與 Electron token、呈現 Chrome 樣式識別，但 Cloudflare 全頁檢查可能在此模式下不斷循環；Google 登入主機仍會看到 Electron 原生識別。此設定是全 App 的選擇，變更後需重新啟動 Orca；先前明確選過模式者會保留原選擇。
+
+**範例：以 CLI 建立不偽裝 UA 的 Profile（v1.4.244 時的寫法）**
 
 ```bash
 orca tab profile create --no-ua-spoof
 ```
 
-某些網站（例如部分 Google 登入流程）會拒絕 Orca 預設的 Chrome 樣式 UA，此時改用保留原生 Electron UA 的 Profile。Google Cookie 一律**不會**被匯入，需在 Orca 內直接登入 Google；登入卡在舊帳號時，用 **Settings → Browser → Session & Cookies → Clear Google cookies…**。
+`--no-ua-spoof` 未記載於 v1.4.287 的官方 CLI 文件，且瀏覽器識別已改為全 App 的 Browser identity 設定，此旗標是否仍有作用請以 `orca tab profile create --help` 確認（待確認）。Google Cookie 一律**不會**被匯入，需在 Orca 內直接登入 Google。登入卡在舊帳號時，用 **Settings → Browser** 的 **Clear cookies…**：確認後清除所選主機上目前 Profile 的全部 Cookie（會登出該 Profile 的所有網站）；配對伺服器會同時清除本機與伺服器兩份儲存，SSH 主機則清除本機為該主機保存的儲存，其他 Profile 與主機不受影響（v1.4.277 起可對任一主機的單一 Profile 執行）。
 
 **範例 Prompt（以特定 Profile 重現權限 Bug）**
 
@@ -6043,6 +7604,8 @@ orca tab profile create --no-ua-spoof
 | Profile 隔離 | 在 `qa-admin` 登入後切到 `qa-viewer` 重新整理 | `qa-viewer` 仍為未登入或一般使用者 | 確認工具列選的 Profile |
 | 新分頁模式 | Settings → Browser → Profile for new tabs | 顯示團隊約定的模式 | 調整並重開分頁（只影響新分頁） |
 | Google 未被匯入 | 匯入後查看提示訊息 | 顯示 Google 登入未匯入 | 屬預期行為 |
+| Browser identity | **Settings → Browser → Browser identity** | 顯示 Native（或團隊指定值） | 變更後需重新啟動 Orca 才生效 |
+| Clear cookies 範圍 | 在測試 Profile 執行 **Clear cookies…** 後重新整理 | 只有該主機的該 Profile 被登出 | 確認選取的主機與 Profile |
 
 ### 13.3 Design Mode 操作
 
@@ -6077,7 +7640,7 @@ sequenceDiagram
 **操作步驟**
 
 1. 在 Worktree 的瀏覽器窗格開啟有問題的頁面。
-2. 點工具列的 **Design Mode** 切換鈕（也可在 **Settings → Shortcuts** 為 Annotate page element 綁定快捷鍵）。
+2. 點工具列的 **Design Mode** 切換鈕（也可在 **Settings → Shortcuts** 為 Annotate page element 綁定快捷鍵）。v1.4.256 起標註、繪圖與元素擷取合併為工具列的 **Annotate** 控制項，v1.4.279 起改為可移動的 palette，見 13.3.1。
 3. 滑過元素會高亮，點擊即擷取。
 4. 需要一次指出多個問題時，使用**註記匣（annotation tray）**累積多則註記；滑過註記可 **Edit** 修改文字或意圖，再 **Save** 或 **Cancel**。
 5. 送出後，Orca 會移除已送出的註記；送出過程中新增或編輯的註記會保留。
@@ -6091,9 +7654,57 @@ sequenceDiagram
 | 原始檔定位 | 在 dev 模式下點擊元素 | 附件含檔案與行號 | 確認 dev server 有輸出 source map |
 | 註記清理 | 送出後檢視註記匣 | 已送出的註記消失 | 正在送出時新增的註記會保留，屬預期 |
 
+#### 13.3.1 標註 Palette 與未送出標註
+
+> 📌 **查證狀態**：官方文件明確記載（Release Notes 與 PR 說明；官方 Design Mode 文件頁尚未更新為新介面）｜來源：[v1.4.245](https://github.com/stablyai/orca/releases/tag/v1.4.245)、[v1.4.257](https://github.com/stablyai/orca/releases/tag/v1.4.257)、[v1.4.268](https://github.com/stablyai/orca/releases/tag/v1.4.268)、[v1.4.279](https://github.com/stablyai/orca/releases/tag/v1.4.279)、[v1.4.280](https://github.com/stablyai/orca/releases/tag/v1.4.280)、[v1.4.281](https://github.com/stablyai/orca/releases/tag/v1.4.281)、[v1.4.285](https://github.com/stablyai/orca/releases/tag/v1.4.285)、[v1.4.288](https://github.com/stablyai/orca/releases/tag/v1.4.288)
+
+**概念說明**
+
+| 項目 | v1.4.288 行為 |
+| --- | --- |
+| Palette 模式 | **Annotate**（留文字註記）、**Grab**（選取頁面元素）、**Draw**（在截圖上繪製），可用按鍵或單鍵字母切換 |
+| 位置 | 可拖曳到要討論的頁面區域（v1.4.279）；開啟時預設為 Grab 並停靠在底部（v1.4.280） |
+| Grab 多選 | v1.4.288 起 Grab 可多選元素、複製與剪下，並支援鍵盤方向鍵移動選取 |
+| 遠端頁面 | 遠端主機頁面可標註（v1.4.268），Annotate／Grab／Draw palette 也可用於遠端瀏覽器頁面（v1.4.285） |
+| 送出 | **Send N notes** 按鈕與 Diff、Markdown、PR 留言共用（v1.4.281），選單另有 Copy 與 Clear；預設送出每則精簡摘要，勾選 **Include page details** 才附完整頁面資訊，選擇對該瀏覽器窗格持續有效（v1.4.245） |
+| 圖片與上限 | 註記可貼上圖片（v1.4.245）；每頁最多 20 則，第 21 則會被拒絕並顯示上限 |
+| 未送出保留 | 重新載入或重啟後仍保留；關閉含未送出註記的分頁會先詢問（v1.4.257） |
+| Agent 讀取 | 桌面上的 Agent 可在你按 Send 前以 `orca tab annotations` 讀取，內容與分頁的 Copy 相同（v1.4.257） |
+
+**操作步驟**
+
+1. 在瀏覽器工具列開啟標註 palette，預設為 Grab，點選有問題的元素。
+2. 切到 Annotate 補上文字說明，需要時切到 Draw 在截圖上圈出位置。
+3. 全部標完後，按 **Send N notes** 送給 Agent；需要完整 DOM 與樣式時才勾選 **Include page details**，以節省 token。
+4. 若想先讓 Agent 自己讀，告訴它「我在頁面留了註記」，請它執行 `orca tab annotations`。
+
+**範例 Prompt**
+
+```text
+我在目前瀏覽器分頁留了 3 則註記，尚未送出。
+請先執行 orca tab annotations 讀取（不要猜測內容），逐則說明你理解的問題與預計修改的檔案，等我確認後再修改。
+```
+
+**範例：Agent 端讀取註記**
+
+```bash
+orca tab annotations --help
+orca tab annotations
+```
+
+`orca tab annotations` 未記載於 v1.4.287 的官方 CLI reference，可用旗標（例如指定分頁或 Worktree）請以 `--help` 為準（教學推論）。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 未送出註記保留 | 留下註記後重新載入分頁 | 註記仍在 | 確認版本為 v1.4.257 以上 |
+| Agent 可讀取 | 在 Agent 終端機執行 `orca tab annotations` | 輸出與分頁 Copy 相同的文字 | 確認 Agent 在同一台桌面且指向正確分頁 |
+| 精簡送出 | 未勾選 Include page details 時送出 | Agent 只收到每則摘要 | 需要完整內容時再勾選 |
+
 ### 13.4 以 Design Mode 修正 UI 缺陷實作
 
-> 📌 **查證狀態**：教學示例（非官方），非真實客戶專案；流程依據官方 [Fix a UI bug with Design Mode](https://www.onorca.dev/docs/recipes/design-mode-fix)
+> 📌 **查證狀態**：教學示例（非官方），非真實客戶專案；流程依據官方 [Fix a UI bug with Design Mode](https://orca.dev/docs/recipes/design-mode-fix)
 
 **情境**：報表清單頁的「匯出」按鈕在深色模式下文字對比度不足，且與上方卡片的內距不一致。
 
@@ -6194,7 +7805,7 @@ report cards and meets WCAG AA (4.5:1) in dark mode.
 | `orca console`／`orca network` | 讀取 Console 與網路紀錄 |
 | `orca set device --name "iPhone 12"` | 裝置模擬 |
 
-所有指令都可加 `--worktree active --json`。這些指令只控制 Orca 內建瀏覽器，不控制 Chrome、Safari 或 Orca 桌面 UI（桌面應用操作屬 Computer Use，見第十七章）。
+所有指令都可加 `--worktree active --json`。v1.4.287 的 CLI reference 另記載：`snapshot --interactive` 只列控制項與連結、`--delta` 只回傳與上一次 `--delta` 快照的差異、`--selector <css>` 與 `--depth <n>` 可縮小範圍；`screenshot` 與 `full-screenshot` 會把影像存在 CLI 執行的機器上並印出路徑。v1.4.264 起，Chat UI 中的 Agent 若無法判定所屬 Workspace，未指定目標的瀏覽器指令會被拒絕，請在該 Workspace 目錄執行或明確加 `--worktree`。這些指令只控制 Orca 內建瀏覽器，不控制 Chrome、Safari 或 Orca 桌面 UI（桌面應用操作屬 Computer Use，見第十七章）。
 
 **範例：登入流程冒煙測試**
 
@@ -6229,7 +7840,7 @@ orca screenshot --worktree active --json
 
 在 Worktree 瀏覽器開啟的本機 HTML 檔，可用工具列 **Share as artifact** 透過已登入的 Orca 帳號產生公開檢視連結（與 Markdown 共用同一個閘門與管理介面）。重點限制：
 
-- 必須先由人在該裝置開啟 **Settings → Artifacts → Allow publishing public artifact links**（預設關閉，v1.4.180 起）；沒有 CLI 旗標能繞過。
+- 發佈受裝置層級開關 **Settings → Artifacts → Allow publishing public artifact links** 控制：v1.4.180 起原為預設關閉，**v1.4.257 起新建立的 Profile 預設開啟**，之前建立的 Profile 保留原設定；只有人能變更，沒有 CLI 旗標能繞過。v1.4.269 Release Notes 另記載 Agent 只在擁有者明確要求時才發佈公開連結。
 - 單檔上限 10 MiB；相對路徑資源不會上傳，需分享自含式 HTML。
 - 檢視公開連結不需登入；建立、列出、更新、刪除需要登入。
 
@@ -6239,7 +7850,9 @@ orca artifacts list --json
 orca artifacts delete <id> --json
 ```
 
-**⚠️ 注意事項**：測試報告常含內部網址、帳號名稱與截圖。企業若開放 Artifact，應規定分享前去識別化，並由專人每月以 `orca artifacts list` 稽核、刪除過期連結。被拒絕時會出現 `artifact_sharing_disabled`，應修正設定而非重試。
+**⚠️ 注意事項**：測試報告常含內部網址、帳號名稱與截圖。企業若開放 Artifact，應規定分享前去識別化，並由專人每月以 `orca artifacts list` 稽核、刪除過期連結。被拒絕時會出現 `artifact_sharing_disabled`，應修正設定而非重試。由於新 Profile 預設開啟，企業應在標準設定基準中明確決定此開關，並在新電腦上線時確認。
+
+**⚠️ 本機 CDP proxy**：Orca 內建的 agent-browser 透過本機 CDP proxy 操作瀏覽器分頁。v1.4.252 起此 proxy 需要每個 Session 的隨機 token，只有 Orca 自己啟動的 agent-browser 會取得，本機其他程式無法再借用它控制瀏覽器；若內部腳本曾直接連這個 proxy，升級後會失效，應改用 `orca` CLI。
 
 **✅ 驗證方式**
 
@@ -6258,7 +7871,11 @@ orca artifacts delete <id> --json
 - [ ] 已用 Design Mode 完成一次 UI 修正，並以「再點一次」與 Diff 審查驗證
 - [ ] 能分辨 Design Mode 產出中的不良模式（寫死色碼、`!important`、全域選擇器）
 - [ ] 已用 snapshot → act → snapshot 完成一次冒煙測試，且無密碼外洩
-- [ ] Artifact 公開分享閘門狀態符合企業政策，並有定期稽核機制
+- [ ] Artifact 公開分享閘門狀態符合企業政策（注意 v1.4.257 起新 Profile 預設開啟），並有定期稽核機制
+- [ ] 已確認 Chrome 擴充套件（v1.4.258 起預設啟用）的白名單政策
+- [ ] 已依政策設定密碼管理員與 Memory Saver，並知道 vault 不適用於 Server（streamed）頁面
+- [ ] 知道 Browser identity 預設為 Native，以及 **Clear cookies…** 的影響範圍
+- [ ] 已用標註 palette 的 Grab、Annotate、Draw 送出一次註記，並讓 Agent 以 `orca tab annotations` 讀取未送出註記
 
 ---
 
@@ -6266,7 +7883,25 @@ orca artifacts delete <id> --json
 
 Agent 寫程式的速度遠超過人審查的速度，因此 ADE 的價值最終取決於「審查」這一關做得好不好。本章從 Diff Viewer 的操作開始，示範如何逐行審查 AI Diff、如何寫出有效的 Annotate 留言、如何利用 Attribution 聚焦風險，再到 commit、push、amend 與 rollback。方法論層面的三層驗證模型見第二十二章，本章聚焦在 Orca 內的實際操作。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Diff viewer](https://www.onorca.dev/docs/review/diff-viewer)、[Annotate AI Diff](https://www.onorca.dev/docs/review/annotate-ai-diff)、[Attribution](https://www.onorca.dev/docs/review/attribution)、[Commit & push](https://www.onorca.dev/docs/review/commit-push)、[Review an AI diff line-by-line](https://www.onorca.dev/docs/recipes/review-ai-diff)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Diff viewer](https://orca.dev/docs/review/diff-viewer)、[Annotate AI Diff](https://orca.dev/docs/review/annotate-ai-diff)、[Attribution](https://orca.dev/docs/review/attribution)、[Commit & push](https://orca.dev/docs/review/commit-push)、[Review an AI diff line-by-line](https://orca.dev/docs/recipes/review-ai-diff)
+
+**v1.4.244 之後的重要變化**
+
+| 版本 | 變化 |
+| --- | --- |
+| v1.4.245 | Source Control AI 動作新增獨立的 **Model** 與 **Effort** 控制 |
+| v1.4.246 | 衝突（含 delete／modify）可在桌面與配對手機上解決並完成 merge |
+| v1.4.248 | commit message、PR 描述、分支名稱與 chat 名稱的 Model 與 Effort 可在 Source Control 設定選擇 |
+| v1.4.254 | Git Graph 分頁；folder workspace 也有 Source Control（每個 repo 一張卡片）；分支名稱可原地切換或建立分支 |
+| v1.4.255 | Git Graph 支援 checkout、cherry-pick、revert |
+| v1.4.262 | git blame 狀態列與行內標註 |
+| v1.4.277 | 範圍選單（All changes／Uncommitted／單一 commit）取代底部 Commits 區 |
+| v1.4.279 | Source Control 標頭精簡：Create PR 移到分支旁、Graph 移到檔案清單標頭與 Changes 的 ⋯ 選單 |
+| v1.4.281 | 暫停中的 rebase、merge、cherry-pick 直接顯示在分支列；所有送出審查註記的地方共用 **Send notes** 按鈕 |
+| v1.4.283 | PR 頁面改為單列標頭、Files 工具列與狀態列 |
+| v1.4.285 | Source Control 標頭新增 list／tree 檢視切換按鈕 |
+
+> 📌 **查證狀態**：官方文件明確記載（Release Notes 與 PR 說明；官方 Review 文件頁在 v1.4.287 尚未同步這些介面變更）｜來源：[v1.4.245](https://github.com/stablyai/orca/releases/tag/v1.4.245)、[v1.4.254](https://github.com/stablyai/orca/releases/tag/v1.4.254)、[v1.4.255](https://github.com/stablyai/orca/releases/tag/v1.4.255)、[v1.4.262](https://github.com/stablyai/orca/releases/tag/v1.4.262)、[v1.4.279](https://github.com/stablyai/orca/releases/tag/v1.4.279)、[v1.4.281](https://github.com/stablyai/orca/releases/tag/v1.4.281)、[v1.4.283](https://github.com/stablyai/orca/releases/tag/v1.4.283)、[v1.4.285](https://github.com/stablyai/orca/releases/tag/v1.4.285)
 
 ### 14.1 Diff Viewer
 
@@ -6296,12 +7931,14 @@ Agent 寫程式的速度遠超過人審查的速度，因此 ADE 的價值最終
 | `s` | Stage 游標所在 hunk |
 | `c` | 開始留言（Annotate AI Diff） |
 
-Source Control 面板頂端的分支列會顯示「目前分支 → 比較基準」，並有一個顯示新增／刪除總行數的小晶片；滑過時若主機提供，會顯示 Source、Tests、Generated 的分類（僅依路徑判斷，非內容分析）。
+Source Control 面板的標頭在 v1.4.279 起精簡為兩層：**分支列**左側是分支選擇器（v1.4.254 起可原地切換或建立分支），右側是 **Create PR** 或已連結的 PR／MR 連結；其下的**狀態列**以 `↑N`／`↓N` 顯示相對比較基準領先與落後的 commit 數（滑過有說明），並以綠／紅數字顯示新增與刪除行數，沒有內容時隱藏。官方 Commit & push 文件仍描述舊版「目前分支 → 比較基準」與可顯示 Source、Tests、Generated 分類（僅依路徑判斷）的小晶片，新版標頭是否仍提供此分類提示請以實機為準（待確認）。
+
+檔案清單標頭（v1.4.277 起）有範圍選單（All changes／Uncommitted／單一 commit）、Search、**Graph** 與 ⋯ 選單（Change Base Ref…、Refresh branch compare、Notes）；v1.4.285 起標頭另有一鍵切換 list 與 tree 檢視的按鈕。folder workspace 的每個 repo 卡片標頭也有 Graph、篩選與 ⋯。
 
 **操作步驟：審查前的全局掃描**
 
 1. 開啟 Worktree 的 Diff，確認比較基準是正確的 start-from ref。
-2. 看分支列晶片的總行數與 Source／Tests 分布：只有 Source 沒有 Tests，通常是第一個警訊。
+2. 看狀態列的新增／刪除行數（若主機提供 Source／Tests 分類提示一併參考）：只有 Source 沒有 Tests，通常是第一個警訊。
 3. 展開檔案樹，先看**檔案清單**是否符合任務範圍，再看內容。
 4. 開啟 Show Whitespace，避免 AI 夾帶大量空白或換行格式變更。
 
@@ -6324,6 +7961,49 @@ git diff -w --stat main...HEAD         # 忽略空白後的實際變更量
 | 檔案數一致 | 比對檔案樹與 `git diff --name-only main...HEAD` 加上 untracked | 數量一致 | 按 Diff 工具列重新整理 |
 | 鍵盤導覽可用 | 在 Diff 中按 `j`、`n` | 游標移到下一檔與下一 hunk | 先點擊 Diff 區域取得焦點 |
 
+#### 14.1.1 Git Graph 與 git blame
+
+> 📌 **查證狀態**：官方文件明確記載（Release Notes 與 PR 說明）｜來源：[v1.4.254](https://github.com/stablyai/orca/releases/tag/v1.4.254)、[v1.4.255](https://github.com/stablyai/orca/releases/tag/v1.4.255)、[v1.4.262](https://github.com/stablyai/orca/releases/tag/v1.4.262)、[v1.4.279](https://github.com/stablyai/orca/releases/tag/v1.4.279)
+
+**概念說明**
+
+Source Control 側欄只顯示目前分支的歷史；要看整個 repository 的分支關係、或追溯某一行由誰修改，使用 Git Graph 與 git blame。
+
+| 功能 | 開啟方式 | 重點 |
+| --- | --- | --- |
+| Git Graph（v1.4.254） | 檔案清單標頭的 **Graph**、Changes 的 ⋯ 選單 **Graph**（v1.4.279 起），或命令面板 | 每個 Workspace 一個分頁；預設顯示所有本機與遠端分支及 tag，可篩選為目前分支或指定分支（依 Worktree 記憶）；選取 commit 顯示詳細資訊與變更檔案，點檔案開 Diff |
+| Commit 動作（v1.4.255） | 對 commit 右鍵或詳細資訊標頭 | **Check out commit**、**Create branch here**、**Cherry-pick**、**Revert**、複製 hash 或訊息；會改變狀態的動作先在分頁內確認；cherry-pick 與 revert 以 `--no-edit` 執行，merge commit 停用；衝突交由 Source Control 衝突卡片 Abort 或 Continue |
+| 分支動作 | 對分支標籤右鍵 | **Check out branch**（本機或遠端分支） |
+| folder workspace | 各 repo 卡片的 Graph | v1.4.279 起在 folder workspace 本身開啟，每張卡片一個 Graph 分頁 |
+| git blame（v1.4.262） | 狀態列 **Git blame** 項目（預設開啟） | 顯示游標所在行的作者與日期；在 repo workspace 點擊可開啟該 commit（folder workspace 不提供點擊）；未提交的修改顯示 Uncommitted changes |
+| 行內 blame | **Settings → Editor → Inline git blame**（預設關閉） | 在程式碼行尾顯示作者與時間；Diff 檢視中不顯示 blame |
+
+遠端主機若執行較舊版 Orca，Git Graph 或 commit 動作會停用並提示更新該主機。
+
+**操作步驟：審查前確認分支關係**
+
+1. 從檔案清單標頭點 **Graph** 開啟 Git Graph。
+2. 篩選為目前分支與 base 分支，確認 Agent 的 commit 是從正確的起點分出。
+3. 選取 Agent 的 commit，核對變更檔案清單與任務範圍。
+4. 對可疑的行，在編輯器中看狀態列的 Git blame，必要時點擊開啟該 commit。
+
+**範例：在終端機做同樣的檢查**
+
+```bash
+git log --graph --oneline --decorate --all -n 30
+git blame -L 42,42 --porcelain src/payment/client.ts | head -n 3
+```
+
+**⚠️ 注意事項**：Git Graph 的 Check out、Cherry-pick、Revert 會直接改變目前 Worktree 的 HEAD 或工作目錄。執行前確認該 Worktree 沒有 Agent 正在工作、也沒有未提交的人工修改。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Graph 可開啟 | 從檔案清單標頭點 Graph | 出現 Git Graph 分頁並列出分支與 tag | 遠端主機版本過舊時依提示更新 |
+| Cherry-pick 結果 | 執行後 `git log -1 --format=%s` | 顯示被挑選 commit 的訊息 | 有衝突時在 Source Control 衝突卡片處理 |
+| blame 顯示 | 在已提交的行移動游標 | 狀態列顯示作者與日期 | 未提交的行顯示 Uncommitted changes，屬預期 |
+
 ### 14.2 Annotate AI Diff
 
 **概念說明**
@@ -6344,7 +8024,7 @@ Annotate AI Diff 是 Orca 針對 Agent 程式碼的行內審查迴圈：在任�
 1. 滑過 Diff 任一行，左側 gutter 出現 **+**；拖曳多行或按住 Shift 延伸可選範圍（v1.4.206 起支援多行）。
 2. 點 **+** 或在該行按 `c`。
 3. 輸入留言（支援 Markdown），`Enter` 或 `Cmd/Ctrl-Enter` 儲存，`Shift-Enter` 換行，`Esc` 取消。
-4. 全部審完後，點 Diff 頂端的 **Send to agent**，在 **Send notes to** 選單選擇要修訂的 Agent，或從同一選單啟動新 Agent。
+4. 全部審完後，點 **Send N notes** 按鈕（v1.4.281 起 Changes、檔案 Diff、Markdown、瀏覽器標註與 PR 留言共用同一個按鈕，只計算仍可送出的註記，選單另有 Copy 與 Clear），在 **Send notes to** 選單選擇要修訂的 Agent（v1.4.245 起以側邊欄名稱顯示），或從同一選單啟動新 Agent。
 5. **Send Review Notes to Agent** 預設未綁定，可到 **Settings → Shortcuts** 指派（v1.4.156 新增）。
 6. Agent 修訂後留言仍釘在原行，用來驗證是否修好；修好的按 **Resolve** 收合，未解決的會在下一次 Send 時一併送出。
 
@@ -6365,12 +8045,12 @@ Annotate AI Diff 是 Orca 針對 Agent 程式碼的行內審查迴圈：在任�
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
 | 留言已釘選 | 留言後捲動 Diff | 留言跟著該行 | 確認按的是 Enter 而非 Esc |
-| 批次送出 | 點 Send to agent | 出現 Send notes to 選單並列出可用 Agent | Worktree 內需有可用 Agent，或從選單啟動新 Agent |
+| 批次送出 | 點 **Send N notes** | 出現 Send notes to 選單並列出可用 Agent | Worktree 內需有可用 Agent，或從選單啟動新 Agent |
 | 追蹤修訂 | Agent 完成後重開 Diff | 留言仍在，可 Resolve | 留言跟隨行移動，若該行被刪除請人工判斷 |
 
 ### 14.3 逐行審查 AI Diff 實作
 
-> 📌 **查證狀態**：教學示例（非官方），非真實客戶專案；流程依據官方 [Review an AI diff line-by-line](https://www.onorca.dev/docs/recipes/review-ai-diff)
+> 📌 **查證狀態**：教學示例（非官方），非真實客戶專案；流程依據官方 [Review an AI diff line-by-line](https://orca.dev/docs/recipes/review-ai-diff)
 
 **情境**：要求 Agent「為付款 API client 加上逾時重試」。Agent 回報「已完成，測試通過」。
 
@@ -6381,7 +8061,7 @@ sequenceDiagram
     participant A as Agent
     R->>D: j/k 逐檔、n/p 逐 hunk 審查
     R->>D: 以 c 在問題行留言
-    R->>D: Send to agent（批次）
+    R->>D: Send notes（批次）
     D->>A: 單一 Prompt，含行號錨定的所有留言
     A->>A: 修訂程式與測試
     A-->>R: 狀態點轉為閒置或已完成
@@ -6531,7 +8211,7 @@ AI-Assisted: claude-code
 Reviewed-by: Jane Lin <jane.lin@example.com>
 ```
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）——`AI-Assisted` trailer 為本手冊建議的團隊慣例，非 Orca 功能｜來源：[Attribution](https://www.onorca.dev/docs/review/attribution)
+> 📌 **查證狀態**：依官方說明延伸（教學推論）——`AI-Assisted` trailer 為本手冊建議的團隊慣例，非 Orca 功能｜來源：[Attribution](https://orca.dev/docs/review/attribution)
 
 **範例：查詢含 AI 協作 trailer 的 commit**
 
@@ -6563,6 +8243,8 @@ Source Control 面板（側邊欄）與 Diff 旁的 commit 面板涵蓋「審查
 | Amend | 明確動作 **Commit → Amend**；已 push 的 commit 需再次確認 |
 | Hosted review | push 後由 Source Control 建立 PR／MR；確認 base、標題、描述、Draft |
 | Generate pull request details with AI | 依分支 Diff 與 commit 起草 PR 標題與描述 |
+
+**Model 與 Effort**：v1.4.245 起每個 Source Control AI 動作有獨立的 **Model** 與 **Effort** 控制，原本寫在 Arguments 的 model／effort 旗標會在載入時自動搬移到新控制項；v1.4.248 起 commit message、PR 描述、分支名稱與 chat 名稱都可在 Source Control 設定中選擇 Model 與 Effort。降版回 v1.4.244 時這些自訂選擇會重置為 Agent 預設值。
 
 **Action recipes**：Generate with AI、Generate pull request details with AI、Fix with AI、Resolve with AI 都由「動作配方」驅動，可在 **Settings → Git & Source Control → Action recipes** 設定全域預設或單一 Repository 覆寫（Agent、CLI 參數、Prompt 範本）。範本變數包括 `{basePrompt}`、`{branch}`、`{stagedFiles}`、`{stagedPatch}`、`{linkedIssue}`；PR 範本另有 `{baseBranch}`、`{currentTitle}`、`{currentBody}`、`{commitSummary}`、`{changedFiles}`、`{patch}`。
 
@@ -6656,13 +8338,15 @@ Worktree 底層就是 git，回復與追溯完全使用標準 git；Worktree 隔
 | 未 push，Agent 整輪方向錯誤 | 回到特定 commit | `git reset --hard <sha>`（先確認無未提交工作） |
 | 已 push 或已合併 | 產生反向 commit | `git revert <sha>` |
 | reset 後後悔 | 從 reflog 找回 | `git reflog` 後 `git reset --hard <sha>` |
-| merge 或 rebase 中途放棄 | Source Control 的 **Abort merge**／**Abort rebase** | `git merge --abort`／`git rebase --abort` |
+| merge、rebase 或 cherry-pick 中途放棄 | v1.4.281 起分支列直接顯示暫停狀態（例如 Rebasing feature/x），並提供下一步按鈕；⋯ 選單內有 Abort | `git merge --abort`／`git rebase --abort`／`git cherry-pick --abort` |
+| 已 push 的 commit 要以 GUI 反向 | Git Graph 對 commit 右鍵 **Revert**（v1.4.255；merge commit 停用） | `git revert --no-edit <sha>` |
 
 **歷史追溯工具**
 
 - `git log --follow -p -- <file>`：追蹤單一檔案的完整演變（含改名）。
 - `git blame -w -C <file>`：逐行追溯作者，忽略空白、偵測搬移。
 - `git range-diff`：比較同一條分支 rebase 或 Agent 修訂前後的 commit 序列。
+- Orca 內的 Git Graph 與狀態列 Git blame（14.1.1）提供同樣資訊的圖形介面。
 - Worktree Checkpoint 留言（`orca worktree current --json`）與 Session History（第九章）可補足「為什麼這樣改」的脈絡。
 
 **範例：用 range-diff 檢查 Agent 第二輪修訂改了什麼**
@@ -6685,6 +8369,8 @@ git commit --amend -m "revert: payment retry (PAY-231) due to duplicate charge i
 This reverts merge <merge-commit-sha>.
 Refs: PAY-231, INC-77"
 ```
+
+**衝突處理**：v1.4.246 起衝突（含 delete／modify 衝突）可直接在桌面 Source Control 或配對手機上解決並完成 merge；也可按 **Resolve with AI** 交給 Agent，或按 **Review conflicts** 自行檢視後再繼續。
 
 **💡 小技巧**：每一輪 Annotate → 修訂都對應一個獨立 commit（message 註明回應了哪些留言），比把所有修正壓成一個巨大 commit 更容易回溯；要整理成單一 commit 可在開 PR 前 squash，或交由 GitHub 的 Squash and merge。
 
@@ -6709,6 +8395,10 @@ Refs: PAY-231, INC-77"
 - [ ] 已設定團隊的 commit message Action recipe，且不會產生空的 `Fixes #`
 - [ ] 團隊規範明定不得以 `--no-verify` 繞過 hook
 - [ ] 能依「是否已 push」選擇 reset 或 revert，並會用 reflog 救回
+- [ ] 能從檔案清單標頭或 Changes ⋯ 選單開啟 Git Graph，並知道 Check out、Cherry-pick、Revert 會改變目前 Worktree
+- [ ] 能用狀態列 Git blame 追溯單行，並依團隊需要開啟 **Settings → Editor → Inline git blame**
+- [ ] 已為 Source Control AI 動作設定團隊認可的 Model 與 Effort
+- [ ] 知道暫停中的 rebase、merge、cherry-pick 會顯示在分支列，並能從 ⋯ 選單 Abort
 
 ---
 
@@ -6716,7 +8406,21 @@ Refs: PAY-231, INC-77"
 
 Orca 把「工作項目 → Worktree → Agent → PR → 合併」串成一條線：從 Issue 開 Worktree、Agent 在隔離分支上工作、push 後開 PR、在 Orca 內看 Checks 與留言、最後合併並回寫狀態。本章說明分支策略、GitHub／Linear／Jira 三大官方整合、其他程式碼託管平台的實際支援現況，以及 GitHub 錯誤排除。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub](https://www.onorca.dev/docs/review/github)、[Linear](https://www.onorca.dev/docs/review/linear)、[Jira](https://www.onorca.dev/docs/review/jira)、[GitHub errors](https://www.onorca.dev/docs/github-errors)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub](https://orca.dev/docs/review/github)、[Linear](https://orca.dev/docs/review/linear)、[Jira](https://orca.dev/docs/review/jira)、[GitHub errors](https://orca.dev/docs/github-errors)
+
+**v1.4.244 之後的重要變化**
+
+| 版本 | 變化 |
+| --- | --- |
+| v1.4.252 | Tasks 的 GitHub PR 可依狀態（Open、Merged、Closed、All）與人員（Everyone、Mine、Reviewing）篩選，GitLab MR 可篩選自己撰寫或審查者；已 commit 進 repo 的 `.orca/issue-command` 執行前先詢問；Checks 顯示執行時間與耗時 |
+| v1.4.261 | **Settings → Source Control → PR Updates**（Automatic、Less often、Manual）控制背景 PR 與 Checks 輪詢頻率；GitHub tasks 可依多位作者篩選 |
+| v1.4.262 | Jira Tasks 看板欄可拖曳排序 |
+| v1.4.263 | `orca linear connect` 以 stdin 讀取 API key 連線任一主機；未指定 `--limit` 時 Linear 清單回傳全部結果；glab 套用 Settings 的 HTTP proxy |
+| v1.4.271 | Orca 帳號可連結多個 GitHub 帳號 |
+| v1.4.281 | GitLab、Bitbucket、Azure DevOps、GitHub Enterprise、Jira 與 Linear 多項修正 |
+| v1.4.283 | PR 頁面改為單列精簡標頭、Files 工具列與狀態列 |
+
+> 📌 **查證狀態**：官方文件明確記載（Release Notes 與 PR 說明）｜來源：[v1.4.252](https://github.com/stablyai/orca/releases/tag/v1.4.252)、[v1.4.261](https://github.com/stablyai/orca/releases/tag/v1.4.261)、[v1.4.263](https://github.com/stablyai/orca/releases/tag/v1.4.263)、[v1.4.271](https://github.com/stablyai/orca/releases/tag/v1.4.271)、[v1.4.281](https://github.com/stablyai/orca/releases/tag/v1.4.281)、[v1.4.283](https://github.com/stablyai/orca/releases/tag/v1.4.283)
 
 ```mermaid
 flowchart LR
@@ -6748,7 +8452,7 @@ flowchart LR
 | GitHub API Budget | Settings → Git | 檢視 GitHub API 配額狀況 |
 | CLI 指定分支 | `orca worktree create --branch <name>`（v1.4.244 新增） | 自動化腳本精確控制分支 |
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings](https://www.onorca.dev/docs/settings)、[v1.4.244](https://github.com/stablyai/orca/releases/tag/v1.4.244)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings](https://orca.dev/docs/settings)、[v1.4.244](https://github.com/stablyai/orca/releases/tag/v1.4.244)
 
 **建議的企業分支命名規範（教學示例）**
 
@@ -6788,7 +8492,7 @@ git for-each-ref --format="%(refname:short) %(upstream:short)" refs/heads/feat/
 
 **概念說明**
 
-Orca 的 GitHub 整合透過 `gh` CLI 運作，也可在 **Settings → Integrations → GitHub** 以 OAuth 連線。連線後，Worktree 側邊欄會顯示連結 PR 的狀態，Checks 面板呈現 CI、Review 留言與合併動作。
+Orca 的 GitHub 整合使用執行 Orca 那台機器上的 `gh` CLI 登入（Remote Orca Server 需在伺服器上執行 `gh auth login`），官方 Settings 文件明載沒有需要核准或撤銷的 Orca OAuth App，所需 scope 為 `repo`、`read:org`、`project`。連線後，Worktree 側邊欄會顯示連結 PR 的狀態，Checks 面板呈現 CI、Review 留言與合併動作。
 
 | 功能 | 說明 |
 | --- | --- |
@@ -6801,9 +8505,12 @@ Orca 的 GitHub 整合透過 `gh` CLI 運作，也可在 **Settings → Integrat
 | Stacked PRs | v1.4.180 起，僅 GitHub；顯示 Stack 地圖，Merge through #N 為原子操作，任一失敗即整體不合併 |
 | Issues 抽屜 | 含 Activity 時間軸；從 Issue／PR 建立 Worktree 會開啟 composer |
 | Tasks | GitHub Projects 的 Roadmap 與 Board 看板（拖曳會回寫狀態，v1.4.223） |
+| Tasks 篩選 | v1.4.252 起 GitHub PR 以 State（Open、Merged、Closed、All）與 Who（Everyone、Mine、Reviewing）兩組 chip 篩選；v1.4.261 起可依多位作者篩選 |
+| PR 頁面 | v1.4.283 起為單列精簡標頭、Files 分頁工具列，分頁下方的狀態列顯示 PR 目前狀態與下一步動作 |
+| 輪詢頻率 | **Settings → Source Control → PR Updates**：Automatic、Less often（約五分之一頻率）、Manual（v1.4.261）；GitHub Enterprise 或配額吃緊時可調低 |
 | 多個連結項目 | v1.4.224 起一個 Workspace 可連結多個 PR、MR、Task；Edit Worktree Details → Linked work，或 `orca reference` |
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub](https://www.onorca.dev/docs/review/github)、[v1.4.180](https://github.com/stablyai/orca/releases/tag/v1.4.180)、[v1.4.223](https://github.com/stablyai/orca/releases/tag/v1.4.223)、[v1.4.224](https://github.com/stablyai/orca/releases/tag/v1.4.224)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub](https://orca.dev/docs/review/github)、[v1.4.180](https://github.com/stablyai/orca/releases/tag/v1.4.180)、[v1.4.223](https://github.com/stablyai/orca/releases/tag/v1.4.223)、[v1.4.224](https://github.com/stablyai/orca/releases/tag/v1.4.224)
 
 **操作步驟：從 Issue 到合併**
 
@@ -6813,6 +8520,8 @@ Orca 的 GitHub 整合透過 `gh` CLI 運作，也可在 **Settings → Integrat
 4. 確認是程式問題後點 **Fix broken checks**；Agent 修正後重新審查 Diff 再 push。
 5. 在 Checks 面板回覆團隊 Review 留言。
 6. 全部通過後使用 Auto-merge 或 Merge when ready。
+
+**⚠️ `.orca/issue-command`**：從 Issue 建立 Workspace 時，Orca 可能執行 repo 設定的 issue command。`.orca/issue-command` 原本是個人私有的命令；v1.4.252 起若它是已 commit 進 repo 的檔案（內容來自 commit 的人而不是你），Orca 會先詢問一次才執行，與 `orca.yaml` 的 issue command 相同。企業應把 issue command 納入 code review，不要在未審查的 repo 直接同意。
 
 **範例 Prompt：Fix broken checks 前的補充指示**
 
@@ -6858,6 +8567,37 @@ orca reference list --worktree active --json
 
 3. 判讀：Orca 側邊欄顯示的 PR 狀態應與 `gh pr view` 一致；`mergeStateStatus` 不是 `CLEAN` 時 Auto-merge 可能不顯示，屬預期行為。
 
+#### 15.2.1 Orca 帳號連結多個 GitHub 帳號
+
+> 📌 **查證狀態**：依官方說明延伸（教學推論）——依 v1.4.271 Release Notes 與 PR #46266 說明整理，官方文件站尚無專頁；此連結屬 Orca 帳號（Orca Bots 的 GitHub connector），與上述 `gh` CLI 登入是兩回事｜來源：[v1.4.271](https://github.com/stablyai/orca/releases/tag/v1.4.271)、[PR #46266](https://github.com/stablyai/orca/pull/46266)
+
+**概念說明**
+
+v1.4.271 起一個 Orca 帳號可連結多個 GitHub 帳號，供 Orca Bots 等透過 Orca Cloud 存取 GitHub 的功能使用（見 17.7）。
+
+| 位置 | 行為 |
+| --- | --- |
+| Settings 的 GitHub 帳號清單 | 每個已連結帳號一列，各有預設 Agent、**Reconnect** 與 **Unlink**，只作用於該帳號；看不到 Orca App 安裝的帳號會顯示 Orca not installed 與 Finish setup |
+| Connector 列的選單 | **Add another GitHub account**，走 GitHub 的帳號選擇器登入 |
+| 組織列 | 標示是哪個帳號看得到該組織（signed in as） |
+| Who can ask | 任何一個已連結帳號都視為擁有者本人 |
+
+**操作步驟**
+
+1. 在 GitHub connector 列的選單點 **Add another GitHub account**，於 GitHub 帳號選擇器選擇第二個帳號。
+2. 回到 GitHub 帳號清單，確認兩列都出現，並各自設定預設 Agent。
+3. 檢查每個組織列標示的帳號是否符合預期。
+
+**⚠️ 注意事項**：工作帳號與個人帳號同時連結時，Bot 可能以錯誤身分存取組織資源。企業應規定只連結公司核發的 GitHub 帳號，離職或調職時逐一 **Unlink**。實際設定頁名稱與路徑以實機為準（待確認）。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 兩個帳號皆連結 | 檢視 GitHub 帳號清單 | 出現兩列，各有 Reconnect 與 Unlink | 對顯示 Orca not installed 的帳號按 Finish setup |
+| 組織歸屬 | 檢視組織列的 signed in as | 每個組織標示正確帳號 | Unlink 錯誤帳號後重新連結 |
+| `gh` 不受影響 | `gh auth status` | 仍為原本的登入身分 | 兩者獨立，屬預期 |
+
 ### 15.3 Linear 整合
 
 **概念說明**
@@ -6875,7 +8615,7 @@ orca reference list --worktree active --json
 | 狀態同步 | 依團隊個別開啟（opt-in） |
 | CLI 與 Skill | `orca linear ...` 指令與 `orca-linear` skill，讓 Agent 讀寫 Issue |
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Linear](https://www.onorca.dev/docs/review/linear)、[CLI reference](https://www.onorca.dev/docs/cli/reference)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Linear](https://orca.dev/docs/review/linear)、[CLI reference](https://orca.dev/docs/cli/reference)
 
 **範例：Agent 透過 CLI 讀取與更新 Linear**
 
@@ -6913,6 +8653,37 @@ orca linear save-issue ENG-123 --state "In Progress" --assignee me --json
 | CLI 可用 | `orca linear issue --current --json` | 回傳目前連結的 Issue | 先在 Edit Worktree Details 連結 Issue |
 | 寫入可追溯 | 在 Linear 查看 Issue 活動紀錄 | 顯示預期的狀態與留言變更 | 檢查 Agent 是否超出 Prompt 範圍 |
 
+#### 15.3.1 以 CLI 連線 Linear
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[CLI reference → Linear](https://orca.dev/docs/cli/reference#linear)、[v1.4.263](https://github.com/stablyai/orca/releases/tag/v1.4.263)
+
+**概念說明**
+
+v1.4.263 起每個 Orca 主機（包含無頭伺服器與 recipe VM）各自保存 Linear 連線，`orca linear connect` 從 stdin 讀取 API key 並連線到指定主機，不需要桌面視窗。未連線時，錯誤訊息會指出哪台主機需要 key 與連線指令。同版起 Linear 的 issue 與 project 清單在未指定 `--limit` 時回傳全部結果。
+
+**範例：bash**
+
+```bash
+# API key 由密碼管理工具注入環境變數，不要直接寫在指令列
+printf %s "$LINEAR_API_KEY" | orca linear connect
+printf %s "$LINEAR_API_KEY" | orca linear connect --environment build-vm --json
+```
+
+**範例：PowerShell**
+
+```powershell
+$env:LINEAR_API_KEY | orca linear connect
+```
+
+**⚠️ 注意事項**：API key 擁有你個人 Linear 帳號的權限。不要把 key 寫進腳本或 Shell 歷史；連線完成後清除環境變數（`unset LINEAR_API_KEY` 或 `Remove-Item Env:LINEAR_API_KEY`）。伺服器上的 Linear 連線等同讓該主機上的 Agent 以你的身分寫入 Linear，建議為共用伺服器使用專用帳號。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 主機已連線 | 在該主機執行 `orca linear list-issues --team ENG --json` | 回傳 Issue 清單 | 依錯誤訊息指出的主機重新執行 `orca linear connect` |
+| key 未留在歷史 | 檢查 `history` 或 PSReadLine 歷史檔 | 找不到 key 字串 | 清除歷史並在 Linear 輪替 key |
+
 ### 15.4 Jira 整合
 
 **概念說明**
@@ -6937,7 +8708,7 @@ orca linear save-issue ENG-123 --state "In Progress" --assignee me --json
 
 版本演進：v1.4.221 加入純文字搜尋；v1.4.229 加入規劃功能（清單與看板、Sprint、JQL、我的最愛、CLI 讀寫）；v1.4.239 加入使用者選擇器。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Jira](https://www.onorca.dev/docs/review/jira)、[v1.4.229](https://github.com/stablyai/orca/releases/tag/v1.4.229)、[v1.4.239](https://github.com/stablyai/orca/releases/tag/v1.4.239)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Jira](https://orca.dev/docs/review/jira)、[v1.4.229](https://github.com/stablyai/orca/releases/tag/v1.4.229)、[v1.4.239](https://github.com/stablyai/orca/releases/tag/v1.4.239)
 
 **範例：常用 JQL**
 
@@ -6963,7 +8734,7 @@ project = PAY AND sprint in openSprints() AND labels = ai-ready
 
 **⚠️ 注意事項**：v1.4.229 release notes 提到 Jira CLI 讀寫，但本手冊查證所用的 CLI reference 快照未列出 Jira 指令。使用前請以 `orca --help` 確認目前版本的實際指令。
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）——Jira CLI 指令名稱未在 CLI reference 記載｜來源：[CLI reference](https://www.onorca.dev/docs/cli/reference)、[v1.4.229](https://github.com/stablyai/orca/releases/tag/v1.4.229)
+> 📌 **查證狀態**：依官方說明延伸（教學推論）——Jira CLI 指令名稱未在 CLI reference 記載｜來源：[CLI reference](https://orca.dev/docs/cli/reference)、[v1.4.229](https://github.com/stablyai/orca/releases/tag/v1.4.229)
 
 **✅ 驗證方式**
 
@@ -6993,7 +8764,7 @@ Orca README 的標語是「GitHub & Linear, Native」，Settings → Integration
 | Azure DevOps | PR 會出現在 Worktree 側邊欄與 Checks 面板；建立流程會檢查遠端衝突；支援 on-prem Server 的專案層級 base | — | 連線設定、建立 PR、Work items 抽屜 |
 | Gitea | PR 與其他平台一同顯示 | — | 連線設定與其他功能 |
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub（含 GitLab、Bitbucket、Azure DevOps 段落）](https://www.onorca.dev/docs/review/github)、[Commit & push](https://www.onorca.dev/docs/review/commit-push)、[Settings](https://www.onorca.dev/docs/settings)、[CLI reference](https://www.onorca.dev/docs/cli/reference)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub（含 GitLab、Bitbucket、Azure DevOps 段落）](https://orca.dev/docs/review/github)、[Commit & push](https://orca.dev/docs/review/commit-push)、[Settings](https://orca.dev/docs/settings)、[CLI reference](https://orca.dev/docs/cli/reference)
 
 **相關 release notes**
 
@@ -7005,6 +8776,14 @@ Orca README 的標語是「GitHub & Linear, Native」，Settings → Integration
 | v1.4.217 | Gitea | 修正 PR 查詢重新整理 |
 | v1.4.223 | GitLab | 修正 SSH 環境下 MR 與 Issue 動作連到正確伺服器 |
 | v1.4.240、v1.4.244 | Bitbucket | 辨識 `ssh.bitbucket.org` remote |
+| v1.4.252 | GitLab | Tasks 可篩選自己撰寫或審查的 MR；pipeline job 與 bridge 超過 100 筆時分頁讀取 |
+| v1.4.262 | Bitbucket | 從 commit statuses 清單讀取 PR 的 CI 狀態 |
+| v1.4.263 | GitLab | `glab` 子行程套用 Settings 的 HTTP proxy |
+| v1.4.281 | GitLab | 本機 MR 與 Issue 寫入送往 repository 所屬主機；在 hunk 未變更行留言；子 pipeline 的 job trace 與 retry 指向正確專案 |
+| v1.4.281 | Bitbucket | PR 清單把 Draft PR 顯示為 Draft；讀完所有狀態頁才判定 commit 通過 |
+| v1.4.281 | Azure DevOps | 每個 check 只取最新的 commit status |
+| v1.4.281 | Jira | ADF 轉 Markdown 保留展開區標題；描述與留言顯示行內日期 |
+| v1.4.287 | Azure DevOps | clone 資料夾名稱衝突時建議專案名稱而非 `_git` |
 
 > 📌 **查證狀態**：官方文件明確記載｜來源：[v1.4.176](https://github.com/stablyai/orca/releases/tag/v1.4.176)、[v1.4.183](https://github.com/stablyai/orca/releases/tag/v1.4.183)、[v1.4.193](https://github.com/stablyai/orca/releases/tag/v1.4.193)、[v1.4.217](https://github.com/stablyai/orca/releases/tag/v1.4.217)、[v1.4.223](https://github.com/stablyai/orca/releases/tag/v1.4.223)、[v1.4.240](https://github.com/stablyai/orca/releases/tag/v1.4.240)、[v1.4.244](https://github.com/stablyai/orca/releases/tag/v1.4.244)
 
@@ -7028,7 +8807,7 @@ export ORCA_BITBUCKET_<VARIABLE>="<從密碼管理工具注入>"
 env | grep "^ORCA_BITBUCKET_" | cut -d= -f1   # 只列名稱，不印出值
 ```
 
-> 📌 **查證狀態**：官方文件明確記載前綴 `ORCA_BITBUCKET_*` 優先於已儲存憑證、會隱藏 Connect／Disconnect，且 Remote Orca Server 應在伺服器端設定；完整變數名稱文件未記載｜來源：[Settings](https://www.onorca.dev/docs/settings)、[GitHub](https://www.onorca.dev/docs/review/github)
+> 📌 **查證狀態**：官方文件明確記載前綴 `ORCA_BITBUCKET_*` 優先於已儲存憑證、會隱藏 Connect／Disconnect，且 Remote Orca Server 應在伺服器端設定；完整變數名稱文件未記載｜來源：[Settings](https://orca.dev/docs/settings)、[GitHub](https://orca.dev/docs/review/github)
 
 **企業導入建議（教學推論）**
 
@@ -7046,7 +8825,7 @@ env | grep "^ORCA_BITBUCKET_" | cut -d= -f1   # 只列名稱，不印出值
 | GitLab MR 顯示 | 建立 `--gitlab-mr` Worktree 後看側邊欄 | 顯示 MR 狀態與 Checks pipeline | 確認 remote 主機與 GITLAB_HOST |
 | Bitbucket 連線 | Settings → Integrations → Bitbucket | 顯示已連線；或因環境變數而隱藏按鈕 | 檢查 token 權限與 `ssh.bitbucket.org` remote 是否需升到 v1.4.240 以上 |
 | Azure DevOps PR | push 後看 Worktree 側邊欄 | 出現 PR 狀態 | 屬文件未記載範圍，回報並改用網頁 |
-| 版本 | Orca 關於畫面 | v1.4.244 或以上 | 舊版缺少上述修正 |
+| 版本 | Orca 關於畫面 | v1.4.288 或以上 | 舊版缺少上述修正（含 v1.4.281 的 GitLab、Bitbucket、Azure DevOps、Jira 修正） |
 
 ### 15.6 GitHub 錯誤排除
 
@@ -7100,7 +8879,7 @@ gh auth login -h github.com --scopes "repo,read:org,project"
 
 若環境變數設定在使用者層級（例如系統環境變數或 shell 設定檔），需從來源移除後重新啟動 Orca。仍無法解決時，從 **Help → Open Logs** 取得記錄檔。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub errors](https://www.onorca.dev/docs/github-errors)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub errors](https://orca.dev/docs/github-errors)
 
 **✅ 驗證方式**
 
@@ -7134,6 +8913,10 @@ gh auth login -h github.com --scopes "repo,read:org,project"
 - [ ] 已依 15.5 的表格判斷團隊託管平台的支援程度，並對「文件未記載」項目完成 PoC
 - [ ] 能分辨 GitHub API Budget 與 AI Provider 用量
 - [ ] 已確認環境中沒有 `GITHUB_TOKEN`／`GH_TOKEN` 覆蓋 `gh` 登入
+- [ ] 知道 GitHub 整合使用 `gh` 登入，而 Orca 帳號連結多個 GitHub 帳號（v1.4.271）是給 Bots 等雲端功能使用
+- [ ] 已用 `orca linear connect` 從 stdin 連線無頭主機，且 API key 未留在歷史
+- [ ] 已依團隊配額調整 **Settings → Source Control → PR Updates**
+- [ ] 已把 `.orca/issue-command` 與 `orca.yaml` 的 issue command 納入 code review
 
 ---
 
@@ -7141,7 +8924,7 @@ gh auth login -h github.com --scopes "repo,read:org,project"
 
 本章把 Orca 從「圖形介面工具」提升為「可被腳本與 Agent 驅動的執行平台」。讀完本章，你應該能夠：在任何終端機呼叫 `orca` 指令操作正在執行的 Orca、用一張速查表找到正確的指令類別、讓一個 Coordinator 監督多個 Worker 完成任務並由人工驗收、安裝與治理 Orca Skills，並用 Worktree Checkpoints 讓人類隨時掌握 Agent 進度。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca CLI overview](https://www.onorca.dev/docs/cli/overview)、[Orca CLI reference](https://www.onorca.dev/docs/cli/reference)、[Orchestration](https://www.onorca.dev/docs/cli/orchestration)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca CLI overview](https://orca.dev/docs/cli/overview)、[Orca CLI reference](https://orca.dev/docs/cli/reference)、[Orchestration](https://orca.dev/docs/cli/orchestration)
 
 **本章與舊版的主要差異（v1.4.150 → v1.4.244）**
 
@@ -7152,6 +8935,24 @@ gh auth login -h github.com --scopes "repo,read:org,project"
 | Skills | 未提及 | 官方提供 7 個可安裝 Skill，採「Hybrid stub」設計，旗標以執行中 CLI 為準 |
 | Windows 上的 `orca` | 未說明 | v1.4.219 起改為原生程式，不再需要 Visual C++ Redistributable |
 | SSH 主機上的 `orca` | 未說明 | v1.4.230 起預設僅能控制該主機自身，需逐主機開啟「Allow this host's orca CLI to control Orca」 |
+
+**v1.4.244 → v1.4.288 的主要變化**
+
+| 項目 | v1.4.244 | v1.4.288 |
+| --- | --- | --- |
+| Orchestrator | Coordinator 以 `check --wait` 等待、處理後 `--ack` | Orchestrator V3（v1.4.246）：派工後結束回合，Orca 在 Worker 回報、提問或停止時喚醒；`check` 預設即標記已處理，`--ack` 只為相容舊版 |
+| 輸出 | 完整 JSON | 預設精簡輸出；`--json` 為單行 JSON；`--full` 才印完整紀錄 |
+| Worker 合約 | 長時間工作送 heartbeat | 不再要求 heartbeat；`ask` 立即回傳 pending，`--wait` 才阻擋 |
+| Worker 保留 | `worker-retain` | 改名 `worker-keep-open`（舊名仍可執行）；完成的 Worker 預設約 2 分鐘後自動關閉 |
+| 權限提示 | 只能由人處理 | 新增 `deny`；人員開啟 **Let coordinators approve worker permission prompts**（v1.4.259）後才可 `approve` |
+| 對 Agent 傳話 | `orca terminal send` | `orca orchestration send --to <handle>`（不需 Run）；Chat Agent 也可用 `orca agent send` |
+| 巢狀 Worker | 預設深度 1 | 預設深度 4（v1.4.251） |
+| 群組位址 | 含 `@gemini` | 移除 `@gemini`（Gemini CLI 於 v1.4.278 移除） |
+| 新指令 | — | `orca agent installed\|list\|show\|read\|send\|wait`、`orca chat rename`、`orca account select\|rm`、`orca host rm`、`orca repo add --kind folder`、`repo hide\|unhide`、`orca workspace cleanup`、`orca computer launch-app\|wait`、`orca linear connect`、`orca plugin`、`orca auth login`、`orca pair` |
+| Skills | 7 個，含 `computer-use` | 8 個：`computer-use` 改名 `orca-computer-use`，新增 `orca-plugin-authoring`；`skills get` 不加 `--json` |
+| MCP | Settings → Integrations → MCP | **Settings → MCP servers**（v1.4.285）；v1.4.288 起 `orca mcp list` 可列出主機已設定的 Server（見 16.4.1） |
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Orchestration](https://orca.dev/docs/cli/orchestration)、[CLI reference](https://orca.dev/docs/cli/reference)、[Skills](https://orca.dev/docs/cli/skills)、[MCP servers](https://orca.dev/docs/agents/mcp-servers)、[v1.4.246](https://github.com/stablyai/orca/releases/tag/v1.4.246)、[v1.4.251](https://github.com/stablyai/orca/releases/tag/v1.4.251)、[v1.4.259](https://github.com/stablyai/orca/releases/tag/v1.4.259)
 
 ### 16.1 Orca CLI 安裝與驗證
 
@@ -7166,14 +8967,14 @@ Orca CLI（指令名稱 `orca`）隨桌面版一起安裝，用來「從任何 S
 | 支援 `--json` | 輸出可被 `jq`、PowerShell `ConvertFrom-Json` 解析 | 自動化腳本一律加 `--json`，人工快速檢查才用一般輸出 |
 | 支援 Selector | 以 `active`、`path:`、`branch:`、`issue:`、`id:` 指定目標 | 腳本不需記長 ID，也不必解析 UI 文字 |
 
-> 📌 **查證狀態**：官方文件明確記載（註冊位置兩頁說法不同：Overview 與 Settings 參考頁寫 **Settings → General → Orca CLI**，CLI reference 寫 Settings → Experimental → CLI；以 v1.4.244 的 Settings 參考頁為準，若找不到請用 Settings 搜尋「CLI」）｜來源：[Orca CLI overview](https://www.onorca.dev/docs/cli/overview)、[Settings reference](https://www.onorca.dev/docs/settings)
+> 📌 **查證狀態**：官方文件明確記載（註冊位置兩頁說法不同：Overview 與 Settings 參考頁寫 **Settings → General → Orca CLI**，CLI reference 寫 Settings → Experimental → CLI；以 v1.4.244 的 Settings 參考頁為準，若找不到請用 Settings 搜尋「CLI」）｜來源：[Orca CLI overview](https://orca.dev/docs/cli/overview)、[Settings reference](https://orca.dev/docs/settings)
 
 **操作步驟**
 
 1. 開啟 Orca 桌面版，進入 **Settings → General → Orca CLI**，點選註冊（Register）把 `orca` 加入系統 PATH。
 2. 關閉並重新開啟一個「新的」終端機視窗（舊視窗不會讀到新的 PATH）。
 3. 確認指令可被找到，並確認 CLI 能連上執行中的 Orca。
-4. 若 Orca 尚未啟動，可直接用 `orca open --json` 開啟後再查狀態。
+4. 若 Orca 尚未啟動，可直接用 `orca open --json` 開啟後再查狀態（v1.4.287 文件：`orca open` 啟動時不會搶走你正在使用的 App 的鍵盤焦點，已有 Orca 視窗時不做任何事）。
 5. （選用）讓 Agent 學會使用 CLI：安裝 `orca-cli` Skill（詳見 16.4）。
 
 **範例：macOS／Linux（bash／zsh）**
@@ -7210,7 +9011,7 @@ orca open --json
 
 **💡 小技巧**：在 Linux 上若同時安裝了其他也叫 `orca` 的程式（例如螢幕閱讀器），官方 Skill 的解析順序是 `ORCA_CLI_COMMAND` 環境變數 → `orca-dev` → Linux 的 `orca-ide` → `orca`。企業標準映像檔可以統一設定 `ORCA_CLI_COMMAND`，避免 Agent 呼叫到同名但無關的程式。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca skills registry & MCP](https://www.onorca.dev/docs/cli/skills)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca skills registry & MCP](https://orca.dev/docs/cli/skills)
 
 **✅ 驗證方式**
 
@@ -7224,7 +9025,7 @@ orca open --json
 
    ```text
    /usr/local/bin/orca
-   {"ok":true, ... "version":"1.4.244", ...}
+   {"ok":true, ... "version":"1.4.288", ...}
    ```
 
 3. 判讀：
@@ -7247,7 +9048,7 @@ orca open --json
 
 Orca CLI 指令多、更新快。本節把官方 CLI reference 依「你要做的事」分類，讓讀者先找到正確類別，再到官方參考頁查完整旗標。表格中的旗標若有多個可選值，以「、」分隔（例如 `--setup` 可為 run、skip、inherit）。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca CLI reference](https://www.onorca.dev/docs/cli/reference)、[Orchestration](https://www.onorca.dev/docs/cli/orchestration)、[Scheduled automations](https://www.onorca.dev/docs/cli/automations)、[Computer use](https://www.onorca.dev/docs/cli/computer-use)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca CLI reference](https://orca.dev/docs/cli/reference)、[Orchestration](https://orca.dev/docs/cli/orchestration)、[Scheduled automations](https://orca.dev/docs/cli/automations)、[Computer use](https://orca.dev/docs/cli/computer-use)
 
 #### 16.2.1 Selector 速查
 
@@ -7267,33 +9068,38 @@ Orca CLI 指令多、更新快。本節把官方 CLI reference 依「你要做�
 
 | 類別 | 代表指令 | 主要用途 | 關鍵旗標或備註 |
 | --- | --- | --- | --- |
-| Runtime | `orca open`、`orca status` | 開啟 Orca、檢查連線 | 一律先跑 `status --json` |
-| 無頭伺服器 | `orca serve` | 不開視窗啟動 Runtime | `--port`、`--pairing-address`、`--mobile-pairing`、`--supervise`；詳見 18.5 |
+| Runtime | `orca open`、`orca status` | 開啟 Orca、檢查連線 | 一律先跑 `status --json`；`open` 不搶鍵盤焦點 |
+| 無頭伺服器 | `orca serve` | 不開視窗啟動 Runtime | `--port`、`--bind`、`--pairing-address`、`--mobile-pairing`、`--supervise`；預設只接受 localhost、LAN、Tailscale，`--allow-public` 才接受公網位址；詳見 18.5 |
+| 配對與雲端登入 | `orca pair`、`orca auth login`、`orca auth status` | 為執行中的伺服器建立新配對；讓伺服器登入 Orca Cloud | Bots 在伺服器上連 Slack 等服務需 `auth login`（17.7） |
 | 伺服器服務化 | `orca serve service install`、`status`、`uninstall` | 安裝為 LaunchAgent 或 systemd user unit | Windows 尚不支援；`install` 支援 `--dry-run` |
-| 主機 | `orca host list` | 列出本機、SSH 目標、已配對伺服器 | 取得 `--host`、`--environment` 的值 |
-| Repository | `orca repo list`、`add`、`show`、`set-base-ref`、`search-refs` | 管理 Repo 與 Base ref | 大量建 Worktree 前先 `set-base-ref` |
+| 主機 | `orca host list`、`orca host rm` | 列出本機、SSH 目標、已配對伺服器；移除已儲存的 SSH 目標 | `host rm` 只接受 `--host ssh:<target-id>`，會刪資料，不接受名稱、本機或配對伺服器 |
+| Repository | `orca repo list`、`add`、`show`、`set-base-ref`、`search-refs`、`hide`、`unhide` | 管理 Repo 與 Base ref；隱藏專案 | 大量建 Worktree 前先 `set-base-ref`；`add --kind folder` 開一般資料夾為 folder workspace |
+| Workspace 清理 | `orca workspace cleanup preview`、`run`、`report` | 依清理規則預覽、執行、查看紀錄 | 規則只能在 Settings 設定；見 16.2.4 |
 | Session 搜尋 | `orca search` | 搜尋 Agent 對話紀錄 | `--query`、`--scope`、`--agent`、`--since`、`--sort`、`--index-status` |
 | Worktree | `orca worktree list`、`ps`、`current`、`show`、`create`、`set`、`rm` | 建立、查詢、標註、刪除 Worktree | `create` 支援 `--agent`、`--prompt`、`--setup`、`--branch`、`--parent-worktree`、`--no-parent` |
 | Worktree 連結 | `orca worktree create` 或 `set` 搭配 `--pr`、`--gitlab-issue`、`--gitlab-mr` | 連結 PR、Issue、MR | `set` 時傳 `null` 可清除單一連結 |
 | Agent 啟動 | `orca agent launch` | 在既有 Workspace 啟動 Agent | `--agent`、`--model`、`--effort`、`--focus`、`--retry-launch` |
+| Agent 查詢與傳訊 | `orca agent installed`、`list`、`show`、`read`、`send`、`wait` | 列出可啟動的 Agent CLI、以 Session ID 讀取對話或傳訊 | 見 16.2.3 |
+| Chat | `orca chat rename` | 重新命名 Chat 分頁 | `--session` 取自 `agent launch` 的輸出 |
 | References | `orca reference list`、`add`、`remove`、`find` | 一個 Workspace 連結多個 PR 或工單 | 寫入需完整 URL；`find` 接受 URL 或 `STA-1234` 這類 key |
-| 終端機 | `orca terminal list`、`show`、`read`、`send`、`wait`、`create`、`split`、`rename`、`switch`、`close` | 讀寫與管理終端機 | `read --screen` 讀目前畫面；`wait --for tui-idle` |
+| 終端機 | `orca terminal list`、`show`、`read`、`send`、`wait`、`create`、`split`、`rename`、`switch`、`close` | 讀寫與管理終端機 | `read --screen` 讀目前畫面；`wait --for tui-idle`；`send` 只用於 Shell、dev server、REPL，對 Agent 傳話改用 `orca orchestration send` |
 | 檔案 | `orca file open`、`diff`、`open-changed` | 在 Orca 開啟檔案與 Diff | 預設不搶焦點，需 `--focus` |
-| 內建瀏覽器 | `orca goto`、`snapshot`、`click`、`fill`、`wait`、`screenshot` | 驅動 Worktree 專屬瀏覽器 | 採 snapshot、act、re-snapshot 循環 |
-| 瀏覽器分頁與擷取 | `orca tab list`、`create`、`switch`、`orca capture start`、`orca console`、`orca network`、`orca full-screenshot`、`orca pdf` | 分頁、主控台、網路紀錄 | `orca tab profile` 管理瀏覽器 Profile |
+| 內建瀏覽器 | `orca goto`、`snapshot`、`click`、`fill`、`wait`、`screenshot` | 驅動 Worktree 專屬瀏覽器 | 採 snapshot、act、re-snapshot 循環；`snapshot` 支援 `--interactive`、`--delta`、`--selector`、`--depth` |
+| 瀏覽器分頁與擷取 | `orca tab list`、`create`、`switch`、`orca capture start`、`orca console`、`orca network`、`orca full-screenshot`、`orca pdf` | 分頁、主控台、網路紀錄 | `orca tab profile` 管理瀏覽器 Profile；`orca tab annotations` 讀取未送出的標註（v1.4.257） |
 | 裝置模擬 | `orca set device` | 切換響應式裝置尺寸 | 例：`--name "iPhone 12"` |
-| 桌面 Computer Use | `orca computer permissions`、`list-apps`、`get-app-state`、`click`、`set-value` 等 | 操作原生桌面 App | Beta；詳見第十七章 |
+| 桌面 Computer Use | `orca computer permissions`、`list-apps`、`launch-app`、`get-app-state`、`wait`、`click`、`set-value` 等 | 操作原生桌面 App | Beta；詳見第十七章 |
 | iOS 模擬器 | `orca emulator list`、`attach`、`tap`、`type`、`gesture`、`rotate`、`kill`、`shutdown` | 驅動 iOS Simulator | 座標為 0 到 1 的正規化值 |
-| Linear | `orca linear issue`、`search`、`list-issues`、`save-issue`、`comment add` 等 | 讀寫 Linear 工單 | 搭配 `orca-linear` Skill |
+| Linear | `orca linear connect`、`issue`、`search`、`list-issues`、`save-issue`、`comment add` 等 | 連線與讀寫 Linear 工單 | 搭配 `orca-linear` Skill；`connect` 從 stdin 讀 API key（15.3.1） |
 | Skills | `orca skills list`、`get`、`install`、`update`、`installed`、`share` | 取得版本相符指南、安裝 Skill | 不需 Runtime；詳見 16.4 |
-| 帳號（主機端） | `orca account list`、`orca account add` | 在無頭主機登入 Claude 或 Codex | 在擁有帳號的主機上執行 |
-| Artifacts | `orca artifacts share`、`update`、`unshare`、`list`、`delete` | 分享 HTML 或 Markdown 公開連結 | 預設關閉，需人類於 Settings 開啟 |
+| 帳號（主機端） | `orca account list`、`add`、`select`、`rm` | 在無頭主機登入 Claude 或 Codex；切換或移除已儲存帳號 | `select` 適用 Claude、Codex、OpenCode、Devin、Antigravity，影響該主機之後啟動的所有同供應商 Agent；`rm` 不會移除系統憑證 |
+| Artifacts | `orca artifacts share`、`update`、`unshare`、`list`、`delete` | 分享 HTML 或 Markdown 公開連結 | v1.4.257 起新 Profile 預設開啟；只有人能在 Settings 變更 |
 | 排程自動化 | `orca automations list`、`create`、`show`、`edit`、`run`、`runs`、`remove` | 排程 Prompt | 詳見第十七章 |
 | 受管伺服器與遠端環境 | `orca environment list`、`status`、`update`、`rollback`、`recover`、`stop`、`forget`、`add`、`rm` | 管理 SSH 受管伺服器與配對 Runtime | `stop`、`forget` 需 `--yes` |
 | Agent 狀態 Hook | `orca agent hooks status`、`on`、`off` | 切換狀態 Hook | 即時生效 |
-| Orchestration | `orca orchestration run-create`、`task-create`、`worker-start`、`check`、`send`、`ask`、`gate-create` 等 | 監督式多 Agent | 需於 Settings → Experimental 開啟；詳見 16.3 |
+| Orchestration | `orca orchestration run-create`、`task-create`、`worker-start`、`check`、`send`、`ask`、`deny`、`approve`、`worker-keep-open`、`gate-create` 等 | 監督式多 Agent | 需於 Settings → Experimental 開啟；詳見 16.3 |
+| Plugins | `orca plugin` | 安裝、更新、移除 Plugin 與管理目錄（v1.4.252），以及 create、validate、dev、test 等開發指令（v1.4.246） | 官方 CLI reference 未收錄，旗標以 `orca plugin --help` 為準；Plugin 開發可安裝 `orca-plugin-authoring` Skill |
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）— Release notes 另提到 `orca ports`（v1.4.240）與 `orca speech openai-key set`（v1.4.237），但 v1.4.244 的 CLI reference 頁尚未收錄完整說明，本書不示範其旗標；需要時請執行 `orca --help` 或 `orca skills get orca-cli` 確認｜來源：[Orca Releases](https://github.com/stablyai/orca/releases)
+> 📌 **查證狀態**：依官方說明延伸（教學推論）— `orca ports` 已收錄於 v1.4.287 的 CLI reference；Release notes 提到的 `orca speech openai-key set`（v1.4.237）、`orca plugin`（v1.4.246、v1.4.252）、`orca tab annotations`（v1.4.257）與 `orca slack`（v1.4.268）尚未收錄完整說明，本書不示範其完整旗標；需要時請執行 `orca --help` 或 `orca skills get orca-cli` 確認｜來源：[Orca Releases](https://github.com/stablyai/orca/releases)、[CLI reference](https://orca.dev/docs/cli/reference)
 
 **範例：一支「開工腳本」——為工單建立 Worktree 並啟動 Agent**
 
@@ -7324,7 +9130,7 @@ orca worktree create \
 orca worktree ps --json
 ```
 
-> 📌 **查證狀態**：教學示例（非官方）— 指令與旗標取自官方 CLI reference；`jq` 篩選路徑為示意，實際 JSON 欄位請先以 `orca repo list --json` 檢視後調整｜來源：[Orca CLI reference](https://www.onorca.dev/docs/cli/reference)
+> 📌 **查證狀態**：教學示例（非官方）— 指令與旗標取自官方 CLI reference；`jq` 篩選路徑為示意，實際 JSON 欄位請先以 `orca repo list --json` 檢視後調整｜來源：[Orca CLI reference](https://orca.dev/docs/cli/reference)
 
 **範例：PowerShell 版本**
 
@@ -7338,7 +9144,7 @@ orca worktree create --name fix-login-123 --agent codex --setup run `
 orca worktree ps --json | ConvertFrom-Json | Format-List
 ```
 
-**範例：讀取終端機再決定是否送出輸入**
+**範例：讀取終端機再決定如何回應**
 
 ```bash
 # 先讀目前畫面（不是整段串流），確認 Agent 在等什麼
@@ -7347,9 +9153,14 @@ orca terminal read --worktree active --screen --json
 # 等待 TUI 閒置最多 5 分鐘
 orca terminal wait --for tui-idle --timeout-ms 300000 --json
 
-# 確認後才送出
-orca terminal send --text "continue" --enter --json
+# 對 Agent 傳話：用 Orca 郵件，而不是把字打進它的輸入框
+orca orchestration send --to '<terminal-handle>' --subject 'Next step' --body '請繼續下一個子任務，完成後回報測試結果'
+
+# terminal send 只用於 Shell、dev server、REPL
+orca terminal send --terminal <shellHandle> --text "npm test" --enter --json
 ```
+
+v1.4.246 起官方建議以 `orca orchestration send` 對另一個 Agent 傳送單向訊息，不需要 Run 或 Task：Chat 會收到完整訊息與寄件者標頭，終端機 Agent 則以 `check` 讀取，Orca 不會把文字打進它的輸入框；回執代表郵件已儲存，不代表已讀。`orca terminal send` 不再用來對 Agent 傳話。
 
 **⚠️ 注意事項**
 
@@ -7365,32 +9176,117 @@ orca terminal send --text "continue" --enter --json
 | Base ref 已設定 | `orca repo show --repo id:<repoId> --json` | 回傳內容顯示 `origin/main` 為 Base ref | 重新執行 `set-base-ref`，確認遠端分支名稱正確 |
 | Worktree 已建立 | `orca worktree ps --json` 與 `git worktree list` | 兩者皆出現 `fix-login-123` | 查看 Orca 側邊欄建立進度列的錯誤訊息並按 Retry |
 | Agent 已啟動 | `orca terminal list --worktree branch:fix-login-123 --json` | 至少一個終端機，標題或指令含 codex | 確認 Settings → Agents 已啟用該 Agent |
-| 初始 Prompt 已送達 | `orca terminal read --worktree branch:fix-login-123 --json` | 輸出中可看到 Issue #123 相關文字 | 以 `orca terminal send` 補送，或改用 `orca agent launch --prompt` |
+| 初始 Prompt 已送達 | `orca terminal read --worktree branch:fix-login-123 --json` | 輸出中可看到 Issue #123 相關文字 | 以 `orca orchestration send --to <terminal-handle>` 補送說明，或改用 `orca agent launch --prompt` |
+
+#### 16.2.3 以 Session ID 查詢與傳訊給 Agent
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[CLI reference → Installed agents、Agents by ID、Chats](https://orca.dev/docs/cli/reference)、[v1.4.263](https://github.com/stablyai/orca/releases/tag/v1.4.263)
+
+**概念說明**
+
+每個 Agent（Chat 或終端機）都有 Orca Session ID（`orca_session_id:<id>`，即 **Copy Orca Session ID** 複製的值）。Chat 在 `/clear` 後保留同一個 ID，終端機 Agent 則會換新 ID；ID 屬於執行該 Agent 的主機。
+
+| 指令 | 用途 | 重點 |
+| --- | --- | --- |
+| `orca agent installed` | 列出該主機可啟動的 Agent CLI | 排除在 Settings → Agents 關閉者；`id` 即 `--agent` 的值，`default` 標示預設 Agent；`--worktree` 會檢查該 Workspace 執行 Agent 的位置（v1.4.263 已知問題：SSH 與配對伺服器 Workspace 會出錯） |
+| `orca agent list` | 列出本主機 Workspace 中的 Agent 與 ID | 終端機 Agent 第一次回報前沒有 ID；其他主機的 Agent 需 `--environment` |
+| `orca agent show <id>` | 顯示狀態與醒來位置 | 可看睡眠中 Agent 的最後狀態 |
+| `orca agent read <id>` | 讀取對話紀錄（不是畫面） | Agent 不必在執行中，讀取不會啟動它；`state` 為 `working` 代表回覆可能尚未出現，沒有 state 代表未知 |
+| `orca agent send <id> "<訊息>"` | 傳訊給 **Chat** Agent | 忙碌時排在目前回合後，`--now` 改為插入正在執行的回合；終端機 Agent 會被拒絕；回覆遺失時以 `--retry-request <request-id>` 重跑，不會重複送出 |
+| `orca agent wait <request-id>` | 等待處理該訊息的回合 | `--timeout` 預設 60 秒、最多 600；只有 `done` 結束碼為 0，`timed_out` 為 2，其他為 1 |
+| `orca chat rename` | 重新命名 Chat 分頁 | 在 Chat 內執行時預設為該 Chat；搭配 `--environment` 時必須指定 `--session` |
+
+對**終端機** Agent 傳 Orca 郵件請用 `orca orchestration send --to <terminal handle>`；睡眠中的終端機 Agent 無法收訊，需先重新開啟其 Workspace。
+
+**範例：讓 Chat Agent 重跑測試並等待結果**
+
+```bash
+orca agent list --json
+orca agent read orca_session_id:<id> --limit 10
+orca agent send orca_session_id:<id> "請重跑 pnpm test -- tests/payment 並貼上完整輸出" --json
+# 以上一步印出的 request ID 等待該回合結束
+orca agent wait <request-id> --timeout 300 --json
+orca chat rename --session <sessionId> --name "PAY-231 測試重跑" --json
+```
+
+**⚠️ 注意事項**：`agent send` 回報 accepted 只代表 Chat 收下訊息，不代表 Agent 已讀或已回答；自動化腳本應以 `agent wait` 的 `done` 加上 `agent read` 的實際內容判定結果。`agent read` 能讀出完整對話，含可能的機敏資訊，腳本輸出不可直接貼到外部服務。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 可啟動的 Agent | `orca agent installed --json` | 列出團隊啟用的 Agent，`default` 正確 | 到 Settings → Agents 啟用或停用 |
+| 訊息被處理 | `orca agent wait <request-id> --json` | 狀態為 `done` 且 outcome 為 `success` | `timed_out` 代表仍在排隊或執行，稍後再等；`refused` 代表 Agent 拒絕 |
+| 對話內容 | `orca agent read orca_session_id:<id> --json` | 最新回合含預期的測試輸出 | `state` 為 `working` 時回覆可能尚未寫入 |
+
+#### 16.2.4 Repository 隱藏與 Workspace 清理指令
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[CLI reference → Repos、Workspace cleanup](https://orca.dev/docs/cli/reference)
+
+| 指令 | 行為 |
+| --- | --- |
+| `orca repo hide --repo id:<repoId>` | 把專案從側邊欄、專案選擇器與 Workspace 切換器隱藏，不停止任何東西：終端機、Agent 與自動化照常執行，`repo list` 仍列出並帶 `hiddenAt`；在配對伺服器上隱藏會影響所有連線者 |
+| `orca repo unhide --repo id:<repoId>` | 重新顯示；也可從側邊欄底部的 Hidden projects 清單操作 |
+| `orca repo add --path <dir> --kind folder` | 以 folder workspace 開啟一般目錄（不建立 Git worktree，也沒有 source control）；預設為 `--kind git` |
+| `orca workspace cleanup preview` | 依目前清理規則列出會移除哪些 Workspace 與其他保留原因 |
+| `orca workspace cleanup run` | 立即套用規則；移除前逐一重新檢查，不會強制刪除 |
+| `orca workspace cleanup report` | 列出最近的執行紀錄與下次執行時間 |
+
+清理規則只能在 Orca Settings 設定，這些指令不會修改規則；沒有開啟任何規則時不會移除任何東西。若 **Delete Orca chats when a workspace is deleted**（Settings → Agents，新安裝預設開啟）開啟，`run` 也會刪除已不存在 Workspace 的 Orca chat，且無法復原。
+
+**範例：先預覽再執行**
+
+```bash
+orca workspace cleanup preview --json
+# 人工確認預覽結果後才執行
+orca workspace cleanup run --json
+orca workspace cleanup report --json
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 預覽與預期一致 | `orca workspace cleanup preview --json` | 只列出團隊同意清理的 Workspace | 先調整 Settings 中的規則，不要直接 run |
+| 隱藏不影響執行 | `repo hide` 後執行 `orca terminal list --json` | 該專案的終端機仍在 | 屬預期；需要停止請另行操作 |
 
 ### 16.3 Orchestration 監督式多 Agent 流程
 
 **概念說明**
 
-當你只需要對一個正在觀察的 Agent 說一句話，用 `orca terminal send` 就夠了。當你需要「誰負責哪件事、做完沒有、結果在哪裡、卡住要問誰」都能被追蹤時，就該用 Orchestration。它是 Orca 的結構化多 Agent 層，由五個元素組成：
+當你只需要對另一個 Agent 傳一句話，用 `orca orchestration send --to <terminal handle 或 orca_session_id:<id>> --subject "<主題>" --body "<訊息>"` 就夠了，不需要 Run 或 Task（v1.4.246 起官方建議；`orca terminal send` 只用於 Shell、dev server、REPL）。當你需要「誰負責哪件事、做完沒有、結果在哪裡、卡住要問誰」都能被追蹤時，就該用 Orchestration。它是 Orca 的結構化多 Agent 層，由五個元素組成：
 
 | 元素 | 定義 | 生活化比喻 |
 | --- | --- | --- |
 | Run | 持久的命名空間與 Coordinator 收件匣；本身不排程、不放置 Worker | 一個專案群組與它的公用信箱 |
 | Task | 有規格（spec）、相依性與狀態的工作項目；狀態為 pending、ready、dispatched、completed、failed、blocked | 看板上的一張卡片 |
-| Dispatch | 某個 Task 在某個終端機上的「一次嘗試」；是 `worker_done` 與 heartbeat 的權威依據 | 一張派工單 |
+| Dispatch | 某個 Task 在某個終端機上的「一次嘗試」；是 `worker_done` 的權威依據（v1.4.246 起 Worker 合約不再要求 heartbeat） | 一張派工單 |
 | Message | 收件匣郵件，類型含 status、dispatch、worker_done、escalation、question、heartbeat | 工作群組訊息 |
 | Decision gate | Coordinator 擁有的決策問題，未解決前阻擋 Task | 主管簽核關卡 |
 
-> 📌 **查證狀態**：官方文件明確記載（Orchestration 為 Experimental 功能，需先於 **Settings → Experimental** 開啟；舊指令 `orca orchestration run`、`run-stop`、`coordinator-start`、`coordinator-stop` 已退役，執行後只會回傳指向 `orca skills get orchestration --full` 的說明）｜來源：[Orchestration](https://www.onorca.dev/docs/cli/orchestration)
+> 📌 **查證狀態**：官方文件明確記載（Orchestration 為 Experimental 功能，需先於 **Settings → Experimental** 開啟；舊指令 `orca orchestration run`、`run-stop`、`coordinator-start`、`coordinator-stop` 已退役，執行後只會回傳指向 `orca skills get orchestration --full` 的說明）｜來源：[Orchestration](https://orca.dev/docs/cli/orchestration)
+
+**v1.4.287 的 Orchestration 設定（Settings → Agent orchestration）**
+
+| 設定 | 預設 | 說明 |
+| --- | --- | --- |
+| Nested worker depth | 4（v1.4.251） | Worker 可再派出 Worker 的層數；1 代表扁平結構。既有設為 1 的 Profile 升級時改為 4，之後可改回並保留選擇 |
+| Auto-close finished workers | 開啟 | Worker 完成約 2 分鐘後自動關閉其終端機或 Chat，除非選擇 Keep open；再次工作時重新計時 |
+| Let coordinators approve worker permission prompts | 關閉（v1.4.259） | 開啟後 Coordinator 才能以 `approve` 允許 Worker 的權限提示；由執行 Worker 的機器套用 |
+
+v1.4.244 時期的 Worker heartbeat 間隔設定在 v1.4.287 的設定頁已不存在。實驗性的 Orchestration 面板於 v1.4.249 暫時移除；Chat UI 改以 Worker 卡片與訊息框上方的 Worker pill 呈現進度（v1.4.246、v1.4.277），協調期間 Worker 的通知會被過濾。
+
+> 📌 **查證狀態**：官方文件明確記載（設定名稱與預設值取自 v1.4.287 原始碼 `src/renderer/src/components/settings/orchestration/` 與 `default-global-settings.ts`）｜來源：[v1.4.249](https://github.com/stablyai/orca/releases/tag/v1.4.249)、[v1.4.251](https://github.com/stablyai/orca/releases/tag/v1.4.251)、[v1.4.259](https://github.com/stablyai/orca/releases/tag/v1.4.259)
 
 **何時用哪一種指令**
 
 | 需求 | 建議指令 | 理由 |
 | --- | --- | --- |
-| 對眼前 Agent 補一句話 | `orca terminal send` | 最輕量，無追蹤需求 |
+| 對另一個 Agent 傳一句話 | `orca orchestration send --to <handle>` | 不需 Run；Chat 收到完整訊息，終端機 Agent 以 `check` 讀取，不會把字打進輸入框 |
+| 操作 Shell、dev server、REPL | `orca terminal send` | 不可用來對 Agent 傳話 |
 | Worker 必須回報完成、可提問、要被 Task ID 追蹤 | `orca orchestration worker-start` 或 `dispatch --inject` | 有完成權威與 Worker 合約 |
 | 需要持久命名空間與監督迴圈 | `run-create` 加 Task 加 Worker | 官方建議流程 |
-| 完整交接、不需監督 | `orca worktree create --agent --prompt` | 交給 Agent 自主完成 |
+| 完整交接、不需監督 | `orca worktree create --agent --prompt` 或 `orca agent launch` | 交給 Agent 自主完成 |
 
 **監督式流程的運作方式**
 
@@ -7406,28 +9302,29 @@ sequenceDiagram
     R->>W1: 注入 Preamble 與 taskId、dispatchId
     H->>R: worker-start Task B
     R->>W2: 注入 Preamble 與 taskId、dispatchId
-    W2->>R: ask（阻擋性提問）
-    R->>H: question
-    H->>R: 回覆答案
+    H->>H: 派工後結束回合
+    W2->>R: ask（立即回傳 pending，Worker 結束回合）
+    R->>H: 喚醒並送達 question
+    H->>R: 回覆答案（Orca 以郵件喚醒 W2）
     W1->>R: send worker_done（outcome succeeded）
     W2->>R: send worker_done（outcome failed）
-    H->>R: check --wait 取得 Delivery
+    R->>H: 喚醒 Coordinator
+    H->>R: check 取得 Delivery（預設即標記已處理）
     H->>H: 人工驗收 Diff 與測試
-    H->>R: check --ack（確認處理完畢）
-    H->>R: worker-release 或 retry
+    H->>R: worker-release、自動關閉或 retry
 ```
 
-**如何閱讀此圖**：由上而下是時間軸。Coordinator（可以是你自己在終端機操作，也可以是一個負責協調的 Agent）只透過 Runtime 與 Worker 溝通；Worker 啟動時會收到 Orca 注入的 Preamble（含 Task ID 與 Dispatch ID）。Worker 有問題用 `ask` 回到 Coordinator，而不是卡在本地 TUI；完成時一定送一次 `worker_done`。Coordinator 用 `check --wait` 收信，處理完才 `--ack`，因此任何一封信都不會因為當機而遺失。
+**如何閱讀此圖**：由上而下是時間軸。Coordinator（可以是你自己在終端機操作，也可以是一個負責協調的 Agent）只透過 Runtime 與 Worker 溝通；Worker 啟動時會收到 Orca 注入的 Preamble（含 Task ID 與 Dispatch ID）。Worker 有問題用 `ask` 回到 Coordinator，而不是卡在本地 TUI；完成時一定送一次 `worker_done`。v1.4.246（Orchestrator V3）起，Coordinator 派完工就結束回合，Orca 在 Worker 回報、提問或停止時喚醒它：在 Chat 中訊息會完整送達；終端機或過大的訊息，則依喚醒提示執行 `check`。預設的 `check` 回傳最舊的未讀 Delivery 並標記為已處理，不再需要 `--ack`；若回應遺失，以它印出的 `--retry-request` 重跑可取得同一批。
 
 #### 16.3.1 實作範例：結帳流程 QA 的監督式分工
 
-> 📌 **查證狀態**：教學示例（非官方）— 情境為虛構，所有指令與旗標取自官方 Orchestration 文件｜來源：[Orchestration](https://www.onorca.dev/docs/cli/orchestration)
+> 📌 **查證狀態**：教學示例（非官方）— 情境為虛構，所有指令與旗標取自官方 Orchestration 文件｜來源：[Orchestration](https://orca.dev/docs/cli/orchestration)
 
 情境：電商網站的結帳流程要在發版前做行動版版面稽核。你擔任 Coordinator，派兩個 Worker：Worker A（Codex）稽核「帳單設定頁」，Worker B（Claude）稽核「購物車頁」，各自在獨立的子 Worktree 中修正並回報。
 
 **操作步驟**
 
-1. 前置確認：Orca 正在執行、Orchestration 已在 **Settings → Experimental** 開啟，並在 **Settings → Agent Orchestration** 確認 Worker heartbeat 間隔（預設 5 分鐘，可設 1 到 60 分鐘或關閉；變更只套用到新派出的 Worker）。
+1. 前置確認：Orca 正在執行、Orchestration 已在 **Settings → Experimental** 開啟，並在 **Settings → Agent orchestration** 確認 Nested worker depth、Auto-close finished workers 與 Let coordinators approve worker permission prompts 符合團隊政策（v1.4.287 已無 Worker heartbeat 間隔設定，Worker 合約也不再要求 heartbeat）。
 
    ```bash
    orca status --json
@@ -7473,27 +9370,23 @@ sequenceDiagram
      --json
    ```
 
-   `--model` 接受供應商的不透明模型 ID（Claude、Codex、Muse、Cursor、Antigravity、OpenCode），`--effort` 必須搭配 `--model`，兩者皆不可與 `--terminal` 併用。啟動回執中的 `launch.requested` 與 `launch.effective` 會顯示實際生效值。
+   `--model` 接受供應商的不透明模型 ID（Claude、Codex、Cursor、Antigravity、Grok、Muse、Pi；Pi 以 `provider/id` 指定並把 `--effort` 對應到自己的 `--thinking`；OpenCode 只在既有 Worktree 且主機驗證 CLI 版本與模型時接受），`--effort` 必須搭配 `--model`，兩者皆不可與 `--terminal` 併用。精簡回執以 `model`／`effort` 顯示生效值，`--full --json` 才會顯示 `launch.requested` 與 `launch.effective`。
 
-5. 進入監督迴圈：等待完成、升級與提問。
-
-   ```bash
-   orca orchestration check --wait \
-     --types worker_done,escalation,question \
-     --timeout-ms 900000 \
-     --json
-   ```
-
-   等待期間 CLI 每 15 秒向 stderr 輸出一行 JSON heartbeat，stdout 只放最終結果，因此可安全地把 stdout 導向 `jq`。
-
-6. 處理 Delivery 中的每一封信後，再以 `--ack` 確認並繼續等待下一批：
+5. 結束回合，等待喚醒：Coordinator 為 Agent 時，啟動 Worker 後就結束回合，Orca 會在 Worker 回報、提問或停止時喚醒它；喚醒提示要求時執行 `check` 並處理它列出的每一封郵件。由人在終端機手動擔任 Coordinator 時，才用阻擋式等待：
 
    ```bash
-   orca orchestration check --ack <deliveryId> --wait \
+   # 被喚醒（或人工檢查）時
+   orca orchestration check --run <runId>
+
+   # 人工在終端機監督時才需要阻擋等待；--types 只是 --wait 的喚醒條件
+   orca orchestration check --run <runId> --wait \
      --types worker_done,escalation,question \
-     --timeout-ms 900000 \
-     --json
+     --timeout-ms 900000
    ```
+
+   等待期間 CLI 每 15 秒向 stderr 輸出一行 JSON heartbeat（只是讓呼叫端知道連線仍在的 keepalive，與已移除的 Worker heartbeat 無關），stdout 只放最終結果，因此可安全地把 stdout 導向 `jq`。
+
+6. 處理 Delivery 中的每一封信。v1.4.246 起預設的 `check` 已把回傳的那批標記為已處理，下一次 `check` 會取得較新的郵件，不需要 `--ack`；只有連到仍要求 ack 的舊版 Orca 時才使用 `--ack <deliveryId>`。只想觀察收件匣的腳本必須用 `--peek`（含 `--peek --wait`）且不可 ack，否則會拿走 Coordinator 該看到的郵件。
 
 7. Worker 端（由 Agent 依 Preamble 自動執行）的完成回報長這樣：
 
@@ -7509,16 +9402,15 @@ sequenceDiagram
      --json
    ```
 
-8. Worker B 若需要決策，會送出阻擋性提問；`--json` 時輸出單一 JSON 物件，Worker 可用 `jq -r .answer` 取得答案：
+8. Worker B 若需要決策，以 `ask` 提問。v1.4.246 起 `ask` 會記錄問題並立即回傳 `pending: true`，Worker 應結束回合，Orca 會把答案以郵件喚醒它（Chat 中完整送達；喚醒提示要求時執行 `check`）：
 
    ```bash
    orca orchestration ask \
-     --to <coordinatorHandle> \
      --question "購物車按鈕溢出需改共用 Button 元件，還是只改 cart 頁面？" \
-     --options "shared,page-only" \
-     --timeout-ms 600000 \
-     --json
+     --options "shared,page-only"
    ```
+
+   需要阻擋等待答案時才加 `--wait`（或 `--resume <message_id>`），`--timeout-ms` 每次等待 1 到 1,800,000 毫秒（預設 600,000），逾時後問題仍為 pending；加 `--json` 時以 `jq -r .result.answer` 取得答案。v1.4.287 的 `--to` 只接受 `run:<id>`，從 Worker 發問時省略即會送給其 Coordinator。
 
 9. 對於影響範圍較大的決策，Coordinator 可建立 Decision gate，由人類簽核後才放行：
 
@@ -7533,16 +9425,23 @@ sequenceDiagram
    orca orchestration gate-resolve --id <gateId> --resolution "no" --json
    ```
 
-10. 驗收完成後釋放 Worker（會封存可檢視的輸出並只關閉該 Coordinator 擁有的終端機）；需要除錯時改用 retain；失敗則明確重試：
+10. 驗收完成後釋放 Worker（會封存可檢視的輸出並只關閉該 Coordinator 擁有的終端機）。v1.4.287 預設 Worker 完成約 2 分鐘後自動關閉（**Auto-close finished workers**），`worker-release` 用於提早釋放；在新 Worktree 啟動的 Worker 若回執顯示 `keepOpenByDefault` 會保持開啟，不再使用時請釋放。需要保留除錯時改用 `worker-keep-open`（舊名 `worker-retain` 仍可執行但不再建議，或啟動時加 `--keep-open`）；失敗則明確重試：
 
     ```bash
     orca orchestration worker-release --dispatch <dispatchId> --json
-    orca orchestration worker-retain  --dispatch <dispatchId> --json
+    orca orchestration worker-keep-open --dispatch <dispatchId> --json
     orca orchestration worker-start --task <taskId> --retry-of <dispatchId> \
       --worktree current --agent codex --json
     ```
 
     `--retry-of` 不會繼承原本的 `--on` 或 Worktree 位置，必須重新指定。
+
+11. Worker 停在權限提示時，升級（escalation）訊息會列出提示與 approval ID。預設只有人能允許；若該提示卡住任務，Coordinator 可附理由 `deny`，讓 Worker 改走其他做法。人員在執行 Worker 的機器開啟 **Let coordinators approve worker permission prompts**（v1.4.259 起，預設關閉）後，Coordinator 才可附理由 `approve`；人員仍會看到 Allow 與 Deny，先回答者為準，Agent 本身規定只能由人核准的提示仍會被拒絕：
+
+    ```bash
+    orca orchestration deny --dispatch <dispatchId> --prompt <approvalId> --reason "不要改共用元件，改在 cart 頁面處理"
+    orca orchestration approve --dispatch <dispatchId> --prompt <approvalId> --reason "只讀取測試資料夾，風險可接受"
+    ```
 
 **PowerShell 注意事項**：群組位址必須加引號，例如：
 
@@ -7551,7 +9450,7 @@ orca orchestration send --to "@all" --subject "Heads up" --body "暫停派工，
 orca orchestration send --to "@idle" --subject "Anyone free?" --json
 ```
 
-群組位址（`@all`、`@idle`、`@claude`、`@codex`、`@opencode`、`@gemini`、`@droid`、`@grok`、`@cursor`、`@worktree:<id>`）不可用於 `worker_done` 或 heartbeat。
+群組位址（`@all`、`@idle`、`@claude`、`@codex`、`@opencode`、`@droid`、`@grok`、`@cursor`、`@worktree:<id>`）不可用於 `worker_done`；v1.4.287 已移除 `@gemini`（Gemini CLI 於 v1.4.278 移除）。除 `@worktree:<id>` 外，群組只涵蓋寄件者所屬 Run 中進行中的 Dispatch（不含擁有該 Run 的 Coordinator），不在任何 Run 的寄件者會被拒絕。
 
 #### 16.3.2 人工驗收 worker_done 結果
 
@@ -7569,10 +9468,10 @@ flowchart TD
     H --> I{"測試通過？"}
     I -- "否" --> G
     I -- "是" --> J["Diff Viewer 逐行審查<br/>第十四章"]
-    J --> K["check --ack 並 worker-release"]
+    J --> K["驗收完成並 worker-release<br/>（或等待自動關閉）"]
 ```
 
-**如何閱讀此圖**：菱形是判斷點，任何一個「否」都導向退回或重試，只有全部通過才 `--ack` 並釋放 Worker。重點在 E 與 H：Worker 宣稱改了哪些檔、測試通過，人類要用自己的指令重新取得證據。
+**如何閱讀此圖**：菱形是判斷點，任何一個「否」都導向退回或重試，只有全部通過才釋放 Worker（v1.4.246 起 `check` 取信即標記已處理，驗收與否不再以 `--ack` 表示）。重點在 E 與 H：Worker 宣稱改了哪些檔、測試通過，人類要用自己的指令重新取得證據。
 
 **驗收指令範例**
 
@@ -7603,13 +9502,13 @@ orca file open-changed --mode diff --worktree "path:${WT_PATH}" --focus --json
 | 完成訊息屬於正確派工 | `orca orchestration dispatch-show --task <taskId> --json` | 目前 Dispatch ID 與 `worker_done` 中的 `--dispatch-id` 相同 | 屬於過期重試的回報，不可採納；重新檢查目前 Dispatch |
 | 變更範圍符合規格 | `git diff --stat origin/main...HEAD` | 只出現 spec 允許的路徑，且與 `--files-modified` 一致 | 以 `task-update --status blocked` 標記並退回，或收斂 spec 後 retry |
 | 測試真的通過 | 人類親自執行 spec 中的測試指令 | 測試數與 Worker 回報一致且全數通過 | 以實際輸出為準，退回 Worker 並附上失敗紀錄 |
-| 收件匣已清空 | `orca orchestration check --peek --json` | 沒有未處理的 worker_done、question、escalation | 逐封處理後再 `--ack`；`--peek` 與 `--all` 不會消耗郵件 |
+| 收件匣已清空 | `orca orchestration check --peek --json` | 沒有未處理的 worker_done、question、escalation | 重複執行一般 `check` 並逐封處理，直到印出 `No messages.`（`--json` 時 `messages` 為空）；`--peek` 與 `--all` 不會消耗郵件 |
 | Worker 終端機已釋放 | `orca orchestration worker-show --dispatch <dispatchId> --json` | 狀態顯示已釋放 | 回執為 `release_pending` 或 `release_unknown` 時依回執的復原動作處理，不要直接大範圍關閉終端機 |
 | Task 狀態正確 | `orca orchestration task-list --json` | 已驗收 Task 為 completed，退回者為 blocked 或 failed | 用 `task-update --id <taskId> --status ...` 修正並附 `--result` 說明 |
 
 #### 16.3.3 讓 Agent 擔任 Coordinator
 
-在大量分工時，可以讓一個 Agent 擔任 Coordinator，人類只在 Decision gate 與最終驗收介入。v1.4.218 起 Structured Chat 也能執行 Orchestration。
+在大量分工時，可以讓一個 Agent 擔任 Coordinator，人類只在 Decision gate 與最終驗收介入。v1.4.218 起 Structured Chat 也能執行 Orchestration；v1.4.246 起 Orchestrator V3 同時支援 CLI Agent 與 Chat UI，Chat UI 以 Worker 卡片與活動指示呈現進度，token 用量也大幅降低。
 
 **範例 Prompt**
 
@@ -7620,10 +9519,10 @@ orca file open-changed --mode diff --worktree "path:${WT_PATH}" --focus --json
 1. 以 run-create 建立 Run。
 2. 為 Billing 與 Cart 各建立一個 Task，spec 必須包含：允許修改的路徑、完成定義（測試指令）、回報格式。
 3. 以 worker-start 在 new-child Worktree 啟動 Worker，--setup run。
-4. 以 check --wait 監督；處理完每一封 Delivery 才 --ack。
+4. 啟動 Worker 後結束你的回合，等待 Orca 喚醒；被喚醒時若提示要執行 check，就執行並處理它列出的每一封郵件（check 預設即標記已處理，不要使用 --ack，也不要以 check --wait 迴圈空轉）。
 5. 任何修改 src/components/ 共用元件的需求，一律以 gate-create 建立 Decision gate，等待人類 gate-resolve，不得自行決定。
 6. 收到 worker_done 後，必須自行執行 git diff --stat 與 spec 中的測試，把結果整理成表格，標註「Worker 宣稱」與「Coordinator 實測」兩欄。
-7. 不得執行 orchestration reset，不得合併任何分支。
+7. 不得執行 orchestration reset，不得合併任何分支。Worker 停在權限提示時，不得要求開啟 coordinator approve；只能以 deny 附理由拒絕，或等待人類決定。
 最後輸出：每個 Task 的狀態、變更檔案清單、測試實測結果、待人類決策事項。
 ```
 
@@ -7634,7 +9533,9 @@ orca file open-changed --mode diff --worktree "path:${WT_PATH}" --focus --json
 - [ ] 彙整表中「Coordinator 實測」欄是否附上實際指令輸出，而非只轉述 Worker 的 `--body`
 - [ ] 是否有任何共用元件修改繞過 Decision gate（`git diff --stat` 檢查 `src/components/`）
 - [ ] 是否誤用 `orchestration reset` 或關閉了非 Coordinator 擁有的終端機
-- [ ] 所有 Worker 是否已 release，或有合理理由 retain
+- [ ] 所有 Worker 是否已 release 或自動關閉，或有合理理由 keep-open
+- [ ] Coordinator 是否在派工後結束回合，而不是以 `check --wait` 迴圈空轉消耗 token
+- [ ] Coordinator 是否沒有用 `approve` 繞過人類對權限提示的決定
 
 **❌ 常見錯誤**
 
@@ -7642,6 +9543,9 @@ orca file open-changed --mode diff --worktree "path:${WT_PATH}" --focus --json
 - 在其他 Coordinator 仍在運作時執行 `orca orchestration reset --all`。`reset` 影響的是 Runtime 全域的 Orchestration 狀態。
 - 為了「之後再看輸出」而不釋放 Worker，導致終端機與記憶體累積；釋放後仍可用 `worker-read` 讀取。
 - 只看 Worker 的 `--body` 就合併，沒有親自跑測試。
+- 沿用 v1.4.244 的寫法，讓 Coordinator Agent 以 `check --wait --types ...` 迴圈等待並在每次 `check` 後 `--ack`：v1.4.246 起應結束回合等候喚醒，`check` 預設即標記已處理。
+- 用 `orca terminal send` 對 Agent 傳話：文字會被打進對方的輸入框，可能打斷其工作；改用 `orca orchestration send`。
+- 要求 Worker 定期送 heartbeat：v1.4.287 的 Worker 合約已移除此要求，只會浪費 token。
 
 **企業治理考量**
 
@@ -7651,6 +9555,8 @@ orca file open-changed --mode diff --worktree "path:${WT_PATH}" --focus --json
 | 成本 | 每個 Worker 都是一個獨立 Agent 工作階段；以 `--model`、`--effort` 為低風險 Task 指定較低成本模型 |
 | 稽核 | Task spec、worker_done 內容、Decision gate 決議都是稽核證據；Run 結束前以 `task-list --json` 匯出保存 |
 | 跨主機 | Federated Worker 用 `--on <host>` 指定執行主機，之後的指令以 Dispatch ID 路由，不需重複 `--on`；Antigravity 的監督不支援 SSH |
+| 權限提示 | **Let coordinators approve worker permission prompts** 預設關閉；高監理專案維持關閉，Coordinator 只能 `deny` |
+| 巢狀深度 | Nested worker depth 預設 4（v1.4.251）；需要扁平、可審查的派工結構時設回 1 |
 
 ### 16.4 Skills Registry 與 MCP
 
@@ -7658,7 +9564,7 @@ orca file open-changed --mode diff --worktree "path:${WT_PATH}" --focus --json
 
 Skill 是給 Agent 讀的「能力說明書」（`SKILL.md`）。Orca 的公開 Skill 採 Hybrid stub 設計：安裝到 Agent 技能目錄的只是一份很短的 stub，告訴 Agent 何時該用 Orca、如何解析 CLI 執行檔，以及用 `orca skills get <topic>` 從「執行中的 CLI」載入完整且版本相符的指南。如此一來，旗標說明永遠跟著 App 版本走，不會因為 Skill 檔案過期而讓 Agent 呼叫不存在的旗標。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca skills registry & MCP](https://www.onorca.dev/docs/cli/skills)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca skills registry & MCP](https://orca.dev/docs/cli/skills)
 
 **官方可安裝 Skill 一覽**
 
@@ -7666,11 +9572,12 @@ Skill 是給 Agent 讀的「能力說明書」（`SKILL.md`）。Orca 的公開 
 | --- | --- | --- |
 | `orca-cli` | Worktree、終端機、檔案、自動化、內建瀏覽器 | 所有使用 Orca 的 Agent（預設安裝） |
 | `orchestration` | Run、Task、監督式 Worker、訊息、Decision gate | Coordinator Agent（預設安裝） |
-| `computer-use` | 透過無障礙樹操作桌面 App | 需要操作 GUI 的 Agent（預設安裝） |
+| `orca-computer-use` | 透過無障礙樹操作桌面 App（v1.4.287 前名為 `computer-use`，舊名請求仍支援，未修改的安裝會由 Skill 更新程式遷移） | 需要操作 GUI 的 Agent（預設安裝） |
 | `orca-linear` | 透過 `orca linear` 讀寫 Linear 工單（舊名 `linear-tickets` 仍可用） | 處理工單的 Agent |
 | `orca-emulator` | 控制 iOS Simulator | 行動 App 開發 |
 | `orca-emulator-android` | 透過 adb 控制 Android 模擬器或裝置 | 行動 App 開發 |
 | `orca-per-workspace-env` | 在 `orca.yaml` 設定每工作區環境 Recipe | 平台工程（見 18.6） |
+| `orca-plugin-authoring` | 建立、除錯、測試與發佈 Orca Plugin（主題、語法、自訂編輯器、TSX 面板、Worker 指令） | Plugin 開發者 |
 
 **操作步驟**
 
@@ -7678,7 +9585,7 @@ Skill 是給 Agent 讀的「能力說明書」（`SKILL.md`）。Orca 的公開 
 2. 無頭環境（SSH、容器、CI、`orca serve`）：使用 `orca skills install`、`orca skills update`，它們不需要 Runtime。
 3. 預設安裝範圍為全域（`--global`）；只要套用到目前專案時加 `--local`。
 4. 指定 Agent：`--agent claude-code,codex`；若主機上偵測不到任何 Agent，`--agent` 為必填。
-5. 讓 Agent 在每次使用前執行 `orca skills get <topic>`（必要時加 `--full`）。
+5. 讓 Agent 在每次使用前執行 `orca skills get <topic>`（必要時加 `--full`）。`skills get` 不要加 `--json`（會把指南壓成一行跳脫字串），`--json` 留給需要結構化資料的腳本。v1.4.246 起未修改過的內建 Skill 會自動更新，修改過的仍會提示審查。
 
 **範例：桌面或 CI 主機安裝與更新**
 
@@ -7697,7 +9604,7 @@ orca skills update --all
 
 # 等價的手動 npx 指令
 npx skills add https://github.com/stablyai/orca --skill orca-cli --global
-npx skills update orca-cli orchestration computer-use --global
+npx skills update orca-cli orchestration orca-computer-use --global
 ```
 
 **範例：企業內部 Skill**
@@ -7729,7 +9636,7 @@ description: 在 Acme 專案發版前執行的檢查流程。當使用者要求�
 npx skills add https://git.acme.example/platform/acme-agent-skills --skill acme-release-check --global
 ```
 
-> 📌 **查證狀態**：教學示例（非官方）— 目錄結構規則取自官方文件，Skill 內容與內部 Repo 網址為虛構｜來源：[Orca skills registry & MCP](https://www.onorca.dev/docs/cli/skills)
+> 📌 **查證狀態**：教學示例（非官方）— 目錄結構規則取自官方文件，Skill 內容與內部 Repo 網址為虛構｜來源：[Orca skills registry & MCP](https://orca.dev/docs/cli/skills)
 
 **主機間分享私有 Skill**
 
@@ -7744,7 +9651,7 @@ orca skills share --skill frontend --skill testing --bundle-name "Team Toolkit" 
 
 **MCP Servers**
 
-Model Context Protocol（MCP）Server 把外部工具提供給相容的 Agent。於 **Settings → Integrations → MCP** 登錄端點後，支援 MCP 的 Agent CLI 即可看到這些工具；Repository 層級的 MCP 設定會留在你選定的主機上。
+Model Context Protocol（MCP）Server 把外部工具提供給相容的 Agent。v1.4.285 起改在 **Settings → MCP servers** 統一管理（原 Settings → Integrations → MCP 已移除），詳見 16.4.1。
 
 **✅ 驗證方式**
 
@@ -7754,6 +9661,7 @@ Model Context Protocol（MCP）Server 把外部工具提供給相容的 Agent。
 | 安裝指令正確 | `orca skills install --skill orca-cli --dry-run` | 印出解析後的 `npx skills add ...` 指令 | 若提示需要 `--agent`，代表主機未偵測到 Agent，明確指定 |
 | Agent 能讀到 Skill | 在 Agent 對話中問「列出你可用的 Orca 相關 Skill」 | Agent 能說出 orca-cli 並表示會執行 `orca skills get` | 檢查安裝範圍是 `--global` 或 `--local`，以及 Agent 的技能目錄 |
 | 更新狀態 | **Settings → Agents** 的已安裝 Skill 區 | 無 Needs attention 或 Skipped 列 | 依 Details 說明修正放置位置後重新檢查 |
+| Skill 新名稱 | `orca skills install --skill orca-computer-use --dry-run` | 印出 `--skill orca-computer-use` 的安裝指令 | 腳本仍寫 `computer-use` 時改為新名稱 |
 
 **企業治理考量**
 
@@ -7761,6 +9669,62 @@ Model Context Protocol（MCP）Server 把外部工具提供給相容的 Agent。
 - 私有 Skill 分享連結「持有即可安裝」，請視同憑證；撤銷連結只阻擋未來存取，不會移除已安裝的副本。
 - MCP Server 可能存取外部系統（工單、資料庫、雲端 API），登錄前需資安審核其權限範圍與資料流向。
 - 開啟「Allow agents and the Orca CLI to publish skill links」等於允許 Agent 對外發佈內容，高監理環境建議維持關閉。
+
+#### 16.4.1 MCP Servers 統一管理
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[MCP servers](https://orca.dev/docs/agents/mcp-servers)、[Settings](https://orca.dev/docs/settings)、[v1.4.285](https://github.com/stablyai/orca/releases/tag/v1.4.285)、[v1.4.288](https://github.com/stablyai/orca/releases/tag/v1.4.288)
+
+**概念說明**
+
+v1.4.285 起在 **Settings → MCP servers** 加入一次 MCP Server、登入一次，該主機上新的 Agent Session 就會取得，不必在每個 Agent 各自設定。變更套用到新 Session：Chat 在下一個回合生效，執行中的終端機 Agent 保留啟動時的 Server，Orca 會提議原地重啟閒置的終端機。
+
+| 項目 | 說明 |
+| --- | --- |
+| 每台主機一份清單 | 每台電腦與 Remote Orca Server 各自保存；用頁面上方的主機選擇器切換。空清單可 **Copy from** 本機，但已儲存的值與登入不會複製 |
+| Add a server | 從目錄（GitHub、Linear、Sentry、Vercel、Notion 等）加入；需要登入的 Server 會開啟瀏覽器 |
+| Custom server | 貼上 Server URL、啟動指令、其他工具的 `mcpServers` 區塊，或 `claude mcp add`／`codex mcp add` 指令列；**Edit details** 設定的值由 Orca 保存，不寫入 Agent 的設定檔 |
+| 選擇對象 | Server 頁面的 **Agents**（每個 Agent 一個開關）與 **Workspaces**（含 **Workspaces added later**） |
+| Share one process across agents | 指令型 Server 的進階選項：所有 Agent 共用一個行程，較省記憶體，但不在 Workspace 資料夾內執行 |
+| In your agents | 列出已寫在 Agent 自身設定（例如 `~/.claude.json`、Codex `config.toml`）的 Server；**Move to Orca** 會搬入並從 Agent 設定移除（保留備份），**Copy to Orca** 保留原處 |
+| Repository | **Settings → Repository → MCP servers** 逐 repo 開關，並唯讀列出 repo 的 `.mcp.json`（或 `.cursor/mcp.json`） |
+| Bots | Bot 的 **Tools** 開啟 **Your MCP servers** 才取得主機的 Server，預設關閉，關閉即立即撤銷 |
+| Chat | `/mcp` 在送出第一則訊息前列出 Orca 的 Server 與 Agent 自己的 Server（v1.4.281、v1.4.282） |
+| CLI | v1.4.288 起 `orca mcp list` 列出該主機在 Orca 設定的 MCP Server（加 `--json` 供腳本稽核）；新增、登入與開關仍只能在 Settings 操作 |
+
+Grok、Cursor 與 Droid 只讀自己的 MCP 檔案，第一次為它們開啟 Server 時 Orca 會先詢問是否寫入該檔案。
+
+**操作步驟**
+
+1. 開啟 **Settings → MCP servers**，選擇主機。
+2. 點 **Add a server** 從目錄加入，或用 **Custom server** 貼上指令。
+3. 需要登入者依提示在瀏覽器完成登入，直到列表不再顯示 **Needs sign-in**。
+4. 點進 Server 頁面，只開啟需要的 Agents，並在 Workspaces 只勾選需要的專案。
+5. 開新的 Agent Session，在 Chat 輸入 `/mcp` 確認 Server 出現。
+
+**範例：Custom server 貼上內容（示意）**
+
+```text
+npx -y @modelcontextprotocol/server-postgres
+```
+
+連線字串等機敏值不要寫在指令列，請在 **Edit details** 以環境變數設定；Orca 會保存這些值且不寫入 Agent 的設定檔。
+
+**⚠️ 注意事項**
+
+- MCP Server 讓 Agent 存取外部系統（工單、資料庫、雲端 API），加入前需資安審核其權限範圍與資料流向；登入是以你的身分進行，所有被開啟的 Agent 共用該登入。
+- 「Workspaces added later」預設會讓之後新增的 Workspace 也取得該 Server，高監理專案應改為只勾選指定 Workspace。
+- **Move to Orca** 會修改 Agent 自身的設定檔，執行前確認備份位置。
+- Server 列會顯示 **Needs sign-in**、**Command not found**、**Can't reach** 或啟動錯誤；組織的 Claude 設定也可能封鎖整個 Agent。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| CLI 稽核 | `orca mcp list --json` | 只列出核准的 Server | 早於 v1.4.288 沒有此指令；未核准者到 Settings 移除 |
+| Server 狀態 | **Settings → MCP servers** 的列表 | 狀態為已登入或可用 | 依列上的原因處理後按 Refresh |
+| 範圍正確 | Server 頁面的 Agents 與 Workspaces | 只開啟核准的 Agent 與專案 | 關閉多餘項目；變更只套用新 Session |
+| Agent 取得工具 | 新 Chat 中輸入 `/mcp` | 列出 Orca 群組的 Server | 確認 Agent 開關與 Workspace 勾選，必要時重啟閒置終端機 |
+| Bot 未取得 | 檢查 Bot 的 Tools | **Your MCP servers** 為關閉（除非已核准） | 關閉即撤銷存取 |
 
 ### 16.5 Worktree Checkpoints
 
@@ -7770,7 +9734,7 @@ Worktree Checkpoint 是每個 Orca Worktree 上的一個「自由文字註記欄
 
 **特別更正**：舊版手冊把 Checkpoint 描述為「可回到中繼狀態的快照」，這是錯誤的。Checkpoint 不保存任何程式碼狀態；要回復程式碼請使用 Git（第十四章 14.6 Rollback 與歷史追溯）或 Native Chat 的 Rewind（第七章 7.7）。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Worktree checkpoints](https://www.onorca.dev/docs/cli/worktree-checkpoints)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Worktree checkpoints](https://orca.dev/docs/cli/worktree-checkpoints)
 
 **建議的 Checkpoint 時機**
 
@@ -7847,11 +9811,15 @@ orca worktree set --worktree active \
 - [ ] 知道 CLI 註冊位置在 **Settings → General → Orca CLI**，並理解官方文件對位置的兩種寫法
 - [ ] 能說出 `active`、`path:`、`branch:`、`issue:`、`id:` 五種 Selector 的使用時機
 - [ ] 能用 16.2 速查表找到「讀終端機畫面」「開啟變更檔 Diff」「建立含 Agent 的 Worktree」的指令
-- [ ] 已實際執行一次 `run-create`、`task-create`、`worker-start`、`check --wait` 的監督迴圈
+- [ ] 已實際執行一次 `run-create`、`task-create`、`worker-start`，並讓 Coordinator 結束回合、被喚醒後以 `check` 處理郵件的監督迴圈
 - [ ] 能說明 Run、Task、Dispatch、Message、Decision gate 的差異，並知道 `orchestration run` 已退役
 - [ ] 能依 16.3.2 的流程，用 `git diff --stat` 與親自執行測試驗收 `worker_done`
 - [ ] 能用 `orca skills install --dry-run` 預覽 Skill 安裝，並說明 Hybrid stub 的用意
-- [ ] 知道 MCP Server 在 **Settings → Integrations → MCP** 登錄，並能列出資安審核重點
+- [ ] 知道 MCP Server 在 **Settings → MCP servers**（v1.4.285 起）統一管理，並能列出資安審核重點
+- [ ] 能分辨 `orca orchestration send`（對 Agent 傳話）與 `orca terminal send`（Shell、dev server、REPL）的用途
+- [ ] 能用 `orca agent send` 與 `orca agent wait` 對 Chat Agent 傳訊並確認回合結束
+- [ ] 已依團隊政策設定 Nested worker depth、Auto-close finished workers 與 Let coordinators approve worker permission prompts
+- [ ] 腳本與 Skill 安裝指令已改用 `orca-computer-use`，且不再要求 Worker 送 heartbeat 或使用 `worker-retain`
 - [ ] 能正確說明 Worktree Checkpoint 是狀態註記而非程式碼快照
 - [ ] 已在 Repo 的 Agent 指引檔加入 Checkpoint 規則並驗證生效
 
@@ -7859,9 +9827,9 @@ orca worktree set --worktree active \
 
 ## 第十七章 Scheduled Automations 與 Computer Use
 
-本章處理兩種「人不在電腦前也能讓 Agent 做事」的能力：Scheduled Automations 讓 Prompt 依排程自動執行；Computer Use 讓 Agent 操作終端機與內建瀏覽器以外的原生桌面 App。兩者都大幅擴張 Agent 的行動範圍，因此本章每一節都附上安全邊界與企業治理建議。
+本章處理兩種「人不在電腦前也能讓 Agent 做事」的能力：Scheduled Automations 讓 Prompt 依排程自動執行；Computer Use 讓 Agent 操作終端機與內建瀏覽器以外的原生桌面 App。兩者都大幅擴張 Agent 的行動範圍，因此本章每一節都附上安全邊界與企業治理建議。v1.4.265 起另有 Orca Bots（Beta），可由 Slack、Gmail 等事件或排程觸發 Agent 處理持續性工作，見 17.7。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Scheduled automations](https://www.onorca.dev/docs/cli/automations)、[Computer use](https://www.onorca.dev/docs/cli/computer-use)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Scheduled automations](https://orca.dev/docs/cli/automations)、[Computer use](https://orca.dev/docs/cli/computer-use)
 
 **v1.4.150 之後的重要變化**
 
@@ -7872,6 +9840,15 @@ orca worktree set --worktree active \
 | v1.4.219 | Orca 啟動的 Agent（含自動化）會自動回應「信任此資料夾」提示，可於 Settings → Agents 關閉 |
 | v1.4.224 | `--extra-agent-args` 可為單一自動化指定 model 與 effort |
 | v1.4.242 | 修正自動化在日光節約時間（DST）切換時的排程問題 |
+| v1.4.245 | 自動化啟動的 Agent 會略過其 CLI 的啟動更新提示；macOS Computer Use 預設改為背景操作 |
+| v1.4.246 | 可從手機執行自動化（需對應的行動版） |
+| v1.4.249 | 自動化使用共用 Agent picker，接受 Pi 的 model 與 thinking 參數；中斷的終端機自動化記為 failed |
+| v1.4.252 | 自動化保存已核准的 setup 雜湊，分支不同時略過 setup |
+| v1.4.257 | 建立 folder workspace 時也會執行設定好的 setup script |
+| v1.4.265 | Orca Bots（Beta），見 17.7 |
+| v1.4.278、v1.4.282 | 因用量上限中斷的自動化在重啟後可乾淨續跑；派送途中重啟時會接續已儲存的自動化 |
+| v1.4.286 | 接受小寫的 RRULE 關鍵字 |
+| v1.4.287 | 文件明定 RRULE 只允許 FREQ、BYDAY、BYHOUR、BYMINUTE；`--extra-agent-args` 支援 Antigravity 與 Pi；Computer Use 新增 `wait`、`launch-app`、`type-text --element-index` 與系統快捷鍵封鎖 |
 
 ### 17.1 Scheduled Automations 概念
 
@@ -7882,7 +9859,7 @@ orca worktree set --worktree active \
 | 要素 | CLI 旗標 | 可用值 | 說明 |
 | --- | --- | --- | --- |
 | 名稱 | `--name` | 任意文字 | 用於列表搜尋 |
-| 觸發 | `--trigger` | hourly、daily、weekdays、weekly、cron 運算式、RRULE 字串 | 搭配 `--time 09:00` 指定時刻 |
+| 觸發 | `--trigger` | hourly、daily、weekdays、weekly、cron 運算式、RRULE 字串 | 搭配 `--time 09:00` 指定時刻；RRULE 只能由 `FREQ=HOURLY\|DAILY\|WEEKLY`、`BYDAY`（僅 weekly）、`BYHOUR`（daily 與 weekly）、`BYMINUTE` 組成，`INTERVAL`、`COUNT` 等其他部分會被拒絕 |
 | 時區 | `--timezone` | IANA 時區，例如 `Asia/Taipei` | 未指定時使用 Runtime 預設時區 |
 | 目標 Repo | `--repo` | Repo Selector | 每次執行在該 Repo 建立或選取工作 |
 | 目標 Workspace | `--workspace` | Worktree Selector，例如 `active` | 在既有 Worktree 或資料夾 Workspace 內執行 |
@@ -7890,7 +9867,7 @@ orca worktree set --worktree active \
 | Agent | `--provider` | 例如 claude、codex | 執行 Prompt 的 Agent |
 | Prompt | `--prompt` | 文字 | 每次執行送出的指令 |
 | Precheck | `--precheck` | Shell 指令 | 非零結束碼會記錄為「略過」 |
-| 額外參數 | `--extra-agent-args=` | 僅限 model、effort 與 Claude 的 `--add-dir` | 值以 `--` 開頭，必須用 `=` 連接 |
+| 額外參數 | `--extra-agent-args=` | 僅限 model、effort 與 Claude 的 `--add-dir`；適用 Antigravity、Claude、Codex、CodeBuddy、Cursor、Grok、OMP、Pi | 值以 `--` 開頭，必須用 `=` 連接；Pi 使用 `--model` 與 `--thinking` |
 | 初始狀態 | `--disabled`、`--enabled` | 旗標 | 新建一律建議 `--disabled` |
 
 兩個目標旗標都省略時，Orca 會嘗試由目前 Shell 目錄推斷所屬 Worktree。
@@ -7908,6 +9885,8 @@ flowchart LR
 ```
 
 **如何閱讀此圖**：每次排程觸發時，先經過可選的 Precheck 閘門；未通過只留下一筆 skipped 紀錄，不會啟動 Agent，也就不會產生模型費用。通過後才建立工作區並交給 Agent，最後的結果一定要有人檢視，自動化不等於免審查。
+
+v1.4.245 起由自動化啟動的 Agent 會略過其 CLI 的啟動更新提示，避免提示吞掉任務；人工啟動的 Agent 行為不變。
 
 **適合與不適合自動化的任務**
 
@@ -8022,7 +10001,7 @@ orca automations edit <automationId> --enabled --json
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| 已建立且停用 | `orca automations show <automationId> --json` | 顯示名稱、Trigger、Target 正確，狀態為停用 | 以 `edit` 修正；Trigger 顯示異常時確認 cron 或 RRULE 語法 |
+| 已建立且停用 | `orca automations show <automationId> --json` | 顯示名稱、Trigger、Target 正確，狀態為停用 | 以 `edit` 修正；Trigger 顯示異常時確認 cron 或 RRULE 語法（RRULE 只接受 FREQ、BYDAY、BYHOUR、BYMINUTE） |
 | 手動執行成功 | `orca automations runs --id <automationId> --json` | 最新一筆為成功 | 在 Orca 開啟該 Run 看錯誤；若在開啟 Workspace 前就失敗，點 **Rerun** |
 | 沒有越權 | 在該 Run 的 Worktree 執行 `git status --short` | 無輸出 | 立即停用並收緊 Prompt，檢查 Agent 權限模式 |
 | 已啟用 | `orca automations list --json` | 該自動化為啟用狀態 | 執行 `edit <automationId> --enabled --json` |
@@ -8032,6 +10011,7 @@ orca automations edit <automationId> --enabled --json
 - 寫成 `--extra-agent-args "--model opus"`（空白分隔），因為值以 `--` 開頭會被誤判為另一個旗標；必須寫成 `--extra-agent-args="--model opus"`。
 - 把 `--extra-agent-args` 與 `--reuse-session` 同時使用：額外參數需要每次全新 Session，兩者不可併用。
 - 嘗試用額外參數傳入權限相關選項（例如略過核准），會被拒絕；權限應在 Settings → Agents 管理。
+- RRULE 寫入 `INTERVAL=2` 或 `COUNT=10`：v1.4.287 文件明定這些部分會被拒絕；隔週執行等需求改用 cron，或在 Precheck 中判斷。
 
 ### 17.3 執行位置 Precheck 與錯過補跑
 
@@ -8067,7 +10047,7 @@ orca automations create \
 --precheck 'test -n "$(gh pr list --search "review-requested:@me" --json number -q ".[].number")"'
 ```
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）— 「非零結束碼記錄為略過」為官方說明；`test -n` 的寫法為教學示例，請先在主機的 Shell 手動執行並以 `echo $?` 確認結束碼｜來源：[Scheduled automations](https://www.onorca.dev/docs/cli/automations)
+> 📌 **查證狀態**：依官方說明延伸（教學推論）— 「非零結束碼記錄為略過」為官方說明；`test -n` 的寫法為教學示例，請先在主機的 Shell 手動執行並以 `echo $?` 確認結束碼｜來源：[Scheduled automations](https://orca.dev/docs/cli/automations)
 
 **錯過補跑寬限（Missed-run grace）**
 
@@ -8076,6 +10056,8 @@ orca automations create \
 ```bash
 orca automations edit <automationId> --missed-run-grace-minutes 30 --json
 ```
+
+v1.4.278 起因用量上限而中斷的自動化在重啟後可乾淨續跑；v1.4.282 起 Orca 若在派送途中重啟，會接續已儲存的自動化。
 
 **重用 Session 或每次全新**
 
@@ -8130,7 +10112,7 @@ orca automations create \
 | iOS Simulator | `orca emulator` | 16.2 |
 | 原生桌面 App | `orca computer` | 本節 |
 
-> 📌 **查證狀態**：官方文件明確記載（Computer Use 為 Beta，各平台隨附原生 Helper；指令面已足以讓 Skill 依賴，但旗標名稱仍可能變動。Release notes v1.4.151–v1.4.244 未記載 Computer Use 的變更）｜來源：[Computer use](https://www.onorca.dev/docs/cli/computer-use)
+> 📌 **查證狀態**：官方文件明確記載（Computer Use 為 Beta，各平台隨附原生 Helper；指令面已足以讓 Skill 依賴，但旗標名稱仍可能變動。Release notes v1.4.151–v1.4.244 未記載 Computer Use 的變更；v1.4.245 起 macOS 預設背景操作，v1.4.287 文件新增 `wait`、`launch-app`、系統快捷鍵封鎖與 Wayland 截圖說明）｜來源：[Computer use](https://orca.dev/docs/cli/computer-use)、[v1.4.245](https://github.com/stablyai/orca/releases/tag/v1.4.245)
 
 **操作步驟**
 
@@ -8141,12 +10123,12 @@ orca automations create \
    - Windows、Linux：依官方說明需要 Accessibility 權限；實際授權介面依作業系統而異（教學推論，請以 `permissions --json` 回報為準）。
 4. 再次執行 `orca computer permissions --json` 確認全部通過。
 5. 查看平台支援的能力：`orca computer capabilities --json`。
-6. 為 Agent 安裝 `computer-use` Skill：
+6. 為 Agent 安裝 `orca-computer-use` Skill（v1.4.287 前名為 `computer-use`，舊名請求仍支援）：
 
    ```bash
-   npx skills add https://github.com/stablyai/orca --skill computer-use
+   npx skills add https://github.com/stablyai/orca --skill orca-computer-use
    # 或無頭環境
-   orca skills install --skill computer-use
+   orca skills install --skill orca-computer-use
    ```
 
 **範例：首次設定檢查（bash）**
@@ -8175,9 +10157,47 @@ $perm | ConvertTo-Json -Depth 5
 
 **企業治理考量**
 
-- Computer Use 讓 Agent 擁有「與使用者同等」的桌面操作能力，應視為高風險功能，預設不在一般開發者機器啟用 `computer-use` Skill。
+- Computer Use 讓 Agent 擁有「與使用者同等」的桌面操作能力，應視為高風險功能，預設不在一般開發者機器啟用 `orca-computer-use` Skill。
 - 建議在專用的虛擬桌面或測試帳號中使用，不要在開著電子郵件、網路銀行、正式環境管理後台的桌面上執行。
 - 授權 Accessibility 與 Screen Recording 屬於作業系統層級權限，應由 MDM 或端點管理政策核准並記錄。
+
+#### 17.4.1 背景操作與系統快捷鍵防護
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Computer use](https://orca.dev/docs/cli/computer-use)、[v1.4.245](https://github.com/stablyai/orca/releases/tag/v1.4.245)
+
+**概念說明**
+
+| 平台 | 預設行為 | 需要前景時 |
+| --- | --- | --- |
+| macOS | v1.4.245 起動作在背景執行：目標 App 不會被帶到前面，你的前景 App 與滑鼠游標不動 | 只有 App 不接受背景輸入時（例如 Chromium 或 Electron App 的拖曳、遊戲）才加 `--restore-window`，會用真實游標與鍵盤，結束後游標歸位 |
+| Linux | 透過無障礙動作的元素點擊、`set-value`、`type-text --element-index`、次要動作在背景執行 | 需要真實游標或焦點視窗的動作，未加 `--restore-window` 會被拒絕；Wayland 即使加了也拒絕 |
+| Windows | 支援 UI Automation 的控制項以元素點擊、`set-value`、捲動、次要動作操作，不移動游標 | 座標點擊、右鍵、拖曳與無索引的鍵盤輸入需 `--restore-window` |
+
+每個動作結果以 `action.delivery`（`background` 或 `foreground`）回報實際方式。官方 Skill 規定 Agent **不得自行**加 `--restore-window`，必須先詢問使用者。
+
+**系統快捷鍵封鎖**：`hotkey` 與 `press-key` 會拒絕結束或關閉 App、登出、鎖定畫面、強制結束的快捷鍵（例如 macOS 的 `Cmd+Q`、`Option+Cmd+Esc`，Windows 的 `Alt+F4`、`Win+L`，Linux 的 `Ctrl+Alt+Delete`），錯誤碼為 `system_shortcut_blocked`；只有加 `--allow-system-shortcut` 才會送出。
+
+**啟動 App**：`list-apps` 只列執行中的 App。`orca computer launch-app <App>` 請 macOS 或 Windows 在背景啟動 App，已執行者不受影響；`--activate` 改為帶到前景；Linux 尚不支援。macOS 上沒有 Dock 圖示的選單列 App 在有視窗時會列出並標示 `accessory: true`。
+
+**範例**
+
+```bash
+orca computer launch-app TextEdit --json
+orca computer wait --app com.apple.TextEdit --window-title "Untitled" --json
+orca computer get-app-state --app com.apple.TextEdit --no-screenshot --json
+# 不需焦點、直接插入到指定欄位的游標位置
+orca computer type-text --app com.apple.TextEdit --element-index 5 --text "draft" --json
+```
+
+**⚠️ 注意事項**：`--restore-window` 與 `--allow-system-shortcut` 都會讓 Agent 影響你正在使用的桌面。企業規範應明定兩者只能在使用者明確同意後使用，並要求 Agent 在回報中註明。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 背景操作 | 執行一次 `click` 後檢查回傳 | `action.delivery` 為 `background` | 部分 App 會自己跳到前景，回報為 `foreground` 屬預期 |
+| 快捷鍵防護 | `orca computer hotkey --app com.apple.TextEdit --key Cmd+Q --json` | 失敗並回報 `system_shortcut_blocked` | 確認未加 `--allow-system-shortcut` |
+| 啟動 App | `orca computer launch-app TextEdit --json` | App 啟動，結果的 `delivery` 說明是否到前景 | Linux 尚不支援，屬預期 |
 
 ### 17.5 Snapshot Act Snapshot 操作模式
 
@@ -8209,7 +10229,7 @@ sequenceDiagram
 1. `list-apps` 取得 App 的 Bundle ID（優先使用），名稱不重複時也可用名稱，兩者都衝突時才用 `pid:<number>`。
 2. `get-app-state` 讀取樹狀結構；以 `--json` 時從 `result.snapshot.treeText` 讀取，截圖寫到磁碟並回傳 `screenshot.path`。
 3. 選擇語意化動作（click、set-value、perform-secondary-action）優先於鍵盤輸入（type-text、press-key）。
-4. 動作後重新 `get-app-state` 驗證。
+4. 動作後重新 `get-app-state` 驗證。動作結果本身只回傳與上次狀態相比有變化的樹節點（`~` 變更、`+` 新增、`-` 移除，以 `snapshot.treeDiff` 標示），需要完整樹時加 `--full-tree`；大型視窗可用 `get-app-state --query <文字>`、`--max-elements <n>` 或 `--element-index <n>`（只讀該元素子樹）縮小輸出。需要等待 App 反應時用 `orca computer wait`（`--text`、`--enabled`、`--window-title`；預設逾時 10000 毫秒、最多 120000）取代 sleep。
 5. 多視窗 App 先 `list-windows`，有穩定 `--window-id` 就用它，否則用 `--window-index`。
 6. 無障礙定位失敗時，才謹慎退回座標操作。
 
@@ -8222,6 +10242,8 @@ orca computer get-app-state --app com.apple.Safari --no-screenshot --json
 orca computer click --app com.apple.Safari --element-index 12 --json
 orca computer set-value --app com.apple.Safari --element-index 12 --value "https://intranet.example/report" --json
 orca computer press-key --app com.apple.Safari --key Return --json
+# 等待頁面標題出現，而不是 sleep
+orca computer wait --app com.apple.Safari --window-title "Intranet Report" --json
 # 重新讀取確認頁面已載入
 orca computer get-app-state --app com.apple.Safari --json
 ```
@@ -8249,19 +10271,23 @@ orca computer drag --app <app> --from-element-index 3 --to-element-index 9 --jso
 | 輸入文字 | `orca computer type-text --text` | 次要（受焦點影響） |
 | 按鍵與快捷鍵 | `orca computer press-key --key`、`orca computer hotkey --key CmdOrCtrl+A` | 次要 |
 | 貼上 | `orca computer paste-text --text` | 次要 |
+| 插入文字到指定欄位 | `orca computer type-text --element-index <i> --text` | 優先於無索引的 type-text（不需焦點，macOS、Linux、Windows） |
+| 等待 App 狀態 | `orca computer wait --text`、`--enabled`、`--window-title` | 取代 sleep |
+| 啟動未執行的 App | `orca computer launch-app <App>` | 一般（macOS、Windows；Linux 尚不支援） |
 | 拖曳 | `orca computer drag --from-x --from-y --to-x --to-y` | 最後手段 |
 
-**截圖選項**：`--no-screenshot` 不擷取像素（較快、較小）；`--restore-window` 先把隱藏或最小化的視窗帶到前景再擷取。
+**截圖選項**：`--no-screenshot` 不擷取像素（較快、較小）；`--screenshot-scale 1`、`--screenshot-max-edge <px>`、`--screenshot-format jpeg` 可縮小影像。macOS 上最小化或隱藏的視窗沒有像素，截圖會失敗但仍回傳無障礙樹（其他 Space 的視窗可擷取）。Linux Wayland 上 KDE Plasma、Hyprland、Sway 可截圖（Hyprland 與 Sway 需要 `grim` 等工具，KDE 第一次會詢問權限），GNOME 會回傳截圖錯誤。`--restore-window` 現在只用於 App 不接受背景輸入的情境（見 17.4.1）。
 
 **範例 Prompt**
 
 ```text
-使用 computer-use Skill 操作「Acme 報表用戶端」。開始前執行 `orca skills get computer-use`。
+使用 orca-computer-use Skill 操作「Acme 報表用戶端」。開始前執行 `orca skills get orca-computer-use`。
 規則：
 1. 每次動作前後都執行 get-app-state，元素索引只能取自最新一次結果。
 2. 優先使用 click、set-value；只有無障礙定位失敗時才用座標，並在回報中註明。
 3. 只操作 Acme 報表用戶端，不得切換到其他 App。
 4. 需要輸入帳密時停止並請人類處理。
+5. 不得自行加 --restore-window 或 --allow-system-shortcut；需要時停止並詢問我。等待畫面變化時用 orca computer wait，不要用 sleep。
 完成後回報：執行的每一步指令、最後一次 get-app-state 的 treeText 中「匯出成功」相關節點、匯出檔案路徑。
 ```
 
@@ -8270,6 +10296,7 @@ orca computer drag --app <app> --from-element-index 3 --to-element-index 9 --jso
 - [ ] 回報的每個 `--element-index` 前都有一次 `get-app-state`
 - [ ] 沒有對 Acme 報表用戶端以外的 `--app` 執行動作
 - [ ] 使用座標的步驟有註明理由
+- [ ] 沒有使用 `--restore-window` 或 `--allow-system-shortcut`，或使用前有人類同意紀錄
 - [ ] 匯出檔案確實存在且內容正確（人類親自開啟）
 - [ ] 截圖檔案（`screenshot.path`）沒有拍到其他機敏視窗
 
@@ -8297,7 +10324,7 @@ orca computer drag --app <app> --from-element-index 3 --to-element-index 9 --jso
 
 Computer Use 與自動化最常見的資安事故是「秘密外洩到不該出現的地方」：Shell 歷史、Agent 對話紀錄、截圖、日誌。Orca 提供 `--value-stdin` 與 `--text-stdin` 讓秘密從標準輸入傳入，不出現在指令列參數中。
 
-> 📌 **查證狀態**：官方文件明確記載（stdin 傳遞方式）；安全邊界建議為依官方說明延伸（教學推論）｜來源：[Computer use](https://www.onorca.dev/docs/cli/computer-use)
+> 📌 **查證狀態**：官方文件明確記載（stdin 傳遞方式）；安全邊界建議為依官方說明延伸（教學推論）｜來源：[Computer use](https://orca.dev/docs/cli/computer-use)
 
 **範例：bash 從密碼管理工具讀取並透過 stdin 傳入**
 
@@ -8330,7 +10357,8 @@ Remove-Variable plain, secure
 | 截圖 | 不需要像素時加 `--no-screenshot`；定期清除 `screenshot.path` 指向的檔案 | 截圖可能拍到其他視窗內容 |
 | 桌面隔離 | 使用專用 VM 或作業系統帳號執行 Computer Use | 縮小可被操作的範圍 |
 | 自動化範圍 | 排程 Prompt 只做唯讀與報告 | 無人值守時無法即時制止錯誤動作 |
-| 對外發佈 | Artifacts 發佈維持 **Settings → Artifacts** 預設關閉 | 沒有任何 CLI 旗標能繞過此開關，避免 Agent 把內部報告發佈成公開連結 |
+| 對外發佈 | **Settings → Artifacts → Allow publishing public artifact links** 明確關閉（v1.4.257 起新 Profile 預設開啟，需主動關閉） | 沒有任何 CLI 旗標能繞過此開關，避免 Agent 把內部報告發佈成公開連結 |
+| 系統快捷鍵 | 不允許 Agent 自行加 `--allow-system-shortcut` 或 `--restore-window` | 避免 Agent 關閉使用者的工作、鎖定畫面或搶走前景 |
 | 資料夾信任 | 高監理專案關閉 **Settings → Agents → Trust the folder when Orca starts an agent** | 讓自動化與 Worker 啟動時保留 Agent 自身的信任提示 |
 
 **✅ 驗證方式**
@@ -8342,7 +10370,106 @@ Remove-Variable plain, secure
 | Artifacts 未開放 | 檢查 **Settings → Artifacts → Allow publishing public artifact links** | 關閉 | 關閉後以 `orca artifacts list --json` 稽核既有連結並 `delete` |
 | 截圖已清理 | 列出 `screenshot.path` 所在目錄 | 無殘留或已依政策保存 | 建立定期清除腳本 |
 
-### 17.7 本章 Review 與驗證清單
+### 17.7 Orca Bots Beta
+
+> 📌 **查證狀態**：依官方說明延伸（教學推論）——官方文件站尚無 Bots 專頁，本節依 Release Notes 與 PR 說明整理，部分 UI 名稱以實機為準；`orca auth login` 與 Bot 的 **Your MCP servers** 為官方文件明確記載｜來源：[v1.4.265](https://github.com/stablyai/orca/releases/tag/v1.4.265)、[v1.4.268](https://github.com/stablyai/orca/releases/tag/v1.4.268)、[v1.4.269](https://github.com/stablyai/orca/releases/tag/v1.4.269)、[v1.4.271](https://github.com/stablyai/orca/releases/tag/v1.4.271)、[v1.4.277](https://github.com/stablyai/orca/releases/tag/v1.4.277)、[v1.4.278](https://github.com/stablyai/orca/releases/tag/v1.4.278)、[v1.4.285](https://github.com/stablyai/orca/releases/tag/v1.4.285)、[v1.4.288](https://github.com/stablyai/orca/releases/tag/v1.4.288)、[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[MCP servers](https://orca.dev/docs/agents/mcp-servers)
+
+**概念說明**
+
+Orca Bots（v1.4.265 起 Beta）是「可交辦持續性工作的 Agent」：官方說明它們能協調你各台電腦上的 Agent 與 Worker、連接你的應用程式，並依排程或事件執行工作。每個 Bot 有自己的身分（名稱、吉祥物、identity card）、執行時使用的 Agent，以及工具與記憶。與 17.1 的 Scheduled Automations 相比，Bot 是一個長期存在、會在 Slack 或群組房間中回應人的「隊友」，自動化則是一次性的排程任務。
+
+| 元件 | 說明 | 版本 |
+| --- | --- | --- |
+| 執行 Agent | 除 Claude、Codex 外，v1.4.268 起可用 Cursor、GitHub Copilot、Hermes，v1.4.269 起再加 Kiro、Kimi Code、Auggie、Kilo Code、MiMo Code、Droid、Goose，v1.4.271 起 Qwen Code（Gemini CLI 已於 v1.4.278 自 Orca 移除）；New bot 預設使用你的預設 Agent | v1.4.268–v1.4.278 |
+| Connectors | 連接 Slack、Google（Gmail、Calendar、Docs）、GitHub、Linear、Composio 等；v1.4.278 起 ClickUp、Airtable、Todoist、Zapier、Granola、Intercom 可一鍵連接，不需 Composio 帳號 | v1.4.265、v1.4.278 |
+| Triggers 與 Automations | Slack thread 與 DM、Gmail trigger（v1.4.265 起比對寄件者真實位址）、排程；v1.4.285 起 Bot 自動化可用 `except=` 略過特定人產生的事件、`project=` 把 Linear 規則限定在單一專案 | v1.4.265、v1.4.285 |
+| Groups 與 rooms | 群組房間中 Bot 在回覆裡 @Name 其他成員即交棒；一個 group 可包含已配對電腦上的 Bot；房間與 thread 可改名 | v1.4.269、v1.4.271、v1.4.280 |
+| Soul & Memory | Bot 的個性設定（SOUL.md）與長期記憶（MEMORY.md），v1.4.268 改版編輯器；完成的工作項目記錄在 `memory/journal/` | v1.4.268、v1.4.271 |
+| Items 與 Activity | 工作項目、待回答問題與回覆；可從 Activity 刪除 Bot 的自動化；v1.4.282 新增實驗性 Activity inbox | v1.4.266–v1.4.282 |
+| Who can ask | 允許誰向 Bot 提出要求；v1.4.272 起可加入其他 Slack App | v1.4.272 |
+| Tools | **Your MCP servers** 開關，預設關閉，開啟後 Bot 取得主機的 MCP Server，關閉立即撤銷 | v1.4.285 |
+| Mute | 從側邊欄或 Bot 設定靜音該 Bot 的通知 | v1.4.278 |
+| 專屬 Worktree 清理 | 完成工作的 Bot 專屬 Worktree 預設自動清理；清理期間收到新工作的 Worktree 會保留 | v1.4.288 |
+| Activity inbox 與回覆卡片 | **Settings → Experimental → Activity Center** 開啟後，可在一處檢視所有 Bot 的 Needs you，並跨配對裝置同步已讀；Bot 可在 Slack 送出回覆卡片（`bot reply --card-file`，旗標以 `--help` 為準） | v1.4.282、v1.4.288 |
+
+**Slack 相關 CLI（v1.4.266、v1.4.268）**
+
+| 指令 | 用途 |
+| --- | --- |
+| `orca slack post <place> <text> --at <when>` | 排程貼文；`<when>` 為 `+30m`、`+2h`、`+3d` 或含時區的時間，少於一分鐘或超過 120 天會被拒絕 |
+| `orca slack pin <message> [--remove]` | 釘選或取消釘選訊息 |
+| `orca slack canvas <place> --title <t> --text-file <path>` | 以 Markdown 建立 canvas |
+| `orca slack list <place> --title <t> --item <text>` | 建立工作清單 |
+| `orca slack scheduled <place> [--cancel <id>]` | 列出或取消排程貼文 |
+
+這些指令需要 Orca Cloud 端支援；雲端不支援時會明確拒絕且不會送出。新增的釘選、canvas、清單功能需要較新的 Slack 權限，Slack 列的 ⋯ 選單會提供 **Update Slack permissions…**。
+
+**在 Remote Orca Server 上執行 Bot**：伺服器上的 Bot 透過伺服器自己的 Orca Cloud 登入連到 Slack、GitHub、Linear 與 webhook，筆電上的登入不會帶過去。在伺服器 Shell 執行 `orca auth login`（印出連結與代碼，在任一瀏覽器核准），或在桌面 App 該 Bot 的 Connectors 分頁按 **Sign in on** 加伺服器名稱。
+
+**操作步驟（教學推論）**
+
+1. 確認 Orca 版本為 v1.4.265 以上並已登入 Orca 帳號。
+2. 從側邊欄的 Bots 建立 New bot，選擇執行的電腦與 Agent。
+3. 在 Bot 的 Connectors 連接需要的服務，例如 Slack；授權前詳讀存取確認對話框。
+4. 設定 **Who can ask**，只加入需要的成員。
+5. 在 Tools 決定是否開啟 **Your MCP servers**（預設關閉）。
+6. 先在 Bot 的 Chat 測試一個唯讀任務，確認回覆與工具使用符合預期，再到 Slack @mention Bot。
+7. 暫時不需要時從側邊欄 Mute，或在 Slack thread 請 Bot 離開（v1.4.277，再次 @mention 可帶回）。
+
+**範例：伺服器端登入**
+
+```bash
+# 在執行 Bot 的 Remote Orca Server 上
+orca auth login
+orca auth status
+```
+
+**範例：排程 Slack 貼文（教學示例，`<place>` 格式以 `--help` 為準）**
+
+```bash
+orca slack post --help
+orca slack post '#release-notes' '今晚 22:00 進行例行部署，預計 15 分鐘' --at +2h
+orca slack scheduled '#release-notes'
+```
+
+**範例 Prompt：Bot 的第一個唯讀任務**
+
+```text
+你是 release-helper Bot。這是試行期間的唯讀任務：
+1. 讀取 #release-notes 頻道最近 24 小時的訊息與本 repo 今天合併的 PR 清單。
+2. 整理成三行以內的摘要，只回覆在本 thread，不得發到其他頻道、不得私訊任何人。
+3. 不得建立公開連結、不得分享任何檔案、不得修改 Linear 或 GitHub。
+若需要超出以上範圍的權限，停止並說明原因。
+```
+
+**🧑‍⚖️ 人工 Review 要點**
+
+- [ ] Bot 的回覆只出現在指定的 thread，沒有其他頻道或私訊
+- [ ] Bot 沒有建立公開連結或分享檔案（檢查 Artifacts 清單與 Slack 訊息）
+- [ ] 回覆中引用的 PR 與訊息確實存在
+- [ ] Activity 中 Bot 使用的工具只限於任務需要
+
+**⚠️ 企業治理注意事項**
+
+| 面向 | 風險 | 建議 |
+| --- | --- | --- |
+| 代表擁有者行事 | 存取確認對話框明示「They'll act as you on this computer.」：被加入 Who can ask 的人透過 Bot 行事等同以你的身分在這台電腦執行（v1.4.265） | 只加入必要成員；紅色警示代表範圍廣，應先取得主管與資安核可 |
+| 代表擁有者分享 | v1.4.265 起 Agent CLI 呼叫端可如擁有者般使用 Sharing | 以 Prompt 與 Who can ask 限制分享；維持 Artifact 公開分享關閉 |
+| 外部 SaaS 資料流 | Slack、Gmail、Composio 與一鍵 App 的資料會經 Orca Cloud 與第三方服務 | 上線前完成資料分類、個資與跨境傳輸評估；客戶資料不得交由 Bot 處理 |
+| 工具與 MCP | Bot 可取得主機的 MCP Server 與 Connector 權杖 | **Your MCP servers** 維持關閉；Connector 使用專用帳號與最小權限 |
+| Beta 穩定度 | 行為與 UI 仍頻繁變動，官方文件站尚無專頁 | 先在測試 Slack workspace 與測試帳號試行，並記錄版本 |
+| 通知與噪音 | Bot 在多個 thread 與房間活動 | 善用 Mute 與「請 Bot 離開 thread」 |
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 伺服器已登入 Orca Cloud | 在伺服器執行 `orca auth status` | 顯示已登入 | 執行 `orca auth login` 並在瀏覽器核准 |
+| 存取範圍 | 檢視 Bot 的 Who can ask 與 Connectors | 只有核准的成員與服務 | 移除多餘項目並撤銷對應權杖 |
+| MCP 未外洩 | 檢視 Bot 的 Tools | **Your MCP servers** 為關閉（除非已核准） | 關閉即立即撤銷 |
+| 試行任務 | 在測試 thread 執行上方唯讀 Prompt | 回覆只出現在該 thread 且符合範圍 | 收緊 Prompt 或停用 Bot |
+
+### 17.8 本章 Review 與驗證清單
 
 - [ ] 能說明 Automation 的 Trigger、Target、Provider、Prompt、Precheck 五個要素
 - [ ] 已用 `--disabled` 建立一個自動化，並用 `show`、`run`、`runs` 驗證後才啟用
@@ -8354,6 +10481,11 @@ Remove-Variable plain, secure
 - [ ] 能示範 snapshot、act、snapshot 循環，並說明元素索引為何不能重複使用
 - [ ] 能用 `--value-stdin` 或 `--text-stdin` 傳入秘密，並驗證未留在歷史與對話紀錄
 - [ ] 已確認 Artifacts 公開發佈開關與資料夾信任設定符合組織政策
+- [ ] 知道 RRULE 只接受 FREQ、BYDAY、BYHOUR、BYMINUTE，以及 `--extra-agent-args` 支援的 Agent（含 Antigravity、Pi）
+- [ ] 已將 Skill 名稱改為 `orca-computer-use`，並能說明 macOS 背景操作與 `action.delivery`
+- [ ] 能用 `orca computer wait` 取代 sleep、用 `launch-app` 啟動 App，並說明 `system_shortcut_blocked` 的防護
+- [ ] 已評估 Orca Bots 的存取確認、代表擁有者分享與外部 SaaS 資料流，並決定試行範圍
+- [ ] 若在 Remote Orca Server 執行 Bot，已以 `orca auth login` 登入並確認 **Your MCP servers** 設定
 
 ---
 
@@ -8361,16 +10493,21 @@ Remove-Variable plain, secure
 
 Orca 並不綁定在你的筆電上。每個 Worktree 都「在某處執行」：眼前的電腦、你已擁有的主機、一台常駐的共用伺服器，或為單一工作區臨時啟動的雲端 VM。本章依序說明四種模式的設定、驗證與治理，最後提供選型決策表與流程圖。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Ways to run Orca](https://www.onorca.dev/docs/ways-to-run)、[SSH worktrees](https://www.onorca.dev/docs/ssh)、[Remote Orca Servers](https://www.onorca.dev/docs/remote-servers)、[Work on a remote machine over SSH](https://www.onorca.dev/docs/recipes/remote-worktrees)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Ways to run Orca](https://orca.dev/docs/ways-to-run)、[SSH worktrees](https://orca.dev/docs/ssh)、[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[Work on a remote machine over SSH](https://orca.dev/docs/recipes/remote-worktrees)
 
 **舊版手冊需更正的觀念**
 
-| 舊版說法 | v1.4.244 正確說法 |
+| 舊版說法 | v1.4.287 正確說法 |
 | --- | --- |
 | SSH Worktree 需先在 VPS 執行 `orca serve` | 不需要。SSH 模式由筆電上的 Orca 擁有 Runtime；v1.4.224 起首次連線時 Orca 會在主機上自動部署並維護「Managed Orca server」 |
 | SSH 主機需正確的 Node 版本與建置工具 | v1.4.224 起改用 Orca 自帶的固定版本 Runtime；舊的 Runtime 選擇器（Auto、Orca-managed Node、Host Node）已移除 |
 | 遠端只有 SSH 一種 | 共有 Local、SSH、Remote Orca Server、Cloud VM 四種，可在同一安裝中混用 |
 | Remote Server 設定分散多處 | v1.4.233 起 **Settings → Remote Orca Servers** 合併為單一清單 |
+| 伺服器端以 **Advertise this app as a server → New Link → Generate Access Link** 產生存取連結 | 介面已改為 **Share this computer → Who will open the link → Another device → Create link**；授權列在 **Active links**，以 **Revoke** 撤銷（18.4） |
+| `orca serve` 接受任何連得到的來源 | v1.4.254 起預設只接受 localhost、LAN 與 Tailscale 位址；公網位址需符合例外條件，`--refuse-public` 可一律拒絕（18.5.1） |
+| 配對新 Client 前必須停止服務、前景重跑 `orca serve` | v1.4.254 起可在伺服器上執行 `orca pair` 向執行中的 Orca 要新配對（18.5.4） |
+| Linux 伺服器要裝完整桌面套件 | v1.4.256 起另有 server-only 套件 `orca-server-linux-<arch>.tar.gz`（18.5.2） |
+| 已在用 Orca 桌面版的 Windows PC 只能走 SSH | 官方建議改用 Remote Orca Server，不需 OpenSSH Server 與額外帳號；仍要走 SSH 時見 18.2.2 |
 
 ### 18.1 四種執行模式比較
 
@@ -8382,6 +10519,20 @@ Orca 並不綁定在你的筆電上。每個 Worktree 都「在某處執行」�
 | Cloud VM（每工作區環境） | 每個 Workspace 一個可拋棄的 VM 或沙箱 | 你的雲端帳號（自備供應商） | 依 Recipe 而定 | 隔離、可拋棄的 Agent 算力 |
 
 Orca 不販售託管 VPS；所有遠端模式都使用你自己控制的機器與雲端帳號。
+
+**Windows 的 WSL 主機**
+
+Windows 上位於 WSL distro 的專案，由 distro 內的 Orca server 執行（基本設定見 4.5 節），因此也是一種「在別處執行」。v1.4.245 之後與資源、搬移相關的行為如下：
+
+| 版本 | 變更 | 對使用者的意義 |
+| --- | --- | --- |
+| v1.4.245 | 已停止的 distro 會保持停止，直到你在窗格上選 **Start** | Orca 不會自行喚醒你關掉的 distro |
+| v1.4.246 | 閒置的 WSL server 可在五分鐘無活動後結束，逾時設定不會寫進你自己的 shell | 背景資源更少 |
+| v1.4.263 | 經對應 WSL 的磁碟機代號開啟的專案，可移到該 distro 的 WSL 主機 | 不必重新加入專案 |
+| v1.4.271、v1.4.280 | 把資料夾移到 WSL 主機前會先詢問，並列出會一起移動的 Workspace、終端機窗格與 Chat 數量 | 避免誤搬整個專案 |
+| v1.4.272 | Orca 開著時，閒置的 distro 也可以停止，需要時再喚醒；WSL 主機上工作中的 Agent 會計入 Keep computer awake | 節省記憶體，又不會在 Agent 工作時睡著 |
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[v1.4.245](https://github.com/stablyai/orca/releases/tag/v1.4.245)、[v1.4.246](https://github.com/stablyai/orca/releases/tag/v1.4.246)、[v1.4.263](https://github.com/stablyai/orca/releases/tag/v1.4.263)、[v1.4.271](https://github.com/stablyai/orca/releases/tag/v1.4.271)、[v1.4.272](https://github.com/stablyai/orca/releases/tag/v1.4.272)、[v1.4.280](https://github.com/stablyai/orca/releases/tag/v1.4.280) Release Notes
 
 ```mermaid
 flowchart TB
@@ -8422,6 +10573,7 @@ flowchart TB
 | 斷線時 | Agent 在主機上繼續執行，筆電重新附加 | 完整 Session 狀態保存在伺服器 |
 | 多 Client | 一台筆電驅動主機 | 筆電、Web、手機、自動化可共用同一 Runtime |
 | 典型設定 | 匯入 SSH config，建立 Worktree 時選 Run on | 分享伺服器 App 或執行 `orca serve`，再以 URL 配對 |
+| 對方是已在使用 Orca 桌面版的電腦（例如 Windows PC、Mac mini） | 需另外設定 OpenSSH Server（Windows 見 18.2.2） | 通常較簡單：以已登入的使用者執行，不需 SSH Server 與額外帳號；兩者都仍需要 Tailscale 或同網段等網路路徑 |
 
 **企業治理總覽**
 
@@ -8463,7 +10615,7 @@ Host devbox
     ServerAliveCountMax 4
 ```
 
-> 📌 **查證狀態**：教學示例（非官方）— 設定語法為標準 OpenSSH；Orca 可從 `~/.ssh/config`（含 Include 檔）挑選主機預填表單｜來源：[SSH worktrees](https://www.onorca.dev/docs/ssh)
+> 📌 **查證狀態**：教學示例（非官方）— 設定語法為標準 OpenSSH；Orca 可從 `~/.ssh/config`（含 Include 檔）挑選主機預填表單｜來源：[SSH worktrees](https://orca.dev/docs/ssh)
 
 **操作步驟**
 
@@ -8475,7 +10627,7 @@ Host devbox
    ```
 
 2. 開啟 **Settings → SSH**，點 **Add Target**（表單以對話框開啟）。
-3. 手動填寫 Host、User、Port、Identity file，或在同一對話框開啟 OpenSSH config 選擇器搜尋並挑選 `devbox` 預填；已存在於 Orca 的主機會顯示 **In Orca** 標章。
+3. 手動填寫 Host、User、Port、Identity file，或在同一對話框開啟 OpenSSH config 選擇器搜尋並挑選 `devbox` 預填；已存在於 Orca 的主機會顯示 **In Orca** 標章（v1.4.245 起以 `ssh -G` 比對別名實際連到哪裡，同一目的地不會重複新增，見 18.2.1）。
 4. 若金鑰有 Passphrase，首次連線時 Orca 會提示輸入。
 5. 點 **Test** 驗證連線，成功後點 **Save**。
 6. 首次連線時 Orca 自動在主機部署 Managed Orca server；可在 **Settings → Managed servers** 看到版本與執行中的終端機。
@@ -8506,8 +10658,9 @@ Host devbox
 | --- | --- | --- |
 | 下載遠端檔案或資料夾 | 檔案總管右鍵 **Download** 或 **Download Folder** | 僅桌面版；資料夾下載需連線支援完整 SFTP |
 | 以 VS Code 開啟 | Worktree 選單 **Open in → VS Code**（使用 Remote-SSH） | Cursor、Zed 不支援此遠端路徑 |
-| 連接埠轉送 | 右側欄 **Ports** 分頁（Cmd+Shift+I），一鍵轉送偵測到的連接埠 | 特權連接埠會自動重新對應（例如遠端 80 對應本機 10080） |
+| 連接埠轉送 | 右側欄 **Ports** 分頁（Cmd+Shift+I），一鍵轉送偵測到的連接埠；v1.4.263 起 Managed SSH 主機的連接埠旁有 **Forward** 按鈕 | 特權連接埠會自動重新對應（例如遠端 80 對應本機 10080）；v1.4.263 起共用主機上不顯示其他使用者的連接埠 |
 | 從 Orca 移除但保留主機檔案 | 刪除失敗時選 **Remove from Orca** | 主機上的檔案不會被刪除 |
+| 移除 SSH 目標 | **Settings → SSH** 移除，或 `orca host rm --host ssh:<target-id> --json`（v1.4.252） | 來自 `~/.ssh/config` 的別名不會在下次啟動被自動加回；以 **Restore removed hosts…** 復原 |
 
 **✅ 驗證方式**
 
@@ -8526,6 +10679,121 @@ Host devbox
 - 為「Agent 用主機」建立專用帳號與金鑰，與工程師個人帳號區隔，方便稽核與撤銷。
 - 維持「Allow this host's orca CLI to control Orca」預設關閉；只有作為 Orchestration Coordinator 的主機才開啟。
 - Managed server 的 Update、Roll back 會改變主機上的軟體，應納入變更管理；CLI 對應指令為 `orca environment update` 與 `orca environment rollback`。
+
+#### 18.2.1 SSH config 匯入去重與移除主機
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[SSH worktrees](https://orca.dev/docs/ssh)、[CLI reference](https://orca.dev/docs/cli/reference)、[v1.4.245 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.245)、[v1.4.252 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.252)
+
+**概念說明**
+
+Orca 會在啟動時、按 **Add all** 時或從 Settings 匯入 `~/.ssh/config`。v1.4.245 起，匯入前會請 OpenSSH（`ssh -G`）解析每個新別名實際連到的 host、port、user 與 jump host 或 proxy command；解析結果與已儲存目標相同的別名會被略過，選擇器中標示 **In Orca**。
+
+| 規則 | 說明 |
+| --- | --- |
+| 視為不同目標 | Port、User、`ProxyJump`、`ProxyCommand` 任一不同 |
+| 大小寫 | 主機名稱不分大小寫；SSH 使用者名稱區分大小寫 |
+| 沒有 `HostName` 的別名 | 連到別名本身，只有在 `HostName` 設成同一 IP 時才會與 IP 目標相符；Orca 不做 DNS 查詢 |
+| 找不到 `ssh -G` | 只依名稱比對 |
+| 只讀 `Host` 區塊 | 含 `*`、`?`、`!` 的樣式會略過；`Match` 區塊不新增目標 |
+| `Include` | 先展開再解析，即使 `Include` 寫在 `Match` 區塊內，被引入檔中的 `Host` 仍會匯入 |
+
+不希望某台機器被匯入時，可在自動產生 SSH 設定的工具中改用 `Match originalhost <name>` 取代 `Host <name>`。
+
+**範例：同一台主機的兩個別名**
+
+```text
+Host devbox
+    HostName 10.20.30.40
+    User alice
+
+Host devbox-ip
+    HostName 10.20.30.40
+    User alice
+```
+
+`devbox` 已在 Orca 時，`devbox-ip` 解析到同一目的地，選擇器會顯示為 **In Orca** 而不新增第二個目標。
+
+**操作步驟：移除與復原主機**
+
+1. 先列出目標 ID：
+
+   ```bash
+   orca host list --json
+   ```
+
+2. 移除（只接受 `ssh:<target-id>` 形式，不接受單純名稱；`--host local` 與已配對伺服器會被拒絕，後者改用 `orca environment rm`）：
+
+   ```bash
+   orca host rm --host ssh:<target-id> --json
+   ```
+
+3. 被移除的別名不會在下次啟動、**Sync ~/.ssh/config** 或 **Add all** 時自動加回。
+4. 要復原時，開啟 **Settings → SSH → Restore removed hosts…**。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 別名解析一致 | `ssh -G devbox-ip \| grep -E '^(hostname\|user\|port) '` | 與 `devbox` 相同 | 修正 `~/.ssh/config` 的 `HostName`、`Port` 或 `User` |
+| 不重複匯入 | 開啟 OpenSSH config 選擇器 | `devbox-ip` 顯示 **In Orca** | 確認 `ssh` 在 PATH 上，否則只能依名稱比對 |
+| 移除後不回來 | 重新啟動 Orca 後執行 `orca host list --json` | 已移除的目標不出現 | 確認是用 Settings 或 `orca host rm` 移除 |
+| 可以復原 | **Settings → SSH → Restore removed hosts…** | 目標重新出現 | 手動以 **Add Target** 重新加入 |
+
+#### 18.2.2 以 Windows 作為 SSH 主機
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[SSH worktrees](https://orca.dev/docs/ssh)、[Microsoft：Get started with OpenSSH for Windows](https://learn.microsoft.com/windows-server/administration/openssh/openssh_install_firstuse)
+
+**概念說明**
+
+Orca 可以把 Windows PC 當作 SSH 主機（需 Windows 10 build 1809 以上，或 Windows Server 2019 以上）。若那台 PC 已在執行 Orca 桌面版，官方建議改用 Remote Orca Server（18.4），因為不需設定 OpenSSH Server。仍要走 SSH 時，先在 PC 上做一次性準備。
+
+**操作步驟**（以系統管理員身分開啟 PowerShell）
+
+1. 安裝 OpenSSH Server（也可從設定的「選用功能」安裝）：
+
+   ```powershell
+   Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+   ```
+
+2. 啟動 `sshd` 並設為開機自動啟動（Orca 回報「沒有東西接受連線」時，多半是 `sshd` 沒有執行）：
+
+   ```powershell
+   Start-Service sshd
+   Set-Service -Name sshd -StartupType Automatic
+   ```
+
+3. 檢查防火牆規則 `OpenSSH-Server-In-TCP`（連接埠 22）；不存在時只對私人網路建立：
+
+   ```powershell
+   Get-NetFirewallRule -Name OpenSSH-Server-In-TCP | Select-Object Name, Enabled, Profile
+   New-NetFirewallRule -Name OpenSSH-Server-In-TCP -DisplayName 'OpenSSH Server (sshd)' -Enabled True -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22 -Profile Private
+   ```
+
+4. 登入方式：使用者名稱以 `whoami` 確認（本機帳號取反斜線後的名稱，網域帳號用完整的 `domain\name`）；密碼登入使用 Windows 密碼（Microsoft 帳號為其密碼，不是 Windows Hello PIN）。
+5. 金鑰登入：一般帳號放在 `C:\Users\<name>\.ssh\authorized_keys`；**系統管理員帳號**改讀 `C:\ProgramData\ssh\administrators_authorized_keys`，且該檔只能讓 SYSTEM 與 Administrators 存取：
+
+   ```powershell
+   Add-Content -Force -Path "$env:ProgramData\ssh\administrators_authorized_keys" -Value '<your public key>'
+   icacls.exe "$env:ProgramData\ssh\administrators_authorized_keys" /inheritance:r /grant "*S-1-5-32-544:F" /grant "*S-1-5-18:F"
+   ```
+
+6. 在 PC 上安裝 Git 與要用的 Agent CLI 並登入。保留 `C:\ProgramData\ssh\sshd_config` 中預設的 `Subsystem sftp sftp-server.exe`；沒有 SFTP 時，Orca 只有在 PC 安裝 PowerShell 7 的情況下才能可靠寫入檔案。
+
+**⚠️ 注意事項**
+
+- Windows OpenSSH 不支援 Microsoft Entra ID 帳號登入（密碼與金鑰皆不支援），請改用本機或 Active Directory 帳號。
+- `administrators_authorized_keys` 預設由所有系統管理員帳號共用，加入其中的金鑰可以登入任何一個系統管理員帳號；企業環境建議 Agent 用主機改用一般帳號。
+- 不要把 22 埠轉送到公網，筆電與 PC 之間應走受信任的內網或 Tailscale。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| sshd 執行中 | `Get-Service sshd` | `Status` 為 `Running`、啟動類型為自動 | 重新執行步驟 2 |
+| 防火牆只開私人網路 | `Get-NetFirewallRule -Name OpenSSH-Server-In-TCP \| Select-Object Enabled, Profile` | `Enabled` 為 `True`，`Profile` 只含核准的網路類型 | 調整 Profile，不要開放 Public |
+| 管理員金鑰檔權限 | `icacls.exe "$env:ProgramData\ssh\administrators_authorized_keys"` | 只有 SYSTEM 與 Administrators | 移除其他項目 |
+| 筆電可連線 | 筆電執行 `ssh <user>@<pc> whoami` | 印出預期帳號 | 檢查帳號類型（Entra ID 不支援）與金鑰位置 |
+| Orca 可用 | **Settings → SSH → Add Target** 後按 **Test** | 測試成功並部署 Managed server | 確認 SFTP subsystem 未被移除 |
 
 ### 18.3 SSH 進階驗證與連線選項
 
@@ -8547,7 +10815,7 @@ Host devbox
 | FIDO2 硬體金鑰 | `ed25519-sk`、`ecdsa-sk` 自動交給系統 OpenSSH，觸碰與 PIN 提示照常運作 | OpenSSH 需在 PATH 或標準位置 |
 | 僅憑證（certificate-only）主機 | 改走系統 `ssh`（v1.4.241） | SSH 憑證 |
 
-> 📌 **查證狀態**：官方文件明確記載（certificate-only 主機一列取自 v1.4.241 Release notes）｜來源：[SSH worktrees](https://www.onorca.dev/docs/ssh)、[Orca Releases](https://github.com/stablyai/orca/releases)
+> 📌 **查證狀態**：官方文件明確記載（certificate-only 主機一列取自 v1.4.241 Release notes）｜來源：[SSH worktrees](https://orca.dev/docs/ssh)、[Orca Releases](https://github.com/stablyai/orca/releases)
 
 **範例：Kerberos 與 FIDO2 主機設定**
 
@@ -8592,7 +10860,7 @@ ssh devbox 'echo ok'
 
 **Node.js 下載受限的環境**
 
-Managed server 需要下載固定版本的 Node.js Runtime。若筆電與主機都無法下載，連線錯誤會提供 **Use a Node.js mirror…**，可填入企業內部鏡像後 **Save and retry**；Orca 會以固定的 checksum 驗證下載內容。之後可在 **Settings → Advanced → Network** 修改鏡像位址。
+首次連線到 SSH 主機或 WSL distro 時，Orca 會安裝其 server 需要的 Node.js 版本：先在這台電腦下載，失敗時改在主機上下載。若網路擋住 nodejs.org，連線錯誤會提供 **Use a Node.js mirror…**，可填入企業內部的 `nodejs.org/dist` 鏡像後 **Save and retry**；Orca 會以固定的 checksum 驗證下載內容。之後可在 **Settings → Advanced → Network → Node.js Download Mirror** 修改鏡像位址。沒有鏡像時，也可以在另一台機器下載錯誤訊息指出的檔案，複製到錯誤訊息指定的本機路徑後重新連線（[Troubleshooting](https://orca.dev/docs/troubleshooting)）。
 
 **Managed server 無法執行的主機**
 
@@ -8635,7 +10903,7 @@ Managed server 需要下載固定版本的 Node.js Runtime。若筆電與主機�
 
 Remote Orca Server 讓一台電腦負責執行、另一台電腦（或手機）提供介面。伺服器保存 Projects、Worktrees、終端機、分頁、供應商帳號與 Agent Session；筆電只是連線上去的 Client。官方最推薦的方式是「兩台都裝 Orca 桌面版，透過 Tailscale 連線」，這條路徑不需要執行 `orca serve`。
 
-> 📌 **查證狀態**：官方文件明確記載（Remote Orca Servers 為 Beta；應讓伺服器與 Client 走你控制的私有網路，例如同一個 Tailscale tailnet 或 LAN）｜來源：[Remote Orca Servers](https://www.onorca.dev/docs/remote-servers)
+> 📌 **查證狀態**：官方文件明確記載（Remote Orca Servers 為 Beta；應讓伺服器與 Client 走你控制的私有網路，例如同一個 Tailscale tailnet 或 LAN）｜來源：[Remote Orca Servers](https://orca.dev/docs/remote-servers)
 
 **前置條件**
 
@@ -8647,16 +10915,20 @@ Remote Orca Server 讓一台電腦負責執行、另一台電腦（或手機）�
 **操作步驟：伺服器端**
 
 1. 開啟 Orca 桌面版，進入 **Settings → Remote Orca Servers**。
-2. 在 **Advertise this app as a server** 下點 **New Link**。
-3. **Connection address** 選擇 Tailscale 位址（通常是 `100.x.y.z`，Orca 會將其排在最前面）；若沒有出現，確認 Tailscale 已連線後按旁邊的重新整理。
-4. 點 **Generate Access Link**，複製 **Pair another Orca client** 下的連結。
+2. 在 **This computer** 下，點 **Share this computer** 旁的 **Share**（已有連結時按鈕顯示為 **Manage**）。
+3. 在 **Who will open the link** 選 **Another device**。
+4. **Address** 選擇 Tailscale 位址（通常是 `100.x.y.z`，Orca 會將其排在最前面）；若沒有出現，確認 Tailscale 已連線後按 **Address** 旁的重新整理。
+5. 點 **Create link**，複製 **Access link**。
+
+> 📌 **查證狀態**：官方文件明確記載（v1.4.287 介面；舊版的 **Advertise this app as a server → New Link → Generate Access Link** 已改名）｜來源：[Remote Orca Servers](https://orca.dev/docs/remote-servers)
 
 **操作步驟：Client 端（筆電）**
 
-1. 開啟 **Settings → Remote Orca Servers**，點 **Add Server**。
-2. 輸入可辨識的名稱（例如 `Team Build Server`），貼上存取連結，點 **Add Server**。
-3. 若顯示 Disconnected，點 **Connect**。
-4. 新增伺服器不會強制所有新專案都放到伺服器；只有在需要時才到 **Advanced → Active Server** 把它設為預設。
+1. 開啟 **Settings → Remote Orca Servers**，點 **Add server**。
+2. 把伺服器的存取連結貼到 **Access link**，可另外填入可辨識的 **Name**（例如 `Team Build Server`），再點 **Add server**。
+3. 若顯示 **Disconnected**，點 **Connect**。
+4. 也可以從側邊欄新增：在新增專案選單開啟專案主機選擇器，選 **Add remote host… → Add remote server**；此對話框的 **Name in Orca** 為必填，把同一連結貼到 **Access link** 後按 **Save**。
+5. 新增伺服器不會強制所有新專案都放到伺服器；只有需要時才在 **Settings → Remote Orca Servers** 變更 **New projects open on**（舊版位置為 **Advanced → Active Server**），讓伺服器路由的專案、終端機、供應商檢查與瀏覽器或行動端交接預設使用該伺服器。
 
 **範例：在伺服器上準備 Agent 與 Skills**
 
@@ -8675,6 +10947,17 @@ orca account list
 orca skills install --skill orca-cli --skill orchestration
 orca skills update --all
 ```
+
+**伺服器上的 Bots 需要伺服器自己的 Orca Cloud 登入**
+
+在伺服器上執行的 Orca Bots（Beta）透過伺服器「自己」對 Orca Cloud 的登入連到 Slack、GitHub、Linear 與 webhook，筆電上的登入不會帶過去。在伺服器 shell 執行 `orca auth login`，它會印出連結與代碼，在任何瀏覽器核准即可；也可以在桌面 App 該 Bot 的 **Connectors** 分頁按 **Sign in on <伺服器名稱>**。
+
+```bash
+orca auth login
+orca auth status
+```
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Remote Orca Servers](https://orca.dev/docs/remote-servers)
 
 **範例：Tailscale ACL（限制只有開發群組能連到 Orca 伺服器）**
 
@@ -8697,13 +10980,22 @@ orca skills update --all
 }
 ```
 
-> 📌 **查證狀態**：教學示例（非官方）— ACL 語法為 Tailscale 政策檔格式；6768 為 `orca serve --port` 官方範例使用的埠號與行動端預設埠號，桌面版作為伺服器時實際使用的埠請以產生的存取連結為準｜來源：[Remote Orca Servers](https://www.onorca.dev/docs/remote-servers)、[Mobile companion](https://www.onorca.dev/docs/mobile)
+> 📌 **查證狀態**：教學示例（非官方）— ACL 語法為 Tailscale 政策檔格式；6768 為 `orca serve --port` 官方範例使用的埠號與行動端預設埠號，桌面版作為伺服器時實際使用的埠請以產生的存取連結為準｜來源：[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[Mobile companion](https://orca.dev/docs/mobile)
 
 **存取與撤銷**
 
-- Orca 為每個已配對的 Client 建立獨立、可撤銷的 Token，列在伺服器的 **Shared Server Access**。
-- 點授權旁的垃圾桶即可撤銷，使用該授權的 Client 會立即中斷。
-- 產生新連結會取代「尚未使用」的舊連結；已配對的 Client 保有各自授權直到被撤銷。
+- Orca 為每個已配對的 Client 建立獨立、可撤銷的 Token；在伺服器開啟 **Settings → Remote Orca Servers → Share this computer**，可在 **Active links** 看到（舊版名稱為 Shared Server Access）。
+- 點連結旁的 **Revoke** 即可撤銷，使用該連結的 Client 會立即中斷。
+- 建立新連結會取代「尚未使用」的舊連結；已配對的 Client 保有各自授權直到被撤銷。
+- v1.4.252 起，桌面介面產生、尚未使用的配對連結在 60 分鐘後到期（手機 QR Code 為 10 分鐘）；v1.4.254 起，已更新的 Client 配對後會改用自己的登入，所用的連結隨即失效。Settings 會標示仍使用原始配對碼或舊加密的裝置，方便你逐一更新。
+- v1.4.288 起，也可在伺服器的 shell（以執行 Orca 的使用者，SSH shell 亦可）用 CLI 盤點與撤銷；清單顯示裝置名稱、ID、存取類型與時間，不顯示配對憑證。撤銷某個 ID 會立即中斷其連線，並移除經由它建立之連結的存取。已配對的桌面 CLI 不能以 `--environment <server>` 管理伺服器的存取。
+
+  ```bash
+  orca pair devices --environment local
+  orca pair revoke <id> --environment local
+  ```
+
+  > 📌 **查證狀態**：官方文件明確記載（v1.4.288）｜來源：[Remote Orca Servers](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/remote-servers.mdx)
 - 存取連結等同密碼，只傳給要配對的那台 Client。
 - 不要把 Orca 連接埠直接轉送到公網；優先使用 Tailscale、WireGuard、可信 LAN、SSH 轉送或有驗證的通道。
 - 不要為另一台電腦選擇 `127.0.0.1`，那只在伺服器本機有效。
@@ -8721,10 +11013,11 @@ orca skills update --all
 | --- | --- | --- | --- |
 | 同一 tailnet | 兩台都執行 `tailscale status` | 彼此出現在清單且 online | 登入同一 tailnet，檢查 ACL |
 | 網路可達 | Client 執行 `tailscale ping <server-name>` | 收到 pong | 檢查 ACL 或 grants 是否允許 |
-| 已配對 | Client 執行 `orca host list --json` | 出現該伺服器與其 `--environment` 名稱 | 重新 Add Server；若版本不相容兩邊都更新 |
+| 已配對 | Client 執行 `orca host list --json` | 出現該伺服器與其 `--environment` 名稱 | 重新 **Add server**；若版本不相容兩邊都更新 |
 | 工作在伺服器執行 | 在伺服器專案的終端機執行 `hostname` | 顯示伺服器主機名稱 | 確認選的是伺服器上的專案 |
 | Agent 可用 | 伺服器終端機執行 `command -v codex claude` | 印出路徑 | 在伺服器安裝並登入該 CLI |
-| 授權可撤銷 | 伺服器 **Shared Server Access** 撤銷測試授權 | 該 Client 立即中斷 | 確認撤銷的是正確授權 |
+| 授權可撤銷 | 伺服器 **Share this computer → Active links** 對測試連結按 **Revoke** | 該 Client 立即中斷 | 確認撤銷的是正確連結 |
+| Windows 伺服器可達 | Client 對存取連結中的位址與埠執行 `nc -vz <server-ip> <port>` | 連線成功 | 依 18.4.1 檢查 Windows Defender 防火牆 |
 
 **企業治理考量**
 
@@ -8732,9 +11025,40 @@ orca skills update --all
 | --- | --- |
 | 網路 | 只走 Tailscale 或企業 VPN；以 ACL 或 grants 限制來源群組與目的埠；禁止公網轉送 |
 | 身分 | 伺服器上的 Agent 帳號屬於「伺服器擁有者」，共用伺服器時需明確約定費用與責任歸屬 |
-| 授權盤點 | 每月檢視 **Shared Server Access**，撤銷離職或遺失裝置的授權 |
-| 連結外洩 | 立即在 **Shared Server Access** 撤銷並重新產生連結 |
+| 授權盤點 | 每月檢視 **Share this computer → Active links**，撤銷離職或遺失裝置的授權 |
+| 連結外洩 | 立即在 **Active links** 按 **Revoke**，再為正確的 Client 建立新連結 |
 | 資料 | 伺服器保存 Repo、Session 紀錄與憑證，應有磁碟加密與備份政策 |
+
+#### 18.4.1 Windows 伺服器連不到
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[Microsoft：Windows Firewall rules](https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/rules)
+
+Client 連線逾時、而伺服器是 Windows PC 時，最常見的原因是 Windows Defender 防火牆擋住了連入 Orca 的連線。
+
+**操作步驟**
+
+1. 在伺服器開啟 **Windows Security → Firewall & network protection → Allow an app through firewall**，確認 Orca 在 Client 連線所走的網路類型下已允許。
+2. 只在受信任的網路（家用網路或 tailnet）允許 Orca。不要把咖啡廳、機場等公共 Wi-Fi 標成 **Private**，也不要為了配對而在 **Public** 網路允許 Orca；兩台電腦沒有共同的受信任網路時，改用 Tailscale。
+3. 已允許仍逾時，檢查封鎖規則：開啟 **Windows Defender Firewall with Advanced Security → Inbound Rules**，找「動作為 **Block**、程式為已安裝的 Orca、設定檔包含 **Private**」的啟用規則。首次監聽時若有人關閉或取消防火牆提示，Windows 可能自動建立這種規則，而符合的 Block 規則會蓋過 Allow 規則。
+4. 找到時請該 PC 的防火牆管理者只針對 Private 設定檔檢視該規則；保留套用在 **Public** 的封鎖，不要更動組織派送的規則，也不要刪除所有名為 Orca 的規則或關閉防火牆。
+5. 作為伺服器期間，保持 Orca 桌面版開啟、PC 不睡眠；`orca serve service` 目前不支援 Windows。
+
+```powershell
+# 唯讀檢查：列出程式為 Orca、動作為 Block 的入站規則
+Get-NetFirewallRule -Direction Inbound -Action Block -Enabled True |
+  Where-Object { ($_ | Get-NetFirewallApplicationFilter).Program -like '*Orca*' } |
+  Select-Object DisplayName, Profile
+```
+
+> 📌 **查證狀態**：上方 PowerShell 為教學示例（非官方），僅做唯讀查詢；判斷與處置以官方步驟為準。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 允許規則 | **Allow an app through firewall** 中的 Orca | 僅 Private（或企業核准的網路類型）勾選 | 調整勾選，不勾 Public |
+| 無衝突封鎖 | 上方唯讀 PowerShell | 沒有 Profile 含 Private 的 Block 規則 | 交由防火牆管理者處理 |
+| 連線恢復 | Client 按 **Connect** | 狀態轉為 **Connected** | 改用 Tailscale 位址重新建立連結 |
 
 ### 18.5 orca serve 無頭伺服器
 
@@ -8747,10 +11071,10 @@ orca skills update --all
 | 最適合 | 舊筆電、Mac mini、桌機 | 無頭 Linux、VM、受管服務 |
 | 設定方式 | Settings 與按鈕 | 終端機指令與服務設定 |
 | 伺服器視窗 | 開啟 | 無 |
-| 存取連結 | New Link → Generate Access Link | 印在終端機 |
+| 存取連結 | **Share this computer → Create link** | 印在終端機，或以 `orca pair` 另外產生 |
 | 生命週期 | 桌面 App 執行期間 | 前景程序或服務執行期間 |
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Remote Orca Servers](https://www.onorca.dev/docs/remote-servers)、[Orca CLI reference](https://www.onorca.dev/docs/cli/reference)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[Orca CLI reference](https://orca.dev/docs/cli/reference)
 
 **主要旗標與子指令**
 
@@ -8763,8 +11087,13 @@ orca skills update --all
 | `orca serve service install` | 寫入每使用者的 LaunchAgent（macOS）或 systemd user unit（Linux），執行 `orca serve --supervise --no-pairing` |
 | `orca serve service status`、`uninstall` | 查詢狀態、停止並移除服務（終端機 Daemon 與其 Session 保留） |
 | `orca serve restore resume` | 清除自動終端機還原的暫停狀態，並列出舊版 Client 要求的還原 |
+| `--bind <literal-ip>` | 選擇接受 Runtime 連線的網路介面（v1.4.252）；`--pairing-address` 只決定寫進配對連結的位址 |
+| `--allow-public` | 也接受公網位址的 Client（v1.4.254 起預設拒絕，見 18.5.1） |
+| `--refuse-public` | 任何情況都拒絕公網位址 |
+| `orca serve reset-identity` | 重設伺服器身分並移除此複本上的已配對裝置；需先停止 Orca，`--yes` 略過確認（18.5.3） |
+| `orca pair [--mobile] --address <addr>`、`orca pair --mobile --relay` | 向執行中的 Orca 要一組新配對，不必重啟（v1.4.254；loopback 伺服器經 Relay 配對為 v1.4.281，18.5.4） |
 
-`orca serve service` 系列與 `--supervise` 目前不支援 Windows，且需要主機已安裝 Orca App。`orca serve` 預設使用 Orca 自己的 Node 伺服器（orcad）；若 orcad 無法運作會退回桌面 App 的伺服器並印出原因。封裝的 macOS App 目前一律使用桌面 App 的伺服器，可用 `ORCA_SERVE_RUNTIME=electron` 強制此路徑。
+`orca serve service` 系列與 `--supervise` 目前不支援 Windows，且需要主機已安裝 Orca App 或 Linux server-only 套件（18.5.2）。`orca serve` 預設使用 Orca 自己的 Node 伺服器（orcad）；若 orcad 無法運作會退回桌面 App 的伺服器並印出原因。封裝的 macOS App 預設使用桌面 App 的伺服器（讓已配對 Client 能替它更新），除非設定 `ORCA_SERVE_RUNTIME=orcad`（見 18.5.5）；要一律使用桌面 App 的伺服器則設 `ORCA_SERVE_RUNTIME=electron`。
 
 **操作步驟：前景執行並配對**
 
@@ -8795,7 +11124,7 @@ loginctl enable-linger "$USER"
 loginctl show-user "$USER" --property=Linger
 ```
 
-服務模式不會把配對連結寫進日誌。要配對新 Client 時，先停止服務、在終端機前景執行一次 `orca serve` 取得連結，配對完成後再啟動服務；或從伺服器上的桌面 App 配對。
+服務模式不會把配對連結寫進日誌。v1.4.254 起要配對新 Client 時，以 Orca 的執行使用者在伺服器上執行 `orca pair`（見 18.5.4），不必停止服務；舊版做法是先停止服務、前景執行一次 `orca serve` 取得連結後再啟動服務。
 
 **範例：容器或其他服務管理器**
 
@@ -8842,6 +11171,153 @@ orca serve --supervise --port 6768 --pairing-address orca-build.tailnet-name.ts.
 - 服務以「每使用者」身分執行，請用專用的系統帳號，不要用 root 或個人管理員帳號。
 - `orca serve service uninstall` 不會終止終端機 Daemon 與其 Session；除役主機時需確認 Agent 程序已結束並清除資料。
 
+#### 18.5.1 公網位址拒絕與綁定介面
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[CLI reference](https://orca.dev/docs/cli/reference)、[v1.4.252 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.252)、[v1.4.254 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.254)
+
+**概念說明**
+
+v1.4.254 起，`orca serve` 預設接受 localhost、LAN 與 Tailscale 位址（含伺服器自身網段上的位址，例如同網段的全域 IPv6），拒絕其他公網位址，除非符合下列任一條件：
+
+| 仍接受公網位址的條件 | 說明 |
+| --- | --- |
+| 傳入 `--allow-public` | 明確允許 |
+| `--pairing-address` 是主機名稱或公網 IP | Orca 推定你打算從公網連入 |
+| 已有已配對 Client 曾從公網位址連入 | 維持既有用法 |
+| 這項檢查加入前配對的 Client 仍在 | 既有設定照常連線 |
+
+啟動日誌會說明套用哪一條規則，每小時記錄第一個被拒絕的公網位址。`--refuse-public` 會在任何情況下拒絕公網位址，適合舊配對仍讓公網被接受的伺服器。
+
+`--bind <literal-ip>`（v1.4.252）決定哪個網路介面接受 Runtime 連線：經 SSH 通道或反向代理連入時綁定本機；Client 要直接連線時綁定 Tailscale 或 LAN IP。`--mobile-pairing` 需要所有介面，請不加 `--bind` 或使用 `--bind 0.0.0.0`。
+
+**範例**
+
+```bash
+# 只接受經 SSH 通道或反向代理轉進來的連線
+orca serve --bind 127.0.0.1 --pairing-address 127.0.0.1
+
+# 只在 Tailscale 介面提供服務
+orca serve --port 6768 --bind 100.64.1.20 --pairing-address 100.64.1.20
+
+# 有舊配對，但仍要一律拒絕公網
+orca serve --port 6768 --pairing-address 100.64.1.20 --refuse-public
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 套用的規則 | 檢視 `orca serve` 啟動日誌 | 說明公網位址為拒絕 | 移除 `--allow-public`，或改加 `--refuse-public` |
+| 只監聽指定介面 | 伺服器執行 `ss -ltnp \| grep 6768` | 監聽位址為 `100.64.1.20` 或 `127.0.0.1` | 確認 `--bind` 為字面 IP |
+| 公網無法連入 | 從外部網路執行 `nc -vz <公網IP> 6768` | 連線失敗 | 檢查路由器轉送與 `--refuse-public` |
+
+**企業治理考量**：企業基準建議一律加上 `--refuse-public` 並綁定 Tailscale 介面；`--pairing-address` 盡量用 Tailscale IP，因為主機名稱會讓公網位址被視為允許（教學推論）。
+
+#### 18.5.2 Linux 只安裝伺服器
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[v1.4.256 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.256)
+
+v1.4.256 起，每個版本另外發布 Linux x64 與 arm64 的 server-only 套件：包含 orcad、它使用的 Node Runtime 與 `orca-ide` CLI，不需要 GTK、X11、Xvfb 等桌面套件，下載量約 60 MB（`.deb` 約 190 MB），適合自管的無頭伺服器、VM 與容器。需要 glibc 2.28 以上（Ubuntu 20.04、Debian 10、RHEL 8 及更新版本）。
+
+```bash
+arch=$(uname -m | sed 's/x86_64/x64/; s/aarch64/arm64/')
+base=https://github.com/stablyai/orca/releases/latest/download
+curl -fsSLO "$base/orca-server-linux-$arch.tar.gz" -O "$base/orca-server-sha256sums.txt"
+sha256sum --check --ignore-missing orca-server-sha256sums.txt
+sudo mkdir -p /opt/orca-server
+sudo tar -xzf "orca-server-linux-$arch.tar.gz" -C /opt/orca-server --strip-components=1
+/opt/orca-server/bin/orca-ide serve --pairing-address 100.64.1.20
+```
+
+**⚠️ 注意事項**
+
+- 要固定版本時把 `latest/download` 換成 `download/v<version>`，並把該版的 checksum 寫在腳本中，不要與壓縮檔一起下載後自我比對。
+- 已配對 Client 無法替 server-only 安裝更新：停止伺服器、以新版取代 `/opt/orca-server` 後再啟動。
+- 搭配 `orca-ide serve service install` 時加上 `--command /opt/orca-server/bin/orca-ide`，或把 `/opt/orca-server/bin` 放進 `PATH`。
+- server-only 安裝沒有瀏覽器窗格、聽寫與 paired web client，這些功能隨桌面 App 提供。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| glibc 版本 | `ldd --version \| head -n 1` | 2.28 以上 | 改用較新的發行版 |
+| 套件完整 | `sha256sum --check --ignore-missing orca-server-sha256sums.txt` | 對應檔案顯示 `OK` | 重新下載；仍失敗則停止安裝並回報 |
+| 伺服器可啟動 | 前景執行 `orca-ide serve` | 印出綁定端點與配對 URL | 檢查 glibc 與 `/opt/orca-server` 權限 |
+
+#### 18.5.3 機器映像複本與伺服器身分
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[v1.4.255 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.255)
+
+由同一個機器映像複製出的多台伺服器，會共用伺服器身分（配對金鑰、已配對裝置與安裝 ID）：在其中一台撤銷裝置，其他複本仍可使用，桌面 App 也會把所有複本視為同一台伺服器。
+
+| 做法 | 行為 |
+| --- | --- |
+| 在啟動 `orca serve` 的環境設定 `ORCA_INSTANCE_ID`（v1.4.255） | Orca 把值記錄在身分中；之後啟動看到不同值時建立新身分，並移除該複本的所有已配對裝置 |
+| 第一次在既有伺服器設定該值 | 只記錄、不重設，既有配對保留 |
+| 未設定 `ORCA_INSTANCE_ID` | Orca 不會自行改變身分 |
+| 無法寫入新身分（例如磁碟滿或唯讀） | 沿用目前身分、記錄錯誤，下次啟動再試 |
+| `orca serve reset-identity` | 隨時手動重設；需先停止 Orca，執行時會詢問確認（`--yes` 略過） |
+
+每次重設都會把被取代的檔案移到 Orca 資料目錄下 `orca-identity-backups` 的新資料夾（保留最近五份）；要復原時停止 Orca，再把檔案複製回資料目錄。
+
+**範例：systemd unit 片段（教學示例，非官方）**
+
+```text
+[Service]
+Environment=ORCA_INSTANCE_ID=i-0123456789example
+ExecStart=/opt/orca-server/bin/orca-ide serve --supervise --port 6768 --pairing-address 100.64.1.20
+```
+
+`ORCA_INSTANCE_ID` 要使用「同一台實例重開機後不變」的值（例如雲端實例 ID）；每次開機都變動的值會導致每次都要重新配對。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 複本身分獨立 | 在複本 A 撤銷測試裝置，再用該裝置連複本 B | 連到 B 也需重新配對（因 B 已有自己的身分） | 確認各複本的 `ORCA_INSTANCE_ID` 不同且有傳入 `orca serve` 的環境 |
+| 重設可復原 | 檢查資料目錄下的 `orca-identity-backups` | 有對應時間的備份資料夾 | 確認重設前已停止 Orca |
+
+#### 18.5.4 不重啟伺服器即可配對
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[v1.4.254 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.254)、[v1.4.281 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.281)
+
+`orca pair` 向這台機器上已在執行的 Orca 要一組新配對，不論它是桌面 App、前景 `orca serve` 或 `orca serve service install` 安裝的服務。只有該機器上執行 Orca 的使用者能執行；已配對的 Client 與手機無法建立新配對。
+
+```bash
+orca pair --mobile --address 100.64.1.20   # 給 Orca Mobile 的 QR Code 與連結
+orca pair --address 100.64.1.20            # 給另一台 Orca 的存取連結
+# Linux
+orca-ide pair --mobile --address 100.64.1.20
+```
+
+只綁定 loopback 的伺服器（例如 Orca 經 SSH 管理者，或 `--bind 127.0.0.1`）會維持在 loopback。要讓手機配對時，先以 `orca auth login` 讓伺服器登入，再執行 `orca pair --mobile --relay` 經 Orca Relay 配對（v1.4.281）；或以 `--address` 指定轉送到它的通道位址。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 配對連結產生 | 在伺服器執行 `orca pair --address 100.64.1.20` | 印出存取連結 | 確認以 Orca 的執行使用者執行 |
+| 服務未中斷 | 配對前後執行 `orca serve service status --json` | 一直為 running | 不要再用「停止服務再前景執行」的舊流程 |
+
+#### 18.5.5 只能經 SSH 進入的 Mac
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Remote Orca Servers](https://orca.dev/docs/remote-servers)
+
+封裝的 macOS App 中，`orca serve` 預設使用桌面 App 的伺服器，它需要有人登入桌面；在沒有人登入、只從 SSH 工作階段啟動時，會在啟動時中止。這種 Mac 要改用 Orca 的 Node 伺服器：
+
+```bash
+ORCA_SERVE_RUNTIME=orcad orca serve --pairing-address 100.64.1.20
+```
+
+orcad 沒有 App 內更新程式，請自行更新 App（例如 `brew upgrade --cask stablyai/orca/orca`）後重新啟動伺服器。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 無桌面登入可啟動 | 經 SSH 執行上方指令 | 印出綁定端點與配對 URL | 確認環境變數拼字為 `orcad` |
+| 版本與桌面一致 | Client 端 `orca host list --json` 與桌面版比對 | 版本相符 | 以 Homebrew 更新後重新啟動 |
+
 ### 18.6 Cloud VM 與每工作區環境
 
 **概念說明**
@@ -8855,7 +11331,9 @@ orca serve --supervise --port 6768 --pairing-address orca-build.tailnet-name.ts.
 
 常見供應商包括 Vercel Sandbox、Fly、Modal、一般 SSH 主機與本機 Docker。
 
-> 📌 **查證狀態**：官方文件明確記載（`environmentRecipes` 欄位與 Recipe 回傳格式取自官方 Repo 的 `orca-per-workspace-env` Skill 指南與 orca.yaml 文件；Release notes v1.4.151–v1.4.244 未記載 Cloud VM 的變更）｜來源：[Ways to run Orca](https://www.onorca.dev/docs/ways-to-run)、[orca.yaml 文件原始檔](https://github.com/stablyai/orca/blob/main/docs/site/content/docs/model/orca-yaml.mdx)、[orca-per-workspace-env 指南](https://github.com/stablyai/orca/blob/main/skill-guides/orca-per-workspace-env.md)
+v1.4.245 之後的生命週期改善：v1.4.252 起睡眠中的 Recipe VM 在任何 Client 開啟時會被喚醒；v1.4.255 起主機金鑰未變的 VM 恢復後保留裝置配對；v1.4.256 起 VM Workspace 會顯示建立進度與失敗原因，並在 Workspace 控制項提供 **Suspend** 與 **Resume**（[v1.4.256 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.256)）。
+
+> 📌 **查證狀態**：官方文件明確記載（`environmentRecipes` 欄位與 Recipe 回傳格式取自官方 Repo 的 `orca-per-workspace-env` Skill 指南與 orca.yaml 文件；Release notes v1.4.151–v1.4.244 未記載 Cloud VM 的變更）｜來源：[Ways to run Orca](https://orca.dev/docs/ways-to-run)、[orca.yaml 文件原始檔](https://github.com/stablyai/orca/blob/main/docs/site/content/docs/model/orca-yaml.mdx)、[orca-per-workspace-env 指南](https://github.com/stablyai/orca/blob/main/skill-guides/orca-per-workspace-env.md)
 
 **操作步驟**
 
@@ -8939,6 +11417,7 @@ echo "Destroying ${resource_id}" >&2
 | Git Token 只透過供應商的臨時 `--env` 傳入，環境內用 `GIT_ASKPASS` 並於使用後刪除 | 避免 Token 出現在 clone URL 與歷史中 |
 | Agent 登入在 Runtime 內以 device-auth 完成並建立第二層快照，不要掛載或複製主機的 `~/.codex` | 主機狀態檔在 Runtime 中會損壞；憑證短效時需定期重新登入 |
 | 失敗的步驟要清除已建立的資源 | 避免付費資源殘留 |
+| 由同一快照複製多台、且環境中執行 `orca serve` 時，為每台設定不同的 `ORCA_INSTANCE_ID`（或執行 `orca serve reset-identity`） | 否則所有複本共用配對身分，撤銷一台的裝置對其他複本無效（18.5.3） |
 
 **✅ 驗證方式**
 
@@ -8976,6 +11455,8 @@ echo "Destroying ${resource_id}" >&2
 | 每個任務都要乾淨隔離、用完即丟 | Cloud VM | Recipe 定義、隨 Worktree 銷毀 | 雲端費用與快照治理 |
 | 不信任的程式碼或高風險 Agent 實驗 | Cloud VM | 隔離爆炸半徑 | 不在快照中放憑證 |
 | 企業內網、主機只能經堡壘機與 MFA 存取 | SSH | 支援 ProxyJump、MFA、Kerberos、FIDO2 | 由系統 OpenSSH 處理特殊機制 |
+| 對方是已安裝 Orca 桌面版的 Windows PC 或 Mac mini | Remote Orca Server（桌面版） | 以已登入使用者執行，不需 OpenSSH Server 與額外帳號 | Windows 防火牆只允許受信任網路（18.4.1） |
+| 無頭 Linux 伺服器不想裝桌面套件 | Remote Orca Server（server-only 套件） | 約 60 MB、無 GTK／X11 相依 | 需自行更新；無瀏覽器窗格與聽寫 |
 
 可以在同一安裝中混用：本機 Worktree 處理小修改、SSH 跑 GPU 主機、Recipe 提供類 CI 的隔離。
 
@@ -9018,6 +11499,14 @@ flowchart TD
 - [ ] 能寫出含 `environmentRecipes` 的 `orca.yaml`，並說明 Recipe 必須在主要 checkout 分支
 - [ ] 能說明「不可在執行過 Orca Runtime 的機器上建立快照」的原因
 - [ ] 能用 18.7 決策表與流程圖為三個實際任務選出執行模式
+- [ ] 能用 v1.4.287 介面（**Share this computer → Another device → Create link**）建立存取連結，並在 **Active links** 以 **Revoke** 撤銷
+- [ ] 知道配對連結 60 分鐘到期、配對後即失效，且已用 `orca pair` 在不重啟伺服器的情況下配對一次
+- [ ] 能說明 `orca serve` 預設拒絕公網位址的規則，以及 `--bind`、`--allow-public`、`--refuse-public` 的用途
+- [ ] 知道 Linux server-only 套件的安裝、checksum 驗證、glibc 2.28 需求與手動更新方式
+- [ ] 由同一映像複製多台伺服器時，已為每台設定不同的 `ORCA_INSTANCE_ID`
+- [ ] 能用 `orca host rm` 移除 SSH 目標，並知道 `~/.ssh/config` 匯入以 `ssh -G` 去重與 **Restore removed hosts…**
+- [ ] 能排除 Windows 伺服器的防火牆問題，或完成 Windows SSH 主機的一次性設定
+- [ ] 伺服器上的 Bots 已以 `orca auth login` 登入伺服器自己的 Orca Cloud 帳號
 
 ---
 
@@ -9025,7 +11514,7 @@ flowchart TD
 
 Orca Mobile 讓你在手機或平板上查看並操作電腦（或伺服器）上執行中的 Agent：即時看輸出、回覆提示、切換工作區、啟動新 Agent，甚至提交程式碼。手機本身不執行 Agent，它是遠端 Runtime 的 Client。
 
-> 📌 **查證狀態**：官方文件明確記載（Mobile companion 為 Beta）｜來源：[Mobile companion](https://www.onorca.dev/docs/mobile)、[Install the Android APK](https://www.onorca.dev/docs/android-apk)
+> 📌 **查證狀態**：官方文件明確記載（Mobile companion 為 Beta）｜來源：[Mobile companion](https://orca.dev/docs/mobile)、[Install the Android APK](https://orca.dev/docs/android-apk)
 
 **v1.4.150 之後的主要變更**
 
@@ -9034,6 +11523,17 @@ Orca Mobile 讓你在手機或平板上查看並操作電腦（或伺服器）�
 | v1.4.237 | 行動端加入 Notes |
 | v1.4.243 | 行動端淺色與深色主題、iPhone 雙欄（iPhone Duo）版面 |
 | v1.4.244 | iOS 正式改由 App Store 發佈，TestFlight 測試管道移除 |
+| v1.4.246 | 手機可選 Light／Dark／System 主題與顯示語言；首頁改版；可從手機執行 Automations |
+| v1.4.249 | Home 分為 Feed、Usage、Automations、Settings 分頁（Orca Mobile 0.0.64） |
+| v1.4.252 | 未使用的配對碼會到期：手機 QR Code 10 分鐘、給另一台 Orca 的連結 60 分鐘 |
+| v1.4.254 | 配對碼改為單次使用；手機可在裝置端聽寫；桌面離線時 Chat 會排隊並依序送出；草稿與附件在 App 被終止後保留 |
+| v1.4.255 | 新增 **Agents** 分頁，彙整所有已連線桌面上的 Agent |
+| v1.4.258 | 新的原生 iOS 版本需 iOS 16.4 以上；分頁顯示 **Update mobile** 時要更新手機 App |
+| v1.4.259 | 主機可用 `ORCA_MOBILE_PUSH_MODE` 停用推播 |
+| v1.4.261 | Android 改為 Google Play 上的新套件 `dev.orca.app`，舊 App 無法直接升級 |
+| v1.4.281 | 配對一鍵完成；Session 分頁移到側邊欄 |
+| v1.4.282、v1.4.283 | 手機可搜尋與編輯 Workspace 檔案；**Edit computer** 可更新電腦上的 Orca 與 Agent CLI（v1.4.283 起含已配對電腦連得到的伺服器）；桌面可經 OTA 下發手機 Web UI |
+| v1.4.284 | 從 **New workspace** 新增、clone 或建立專案與資料夾 Workspace |
 
 > 📌 **查證狀態**：官方文件明確記載｜來源：[Orca Releases](https://github.com/stablyai/orca/releases)
 
@@ -9041,11 +11541,17 @@ Orca Mobile 讓你在手機或平板上查看並操作電腦（或伺服器）�
 
 | 平台 | 取得方式 | 備註 |
 | --- | --- | --- |
-| iPhone | App Store 搜尋 Orca | v1.4.244 起不再使用 TestFlight |
+| iPhone | [App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) | v1.4.244 起不再使用 TestFlight；新的原生版本需 iOS 16.4 以上（v1.4.258） |
 | iPad | App Store | 單一側邊欄版面 |
-| Android | 官方下載頁提供的 `app-release.apk` | 目前不在 Google Play，僅能側載 |
+| Android | [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app)（套件 `dev.orca.app`） | v1.4.261 起上架；無法使用 Google Play 的裝置才改裝官方下載頁的 `app-release.apk` |
 
-**Android 安裝步驟**
+**從舊版 Android App 移轉**
+
+v1.4.261 起 Android 改以新套件 `dev.orca.app` 在 Google Play 與 GitHub 發布。舊 App 會引導你另外安裝新 App，但**無法就地升級**為新套件。安裝新 App 後需重新配對主機；完成後在每台桌面的已配對裝置清單移除舊 App 的裝置，再解除安裝舊 App（重新配對與移除舊裝置為教學推論）。
+
+> 📌 **查證狀態**：官方文件明確記載（新套件與無法升級）｜來源：[Mobile companion](https://orca.dev/docs/mobile)、[v1.4.261 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.261)
+
+**Android 安裝步驟（Google Play 無法使用時才側載 APK）**
 
 1. 在 Android 手機上用 Chrome 開啟官方 Mobile 下載頁，點 Android 下載。
 2. 下載完成後點通知或在「下載」中開啟 `app-release.apk`。
@@ -9059,32 +11565,33 @@ Orca Mobile 讓你在手機或平板上查看並操作電腦（或伺服器）�
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
 | App 已安裝 | 開啟 Orca App | 顯示配對或伺服器清單畫面 | 重新安裝；iOS 確認是 App Store 版本 |
+| Android 為新套件 | 設定 → 應用程式 → Orca → 應用程式詳細資料，或 Google Play 的 Orca 頁面 | 套件為 `dev.orca.app` | 安裝 Google Play 版並重新配對，再移除舊 App |
 | 側載權限已收回 | Android 設定 → 應用程式 → Chrome → 安裝不明應用程式 | 顯示「不允許」 | 手動關閉 |
 | Play Protect 仍啟用 | Play 商店 → Play Protect | 顯示已開啟 | 立即開啟 |
 | 版本相容 | App 與桌面版都更新到最新 | 配對後不出現更新提示 | 兩邊都更新；通訊協定有版本控管 |
 
 **企業治理考量（MDM 與側載）**
 
-- Android APK 屬於側載安裝，企業受管裝置應由 MDM 統一派送或列入允許清單，而不是讓員工自行開啟「安裝不明應用程式」。
+- Android 優先以 Google Play（企業可用受管 Google Play）派送 `dev.orca.app`；APK 屬於側載安裝，企業受管裝置應由 MDM 統一派送或列入允許清單，而不是讓員工自行開啟「安裝不明應用程式」。
 - 若 MDM 政策禁止側載，請以 iOS 或桌面端替代，不要要求員工暫時解除政策。
 - 在資產清冊記錄「哪些裝置安裝了 Orca Mobile、配對到哪台主機」。
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）— MDM 派送與資產清冊為企業治理建議，非官方要求｜來源：[Install the Android APK](https://www.onorca.dev/docs/android-apk)
+> 📌 **查證狀態**：依官方說明延伸（教學推論）— MDM 派送與資產清冊為企業治理建議，非官方要求｜來源：[Install the Android APK](https://orca.dev/docs/android-apk)
 
 ### 19.2 配對流程
 
 **概念說明**
 
-手機必須與一台「主機」配對：可以是執行中的 Orca 桌面版，也可以是 `orca serve` 無頭伺服器。配對碼是一次性的，幾分鐘後過期；每支手機配對後取得自己的裝置 Token。
+手機必須與一台「主機」配對：可以是執行中的 Orca 桌面版，也可以是 `orca serve` 無頭伺服器。配對碼視同機密，只給要授權的裝置。v1.4.252 起，桌面介面產生的未使用配對碼在 10 分鐘後到期（給另一台 Orca 的連結為 60 分鐘）；v1.4.254 起，已更新的手機配對後會改用自己的登入，所用的 QR Code 隨即失效。每支手機配對後取得自己的裝置 Token，授權在配對碼到期後仍持續有效，直到被撤銷。無頭伺服器產生的配對碼與舊版的期限可能不同，不要假設每組配對碼都會自動失效；可能外洩時一律重新產生。
 
 | 連線方式 | 條件 | 特性 |
 | --- | --- | --- |
-| Orca Relay（建議） | 桌面與手機都登入 Orca 帳號 | 不需要同一網路，也不需要自備位址 |
+| Orca Relay（建議） | 桌面需登入 Orca 帳號（只有 Relay 需要登入） | 不需要同一網路，也不需要自備位址；本機網路位址可選擇性展開作為 LAN 快速路徑 |
 | LAN 或私有網路 | 手機能連到主機位址（同網路或 Tailscale） | 需要指定位址；桌面 App 關閉時 Session 中斷 |
 
 **操作步驟：從桌面版配對**
 
-1. 在桌面 Orca 開啟帳號或狀態選單，選擇配對行動裝置，取得一次性配對碼（或 QR Code、深層連結）。
+1. 在桌面 Orca 開啟帳號或狀態選單，選擇配對行動裝置，取得配對碼（或 QR Code、深層連結）；配對碼 10 分鐘內有效。
 2. 在手機開啟 Orca，點 **Pair**，貼上配對碼或直接開啟深層連結。
 3. 完成後手機會列出主機的 Workspaces。
 4. 主機顯示在手機上的名稱可在桌面 **Settings → Remote Orca Servers** 設定。
@@ -9097,6 +11604,8 @@ orca serve --pairing-address 100.64.1.20 --mobile-pairing
 ```
 
 用手機掃描終端機印出的 QR Code，或把行動配對連結傳到手機開啟。手機必須能連到該位址（例如手機也安裝 Tailscale 並登入同一 tailnet）。預設埠號為 6768。
+
+伺服器已在執行（例如以服務安裝）時，不必重啟，改在伺服器上執行 `orca pair --mobile --address 100.64.1.20`；只綁定 loopback 的伺服器則先 `orca auth login` 再執行 `orca pair --mobile --relay`（見 18.5.4）。
 
 ```mermaid
 sequenceDiagram
@@ -9117,6 +11626,8 @@ sequenceDiagram
 **注意事項**
 
 - 在手機上修改主機名稱或位址不會重新配對；位址改變時可直接編輯，不需刪除重配。
+- 配對碼期限：手機 QR Code 10 分鐘、給另一台 Orca 的連結 60 分鐘（v1.4.252）；已配對的裝置不受影響。
+- Settings 會標示仍使用原始配對碼或較舊加密的裝置（v1.4.254），請更新這些裝置的 App。
 - 通訊協定有版本控管，若出現更新提示，手機 App 與桌面版都要更新。
 - 走 LAN 時，關閉桌面 App 就會中斷手機 Session；要長時間可用，改用 Remote Orca Server（第十八章）。
 
@@ -9134,7 +11645,7 @@ sequenceDiagram
    - 配對成功後看到主機名稱與 Workspace 清單。
    - 開啟任一終端機分頁並看到即時輸出。
 4. 判讀：
-   - 配對碼過期：重新產生，幾分鐘內完成。
+   - 配對碼過期：重新產生，並在 10 分鐘內完成。
    - 手機一直轉圈：確認手機已加入同一 tailnet，或改用 Relay。
    - 出現 Authentication failed：見下方疑難排解表的排解順序。
 
@@ -9146,26 +11657,63 @@ sequenceDiagram
 | Authentication failed | 裝置 Token 已被撤銷或失效 | 依序嘗試 **Retry** → **Re-pair** → **Remove** 後重新配對 |
 | 出現更新提示 | 手機與主機通訊協定版本不同 | 手機 App 與桌面版都更新 |
 | LAN 連線突然中斷 | 桌面 App 關閉或電腦睡眠 | 重新開啟桌面，或改用 Relay、Remote Orca Server |
-| 配對碼無效 | 配對碼已過期或已使用 | 重新產生配對碼 |
+| 配對碼無效 | 配對碼已過期（手機 10 分鐘）或已被另一台已更新的裝置使用過 | 重新產生配對碼 |
+| 分頁顯示 **Update mobile** | 手機原生 App 版本太舊；桌面更新只會提供新的手機 Web 頁面，不會更新原生 App | 更新手機 App 後重新連線主機；仍出現時附上手機 App 與桌面版本回報 |
+| Relay 配對或連線失敗 | 桌面未登入，或企業防火牆擋住 Relay 主機 | 確認桌面已登入；依 19.2.2 開放對外 443 |
 | 主機位址改了 | 網路變更 | 在手機編輯主機位址即可，不需重新配對 |
+
+#### 19.2.1 配對的存取範圍與信任邊界
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Mobile companion](https://orca.dev/docs/mobile)
+
+| 面向 | 官方說明 | 治理意涵 |
+| --- | --- | --- |
+| 存取範圍 | 已配對手機可以讀取 Workspace 檔案、送出終端機輸入，並控制已配對主機及經由它提供的遠端 Runtime 上的 Agent | 配對**不是**企業級唯讀或單一 repo 沙箱；以權限適合該手機使用者的主機帳號執行 |
+| 手機 Web UI 來源 | 已配對桌面可以不經商店更新，直接下發手機的 Web UI 與 JavaScript；這些資產走已驗證的配對連線，並以 manifest 雜湊檢查 | 桌面屬於手機的信任邊界；這些檢查不等於每個 UI 套件都有獨立的發行者簽章或商店審查 |
+| 裝置保護 | 以作業系統鎖定與組織的裝置管控保護手機 | 納入 MDM、強制螢幕鎖 |
+
+#### 19.2.2 防火牆與 Orca Relay
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Mobile companion](https://orca.dev/docs/mobile)；官方網域已遷至 `orca.dev`，但 Relay 與登入主機名稱在 v1.4.287 文件中仍為 `*.onorca.dev`
+
+使用 Orca Relay 與登入時，桌面與手機都需要能以 TCP 443 對外連到下列主機：
+
+| 主機 | 用途 | 協定 |
+| --- | --- | --- |
+| `login.onorca.dev` | Orca 登入與 Relay 憑證 | HTTPS |
+| `auth.onorca.dev` | 代管的登入頁面 | HTTPS |
+| `relay.onorca.dev` | Relay director，指派區域 cell | HTTPS 與 WSS |
+| `*.relay.onorca.dev`（例如 `c1.relay.onorca.dev`） | 區域 Relay cell | HTTPS 與 WSS |
+
+- 對 director 與各 cell 都要允許 WebSocket 升級與長時間連線；cell 指派會變動，請允許萬用字元樣式而不是只列單一 cell。
+- Relay 只用對外連線，不需要入站埠或路由器轉送。
+- 直接走 LAN 或 Tailscale 時，改為允許已配對桌面的監聽埠（預設 `6768`，改過埠號者以實際為準）；**Settings → Troubleshooting** 的防火牆建議會顯示該埠。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Relay 可達 | 在受管網路執行 `curl -sI https://relay.onorca.dev \| head -n 1` | 有 HTTP 回應（不是逾時） | 請網管開放上表主機的 443 與 WebSocket |
+| 直連埠可達 | 手機所在網段對桌面執行 `nc -vz <desktop-ip> 6768` | 連線成功 | 開放實際監聽埠，或改用 Relay |
+| 存取範圍已評估 | 檢查主機執行帳號的權限 | 不含手機使用者不應接觸的 repo 或憑證 | 改用專用主機帳號 |
 
 ### 19.3 行動端 Chat 與 Quick Commands
 
 #### 19.3.1 Chat UI 與 Composer
 
-手機上的 Agent 分頁可用兩種方式呈現：原始終端機，或對話式的 Chat UI。Chat UI 支援 Claude、Codex、Grok、OpenCode、OMP 與 Pi。
+手機上的 Agent 分頁可用兩種方式呈現：原始終端機，或對話式的 Chat UI。Chat UI 支援 Claude、Codex 與 Orca 能辨識的其他可對話 Agent（v1.4.244 時為 Claude、Codex、Grok、OpenCode、OMP 與 Pi；實際清單依主機與 App 版本而定）。
 
 | 設定層級 | 位置 | 說明 |
 | --- | --- | --- |
 | 裝置預設 | 手機 **Settings → Chat UI** | 未變更前預設為終端機檢視 |
-| 單一 Session | 長按分頁 | 為此 Session 覆寫預設 |
+| 單一 Session | 長按分頁，選 **Switch to chat** 或 **Switch to terminal** | 為此 Session 覆寫預設 |
 
 | Composer 功能 | 用途 |
 | --- | --- |
 | `@` 提及 | 引用檔案或資源 |
 | 斜線指令 | 送出 Agent 支援的 slash command |
 | 圖片 | 附加截圖或照片 |
-| 語音輸入 | 以聽寫輸入 Prompt |
+| 語音輸入 | 以聽寫輸入 Prompt；v1.4.254 起 iPhone（iOS 26 以上）與 Android 可在裝置端轉文字，電腦作為備援 |
 | Model pill | 查看或切換模型 |
 | Live 模式 | 即時跟隨輸出 |
 | 輔助按鍵列 | 提供 Tab、Shift+Tab 等手機鍵盤缺少的按鍵 |
@@ -9205,7 +11753,7 @@ Quick Commands 是一鍵送出的預存指令，範圍可設為全域或單一�
 [Agent Prompt｜專案]       停止目前工作，等待我回到桌面後再繼續。
 ```
 
-> 📌 **查證狀態**：教學示例（非官方）— 指令內容為示意；Quick Commands 的類型、範圍與同步為官方記載｜來源：[Mobile companion](https://www.onorca.dev/docs/mobile)
+> 📌 **查證狀態**：教學示例（非官方）— 指令內容為示意；Quick Commands 的類型、範圍與同步為官方記載｜來源：[Mobile companion](https://orca.dev/docs/mobile)
 
 **其他行動端工作區操作**
 
@@ -9227,6 +11775,42 @@ Quick Commands 是一鍵送出的預存指令，範圍可設為全域或單一�
 | 特殊按鍵 | 用輔助按鍵列送出 Shift+Tab | Agent 切換模式（例如 plan mode） | 改用終端機檢視操作 |
 | Quick Command 同步 | 在手機建立專案範圍的 `git status --short` | 桌面同一專案的 Quick Commands 也出現 | 確認手機與桌面連到同一主機 |
 | Quick Command 執行 | 在手機某 Worktree 執行它 | 列出變更檔案；空輸出代表工作樹乾淨 | 確認目前選取的是正確 Worktree |
+
+#### 19.3.3 行動端新功能與離線行為
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Mobile companion](https://orca.dev/docs/mobile)、[v1.4.254](https://github.com/stablyai/orca/releases/tag/v1.4.254)、[v1.4.255](https://github.com/stablyai/orca/releases/tag/v1.4.255)、[v1.4.282](https://github.com/stablyai/orca/releases/tag/v1.4.282)、[v1.4.283](https://github.com/stablyai/orca/releases/tag/v1.4.283)、[v1.4.284](https://github.com/stablyai/orca/releases/tag/v1.4.284) Release Notes。多數手機功能需要對應的手機 App 版本，桌面更新不會自動安裝手機 App。
+
+| 功能 | 版本 | 說明 |
+| --- | --- | --- |
+| Agents 分頁 | v1.4.255 | 列出所有已連線桌面上的 Agent，可標為已讀或從清單清除，活動狀態由桌面提供 |
+| 裝置端聽寫 | v1.4.254 | iPhone（iOS 26 以上）與 Android 在手機上轉文字，電腦作為備援；電腦、手機與 Web client 可同時聽寫 |
+| 離線排隊送出 | v1.4.254 | 桌面連不到時，Chat 送出會排隊，恢復後依序送出 |
+| 草稿保留 | v1.4.254、v1.4.256 | Chat 草稿、附件、未儲存的檔案編輯、Commit 訊息、PR 描述與審查註記在 App 被終止後保留 |
+| 檔案搜尋與編輯 | v1.4.282 | 搜尋、編輯、上傳或分享 Workspace 檔案 |
+| Edit computer | v1.4.282、v1.4.283 | 在手機更新支援的電腦上的 Orca 與 Agent CLI；v1.4.283 起也能更新該電腦連得到的伺服器，更新提示會指出哪台電腦或伺服器需要處理 |
+| 手機建立專案 | v1.4.282、v1.4.284 | 從 **New workspace** 新增、clone 或建立專案與資料夾 Workspace |
+| OTA 更新手機 Web UI | v1.4.258、v1.4.283 | 桌面會提供更新後的手機 Web 頁面（例如 v1.4.283 的終端機輸入改善），但不會取代已安裝的原生 App |
+
+**範例：離線排隊的使用情境**
+
+```text
+1. 通勤時在手機對 Agent 送出：「完成後只回報失敗的測試名稱」
+2. 此時筆電已睡眠，訊息顯示為排隊中
+3. 回到辦公室喚醒筆電後，訊息依序送達，Agent 開始處理
+```
+
+**⚠️ 注意事項**
+
+- 排隊的訊息會在桌面恢復後「自動」送出；若期間情況已改變（例如你已在桌面處理完），請先在手機刪除排隊中的訊息。
+- **Edit computer** 會在遠端電腦上執行更新；企業環境應納入變更管理，避免在 Ring 規劃之外升級（見 29.1.3）。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Agents 分頁 | 開啟手機 **Agents** 分頁 | 列出各桌面上的 Agent 與狀態 | 更新手機 App 與桌面 |
+| 離線排隊 | 關閉桌面網路後在手機送出測試訊息，再恢復網路 | 恢復後訊息出現在桌面同一 Chat | 確認兩端都已更新到 v1.4.254 以上 |
+| Edit computer 權限 | 在手機開啟 **Edit computer** | 只有你負責的電腦可更新 | 檢查配對清單並撤銷不應有的裝置 |
 
 ### 19.4 行動端 Source Control 與瀏覽器檢視
 
@@ -9273,43 +11857,94 @@ Quick Commands 是一鍵送出的預存指令，範圍可設為全域或單一�
 | --- | --- |
 | 裝置 Token | 每支手機獨立 Token；定期盤點已配對裝置並移除不再使用者 |
 | Relay 帳號 | Relay 需登入 Orca 帳號，使用公司核准的帳號並啟用強驗證 |
-| 遺失裝置 | 立即在主機端撤銷該裝置授權，並輪替該裝置可接觸的 Agent 憑證 |
-| 鎖定畫面通知 | 推播可能顯示 Agent 輸出片段，受管裝置應設定鎖定畫面不顯示通知內容 |
+| 遺失裝置 | 立即在**每一台**已配對桌面的 Mobile 設定撤銷該裝置，並輪替該裝置可接觸的 Agent 憑證 |
+| 鎖定畫面通知 | 推播可能顯示 Agent 輸出片段，受管裝置應設定鎖定畫面不顯示通知內容；但隱藏預覽不會阻止內容送往推播閘道與 APNs／FCM，必要時以 `ORCA_MOBILE_PUSH_MODE=disabled` 停用（19.5.1） |
 | 手機帳號切換 | 從手機可切換 Agent 供應商帳號，限制只有帳號擁有者可操作 |
 | 高風險操作 | 從手機 Commit 只限草稿分支；合併、發佈與正式環境操作回到桌面 Review |
-| 側載 | Android APK 由 MDM 派送或核准，不讓員工自行解除安全政策 |
+| 側載 | Android 優先以受管 Google Play 派送 `dev.orca.app`；APK 由 MDM 派送或核准，不讓員工自行解除安全政策 |
+| 存取範圍 | 配對不是唯讀或單一 repo 沙箱；主機以權限適合手機使用者的帳號執行（19.2.1） |
+| 手機 Web UI | 桌面可不經商店直接下發手機 Web UI；桌面版本與完整性納入管控 |
+| 網路 | Relay 只需對外 443；直連時只開放監聽埠給受信任網段（19.2.2） |
 | 版本 | 手機 App 與主機同步更新，避免舊版協定 |
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）— 裝置 Token、Relay、撤銷與版本控管為官方記載，政策建議為企業治理推論｜來源：[Mobile companion](https://www.onorca.dev/docs/mobile)、[Remote Orca Servers](https://www.onorca.dev/docs/remote-servers)
+> 📌 **查證狀態**：依官方說明延伸（教學推論）— 裝置 Token、Relay、撤銷與版本控管為官方記載，政策建議為企業治理推論｜來源：[Mobile companion](https://orca.dev/docs/mobile)、[Remote Orca Servers](https://orca.dev/docs/remote-servers)
 
 **遺失裝置處理程序**
 
-1. 主機若為 Remote Orca Server，在 **Settings → Remote Orca Servers → Shared Server Access** 撤銷該裝置授權。
-2. 透過 MDM 遠端鎖定或清除裝置。
-3. 輪替該主機上 Agent 供應商帳號的憑證（`orca account list` 盤點後重新登入）。
-4. 檢查遺失期間的 Session History 與 Git 紀錄是否有異常操作。
-5. 新裝置重新配對，取得新的裝置 Token。
+1. 在**每一台**已配對的桌面開啟 Mobile 設定，從已配對裝置清單移除該手機，並確認操作成功；在手機上移除主機不能取代主機端撤銷。主機為 `orca serve` 無頭伺服器時，v1.4.288 起在伺服器 shell 執行 `orca pair devices --environment local` 找出該裝置 ID，再執行 `orca pair revoke <id> --environment local`。
+2. 主機端撤銷會移除授權並關閉該主機上的連線；Relay 憑證清理會持久排隊，需連網才能送達服務，遠端 Runtime 在同步成功後才收到更新。主機離線或清理尚未完成時，先限制該主機的網路存取，直到確認撤銷生效（跨離線主機沒有保證即時撤銷）。
+3. 透過 MDM 遠端鎖定或清除裝置；撤銷 Orca 存取不會清除手機上已存的檔案、截圖或剪貼簿內容。
+4. 輪替該主機上 Agent 供應商帳號的憑證（`orca account list` 盤點後重新登入），並檢視另外授予該手機的主機或供應商存取。
+5. 檢查遺失期間的 Session History 與 Git 紀錄是否有異常操作。
+6. 若懷疑配對碼曾外流，先重新產生配對碼並檢視受影響主機的已配對裝置，再為新手機配對以取得新的裝置 Token。
 
 **✅ 驗證方式**
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
 | 撤銷生效 | 撤銷測試手機授權後在該手機開啟 Orca | 出現 Authentication failed，無法看到 Workspace | 確認撤銷的是正確授權 |
+| 每台桌面都已撤銷 | 逐台檢查 Mobile 設定的已配對裝置清單 | 遺失手機不在任何清單中 | 補做撤銷，離線主機先限制網路 |
+| 無頭伺服器已撤銷 | 在伺服器 shell 執行 `orca pair devices --environment local`（v1.4.288 起） | 清單中沒有遺失裝置的 ID | 執行 `orca pair revoke <id> --environment local` |
 | 通知不洩漏 | 鎖定手機後觸發 Agent 完成通知 | 鎖定畫面只顯示 App 名稱 | 調整裝置或 MDM 通知預覽設定 |
 | 憑證已盤點 | 在主機執行 `orca account list` | 只列出核准的帳號 | 移除未核准帳號並重新登入 |
 | 側載權限已收回 | Android 設定檢查 Chrome 的安裝不明應用程式權限 | 不允許 | 手動關閉或交由 MDM 強制 |
 
+#### 19.5.1 推播內容與 ORCA_MOBILE_PUSH_MODE
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Notifications](https://orca.dev/docs/notifications)、[v1.4.259 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.259)
+
+啟用的推播可能包含專案、Agent 文字與識別碼，官方沒有「通用內容」模式；關閉手機鎖定畫面預覽並不會阻止這些內容送到推播閘道與 APNs／FCM。v1.4.259 起，可在每台送出推播的桌面或遠端 Runtime 環境設定 `ORCA_MOBILE_PUSH_MODE`，再重新啟動該主機：
+
+| 值 | 行為 |
+| --- | --- |
+| `full`（預設） | 送出既有的通知標題、內文與導覽識別碼 |
+| `disabled` | 不送出提醒與測試推播，也不新增推播註冊；既有註冊的刪除與排隊中的清理仍會執行 |
+| 其他非空白值 | 視為停用推播 |
+
+**⚠️ 注意事項**
+
+- 這是**主機層級設定**，不是集中強制的組織政策；能控制主機環境的使用者可以自行變更。
+- 只影響該主機送往推播閘道的流量，不影響桌面本機通知，也不影響直連或 Relay 的應用程式內容與 App 內即時事件。
+- 每台送出推播的主機都要設定；舊版 Orca 不支援此變數。設定 `disabled` 不會清除閘道或供應商端的歷史紀錄。
+
+**範例：在 Linux 服務與 Windows 使用者環境設定**
+
+```bash
+# orca serve 的 systemd user unit（以 systemctl --user edit 加入）
+[Service]
+Environment=ORCA_MOBILE_PUSH_MODE=disabled
+```
+
+```powershell
+# Windows 桌面（使用者層級），設定後完全結束並重開 Orca
+[Environment]::SetEnvironmentVariable('ORCA_MOBILE_PUSH_MODE', 'disabled', 'User')
+```
+
+> 📌 **查證狀態**：環境變數名稱與值為官方文件明確記載；systemd 與 PowerShell 的設定方式為教學示例（非官方）。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 變數已生效 | 重啟主機上的 Orca 後，讓一個 Agent 完成 | 手機不再收到推播，桌面本機通知照常 | 確認變數設在啟動 Orca 的環境，並已重新啟動 |
+| 每台主機都設定 | 盤點所有會送推播的桌面與伺服器 | 皆設定 `disabled`（若政策要求） | 補設定；舊版主機先升級 |
+
 ### 19.6 本章 Review 與驗證清單
 
-- [ ] 已依平台正確安裝：iOS 用 App Store、Android 用官方 APK 並收回側載權限
+- [ ] 已依平台正確安裝：iOS 用 App Store，Android 優先用 Google Play 的 `dev.orca.app`（APK 僅作備援並收回側載權限）
 - [ ] 能說明 Relay 與 LAN 配對的差異，以及為何 LAN 會隨桌面關閉而中斷
 - [ ] 已用 `orca serve --pairing-address <addr> --mobile-pairing` 完成一次無頭伺服器配對
-- [ ] 知道配對碼一次性且會過期，長期有效的是每支手機的裝置 Token
+- [ ] 知道配對碼 10 分鐘（手機）／60 分鐘（另一台 Orca）到期、配對後即失效，長期有效的是每支手機的裝置 Token
 - [ ] 能切換 Chat UI 與終端機檢視，並知道支援的 Agent
 - [ ] 已建立至少一個 Terminal Command 與一個 Agent Prompt 的 Quick Command，並確認與桌面同步
 - [ ] 能在手機完成 Stage、Commit，並回到桌面以 `git log -1 --stat` 驗證
 - [ ] 知道 Authentication failed 的排解順序：Retry、Re-pair、Remove
 - [ ] 已擬定遺失裝置的撤銷與憑證輪替流程，並設定鎖定畫面不顯示通知內容
+- [ ] 能說明配對手機的存取範圍（非唯讀沙箱）與桌面下發手機 Web UI 的信任邊界
+- [ ] 已請網管開放 Relay 所需主機的對外 443，或確認直連埠只對受信任網段開放
+- [ ] 已依政策決定是否在各主機設定 `ORCA_MOBILE_PUSH_MODE=disabled`，並完成驗證
+- [ ] 舊版 Android App 已移轉到 `dev.orca.app`，並撤銷舊 App 的裝置授權
+- [ ] 已試用 Agents 分頁、離線排隊送出與 **Edit computer**，並把遠端更新納入變更管理
 
 ---
 
@@ -9317,7 +11952,7 @@ Quick Commands 是一鍵送出的預存指令，範圍可設為全域或單一�
 
 本章是全書「方法論」的起點。前面各章教的是 Orca 的功能怎麼操作；本章要回答的是：**一個需求從進門到上線，人與 AI 各自負責哪一段、每一段交出什麼、又該如何驗證**。本章所有指引都遵守同一個原則——**AI 產出的任何東西，在人類用可重現的方法驗證之前，一律視為草稿**。
 
-> 📌 **查證狀態**：本章流程與 Prompt 設計原則屬依官方說明延伸（教學推論）；其中引用的 Orca 功能（Worktree、Diff Viewer、Annotate AI Diff、Worktree Checkpoints、Orchestration）為官方文件明確記載｜來源：[Worktrees](https://www.onorca.dev/docs/model/worktrees)、[Annotate AI Diff](https://www.onorca.dev/docs/review/annotate-ai-diff)、[Worktree checkpoints](https://www.onorca.dev/docs/cli/worktree-checkpoints)
+> 📌 **查證狀態**：本章流程與 Prompt 設計原則屬依官方說明延伸（教學推論）；其中引用的 Orca 功能（Worktree、Diff Viewer、Annotate AI Diff、Worktree Checkpoints、Orchestration）為官方文件明確記載｜來源：[Worktrees](https://orca.dev/docs/model/worktrees)、[Annotate AI Diff](https://orca.dev/docs/review/annotate-ai-diff)、[Worktree checkpoints](https://orca.dev/docs/cli/worktree-checkpoints)
 
 ### 20.1 端到端 AI Coding 流程
 
@@ -9909,7 +12544,7 @@ UAT 資料庫連線已透過環境變數 UAT_DATABASE_URL 注入本 Worktree 的
 
 第二十章處理「一個任務」怎麼走完流程；本章處理「多個 Agent 與多位人類」怎麼分工、怎麼交接、出事時誰負責。核心立場只有一句：**角色可以由 AI 扮演，責任只能由人承擔**。
 
-> 📌 **查證狀態**：角色編組、RACI 與交接規範屬依官方說明延伸（教學推論）；其中使用的 Orca Orchestration、Worktree Checkpoints、Agent 選擇與權限設定為官方文件明確記載｜來源：[Orchestration](https://www.onorca.dev/docs/cli/orchestration)、[Worktree checkpoints](https://www.onorca.dev/docs/cli/worktree-checkpoints)、[Supported agents](https://www.onorca.dev/docs/agents/supported)
+> 📌 **查證狀態**：角色編組、RACI 與交接規範屬依官方說明延伸（教學推論）；其中使用的 Orca Orchestration、Worktree Checkpoints、Agent 選擇與權限設定為官方文件明確記載｜來源：[Orchestration](https://orca.dev/docs/cli/orchestration)、[Worktree checkpoints](https://orca.dev/docs/cli/worktree-checkpoints)、[Supported agents](https://orca.dev/docs/agents/supported)
 
 ### 21.1 角色設計原則
 
@@ -10002,7 +12637,7 @@ flowchart TD
 | Documentation | 合併後的程式碼 | README、API 文件 | Auto | 獨立 Worktree，只寫 `docs/` | 文件中的路徑與指令經 22.6 節交叉驗證 |
 | DevOps | 部署需求 | Pipeline、IaC Diff | Manual | 獨立 Worktree | `plan`／dry-run 輸出經 SRE 審查 |
 
-> 📌 **查證狀態**：Manual／Auto／Yolo 三種權限模式為官方文件明確記載（v1.4.232 起，Settings → Agents），Auto 目前僅 Claude、Claude Agent Teams、Codex 支援｜來源：[Settings](https://www.onorca.dev/docs/settings)；各角色建議權限屬教學推論。
+> 📌 **查證狀態**：Manual／Auto／Yolo 三種權限模式為官方文件明確記載（v1.4.232 起，Settings → Agents），Auto 目前僅 Claude、Claude Agent Teams、Codex 支援｜來源：[Settings](https://orca.dev/docs/settings)；各角色建議權限屬教學推論。
 
 **範例：用 Orchestration 建立「Coding＋Testing 分離」編組**
 
@@ -10014,7 +12649,10 @@ orca orchestration task-create --spec "依 docs/specs/ORD-1423.md 實作，範�
 orca orchestration task-create --spec "只依 docs/specs/ORD-1423.md 與 docs/contracts/refund-api.yaml 撰寫測試，不得閱讀 src/modules/refund" --task-title "Testing" --json
 orca orchestration worker-start --task <codingTaskId> --worktree new-child --name ORD-1423-coding --agent claude --setup run --json
 orca orchestration worker-start --task <testingTaskId> --worktree new-child --name ORD-1423-testing --agent codex --setup run --json
-orca orchestration check --wait --types worker_done,escalation,question --timeout-ms 900000 --json
+# v1.4.246 起：派工後結束回合，Orca 在 Worker 回報、提問或停止時喚醒；被喚醒時執行
+orca orchestration check --run <runId>
+# 由人在終端機手動監督時，才改用阻擋式等待
+# orca orchestration check --run <runId> --wait --types worker_done,escalation,question --timeout-ms 900000
 ```
 
 **Testing 角色範例 Prompt**
@@ -10243,7 +12881,7 @@ orca worktree set --worktree active \
 
 本章是全書的方法論核心，回答一個問題：**當 AI Agent 交出程式碼、測試、規範、文件或架構圖時，人類要怎麼確認它是對的？** 答案不是「多看幾遍」，而是一套可重複、可留證、可被第三方重現的驗證流程。
 
-> 📌 **查證狀態**：本章方法論屬依官方說明延伸（教學推論）；其中引用的 Diff Viewer、Annotate AI Diff、Attribution、Commit 流程與 Worktree Checkpoints 為官方文件明確記載｜來源：[Diff viewer](https://www.onorca.dev/docs/review/diff-viewer)、[Annotate AI Diff](https://www.onorca.dev/docs/review/annotate-ai-diff)、[Attribution](https://www.onorca.dev/docs/review/attribution)、[Commit & push](https://www.onorca.dev/docs/review/commit-push)、[Review an AI diff line-by-line](https://www.onorca.dev/docs/recipes/review-ai-diff)
+> 📌 **查證狀態**：本章方法論屬依官方說明延伸（教學推論）；其中引用的 Diff Viewer、Annotate AI Diff、Attribution、Commit 流程與 Worktree Checkpoints 為官方文件明確記載｜來源：[Diff viewer](https://orca.dev/docs/review/diff-viewer)、[Annotate AI Diff](https://orca.dev/docs/review/annotate-ai-diff)、[Attribution](https://orca.dev/docs/review/attribution)、[Commit & push](https://orca.dev/docs/review/commit-push)、[Review an AI diff line-by-line](https://orca.dev/docs/recipes/review-ai-diff)
 
 ### 22.1 為何人工驗證不可省略
 
@@ -10390,7 +13028,7 @@ Write-Output "scope ok"
 
 Orca 的 Diff Viewer 預設比對 Worktree 的起始參考點（start-from ref），可切換為任意 commit、分支或 base ref；支援 `j`／`k` 切換檔案、`n`／`p` 切換 hunk、`c` 留言、`s` 暫存 hunk，並可開啟 Show Whitespace 與 Attribution 的 AI 行標記。審查時依下列十條準則逐檔檢查。
 
-> 📌 **查證狀態**：Diff Viewer 快捷鍵、Show Whitespace、比對範圍切換、Attribution 標記為官方文件明確記載｜來源：[Diff viewer](https://www.onorca.dev/docs/review/diff-viewer)、[Attribution](https://www.onorca.dev/docs/review/attribution)
+> 📌 **查證狀態**：Diff Viewer 快捷鍵、Show Whitespace、比對範圍切換、Attribution 標記為官方文件明確記載｜來源：[Diff viewer](https://orca.dev/docs/review/diff-viewer)、[Attribution](https://orca.dev/docs/review/attribution)
 
 | 編號 | 準則 | 審查時問的問題 | 客觀輔助指令或功能 |
 | --- | --- | --- | --- |
@@ -10411,7 +13049,7 @@ Orca 的 Diff Viewer 預設比對 Worktree 的起始參考點（start-from ref�
 2. 先看 Source Control 分支列的增減行數晶片，滑過可看 Source／Tests／Generated 拆分；Tests 為 0 的功能變更直接退回。
 3. 用 `j`／`k` 逐檔、`n`／`p` 逐 hunk 檢查，對照上表 D1～D10；帶有 AI 標記的行優先細看。
 4. 有疑問處按 `c` 留言，寫完整句子並指出準則編號（例：「D4：等於剩餘金額時應允許」）。
-5. 全部看完後按 **Send to agent** 批次送回，選擇原 Coding Agent。
+5. 全部看完後按 **Send notes** 批次送回，選擇原 Coding Agent。
 6. Agent 修正後重新開啟 Diff，逐一確認釘選的留言已修正，按 **Resolve**；未修正者保留並再次送出。
 
 以下五個 `diff` 範例都是 AI 常犯、且「測試可能仍然綠燈」的細微錯誤。
@@ -10550,7 +13188,7 @@ D8：此修改讓「超額退款」測試在成功時也會通過，等同移除
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
 | 比對基準正確 | Diff Viewer 工具列顯示的比較對象 | 為規格書指定的 base ref | 從 Diff 工具列切換比較對象 |
-| 審查意見已全部處理 | Diff Viewer 中檢查留言串 | 全部為 Resolved | 再次 Send to agent 或人工修正 |
+| 審查意見已全部處理 | Diff Viewer 中檢查留言串 | 全部為 Resolved | 再次按 Send notes 或人工修正 |
 | 無新增吞錯 | `git diff main...HEAD -U0 -- src` 搜尋新增 catch | 每個 catch 都已人工確認 | 以 Annotate 退回 |
 | 測試未被放寬 | `git diff main...HEAD -- test/` 逐行檢視 | 無斷言放寬、無 skip | 以 Annotate 退回 |
 | 相依未異動 | `git diff main...HEAD -- package.json` | 為空或已有核准紀錄 | 退回並要求說明 |
@@ -10897,7 +13535,7 @@ AI 產出的 README、架構說明、模組相依圖、API 文件，最大的風
 
 驗收紀錄是 L3 證據留存的核心產出：它把 L1 的輸出、L2 的審查決策、以及人類簽核凍結在同一份文件中，讓事後的稽核者、接手者或未來的自己能重現「當時為什麼判定可以合併」。建議存放在 `docs/acceptance/<需求編號>.md` 並隨 PR 一起合併；證據檔放在 `evidence/` 或 CI artifact。
 
-> 📌 **查證狀態**：Attribution 僅保存在 Orca 本機、不會寫入 git；若需要持久化，官方說明可從 Diff 工具列匯出 diff metadata｜來源：[Attribution](https://www.onorca.dev/docs/review/attribution)。驗收紀錄格式本身為教學示例（非官方）。
+> 📌 **查證狀態**：Attribution 僅保存在 Orca 本機、不會寫入 git；若需要持久化，官方說明可從 Diff 工具列匯出 diff metadata｜來源：[Attribution](https://orca.dev/docs/review/attribution)。驗收紀錄格式本身為教學示例（非官方）。
 
 **範本**
 
@@ -11180,7 +13818,10 @@ orca orchestration run-create --objective "CL-100 Customer Lookup：契約優先
 orca orchestration task-create --task-title "T0 API 契約" --spec "依 docs/specs/CL-101.md 產出 OpenAPI 3.1" --json
 orca orchestration worker-start --task <T0-taskId> --worktree new-child --name CL-101-api-contract --agent claude --setup run --json
 orca orchestration gate-create --task <T1-taskId> --question "T0 契約是否核准，可開始實作？" --options '["yes","no"]' --json
-orca orchestration check --wait --types worker_done,escalation,question --timeout-ms 900000 --json
+# v1.4.246 起：派工後結束回合，Orca 在 Worker 回報、提問或停止時喚醒；被喚醒時執行
+orca orchestration check --run <runId>
+# 由人在終端機手動監督時，才改用阻擋式等待
+# orca orchestration check --run <runId> --wait --types worker_done,escalation,question --timeout-ms 900000
 ```
 
 人工確認契約後，由技術主管執行：
@@ -11189,7 +13830,7 @@ orca orchestration check --wait --types worker_done,escalation,question --timeou
 orca orchestration gate-resolve --id <gateId> --resolution "yes" --json
 ```
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：[Orchestration](https://www.onorca.dev/docs/cli/orchestration)。Orchestration 為 Experimental 功能，旗標可能隨版本調整，請以 `orca skills get orchestration --full` 輸出為準。
+> 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：[Orchestration](https://orca.dev/docs/cli/orchestration)。Orchestration 為 Experimental 功能，旗標可能隨版本調整，請以 `orca skills get orchestration --full` 輸出為準。
 
 **✅ 驗證方式**
 
@@ -11525,12 +14166,12 @@ schemathesis run api/customer-lookup.yaml --url http://localhost:8080 --checks a
        response_schema_conformance 412 / 412 passed  PASSED
    ```
 
-3. 判讀：若 `oasdiff` 回報 `response-property-removed` 之類訊息，表示後端偏離契約；以 Annotate AI Diff 在 T1 對應 Controller 留言後 **Send to agent**，而不是在整合分支上直接手改。
+3. 判讀：若 `oasdiff` 回報 `response-property-removed` 之類訊息，表示後端偏離契約；以 Annotate AI Diff 在 T1 對應 Controller 留言後 **Send notes**，而不是在整合分支上直接手改。
 
 **審查回饋循環**
 
 1. 在整合 Worktree 開啟 Diff Viewer，切換到 Attribution 檢視，優先審查 AI 產出比例高的檔案（`masking/`、`audit/`、`NetworkPolicy`）。
-2. 對每個問題行按 `+` 留言，全部留完後點 **Send to agent**，選擇原任務的 Agent（或新開一個 Reviewer Agent）。
+2. 對每個問題行按 `+` 留言，全部留完後點 **Send notes**，選擇原任務的 Agent（或新開一個 Reviewer Agent）。
 3. 修正後，原留言仍釘在原行，逐條確認並 **Resolve**。
 4. 若需要留存「哪些行由 AI 產出」作為稽核證據，從 Diff 工具列匯出 diff metadata（Attribution 本身不會寫入 git）。
 5. 於 Source Control 面板 Commit；若 pre-commit hook 失敗，可用 **Fix with AI** 交由 Agent 修復，但修復結果仍需重新審查。
@@ -11604,7 +14245,7 @@ schemathesis run api/customer-lookup.yaml --url http://localhost:8080 --checks a
 3. 保持 **Advanced Connection → Allow this host's orca CLI to control Orca** 為關閉（預設），避免遠端 Agent 能操作你本機的其他主機或設定。
 4. 建立 Worktree 時，**Run on** 選擇 `analysis01`。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[SSH worktrees](https://www.onorca.dev/docs/ssh)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[SSH worktrees](https://orca.dev/docs/ssh)
 
 **⚠️ 注意事項**：遠端主機上的 Agent CLI 仍會把程式碼內容送往其模型供應商。若公司政策禁止原始碼外送，必須改用核准的私有部署模型或企業合約保障的端點（見第二十八章），SSH 只解決「檔案不落地到筆電」，不解決「模型端資料外送」。
 
@@ -11666,16 +14307,21 @@ flowchart LR
 orca orchestration run-create --objective "LOGI-ORD 逆向工程：5 模組粗掃後挑選流程深掘" --json
 orca orchestration task-create --task-title "R1 粗掃 M1 Struts" --spec "依 docs/re/TEMPLATE.md 粗掃 web/" --json
 orca orchestration worker-start --task <R1-taskId> --worktree new-child --name re-R1-survey-struts --agent claude --json
-orca orchestration check --wait --types worker_done,escalation,question --timeout-ms 900000 --json
+# v1.4.246 起：派工後結束回合，Orca 在 Worker 回報、提問或停止時喚醒；被喚醒時執行
+orca orchestration check --run <runId>
+# 由人在終端機手動監督時，才改用阻擋式等待
+# orca orchestration check --run <runId> --wait --types worker_done,escalation,question --timeout-ms 900000
 ```
 
 Worker 遇到需要人判斷的問題（例如「這兩個同名 Action 哪一個仍在使用？」）時，應以 `orca orchestration ask` 回問 Coordinator，而不是自行猜測：
 
 ```bash
-orca orchestration ask --to <coordinatorHandle> \
+orca orchestration ask \
   --question "OrderAction 與 OrderActionV2 皆在 struts-config 註冊，是否兩者都在正式環境使用？" \
-  --options "both,v2-only,unknown" --timeout-ms 600000 --json
+  --options "both,v2-only,unknown"
 ```
+
+v1.4.246 起 `ask` 會立即回傳 pending，Worker 應結束回合，Orca 會把答案以郵件喚醒它；需要阻擋等待時才加 `--wait`。`--to` 在 v1.4.287 只接受 `run:<id>`，從 Worker 發問時省略即送給其 Coordinator。
 
 粗掃期間，請 Agent 在每個里程碑以 Worktree Checkpoint 更新狀態，讓人不必進終端機就能看懂進度：
 
@@ -12015,6 +14661,35 @@ done
 2. **先有安全網再動手**：升級前測試覆蓋率不足時，先補特性測試（見第二十四章 24.3.4）。
 3. **自動化工具優先，AI 補位**：能用 OpenRewrite 這類確定性工具完成的替換，不要讓 Agent 自由改寫；Agent 負責處理工具無法處理的部分，並解釋原因。
 
+**範例：先用確定性工具盤點升級阻礙（Java 8 → 25）**
+
+讓 Agent 擬定遷移計畫之前，先由工具產出「事實清單」，再要求 Agent 逐項提出處理方式。以下指令在專案根目錄執行，`target/app.jar` 與 `target/lib/` 請換成實際的建置產物路徑：
+
+```bash
+# 1. 列出對 JDK 內部 API 的相依（使用目標版本 JDK 25 的 jdeps）
+jdeps --multi-release 25 --jdk-internals -R --class-path 'target/lib/*' target/app.jar > reports/jdeps-internals.txt
+
+# 2. 列出使用到已棄用或已移除 API 的位置
+jdeprscan --release 25 --class-path 'target/lib/*' target/app.jar > reports/jdeprscan.txt
+
+# 3. OpenRewrite 以 dryRun 產生差異，不直接修改原始碼
+#    Recipe 名稱以 rewrite-migrate-java 當期文件為準
+mvn -U org.openrewrite.maven:rewrite-maven-plugin:dryRun \
+  -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-migrate-java:RELEASE \
+  -Drewrite.activeRecipes=org.openrewrite.java.migrate.UpgradeToJava25
+```
+
+接著把三份輸出交給 Agent，並要求「每一項都要對應到遷移計畫中的一個步驟或一個明確的不處理理由」。dryRun 的差異會寫在 `target/rewrite/rewrite.patch`，審查者可以直接閱讀，判斷哪些替換交給工具、哪些需要 Agent 補位。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 工具版本正確 | `jdeps --version`、`java -version` | 顯示目標 JDK 版本（例如 25） | 安裝目標 JDK 並設定 `JAVA_HOME` 後重跑 |
+| 阻礙清單已全數處理 | 逐項比對 `reports/jdeps-internals.txt`、`reports/jdeprscan.txt` 與 Agent 的遷移計畫 | 每一項都有處理步驟或不處理理由 | 退回 Agent 補齊遺漏項目 |
+| dryRun 沒有改動原始碼 | `git status --porcelain -- src` | 無輸出；差異只出現在 `target/rewrite/rewrite.patch` | 確認執行的是 `dryRun` 而非 `run`，以 `git restore` 還原 |
+| 符合「一次只變一件事」 | 檢查遷移計畫的步驟順序 | JDK 升級與框架升級分屬不同步驟，每步都有測試證據 | 依中繼站重排步驟 |
+
 ### 25.2 多 Agent 協同升級流程
 
 **角色分工**
@@ -12082,7 +14757,7 @@ orca automations create \
   --json
 ```
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：[Scheduled automations](https://www.onorca.dev/docs/cli/automations)。`--precheck` 以非零 exit 代表略過本次執行；上例在「分支無新提交」時略過，以節省用量。Workspace selector 寫法請以 `orca automations create --help` 為準。
+> 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：[Scheduled automations](https://orca.dev/docs/cli/automations)。`--precheck` 以非零 exit 代表略過本次執行；上例在「分支無新提交」時略過，以節省用量。Workspace selector 寫法請以 `orca automations create --help` 為準。
 
 **✅ 驗證方式**
 
@@ -12501,6 +15176,15 @@ flowchart TD
 
 **建立 Worktree**：每個任務在 Jira 中都是 `CR-2026-118` 底下的子任務。從 **Tasks → Jira** 開啟子任務並建立 Worktree，**Run on** 選擇行內 `devbox`，讓 Worktree 與 Jira 互相連結，稽核時可從需求單追到分支與 PR。
 
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 相依順序正確 | 比對任務拆解圖與 Jira 子任務的 blocks 連結 | B4～B6 都被 B1～B3 阻擋，B5 也被 B2、B3 阻擋 | 補建 Jira 連結，並暫停尚未解除阻擋的下游 Worktree |
+| 每個任務一個 Worktree | 在 `devbox` 上執行 `git worktree list` | 分支名稱與任務拆解表一致（`feature/CR118-B1-…`～`B8`） | 重新命名分支或重建 Worktree |
+| 驗收條件可判定 | 逐列檢查「驗收條件」是否能以測試、指令或掃描結果判定 | 沒有「效能良好」「安全無虞」這類無法驗證的敘述 | 改寫為可量測的條件後再分派 |
+| 高風險任務有指定審查人 | 檢查 Jira 子任務的審查欄位或 `CODEOWNERS` | 風險等級為「高」者都有資安或內控審查人 | 補指派後才允許建立 PR |
+
 ### 26.3 各任務分派重點
 
 #### 26.3.1 Maker-Checker 核准框架
@@ -12824,7 +15508,7 @@ flowchart TD
 
 **⚠️ 注意事項**：Attribution 是 Orca 本機資料，不會寫入 git；Worktree 刪除後，若未匯出，AI 歸屬資訊就會消失。銀行案例中「匯出 Attribution 並附在 CR 單」必須列為 PR 合併前的強制步驟。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Attribution](https://www.onorca.dev/docs/review/attribution)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Attribution](https://orca.dev/docs/review/attribution)
 
 **✅ 驗證方式**
 
@@ -13120,7 +15804,10 @@ orca orchestration gate-create --task <E3-taskId> --question "E1 契約已核准
 orca orchestration gate-create --task <E5-taskId> --question "E1 契約已核准？" --options '["yes","no"]' --json
 
 orca orchestration worker-start --task <E1-taskId> --worktree new-child --name renew-E1-contracts --agent claude --setup run --json
-orca orchestration check --wait --types worker_done,escalation,question --timeout-ms 900000 --json
+# v1.4.246 起：派工後結束回合，Orca 在 Worker 回報、提問或停止時喚醒；被喚醒時執行
+orca orchestration check --run <runId>
+# 由人在終端機手動監督時，才改用阻擋式等待
+# orca orchestration check --run <runId> --wait --types worker_done,escalation,question --timeout-ms 900000
 ```
 
 E1 回報 `worker_done` 且人工審查契約後：
@@ -13144,7 +15831,7 @@ orca orchestration send --type worker_done \
   --json
 ```
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：[Orchestration](https://www.onorca.dev/docs/cli/orchestration)。Worker 在完成後的終端機可用 `worker-release` 釋放，之後以 `worker-read` 讀取歸檔輸出；不要為了重讀輸出而一直開著 Worker 終端機。
+> 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：[Orchestration](https://orca.dev/docs/cli/orchestration)。Worker 在完成後的終端機可用 `worker-release` 釋放，之後以 `worker-read` 讀取歸檔輸出；不要為了重讀輸出而一直開著 Worker 終端機。
 
 **✅ 驗證方式**
 
@@ -13250,7 +15937,7 @@ flowchart TD
     W["Worker 回報 worker_done"] --> A["Attribution 檢視 AI 產出比例"]
     A --> B["Annotate AI Diff 逐行留言"]
     B --> C{"需修正"}
-    C -->|"是"| D["Send to agent 批次退回"]
+    C -->|"是"| D["Send notes 批次退回"]
     D --> W
     C -->|"否"| E["E8 Security Review Agent 唯讀審查"]
     E --> F["真人資安審查高風險發現"]
@@ -13259,14 +15946,14 @@ flowchart TD
     H --> I["第二位工程師核准"]
 ```
 
-**如何閱讀此圖**：Worker 完成後，先用 Attribution 找出 AI 產出比例高的檔案，再用 Annotate AI Diff 一次留完所有意見，透過 **Send to agent** 批次退回，避免 Agent 一次只改一點來回擺盪。修正完成後交給唯讀的 Security Review Agent 做第二道掃描，但其結論只是「發現清單」，必須由真人資安判斷；最後走一般的 Commit、PR、Checks 與第二人核准。
+**如何閱讀此圖**：Worker 完成後，先用 Attribution 找出 AI 產出比例高的檔案，再用 Annotate AI Diff 一次留完所有意見，透過 **Send notes** 批次退回，避免 Agent 一次只改一點來回擺盪。修正完成後交給唯讀的 Security Review Agent 做第二道掃描，但其結論只是「發現清單」，必須由真人資安判斷；最後走一般的 Commit、PR、Checks 與第二人核准。
 
 **操作步驟**
 
 1. 在 E3 Worktree 開啟 Diff Viewer，確認比較基準為 start-from ref。
 2. 開啟 Attribution 標記，優先審查 `payment/`、`webhook/` 中 AI 產出的行。
 3. 對問題行按 `+` 或在行上按 `c` 留言；多行問題可拖曳選取範圍。
-4. 全部留言完成後點 **Send to agent**，選擇 E3 原本的 Agent。
+4. 全部留言完成後點 **Send notes**，選擇 E3 原本的 Agent。
 5. Agent 修正後，逐條比對原留言並點 **Resolve**；未解決的留言會在下次 Send 時自動帶入。
 6. 在 Source Control 面板 Stage、Commit；若 pre-commit hook（例如 Secret 掃描）失敗，可用 **Fix with AI** 交由 Agent 修復，但修復後需再次審查 Diff。
 7. Push 後以 hosted review 動作建立 PR；若 Create PR 流程中需要的後續 commit 失敗，依對話框中的失敗摘要處理。
@@ -13276,7 +15963,7 @@ flowchart TD
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| 留言皆已處理 | Diff Viewer 中無未 Resolve 的留言 | 0 筆未解決 | 再次 Send to agent |
+| 留言皆已處理 | Diff Viewer 中無未 Resolve 的留言 | 0 筆未解決 | 再次按 Send notes |
 | 測試證據在 PR 中 | 檢查 PR 描述 | 附測試指令與摘要輸出 | 補上 |
 | Checks 全綠 | PR 頁面或 Orca 中的 Checks 狀態 | 全部通過 | 依失敗的 Check 回到 Worktree 修正 |
 | 無強制推送覆蓋他人提交 | 檢查 Push 紀錄 | 一般 Push 或 Force push with lease | 禁止使用一般 force push |
@@ -13401,7 +16088,7 @@ orca automations create \
 
 Orca 讓 Agent 在本機或遠端以你的身分執行指令、讀寫檔案、連網、提交程式碼；這等於把「開發者權限」交給了一個會犯錯、也可能被誘導的程式。本章以威脅模型為起點，依序說明權限、憑證、遠端與行動端、資料外洩防護，最後對應到稽核與合規要求。
 
-> 📌 **查證狀態**：本章引用的 Orca 功能與預設值為官方文件明確記載，並已對照 v1.4.244 版本變更｜來源：[Supported agents](https://www.onorca.dev/docs/agents/supported)、[Settings](https://www.onorca.dev/docs/settings)、[SSH worktrees](https://www.onorca.dev/docs/ssh)、[Remote Orca Servers](https://www.onorca.dev/docs/remote-servers)、[Mobile companion](https://www.onorca.dev/docs/mobile)、[Privacy & Telemetry](https://www.onorca.dev/docs/telemetry)；威脅模型、基準設定與合規對應屬依官方說明延伸（教學推論）
+> 📌 **查證狀態**：本章引用的 Orca 功能與預設值為官方文件明確記載，並已對照 v1.4.288 版本變更（官方網域已為 `orca.dev`，舊 `onorca.dev` 網址會轉址）｜來源：[Supported agents](https://orca.dev/docs/agents/supported)、[Settings](https://orca.dev/docs/settings)、[SSH worktrees](https://orca.dev/docs/ssh)、[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[Mobile companion](https://orca.dev/docs/mobile)、[Privacy & Telemetry](https://orca.dev/docs/telemetry)；威脅模型、基準設定與合規對應屬依官方說明延伸（教學推論）
 
 ### 28.1 威脅模型
 
@@ -13416,6 +16103,8 @@ Orca 讓 Agent 在本機或遠端以你的身分執行指令、讀寫檔案、�
 | 原始碼與商業邏輯 | Repository、各 Worktree | 智慧財產外洩、遭植入後門 |
 | Agent CLI 憑證 | 各 CLI 自管目錄（例：`~/.claude`、`~/.codex`、`~/.copilot`） | 帳號遭盜用、費用暴增 |
 | 整合服務 Token | Orca Settings → Integrations（GitHub、Linear、Jira、Bitbucket 等） | 需求單、PR 遭竄改 |
+| MCP 伺服器登入與機密值 | Settings → MCP servers（v1.4.285 起，由 Orca 保存） | MCP 背後的系統遭存取 |
+| 瀏覽器已存密碼 | Settings → Browser 的密碼管理員（v1.4.250 起，以作業系統安全儲存加密） | 網站帳號遭盜用 |
 | 應用程式機敏設定 | `.env`、本機設定檔 | 資料庫、雲端資源遭存取 |
 | SSH 金鑰與通行碼 | `~/.ssh`、Orca 記憶體中的通行碼 | 遠端主機遭入侵 |
 | 遠端與行動端配對憑證 | Remote Orca Server 存取連結、行動裝置 Token | 他人取得整個 Orca 執行環境的控制權 |
@@ -13462,14 +16151,16 @@ flowchart LR
 | T4 | `.env` 被複製進每個 Worktree | `.worktreeinclude` 列入 `.env`，所有 Agent 都可讀取 | 只複製被 gitignore 的字面路徑 | `.env` 只放開發用低權限憑證 |
 | T5 | 憑證檔權限過寬 | v1.4.219～v1.4.220 期間 `~/.copilot/config.json` 可能可被其他使用者讀取（v1.4.221 已修正為僅擁有者可讀） | 版本更新修正 | 保持最新版、定期檢查檔案權限 |
 | T6 | 遠端存取連結外流 | 存取連結貼到公開頻道 | 每個 client 獨立且可撤銷的授權；新連結取代未使用的舊連結 | 立即撤銷、私有網路、Tailscale ACL |
-| T7 | 行動裝置遺失 | 手機可回覆 Agent、Commit、切換帳號 | 配對碼數分鐘內過期；裝置 Token 可被桌面端撤銷 | MDM、裝置鎖、遺失時撤銷流程 |
+| T7 | 行動裝置遺失 | 手機可回覆 Agent、Commit、切換帳號 | 配對碼 10 分鐘內到期且配對後即失效（v1.4.252、v1.4.254 起）；裝置 Token 可被每台桌面撤銷 | MDM、裝置鎖、遺失時逐台撤銷流程（19.5） |
 | T8 | SSH 中間人或主機被冒用 | 主機金鑰被替換 | 依 known_hosts 驗證；金鑰變更即拒絕連線 | `StrictHostKeyChecking yes`、FIDO2 金鑰 |
 | T9 | SSH 主機反向控制桌面 | 遠端 Agent 透過 orca CLI 建立 Worktree 或派工 | 預設僅能存取該主機自身終端機；需逐主機開啟 Allow this host's orca CLI to control Orca | 僅對受信任主機開啟 |
-| T10 | 公開 Artifact 外流 | Agent 把含內部資訊的 HTML 發布成公開連結 | Allow publishing public artifact links 預設關閉 | 維持關閉；定期稽核 Artifacts 清單 |
+| T10 | 公開 Artifact 外流 | Agent 把含內部資訊的 HTML 發布成公開連結 | Allow publishing public artifact links 為裝置層級開關，只有人可以變更；v1.4.257 起**新 profile 預設開啟**（既有 profile 維持原設定） | 新裝置主動關閉；定期以 `orca artifacts list` 稽核 |
 | T11 | 供應鏈風險 | Agent 自行新增惡意或過時套件 | － | 停止條件、相依變更審查（22.3 D9）、SCA 掃描 |
 | T12 | 有漏洞的 AI 程式碼被合併 | 缺少授權檢查的 API | Diff Viewer、Annotate、Attribution | 三層驗證模型（22.2） |
+| T13 | 惡意或擴權的外掛 | 安裝非官方外掛後，更新版要求更多存取 | v1.4.245 起外掛系統預設開啟，會執行程式碼的外掛安裝前需同意，核准後具完整電腦存取；v1.4.246 起非官方外掛先警告、擴權更新逐一審查、載入時重新驗證內容 | 只允許核准的外掛與 marketplace 來源（28.2.3） |
+| T14 | Bot 經連接器存取外部服務 | Bot 依 Slack 或 Gmail 觸發而讀寫外部系統，或代表擁有者分享 | v1.4.265 起連接前的存取確認對話框說明授權內容；Bot 的 Your MCP servers 預設關閉 | 每個 Bot 的連接器與工具逐一核准（28.4.4） |
 
-> 📌 **查證狀態**：T5 的版本事實來自 v1.4.221 Release Notes；T6、T7、T8、T9、T10 的內建控制為官方文件明確記載｜來源：[Remote Orca Servers](https://www.onorca.dev/docs/remote-servers)、[Mobile companion](https://www.onorca.dev/docs/mobile)、[SSH worktrees](https://www.onorca.dev/docs/ssh)、[Settings](https://www.onorca.dev/docs/settings)
+> 📌 **查證狀態**：T5 的版本事實來自 v1.4.221 Release Notes；T6、T7、T8、T9、T10 的內建控制為官方文件明確記載；T13、T14 來自 v1.4.245、v1.4.246、v1.4.265 Release Notes 與 [MCP servers](https://orca.dev/docs/agents/mcp-servers)｜來源：[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[Mobile companion](https://orca.dev/docs/mobile)、[SSH worktrees](https://orca.dev/docs/ssh)、[Settings](https://orca.dev/docs/settings)
 
 **範例 Prompt：請 AI 協助產出專案威脅模型草稿**
 
@@ -13485,7 +16176,7 @@ flowchart LR
 **🧑‍⚖️ 人工 Review 要點**
 
 - [ ] 每一列「現有控制」都能在 repo 檔案或 Orca Settings 中實際找到，不是 AI 想像的控制
-- [ ] 至少涵蓋本節 T1～T12 中與本專案相關者，遺漏者補上
+- [ ] 至少涵蓋本節 T1～T14 中與本專案相關者，遺漏者補上
 - [ ] 「建議補強」都有具體負責人與完成日期後才算定稿
 - [ ] 威脅模型存入 repo（例：`docs/security/threat-model.md`），並由資安人員簽核
 
@@ -13501,11 +16192,11 @@ flowchart LR
 
 **概念說明**
 
-Orca 對每個支援的 Agent CLI，在新啟動時會預填該 CLI 的「略過權限確認」旗標，例如 Claude 的 `--dangerously-skip-permissions`、Codex 的 `--dangerously-bypass-approvals-and-sandbox`、Gemini／Cursor／GitHub Copilot 等的 `--yolo`。官方的理由是 Worktree 可拋棄：Agent 在自己的 checkout 中實驗，你仍可在合併前挑選或丟棄 Diff。
+Orca 對每個支援的 Agent CLI，在新啟動時會預填該 CLI 的「略過權限確認」旗標，例如 Claude 的 `--dangerously-skip-permissions`、Codex 的 `--dangerously-bypass-approvals-and-sandbox`、Cursor／GitHub Copilot／Kimi／Hermes 等的 `--yolo`（Gemini CLI 支援已於 v1.4.278 移除）。官方的理由是 Worktree 可拋棄：Agent 在自己的 checkout 中實驗，你仍可在合併前挑選或丟棄 Diff。
 
 這個理由在「程式碼正確性」層面成立，但在「安全」層面並不完整：Yolo 模式下的 Agent 仍可讀取家目錄中的憑證、存取網路、對遠端執行 `git push`。企業必須明確選擇權限模式，而不是沿用預設。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Supported agents](https://www.onorca.dev/docs/agents/supported)、[Settings](https://www.onorca.dev/docs/settings)。Manual／Auto／Yolo 三種模式自 v1.4.232 起提供；v1.4.241 起 Chat 的權限設定統一移至 Settings → Agents。
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Supported agents](https://orca.dev/docs/agents/supported)、[Settings](https://orca.dev/docs/settings)。Manual／Auto／Yolo 三種模式自 v1.4.232 起提供；v1.4.241 起 Chat 的權限設定統一移至 Settings → Agents。
 
 **三種權限模式**
 
@@ -13521,7 +16212,9 @@ Orca 對每個支援的 Agent CLI，在新啟動時會預填該 CLI 的「略過
 | --- | --- | --- | --- |
 | Agent permissions | Settings → Agents | 支援的 CLI 預填略過權限旗標 | 選 Auto 時，可用 Other agents 為不支援 Auto 的 Agent 另選 Manual 或 Yolo |
 | 自訂啟動參數 | Settings → Agents → 個別 Agent 的 Command／Arguments／環境變數 | 無 | 非空的自訂值視為明確覆寫，該 Agent 不再受全域權限切換影響 |
-| Trust the folder when Orca starts an agent | Settings → Agents | 開啟 | Orca 啟動的 Agent（含 Orchestration Worker、Automations、手機啟動者）會略過 CLI 自身的「是否信任此資料夾」提示 |
+| Trust the folder when Orca starts an agent | Settings → Agents | 開啟 | Orca 啟動的 Agent（含 Orchestration Worker、Automations、手機啟動者）會略過 CLI 自身的「是否信任此資料夾」提示；v1.4.254 起新 repo 第一次啟動 Agent 時另會詢問一次（28.2.1） |
+| Repo 的 Agent 信任 | Settings → Repository | 第一次啟動時詢問 | 選 **Trust repository** 或 **Let agents ask**，可在該 repo 的設定中改回 |
+| Setup 指令核准 | 第一次執行 `orca.yaml` 的 setup 時 | 需核准 | 只有內容與核准版本相符才執行（28.2.2） |
 | Claude Agent Teams | Settings → Agents | 關閉 | 開啟後可一次啟動多個 Claude 隊友 |
 | Codex Ask mode | Codex Chat | － | v1.4.242 起為唯讀，適合審查與問答 |
 | Allow this host's orca CLI to control Orca | Settings → SSH → 編輯主機 → Advanced Connection | 關閉 | 開啟後該主機上的 Agent 可建立 Worktree、開終端機、派工 |
@@ -13595,6 +16288,71 @@ Get-CimInstance Win32_Process |
 
 **⚠️ 注意事項**：既有的 Chat 會沿用其開始時的權限模式，變更設定只影響**新**啟動的工作階段。調整基準後，請關閉並重新啟動進行中的 Agent。
 
+#### 28.2.1 新 Repo 的 Agent 信任詢問
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[v1.4.254 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.254)；按鈕名稱與 2 分鐘逾時行為依 Release Notes 與原始碼整理，畫面文字以實際版本為準（待確認）
+
+v1.4.254 起，第一次在新的 repo 啟動 Agent 時，Orca 會詢問一次要 **Trust repository**（由 Orca 代為回應 CLI 的資料夾信任提示）或 **Let agents ask**（讓各 Agent 自行詢問）。已在使用的 repo 照舊運作、不會跳出詢問；答案可在該 repo 的設定中變更。這個詢問只在 **Trust the folder when Orca starts an agent** 開啟時出現。
+
+**企業建議（教學示例（非官方））**
+
+| Repo 類型 | 建議選擇 |
+| --- | --- |
+| 自己維護、已審查的內部 repo | Trust repository |
+| 第三方、開源、剛 clone 的 repo | Let agents ask |
+| 高監理專案 | 直接關閉全域 Trust the folder，不依賴逐 repo 詢問 |
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 新 repo 會詢問 | 新增一個測試 repo 並啟動 Agent | 出現信任詢問 | 確認版本 v1.4.254 以上且全域 Trust the folder 為開啟 |
+| 答案可變更 | 開啟該 repo 的 Settings → Repository | 可改回另一個選項 | 回報版本與畫面 |
+
+#### 28.2.2 Setup 指令核准
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[orca.yaml 參考](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/model/orca-yaml.mdx)、[v1.4.252](https://github.com/stablyai/orca/releases/tag/v1.4.252)、[v1.4.254](https://github.com/stablyai/orca/releases/tag/v1.4.254)、[v1.4.262](https://github.com/stablyai/orca/releases/tag/v1.4.262) Release Notes
+
+`orca.yaml` 的 `scripts.setup` 會在新 Worktree 中以你的身分執行，等同「repo 作者可在你電腦上執行的指令」。相關控制：
+
+| 版本 | 行為 |
+| --- | --- |
+| v1.4.252 | 只有在內容與已核准的 setup 指令相符時才執行；匯入的 setup 指令先在對話框審查；Automations 會保存核准的雜湊，分支不同時略過 setup |
+| v1.4.254 | 每個 repo 最多記住 20 份已核准的 setup 指令 |
+| v1.4.262 | 先前的 `orca.yaml` 核准會視為對該 repo 後續版本 setup 指令的信任；VM 建立與跨主機共用 ID 的 repo 仍逐版本核准 |
+
+**⚠️ 注意事項**：v1.4.262 起，核准過一次後，同一 repo 之後修改的 setup 指令**不一定再詢問**。對外部貢獻者可修改 `orca.yaml` 的 repo，應以 CODEOWNERS 要求 `orca.yaml` 變更經資安或 Tech Lead 審查（教學推論）。`Settings → Repository` 可把 setup 設為自動、每次詢問或預設略過；格式正確的檔案也不會略過 Orca 的指令核准。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| `orca.yaml` 受審查 | 檢查 `.github/CODEOWNERS` | 含 `orca.yaml` 與 `.orca/` 的負責人 | 補上 CODEOWNERS 規則 |
+| Setup 政策 | Settings → Repository 的 setup 設定 | 高監理 repo 為每次詢問或略過 | 調整設定 |
+
+#### 28.2.3 外掛系統治理
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings → Plugins (Alpha)](https://orca.dev/docs/settings)、[v1.4.245](https://github.com/stablyai/orca/releases/tag/v1.4.245)、[v1.4.246](https://github.com/stablyai/orca/releases/tag/v1.4.246) Release Notes
+
+| 事實 | 說明 |
+| --- | --- |
+| 狀態 | Settings → Plugins 仍標示 **Alpha**；官方建議把第三方外掛視為不受信任的軟體 |
+| 預設 | v1.4.245 起外掛系統預設開啟；安裝（含 `orca://plugins` 連結）會先開啟審查畫面 |
+| 執行程式碼的外掛 | 安裝前要求同意，核准後以**完整的電腦存取權**執行；外掛 worker 一律在本機執行 |
+| 信任與更新 | v1.4.246 起信任非官方外掛前會警告；要求更多存取的更新需逐一審查；載入時重新驗證已安裝內容 |
+| 隔離 | v1.4.246 起桌面的外掛面板與自訂編輯器使用獨立行程與儲存，並封鎖直接網路存取（瀏覽器與 serve client 維持原本的 iframe 行為） |
+| 遙測 | 從官方或社群目錄安裝、更新外掛時，會記錄外掛公開名稱與版本（見 28.5.1） |
+
+**企業基準（教學示例（非官方））**：高監理環境關閉外掛系統；一般環境只保留組織核准的 marketplace 來源，並在外掛要求擴權時由資安審查。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 外掛清單 | Settings → Plugins 的 Installed 篩選 | 只有核准的外掛 | 停用並移除 |
+| Marketplace 來源 | Settings → Plugins 的 marketplace 清單 | 只有核准的 git 來源 | 移除未核准來源 |
+| 擴權更新 | 查看外掛更新通知 | 擴權更新等待審查，未自動套用 | 關閉外掛自動更新 |
+
 ### 28.3 憑證與金鑰治理
 
 **概念說明**
@@ -13604,13 +16362,15 @@ Orca 不是統一的金鑰保管庫。憑證分散在三個地方，治理方式
 | 憑證類型 | 存放位置與管理者 | 治理重點 |
 | --- | --- | --- |
 | Agent CLI 登入與 API Key | 各 CLI 自管（例：`~/.claude`、`~/.codex`、`~/.copilot/config.json`）；Orca 的帳號切換器管理多帳號 | 檔案權限、帳號盤點、離職回收（帳號治理見第八章） |
-| Orca 整合服務 Token | Settings → Integrations：GitHub OAuth、Linear API token、Jira（Cloud 為 email＋API token，Server／Data Center 為 PAT 或帳密）、Bitbucket、MiniMax session cookie、MCP servers | 最小權限 Token、定期輪替；Bitbucket 可改用 `ORCA_BITBUCKET_*` 環境變數，且環境變數優先 |
+| Orca 整合服務 Token | Settings → Integrations：GitHub（使用 `gh` CLI 登入）、Linear API token、Jira（Cloud 為 email＋API token，Server／Data Center 為 PAT 或帳密）、Bitbucket、MiniMax session cookie | 最小權限 Token、定期輪替；Bitbucket 可改用 `ORCA_BITBUCKET_*` 環境變數，且環境變數優先 |
 | 專案機敏設定 | `.env`、本機設定檔，可能經 `.worktreeinclude` 複製到每個 Worktree | 只放開發用低權限憑證；正式憑證不進開發機 |
 | SSH 金鑰 | `~/.ssh`；通行碼由 Orca 保存在記憶體，關閉 Orca 即清除（可選擇延長 TTL） | 使用通行碼或 FIDO2 硬體金鑰 |
 | 遠端主機上的憑證 | Remote Orca Server 使用伺服器端的 PATH、家目錄與憑證，不會沿用筆電上的登入 | 伺服器專用服務帳號 |
 | 語音輸入雲端模型金鑰 | Settings → Voice（選用 OpenAI 雲端模型時） | 優先使用本機語音模型 |
+| MCP 伺服器登入與機密值 | v1.4.285 起 Settings → MCP servers，每台主機一份清單；Orca 代為登入，自訂 headers、環境變數由 Orca 保存，不寫入 Agent 的設定檔 | 只加入核准的 MCP；每台主機分別登入（28.3.5） |
+| 瀏覽器已存密碼 | v1.4.250 起 Settings → Browser 的密碼管理員，以作業系統安全儲存加密 | 依政策決定是否啟用；不存放正式環境帳密 |
 
-> 📌 **查證狀態**：上表位置與行為為官方文件明確記載｜來源：[Settings](https://www.onorca.dev/docs/settings)、[SSH worktrees](https://www.onorca.dev/docs/ssh)、[Remote Orca Servers](https://www.onorca.dev/docs/remote-servers)、[Worktrees](https://www.onorca.dev/docs/model/worktrees)。v1.4.219 起 Linux Wayland 環境提供憑證加密與「未加密」警告；Orca 本機憑證的確切加密機制官方未詳述，屬待查證項目。
+> 📌 **查證狀態**：上表位置與行為為官方文件明確記載｜來源：[Settings](https://orca.dev/docs/settings)、[SSH worktrees](https://orca.dev/docs/ssh)、[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[Worktrees](https://orca.dev/docs/model/worktrees)。v1.4.219 起 Linux Wayland 環境提供憑證加密與「未加密」警告；Orca 本機憑證的確切加密機制官方未詳述，屬待查證項目。
 
 #### 28.3.1 防止憑證進入版控
 
@@ -13689,7 +16449,7 @@ PAYMENT_GATEWAY_API_KEY=sk_test_REPLACE_ME
 
 5. 在 CI 加入同樣的掃描，作為最後一道防線；並在遠端平台啟用 push protection（例：GitHub Secret Scanning）。
 
-> 📌 **查證狀態**：gitleaks 與 pre-commit 為第三方開源工具，子指令與版本請以 [gitleaks 官方 Repo](https://github.com/gitleaks/gitleaks) 為準（較舊版本使用 `gitleaks detect` 與 `gitleaks protect`）；Orca 執行 pre-commit hooks 為官方文件明確記載｜來源：[Commit & push](https://www.onorca.dev/docs/review/commit-push)
+> 📌 **查證狀態**：gitleaks 與 pre-commit 為第三方開源工具，子指令與版本請以 [gitleaks 官方 Repo](https://github.com/gitleaks/gitleaks) 為準（較舊版本使用 `gitleaks detect` 與 `gitleaks protect`）；Orca 執行 pre-commit hooks 為官方文件明確記載｜來源：[Commit & push](https://orca.dev/docs/review/commit-push)
 
 **✅ 驗證方式**
 
@@ -13755,15 +16515,16 @@ icacls "$env:USERPROFILE\.copilot\config.json"
 
 1. **先撤銷、再清理**：立即在發行端（GitHub、雲端主控台、資料庫）撤銷或輪替該憑證。清理 git 歷史無法讓已外洩的憑證失效。
 2. 若憑證曾出現在 Prompt 或 Agent 輸出：視同已傳送至該 Agent 的模型供應商，依供應商合約申請刪除或確認保留政策。
-3. 若曾透過 Remote Orca Server 存取連結或行動裝置外洩：於 **Settings → Remote Orca Servers → Shared Server Access** 撤銷對應授權（見 28.4 節）。
-4. 搜尋影響範圍：
+3. 若曾透過 Remote Orca Server 存取連結或行動裝置外洩：於 **Settings → Remote Orca Servers → Share this computer** 的 **Active links** 按 **Revoke** 撤銷對應連結，行動裝置則在每台桌面的 Mobile 設定移除（見 28.4 節）。
+4. 若 MCP 伺服器或 Bot 連接器的登入可能外洩：在 **Settings → MCP servers** 對該伺服器 **Sign out** 後到發行端撤銷，再重新 **Sign in again**。
+5. 搜尋影響範圍：
 
    ```bash
    gitleaks git -v
    git log --all -S "ghp_1a2B3c" --oneline
    ```
 
-5. 記錄事件時間軸、影響範圍與處置，納入 28.6 節的稽核證據。
+6. 記錄事件時間軸、影響範圍與處置，納入 28.6 節的稽核證據。
 
 **🧑‍⚖️ 人工 Review 要點（審查 AI 產出時的憑證檢查）**
 
@@ -13782,6 +16543,40 @@ icacls "$env:USERPROFILE\.copilot\config.json"
 | `.worktreeinclude` 安全 | 檢視檔案內容 | 不含正式或 UAT 憑證檔 | 移除並輪替已暴露憑證 |
 | Orca 為最新版 | 檢查版本（第二十九章） | 不低於 v1.4.221 | 更新 Orca |
 
+#### 28.3.5 MCP 機密與瀏覽器密碼管理員
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[MCP servers](https://orca.dev/docs/agents/mcp-servers)、[v1.4.250 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.250)
+
+**MCP servers（v1.4.285 起）**
+
+- 在 **Settings → MCP servers** 加入一次、登入一次，該主機上新的 Agent Session 都能使用；每台電腦或 Remote Orca Server 各有自己的清單，**Copy from** 不會複製已存的值與登入。
+- **Edit details** 輸入的 headers、引數與環境變數由 Orca 保存，**不會寫入 Agent 的設定檔**；但 Grok、Cursor 與 Droid 只讀自己的 MCP 檔，第一次為它們開啟某個伺服器時，Orca 會先詢問再寫入該檔。
+- **Move to Orca** 會把 Agent 自身設定中的伺服器移入 Orca，並備份它修改的每個檔案。
+- **Settings → Repository → MCP servers** 可逐 repo 開關；repo 自己的 `.mcp.json` 只唯讀列出。
+- Bot 只有在其 **Tools** 開啟 **Your MCP servers** 時才取得主機的伺服器，預設關閉，關閉時立即撤銷。
+
+**瀏覽器密碼管理員（v1.4.250 起）**
+
+- 在 **Settings → Browser** 啟用，可儲存、填入、匯入 Chrome 密碼；以作業系統安全儲存加密，無法使用安全儲存時保管庫不可用。
+- 可用於本機與 SSH Workspace 頁面；串流的配對伺服器頁面與 Web client 沒有保管庫。
+
+**範例：盤點 Agent 設定檔中是否仍有明文 MCP 機密（教學示例（非官方））**
+
+```bash
+# 只列出檔名與鍵名，不顯示值
+grep -lE '"(env|headers)"' ~/.claude.json ~/.cursor/mcp.json 2>/dev/null
+grep -nE '^\[mcp_servers' ~/.codex/config.toml 2>/dev/null
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| MCP 清單已審查 | 逐台主機開啟 Settings → MCP servers | 每個伺服器都在核准清單 | 移除未核准者並登出 |
+| 機密未留在 Agent 設定檔 | 執行上方盤點指令 | 已移入 Orca 的伺服器不再出現在 Agent 設定檔 | 使用 **Move to Orca** 並輪替曾明文存放的值 |
+| Bot 的 MCP 存取 | 各 Bot 的 Tools 頁 | Your MCP servers 依核准開啟 | 關閉後立即撤銷 |
+| 密碼管理員政策 | Settings → Browser | 依組織政策啟用或關閉 | 調整並清除不應保存的登入 |
+
 ### 28.4 遠端與行動端存取控制
 
 **概念說明**
@@ -13791,10 +16586,10 @@ icacls "$env:USERPROFILE\.copilot\config.json"
 | 模式 | 誰擁有執行環境 | 憑證形式 | 外洩時的影響 | 撤銷方式 |
 | --- | --- | --- | --- | --- |
 | SSH Worktrees | 筆電上的 Orca；遠端主機執行 Worktree 與終端機 | SSH 金鑰（可為 FIDO2、Kerberos） | 遠端主機遭入侵 | 移除 authorized_keys、輪替金鑰 |
-| Remote Orca Server（Beta） | 遠端主機擁有完整 Orca 執行環境 | 每個 client 一組獨立、可撤銷的 Token（由存取連結配對取得） | 對方可操作伺服器上所有專案、終端機與 Agent | Shared Server Access 中刪除該授權，連線立即中斷 |
-| Mobile Companion（Beta） | 桌面 Orca 為唯一真實來源 | 一次性配對碼換得裝置 Token | 可回覆 Agent、Commit、啟動 Agent、切換帳號 | 桌面端清除已配對裝置後，手機顯示 Authentication failed |
+| Remote Orca Server（Beta） | 遠端主機擁有完整 Orca 執行環境 | 每個 client 一組獨立、可撤銷的 Token（由存取連結配對取得） | 對方可操作伺服器上所有專案、終端機與 Agent | Share this computer → Active links 中 **Revoke**，連線立即中斷 |
+| Mobile Companion（Beta） | 桌面 Orca 為唯一真實來源 | 配對碼（手機 10 分鐘到期、配對後失效）換得裝置 Token | 可讀取 Workspace 檔案、回覆 Agent、Commit、啟動 Agent、切換帳號、更新電腦上的 Orca | 每台桌面的 Mobile 設定移除該裝置後，手機顯示 Authentication failed |
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[SSH worktrees](https://www.onorca.dev/docs/ssh)、[Remote Orca Servers](https://www.onorca.dev/docs/remote-servers)、[Mobile companion](https://www.onorca.dev/docs/mobile)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[SSH worktrees](https://orca.dev/docs/ssh)、[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[Mobile companion](https://orca.dev/docs/mobile)
 
 #### 28.4.1 SSH 安全設定
 
@@ -13805,6 +16600,7 @@ icacls "$env:USERPROFILE\.copilot\config.json"
 - **通行碼**：只保存在記憶體，關閉 Orca 即清除；除非有明確需求，不要延長 TTL。
 - **反向控制**：Allow this host's orca CLI to control Orca 預設關閉，維持關閉。
 - **Managed Orca server**：首次連線時 Orca 會在主機上安裝其管理的伺服器；若使用 Node.js 鏡像站，Orca 會以固定 checksum 驗證下載內容。
+- **瀏覽器 CDP proxy**：v1.4.252 起本機 CDP proxy 需要每個工作階段各自的 Token，其他本機行程不能直接驅動 Orca 的瀏覽器。
 
 **範例：嚴格的 OpenSSH 設定（`~/.ssh/config`）**
 
@@ -13824,10 +16620,11 @@ Host build-01
 **操作步驟**
 
 1. 只在私有網路路徑上使用：同一 Tailscale tailnet、WireGuard、受信任 LAN 或 SSH 轉送。**不要**把 Orca 連接埠直接轉發到公網。
-2. 在伺服器端 **Settings → Remote Orca Servers → Advertise this app as a server → New Link**，連線位址選 Tailscale 位址（通常為 `100.x.y.z`），不要選 `127.0.0.1` 或萬用位址。
+2. 在伺服器端 **Settings → Remote Orca Servers**，於 **This computer** 按 **Share this computer** 旁的 **Share**，**Who will open the link** 選 **Another device**，**Address** 選 Tailscale 位址（通常為 `100.x.y.z`，例如 `100.64.1.20`），不要選 `127.0.0.1` 或萬用位址，再按 **Create link**。
 3. 存取連結視同密碼，只傳給預定的 client；以 `orca serve service install` 安裝的服務不會把配對連結寫進 log。
-4. 定期檢視 **Shared Server Access**，刪除不再使用的授權。
-5. 以 Tailscale ACL 限制只有特定群組能連到伺服器連接埠。
+4. 定期檢視 **Share this computer** 下的 **Active links**，對不再使用者按 **Revoke**；建立新連結會取代尚未使用的舊連結，已配對的 client 仍保留各自授權直到撤銷。
+5. `orca serve` 無頭伺服器 v1.4.254 起預設拒絕公網位址的連線（例外：`--allow-public`、`--pairing-address` 為主機名稱或公網 IP、已有 client 從公網連線過、變更前已存在的配對）；企業伺服器建議加上 `--refuse-public`，並以 `--bind` 只綁定私有介面（見 18.5.1）。
+6. 以 Tailscale ACL 限制只有特定群組能連到伺服器連接埠。
 
 **範例：Tailscale ACL（教學示例（非官方），HuJSON 格式）**
 
@@ -13855,10 +16652,12 @@ Host build-01
 
 **重點控制**
 
-- 配對碼為一次性且數分鐘內過期；配對後手機取得裝置 Token。
+- 配對碼在 10 分鐘內到期（給另一台 Orca 的連結為 60 分鐘，v1.4.252 起），且已更新的裝置配對後即失效（v1.4.254 起）；配對後手機取得裝置 Token。
+- 配對**不是**唯讀或單一 repo 沙箱；已配對桌面也能不經商店直接下發手機 Web UI（見 19.2.1）。
+- Relay 需要對外 443 連到 `login`、`auth`、`relay` 與 `*.relay` 的 `onorca.dev` 主機（見 19.2.2）。
 - 使用 Orca Relay 配對時需要登入 Orca 帳號；LAN 配對需要手機與桌面可互相連線。
 - 手機可執行的動作不只是「看」：回覆 Agent、附加檔案、Source Control 的 Stage 與 Commit、啟動 Agent、建立 Workspace、切換 Agent 帳號、使用 Codex reset credit。治理上應把手機視為**具寫入權限的終端**。
-- 推播通知會在 Agent 完成時送達手機，鎖定畫面可能顯示內容摘要。
+- 推播通知會在 Agent 完成時送達手機，鎖定畫面可能顯示內容摘要；推播內容會經推播閘道與 APNs／FCM，可用主機層級的 `ORCA_MOBILE_PUSH_MODE=disabled` 停用（見 19.5.1）。
 
 **企業建議（教學示例（非官方））**
 
@@ -13867,7 +16666,8 @@ Host build-01
 | 裝置管理 | 僅允許 MDM 納管、啟用裝置鎖的手機配對 |
 | 通知內容 | 作業系統層級設定鎖定畫面不顯示通知內容 |
 | 高監理專案 | 不配對行動端，或僅配對無 Commit 需求的觀察用途 |
-| 遺失處理 | 在桌面端清除已配對裝置，確認手機出現 Authentication failed，再輪替該桌面上的 Agent 帳號 |
+| 遺失處理 | 在**每一台**已配對桌面移除該裝置，確認手機出現 Authentication failed，再輪替該桌面上的 Agent 帳號 |
+| 推播 | 高監理環境在各主機設定 `ORCA_MOBILE_PUSH_MODE=disabled` |
 | 盤點 | 每月列出各桌面的已配對裝置與 Remote Server 授權 |
 
 **✅ 驗證方式**
@@ -13878,9 +16678,31 @@ Host build-01
 | 未知主機被拒 | 對新主機首次連線測試 | 連線被拒，需人工確認指紋 | 檢查 OpenSSH config 是否套用 |
 | 伺服器未暴露公網 | 從外部網路執行 `nc -vz <公網IP> 6768` | 連線失敗 | 移除連接埠轉發、檢查防火牆 |
 | Tailscale 連線限制 | 以不在 `group:orca-users` 的裝置執行 `tailscale ping <伺服器>` 並連線 6768 | 無法連到 6768 | 修正 ACL |
-| 授權盤點 | Settings → Remote Orca Servers → Shared Server Access | 授權數與核准清單一致 | 刪除多餘授權 |
+| 授權盤點 | Settings → Remote Orca Servers → Share this computer → Active links | 連結數與核准清單一致 | 對多餘連結按 Revoke |
+| 無頭伺服器拒絕公網 | 檢視 `orca serve` 啟動 log | 記載套用的公網規則；企業伺服器為 refuse-public | 加上 `--refuse-public` 後重啟 |
 | 撤銷有效 | 撤銷測試 client 的授權 | 該 client 立即斷線 | 回報並停止使用 Remote Server |
 | 行動端撤銷 | 清除已配對裝置後開啟手機 App | 顯示 Authentication failed 或要求重新配對 | 確認清除的是正確桌面 |
+
+#### 28.4.4 Orca Bots 連接器存取
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[v1.4.265 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.265)、[MCP servers](https://orca.dev/docs/agents/mcp-servers)、[Remote Orca Servers](https://orca.dev/docs/remote-servers)；Bots 仍為 Beta，治理建議為教學推論
+
+Orca Bots（Beta）讓受管的 Agent Session 以 Bot 身分接收 Slack、Gmail、GitHub、Linear 或 webhook 的觸發並採取行動。v1.4.265 起每個 Bot Session 都有自己的工具與身分、Agent CLI 呼叫者可像擁有者一樣使用 Sharing，連接前的存取確認對話框會說明你允許的內容。
+
+| 風險 | 控制 |
+| --- | --- |
+| Bot 代表擁有者分享 | 只讓需要分享的 Bot 擁有 Sharing 相關連接器；定期檢視分享紀錄 |
+| 外部觸發夾帶 Prompt Injection | Slack、Gmail 內容視為不受信任輸入；Bot 使用 Manual 或受限權限（T2） |
+| Bot 取得主機 MCP | 其 Tools 的 **Your MCP servers** 預設關閉，僅在核准後開啟 |
+| 伺服器上的 Bot 身分 | 伺服器上的 Bot 經伺服器自己對 Orca Cloud 的登入（`orca auth login`）連到外部服務，筆電的登入不會帶過去；以專用帳號登入 |
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Bot 連接器盤點 | 逐一開啟各 Bot 的連接器設定 | 只有核准的連接器 | 中斷未核准的連接 |
+| 伺服器登入帳號 | 在伺服器執行 `orca auth status` | 為專用帳號 | 改以專用帳號重新登入 |
+| 存取確認 | 為測試 Bot 新增連接器 | 出現存取確認對話框並說明權限 | 確認版本 v1.4.265 以上 |
 
 ### 28.5 Telemetry 與資料外洩防護
 
@@ -13888,15 +16710,16 @@ Host build-01
 
 Orca 的 Telemetry 是匿名產品使用統計：以本機隨機 ID 為鍵，附帶 Orca 版本、作業系統、CPU 架構、粗略 OS 版本與發布頻道；事件類型包括 App 開啟、新增 repo 或 Workspace 的方式、啟動哪一類 Agent、粗略錯誤分類、少數白名單設定的切換。官方明確表示**不傳送**檔案內容、Prompt、Agent 輸出、終端機內容、repo 名稱、分支名稱、URL、路徑、commit 訊息、原始錯誤訊息或 stack trace；也不收集 IP（僅由請求推得國家）。資料送往 PostHog Cloud 美國區。逐筆錯誤細節只存在本機診斷檔，除非你主動分享診斷包。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Privacy & Telemetry](https://www.onorca.dev/docs/telemetry)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Privacy & Telemetry](https://orca.dev/docs/telemetry)
 
-**關閉 Telemetry 的三種方式（任一即可，可疊加）**
+**關閉 Telemetry 的方式（任一即可，可疊加）**
 
 | 方式 | 操作 | 持久性 |
 | --- | --- | --- |
 | App 設定 | **Settings → Privacy** → 關閉 Share anonymous usage data | 立即生效且持久 |
 | `DO_NOT_TRACK=1` | 啟動 Orca 前設定環境變數 | 僅影響該次啟動；移除後恢復已儲存的偏好 |
 | `ORCA_TELEMETRY_DISABLED=1` | 啟動 Orca 前設定環境變數 | 同上，Orca 專屬開關 |
+| 受管政策 `disableTelemetry` | 以 MDM 派送作業系統層級政策（v1.4.288 起，見 28.5.2） | 不論本機設定都強制關閉，由組織集中管理 |
 
 **操作步驟：企業統一關閉**
 
@@ -13942,12 +16765,14 @@ Orca 的 Telemetry 是匿名產品使用統計：以本機隨機 ID 為鍵，附
 | 資料流 | 風險 | Orca 相關設定或功能 | 建議控制 |
 | --- | --- | --- | --- |
 | 程式碼與 Prompt 送往 Agent 模型供應商 | 機敏程式碼或資料進入第三方服務 | Settings → Agents 可停用未核准的 Agent，讓啟動選單只顯示核准清單 | 只核准已簽企業合約的供應商；確認資料保留政策 |
-| 公開 Artifact 連結 | HTML 或 Markdown 公開於網路 | Allow publishing public artifact links 預設關閉（裝置層級開關） | 維持關閉；若曾開啟，以 `orca artifacts list --json` 盤點並刪除 |
+| 公開 Artifact 連結 | HTML 或 Markdown 公開於網路 | Allow publishing public artifact links 為裝置層級開關；v1.4.257 起新 profile 預設開啟，既有 profile 維持原設定；關閉不會刪除既有連結 | 新裝置主動關閉；以 `orca artifacts list --json` 盤點並刪除 |
 | 終端機剪貼簿寫入（OSC 52） | 遠端 TUI 可寫入本機剪貼簿 | Settings → Terminal → Allow TUI Clipboard Writes（預設開啟） | 高監理環境關閉 |
 | 瀏覽器流量經 SSH 主機 | 流量從遠端主機出口 | Settings → Browser → Browse through SSH workspace hosts | 依網路政策決定開關 |
 | 語音輸入 | 雲端模型會上傳語音 | Settings → Voice 可選本機模型 | 優先選本機語音模型 |
 | 行動端推播與畫面 | 鎖定畫面顯示內容 | 通知設定 | 見 28.4.3 |
 | 診斷包 | 本機診斷檔含逐筆錯誤細節 | 僅在主動分享時送出 | 分享前由資安檢視內容 |
+| MCP 伺服器 | 每個 MCP 都是資料出口 | Settings → MCP servers（v1.4.285） | 只加入核准清單（28.3.5） |
+| 用量查詢 | Orca 代為向供應商查詢用量 | Claude usage polling、Antigravity usage（28.5.1） | 依政策關閉 |
 | Design Mode 與截圖 | 畫面中的個資進入 Agent Context | － | 使用遮罩後的測試資料 |
 
 **範例 Prompt：讓 Agent 協助盤點本機的資料外洩設定**
@@ -13967,6 +16792,99 @@ Orca 的 Telemetry 是匿名產品使用統計：以本機隨機 ID 為鍵，附
 - [ ] gitleaks 結果中任何發現都依 28.3.4 處理
 - [ ] Agent 的輸出中沒有顯示憑證值
 
+#### 28.5.1 新增的資料流與用量查詢
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Privacy & Telemetry](https://orca.dev/docs/telemetry)、[Usage tracking](https://orca.dev/docs/agents/usage-tracking)、[Notifications](https://orca.dev/docs/notifications)、[v1.4.287](https://github.com/stablyai/orca/releases/tag/v1.4.287)、[v1.4.288](https://github.com/stablyai/orca/releases/tag/v1.4.288) Release Notes
+
+| 資料流 | 內容 | 預設 | 關閉方式 |
+| --- | --- | --- | --- |
+| Telemetry：Activation and active days | 每個安裝 profile 一次記錄首次送出 Prompt（Agent 類型與介面），以及每個 UTC 日最多一次記錄你做了明確操作（只記哪一類先發生）；不含 Prompt 或輸入內容 | 跟隨 Telemetry | Settings → Privacy |
+| Telemetry：Chat UI announcements | 公告是否顯示、變體與分組 | 跟隨 Telemetry | Settings → Privacy |
+| Telemetry：Plugins | 從官方或社群目錄安裝、更新外掛時的公開名稱、版本與來源目錄；自行新增的目錄、Git URL 與本機外掛不回報 | 跟隨 Telemetry | Settings → Privacy |
+| Claude usage polling | Orca 以既有 Claude Code 登入的 Token 呼叫 `https://api.anthropic.com/api/oauth/usage` | 開啟 | **Settings → Accounts → Claude → Claude usage polling**；持久設定為 `claudeOAuthUsageEnabled: false`，每台執行 Agent 的主機（含無頭伺服器）分別設定 |
+| Antigravity usage | Orca 以 `agy -p /usage` 讀取 Antigravity 用量（需 `agy` 1.1.11 以上） | v1.4.288 起只要安裝 `agy` 即預設顯示（v1.4.280、v1.4.283 曾移除，v1.4.287 為選擇加入、預設關閉） | 狀態列選單或 **Settings → Appearance → Status bar** 隱藏或停用 |
+| 手機推播 | 專案、Agent 文字與識別碼經推播閘道與 APNs／FCM | 開啟 | 主機環境變數 `ORCA_MOBILE_PUSH_MODE=disabled`（19.5.1） |
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Claude usage polling | Settings → Accounts → Claude | 依政策為開或關 | 調整後在每台主機分別設定 |
+| MCP 清冊 | 在各主機執行 `orca mcp list --json`（v1.4.288 起） | 只有核准的伺服器 | 從 Settings → MCP servers 移除 |
+| 無 usage 端點流量 | 關閉 polling 後在 Proxy 紀錄搜尋 `api.anthropic.com/api/oauth/usage` | 無新連線 | 確認設定在執行 Agent 的主機上 |
+| Antigravity usage | Settings → Appearance → Status bar | 依政策顯示或停用 | 從狀態列選單停用 |
+
+#### 28.5.2 以 MDM 集中管理登入與遙測
+
+> 📌 **查證狀態**：官方文件明確記載（v1.4.288 起）｜來源：[Managed Configuration (MDM)](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/managed-configuration.mdx)（查證日尚未上線於 orca.dev）、[v1.4.288 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.288)
+
+Orca 預設為本機優先、登入為選用。v1.4.288 起，管理員可透過 MDM（Jamf Pro、Kandji、Microsoft Intune、Fleet、群組原則或 Linux `/etc`）部署唯讀的作業系統層級受管設定，用來強制關閉遙測，或要求以核准的組織登入。未受管的電腦不受影響。這是本章其他「逐台自行設定」做法之外，由組織集中強制的控制。
+
+**政策位置**
+
+| 平台 | 位置 |
+| --- | --- |
+| macOS | `/Library/Managed Preferences/com.stablyai.orca.plist`（preference domain `com.stablyai.orca`） |
+| Windows | `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\StablyAI\Orca` |
+| Linux | `/etc/orca/managed-policy.json`（擁有者 `root:root`、權限 `0644`、不可為 symlink） |
+
+**設定鍵**（鍵名不分大小寫，例如 `RequireSignIn` 與 `requireSignIn` 皆可）
+
+| 鍵 | 型別 | 預設 | 行為 |
+| --- | --- | --- | --- |
+| `requireSignIn` | Boolean（或 DWORD `1`） | 設定 `allowedOrgIds` 時為 `true` | 使用 Orca Desktop、`orcad` 或 `orca` CLI 前須以核准的組織登入 |
+| `allowedOrgIds` | `string[]` 或逗號分隔字串 | 選用 | 登入與切換組織只限指定的組織 ID（`org_...`） |
+| `ssoDomainHint` | 主機名稱字串 | 選用 | 登入時作為 `domain_hint`，直接導向你的身分提供者 |
+| `offlineGraceHours` | 整數（`1`～`720`） | `72` | 已登入裝置離線後可繼續使用的小時數，逾時須連線更新 |
+| `disableTelemetry` | Boolean（或 DWORD `1`） | `false` | 不論本機設定都強制關閉桌面遙測；可單獨使用或搭配 `requireSignIn` |
+
+**安全模型**
+
+- **Fail-closed**：受管政策存在但格式錯誤、是 symlink 或無法讀取時，Orca 會以政策錯誤鎖定，而不是退回未受管模式。
+- **端點固定**：正式打包版本在受管政策生效時，忽略 `ORCA_CLOUD_*` 環境變數覆寫。
+- **全面阻擋**：不符合政策時，Orca 會阻擋 Workspace shell、直接 PTY IPC，以及非登入用途的 `orcad`／CLI RPC。
+
+使用 Orca Cloud 的團隊可在 **Orca Cloud Console → Settings → Enterprise → Device management (MDM)** 下載預先填好的 macOS `.mobileconfig`、Windows `Orca.admx`／`Orca.adml` 範本、`.reg` 檔與 Linux `managed-policy.json`，以及 Jamf、Kandji、Intune、群組原則的部署與驗證說明。
+
+**範例：Linux 政策檔（假資料，教學示例（非官方））**
+
+```json
+{
+  "requireSignIn": true,
+  "allowedOrgIds": ["org_EXAMPLE123"],
+  "ssoDomainHint": "sso.example.com",
+  "offlineGraceHours": 72,
+  "disableTelemetry": true
+}
+```
+
+```bash
+sudo install -o root -g root -m 0644 managed-policy.json /etc/orca/managed-policy.json
+```
+
+**範例：Windows 只強制關閉遙測（教學示例（非官方），正式環境以 ADMX 或 Intune 派送）**
+
+```powershell
+New-Item -Path 'HKLM:\SOFTWARE\Policies\StablyAI\Orca' -Force | Out-Null
+New-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\StablyAI\Orca' -Name disableTelemetry -PropertyType DWord -Value 1 -Force
+```
+
+**⚠️ 注意事項**
+
+- 因為 fail-closed，政策檔格式錯誤會讓使用者完全無法使用 Orca；先在測試裝置驗證，再分批派送。
+- `disableTelemetry` 可取代 28.5 的逐台關閉，但只涵蓋桌面遙測；Claude usage polling、Antigravity usage 與手機推播（28.5.1）仍需各自設定。
+- `requireSignIn` 讓 Orca 依賴 Orca Cloud 登入；離線超過 `offlineGraceHours` 即須連線更新。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| macOS 政策已派送 | `defaults read "/Library/Managed Preferences/com.stablyai.orca.plist"` | 列出派送的鍵與值 | 檢查 MDM 設定描述檔的 preference domain |
+| Windows 政策已派送 | `reg query "HKLM\SOFTWARE\Policies\StablyAI\Orca"` | 列出派送的值，例如 `disableTelemetry` 為 `REG_DWORD 0x1` | 檢查 GPO 或 Intune 指派 |
+| Linux 檔案屬性 | `stat -c '%U:%G %a %F' /etc/orca/managed-policy.json` | `root:root 644 regular file` | 以 `install -o root -g root -m 0644` 重新放置，不要用 symlink |
+| Linux JSON 合法 | `python3 -m json.tool /etc/orca/managed-policy.json` | 正常輸出 JSON | 修正格式，否則 Orca 會鎖定 |
+| Orca 可正常啟動 | 完全結束後重新啟動 Orca | 不出現政策錯誤鎖定；設定 `requireSignIn` 時要求以核准組織登入 | 依錯誤訊息修正政策檔 |
+
 ### 28.6 稽核與合規對應
 
 **概念說明**
@@ -13981,9 +16899,10 @@ Orca 的 Telemetry 是匿名產品使用統計：以本機隨機 ID 為鍵，附
 | 驗收證據 | 驗收紀錄、測試 log、掃描報告 | repo 的 `docs/acceptance/`、CI artifact | 見 22.7 節 |
 | 任務進度與決策 | Worktree Checkpoint、交接紀錄 | Orca（Checkpoint）、repo（交接紀錄） | Checkpoint 為狀態欄位，重要內容應同步寫入 repo |
 | Agent 對話 | 各 Agent 的 Session History；`orca search` 可搜尋對話 | 本機或伺服器 | 保存期限依各 CLI；可能含機敏內容，存取需控管 |
-| 權限設定 | Settings → Agents、SSH、Remote Orca Servers | 本機 | 以截圖或設定匯出做定期留存 |
+| 權限設定 | Settings → Agents、SSH、Remote Orca Servers、MCP servers、Plugins | 本機 | 以截圖或設定匯出做定期留存 |
+| 遠端與行動授權 | Share this computer → Active links、各桌面 Mobile 設定的已配對裝置 | 本機 | 每月截圖留存盤點結果 |
 
-> 📌 **查證狀態**：Attribution 僅存在本機且可匯出、`orca search` 可搜尋對話為官方文件明確記載｜來源：[Attribution](https://www.onorca.dev/docs/review/attribution)、[CLI reference](https://www.onorca.dev/docs/cli/reference)
+> 📌 **查證狀態**：Attribution 僅存在本機且可匯出、`orca search` 可搜尋對話為官方文件明確記載｜來源：[Attribution](https://orca.dev/docs/review/attribution)、[CLI reference](https://orca.dev/docs/cli/reference)
 
 **合規控制對應表**
 
@@ -14002,6 +16921,7 @@ Orca 的 Telemetry 是匿名產品使用統計：以本機隨機 ID 為鍵，附
 | 日誌與監控 | 8.15 存錄、8.16 監視活動 | － | 證據來源表（本節） | CI 紀錄、Attribution 匯出 |
 | 組態管理 | 8.9 組態管理 | － | 企業設定基準（第六章 6.9、本章 28.2） | 定期設定盤點紀錄 |
 | 端點與行動裝置 | 8.1 使用者端點裝置 | － | 行動端控制（28.4.3） | MDM 清單、配對裝置盤點 |
+| 軟體安裝與外掛 | 8.19 作業系統上軟體之安裝 | － | 外掛治理（28.2.3）、Setup 指令核准（28.2.2） | 外掛清單、CODEOWNERS 設定 |
 
 **範例：每月稽核腳本（找出缺少驗收紀錄的合併）**
 
@@ -14053,7 +16973,7 @@ echo "audit done"
 - [ ] 所有「缺口」都已建立追蹤項目
 - [ ] 台灣法規相關欄位經法遵單位確認，未經確認者保留「待法遵確認」
 
-**⚠️ 注意事項**：Remote Orca Server 與 Mobile Companion 目前皆標示為 Beta。高監理產業若要納入正式流程，應在風險評估中明列 Beta 狀態，並以 28.4 節的補強控制作為核准條件。
+**⚠️ 注意事項**：Remote Orca Server、Mobile Companion 與 Orca Bots 目前皆標示為 Beta，外掛系統為 Alpha。高監理產業若要納入正式流程，應在風險評估中明列 Beta 狀態，並以 28.4 節的補強控制作為核准條件。
 
 ### 28.7 本章 Review 與驗證清單
 
@@ -14069,6 +16989,14 @@ echo "audit done"
 - [ ] 已以 App 設定與環境變數雙重關閉 Telemetry（若組織要求），並完成驗證
 - [ ] 已建立核准 Agent 清單，並在 Settings → Agents 停用未核准者
 - [ ] 已建立合規對應表，並以稽核腳本驗證每筆合併都有驗收紀錄
+- [ ] 威脅模型已納入 T13 外掛與 T14 Bot 連接器
+- [ ] 已決定新 repo 的 Agent 信任策略，並以 CODEOWNERS 管控 `orca.yaml` 的 setup 指令變更
+- [ ] 外掛系統依政策關閉或只保留核准外掛與 marketplace 來源
+- [ ] MCP 伺服器已集中到 Settings → MCP servers 並逐台主機審查，Agent 設定檔不再留有明文機密
+- [ ] 新裝置已檢查 Allow publishing public artifact links（v1.4.257 起新 profile 預設開啟）
+- [ ] 已依政策設定 Claude usage polling、Antigravity usage 與 `ORCA_MOBILE_PUSH_MODE`
+- [ ] 受管裝置已以 MDM 派送 Orca 政策（`disableTelemetry`、`requireSignIn`、`allowedOrgIds`），並在測試裝置驗證不會觸發政策錯誤鎖定
+- [ ] 已盤點各 Bot 的連接器、Your MCP servers 與伺服器上的 `orca auth` 登入帳號
 
 ---
 
@@ -14076,7 +17004,7 @@ echo "audit done"
 
 本章把 Orca 視為一套「每天都在變動的企業桌面基礎設施」來維運：先建立版本與發版節奏的管理方式，再說明升級時必須留意的相容性變更、應用資料的備份與還原、Log 收集標準作業，最後提供一套可以直接照著走的故障排除決策流程。所有操作都附上「✅ 驗證方式」，讓 IT／平台團隊可以把本章直接改寫成內部 Runbook。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Troubleshooting & FAQ](https://www.onorca.dev/docs/troubleshooting)、[Install](https://www.onorca.dev/docs/install)、[Troubleshooting GitHub errors](https://www.onorca.dev/docs/github-errors)；資料目錄與 Log 檔名部分為依官方原始碼延伸（教學推論），於各節另行標示。
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Troubleshooting & FAQ](https://orca.dev/docs/troubleshooting)、[Install](https://orca.dev/docs/install)、[Troubleshooting GitHub errors](https://orca.dev/docs/github-errors)；資料目錄與 Log 檔名部分為依官方原始碼延伸（教學推論），於各節另行標示。
 
 ### 29.1 版本管理與發版節奏
 
@@ -14086,7 +17014,7 @@ Orca 是 Electron 桌面應用程式，預設會自動更新並追蹤 **Stable**
 
 | 操作位置 | 修飾鍵 | 效果 | 企業建議用途 |
 | --- | --- | --- | --- |
-| Settings → General → Updates，或 App／Help 選單 | 一般點擊 | 檢查並安裝最新 Stable | 一般工程師 |
+| Settings → General → Orca Updates（v1.4.287 前為 Updates／About），或 App／Help 選單 | 一般點擊 | 檢查並安裝最新 Stable | 一般工程師 |
 | 同上 | Shift＋點擊 | 包含最新 RC 預覽版 | 平台組搶先驗證（Ring 0） |
 | 同上 | Cmd＋點擊（macOS）／Ctrl＋點擊（Windows、Linux） | 最新 perf 標記的預覽版 | 效能問題回報者協助驗證修正 |
 | 同上（僅 macOS） | Option＋點擊 | 選擇通過相容性檢查的本機 macOS 建置 | 內部自行建置的特殊情境 |
@@ -14095,26 +17023,28 @@ Orca 是 Electron 桌面應用程式，預設會自動更新並追蹤 **Stable**
 
 | 平台／套件 | 更新方式 | 維運重點 |
 | --- | --- | --- |
-| macOS 官方安裝檔（Apple Silicon、Intel） | App 內自動更新 | 已簽章與公證，首次啟動仍可能跳出確認 |
-| macOS Homebrew Cask | `brew upgrade --cask orca` | Cask 每次 Stable 發版自動 bump，只追 Stable |
-| Windows 安裝程式 | App 內自動更新 | `orca` CLI 為原生程式，不需 Visual C++ Redistributable |
+| macOS 官方安裝檔（Apple Silicon、Intel） | App 內自動更新 | 已簽章與公證，首次啟動仍可能跳出確認；v1.4.252 起需 macOS 13.4 以上，較舊的 Mac 停在最後一個相容版本並顯示通知 |
+| macOS Homebrew Cask | `brew upgrade --cask stablyai/orca/orca` | Cask 每次 Stable 發版自動 bump，只追 Stable；務必用完整名稱（單寫 `orca` 是無關的 Plotly cask）；macOS 13.0～13.3 會被 Homebrew 拒絕升級 |
+| Windows 安裝程式 | App 內自動更新 | `orca` CLI 為原生程式，不需 Visual C++ Redistributable；v1.4.282 起提供原生 Windows on Arm（Arm64）安裝程式與自動更新 |
 | Linux AppImage | App 內自動更新 | 想讓 Orca 自行更新就選這個 |
-| Linux .deb／.rpm | App 提示有新版，並給出套件管理指令 | 執行該指令前要先關閉 Orca；CLI 名稱為 `orca-ide` |
+| Linux .deb／.rpm | App 下載套件並提供 **Copy Install Command**（例如 `/usr/bin/sudo /usr/bin/apt -o Binary::file::APT::Sandbox::User=root install -- '<套件路徑>'`） | 執行該指令前要先關閉 Orca；Orca 不會自行提權；AUR、Nix 等重新封裝版只提示有新版、不提供下載；CLI 名稱為 `orca-ide` |
+| Linux 只安裝伺服器（v1.4.256 起） | 手動下載 `orca-server-linux-<arch>.tar.gz` | 不會自動更新；v1.4.288 起可從桌面取消並驗證伺服器更新（見 18.5.2） |
 | 任何平台舊版 | 從 GitHub Releases 下載 | 回到舊版時，Orca 不會強制降級 Worktree 資料 |
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Install](https://www.onorca.dev/docs/install)、[Settings reference](https://www.onorca.dev/docs/settings)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Install](https://orca.dev/docs/install)、[Settings reference](https://orca.dev/docs/settings)、[v1.4.252](https://github.com/stablyai/orca/releases/tag/v1.4.252)、[v1.4.282](https://github.com/stablyai/orca/releases/tag/v1.4.282)、[v1.4.287](https://github.com/stablyai/orca/releases/tag/v1.4.287)、[v1.4.288](https://github.com/stablyai/orca/releases/tag/v1.4.288) Release Notes
 
 #### 29.1.2 發版節奏的實際量測
 
-舊版手冊撰寫時對應 v1.4.150（2026-07-22）。本版對應 v1.4.244（2026-10-29）。兩者相隔約 14 週，版本號前進了 94 號；Release 摘要顯示中間有部分號碼跳號或作廢（例如 v1.4.157 tag 作廢、內容改以 v1.4.158 發布；v1.4.172 建置失敗、修正併入 v1.4.173），另外還有大量 `-rc.N` 預覽 tag。換算下來，**Stable 平均每週約 6～7 版**，「近乎每日發版」的判斷依然成立。
+前一版手冊對應 v1.4.244（2026-10-29），本版對應 v1.4.288（2026-12-04）。兩者相隔 36 天，其間共有 40 個 Stable Release（v1.4.245～v1.4.288）；v1.4.260 與 v1.4.270 只有 tag 沒有 Release，v1.4.275、v1.4.276 未發布，另外還有大量 `-rc.N` 預覽 tag 與 Orca Mobile 的 `android-v0.0.N` 等 tag。換算下來，**Stable 平均每週約 8 版**，比 v1.4.150～v1.4.244 期間（每週約 6～7 版）更密集，「近乎每日發版」的判斷依然成立。
 
 > 📌 **查證狀態**：依官方說明延伸（教學推論）｜計算依據：[GitHub Releases](https://github.com/stablyai/orca/releases) 的 tag 清單與版本號差距；讀者可用下方指令自行重算。
 
 這個節奏帶來三個企業維運上的直接後果：
 
-1. **每週都可能有行為改變**：例如權限下拉選單從 Settings → Chat 移到 Settings → Agents（v1.4.241）、SSH 主機改跑 managed Orca server（v1.4.224）。內部教材與截圖需要定期更新。
+1. **每週都可能有行為改變**：例如權限下拉選單從 Settings → Chat 移到 Settings → Agents（v1.4.241）、SSH 主機改跑 managed Orca server（v1.4.224）、Remote Orca Servers 介面改為 Share this computer／Active links、Settings 的 About 更名為 Orca Updates（v1.4.287）。內部教材與截圖需要定期更新。
 2. **「問題是否已修好」與版本號高度相關**：排錯時第一步永遠是確認版本號，再對照 Release Notes 與 GitHub Issues。
-3. **Orca 與 Agent CLI 版本各自獨立**：Orca 更新不代表 Claude Code、Codex、gh 也跟著更新，反之亦然；但兩者之間存在相依（例如 Codex chat 需 Codex ≥ 0.136.0，見 29.2）。
+3. **Orca 與 Agent CLI 版本各自獨立**：Orca 更新不代表 Claude Code、Codex、gh 也跟著更新，反之亦然；但兩者之間存在相依（例如 Codex chat 需 Codex ≥ 0.136.0、Copilot Chat 需 Copilot CLI 1.0.88 以上、Kimi Chat 需 2.5.0 以上，見 29.2）。v1.4.287 起可在 Settings → Agents 開關 Agent CLI 的更新檢查。
+4. **桌面更新不會更新手機 App**：多數手機功能需要對應的 Orca Mobile 版本，要分開派送（第十九章）。
 
 #### 29.1.3 企業發版環（Release Ring）設計
 
@@ -14132,7 +17062,7 @@ flowchart LR
 
 **如何閱讀此圖**：從左到右是新版本在企業內擴散的路徑。每一個菱形都是「關卡」，只有通過才能進入下一個環。任何一關失敗都會回到「暫停推廣」，等下一個 Stable 版重新走一次。因為 Orca 幾乎每天發版，「等下一版」的成本很低，比在全公司硬推一個有問題的版本划算。
 
-> 📌 **查證狀態**：教學示例（非官方）｜官方文件未記載企業層級的「停用自動更新」政策開關；若需鎖版，請以軟體派送工具（例如 Intune、Jamf、套件庫）管理安裝來源，並以本節驗證方式確認實際版本。
+> 📌 **查證狀態**：教學示例（非官方）｜v1.4.248 起可設定更新延遲、v1.4.287 起可把 **Update behavior** 設為 Off／Check／Install，並有 Orca Cloud 的團隊更新政策（見 29.1.5）；但官方文件仍未記載團隊政策的管理方式，v1.4.288 的 MDM 受管設定也不含更新相關的鍵。若需鎖版，請以軟體派送工具（例如 Intune、Jamf、套件庫）管理安裝來源，搭配更新延遲或 Update behavior 實作 Ring，並以本節驗證方式確認實際版本。
 
 #### 29.1.4 版本盤點指令
 
@@ -14148,8 +17078,8 @@ gh release list --repo stablyai/orca --limit 10
 # macOS：讀取已安裝 App 的版本
 defaults read /Applications/Orca.app/Contents/Info.plist CFBundleShortVersionString
 
-# macOS（Homebrew 安裝者）
-brew info --cask orca
+# macOS（Homebrew 安裝者，務必使用完整名稱）
+brew info --cask stablyai/orca/orca
 
 # 相依 Agent CLI 的版本（各自獨立管理）
 claude --version
@@ -14171,18 +17101,52 @@ Get-ItemProperty `
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| 已知官方最新版 | `gh release view --repo stablyai/orca --json tagName` | 顯示如 `v1.4.244` 或更新的 tag | 先執行 `gh auth status` 確認登入 |
-| 本機版本可查 | 上方 macOS 或 PowerShell 指令 | 回傳版本字串，例如 `1.4.244` | 確認安裝路徑；Linux 改用套件管理工具查詢 |
+| 已知官方最新版 | `gh release view --repo stablyai/orca --json tagName` | 顯示如 `v1.4.288` 或更新的 tag | 先執行 `gh auth status` 確認登入 |
+| 本機版本可查 | 上方 macOS 或 PowerShell 指令 | 回傳版本字串，例如 `1.4.288` | 確認安裝路徑；Linux 改用套件管理工具查詢 |
 | 與 Ring 政策一致 | 比對本機版本與內部「核准版本清單」 | 版本號不低於核准下限 | 依 29.2 升級檢查清單升級 |
 | Agent CLI 版本可查 | `codex --version` 等 | 回傳版本字串 | CLI 未安裝或不在 PATH，見 29.5 |
 
-**⚠️ 注意事項**：`gh release view` 預設回傳的是最新的非預覽版；若團隊在 Ring 0 使用 RC，請改用 `gh release list` 一併查看 `Pre-release` 標記。
+**⚠️ 注意事項**：`gh release view` 預設回傳的是最新的非預覽版；若團隊在 Ring 0 使用 RC，請改用 `gh release list` 一併查看 `Pre-release` 標記。`gh release list` 也會列出 Orca Mobile 的 `android-v0.0.N` 等 tag，判讀時以 `v1.4.N` 為準。
+
+#### 29.1.5 更新行為與更新延遲
+
+> 📌 **查證狀態**：官方文件明確記載（更新延遲、Automatic updates、Off／Check／Install 控制與團隊政策的存在）｜來源：[v1.4.248](https://github.com/stablyai/orca/releases/tag/v1.4.248)、[v1.4.265](https://github.com/stablyai/orca/releases/tag/v1.4.265)、[v1.4.287](https://github.com/stablyai/orca/releases/tag/v1.4.287)、[v1.4.288](https://github.com/stablyai/orca/releases/tag/v1.4.288) Release Notes；既有安裝的預設值與團隊政策欄位依原始碼整理（PR #53707、#54434），畫面文字與管理介面待確認
+
+| 版本 | 控制 | 說明 |
+| --- | --- | --- |
+| v1.4.248 | 更新延遲 | Settings → General → Updates 可選 None、1、3、7、14 或 30 天，預設 None；**Skip Delay Once** 可略過一次等待。延遲 14 或 30 天時，某些版本可能在符合資格前就離開更新 feed |
+| v1.4.265 | Automatic updates | 在 Settings → General → About 開啟後，Orca 依你的節奏、通道與延遲自動下載、安裝並重新啟動，預設關閉；若會中斷執行中的 terminal、WSL 搬移進行中或無法儲存視窗狀態，會等待 |
+| v1.4.287 | Update behavior | 區塊更名為 **Orca Updates**，提供 **Off**（不檢查）、**Check**（只檢查並通知）、**Install**（自動安裝）三段控制；既有安裝預設為 Check（依原始碼，待確認）；另在 Settings → Agents 新增 Agent CLI 更新檢查開關 |
+| v1.4.287 | 團隊更新政策 | Orca Cloud 的團隊政策可停用更新（`disableUpdates`），但低於 `minimumVersion` 的必要更新仍會通過；原始碼另有 `forceUpdates`、`updateChannel`、`updateDelayDays` 欄位（待確認） |
+| v1.4.288 | 配對伺服器 | Client 釘選的更新政策會套用到已配對的伺服器；獨立伺服器更新可取消並驗證下載內容，更新提交前伺服器保持隱藏 |
+
+**企業 Ring 對應（教學示例（非官方））**
+
+| Ring | Update behavior | 更新延遲 |
+| --- | --- | --- |
+| Ring 0 平台組 | Install | None |
+| Ring 1 試點團隊 | Install | 3 天 |
+| Ring 2 全體工程師 | Install 或 Check | 7 天 |
+| 鎖版環境（稽核期間） | Off，並由派送工具安裝指定版本 | － |
+
+**⚠️ 注意事項**
+
+- Off 會連安全修正一起擋住；鎖版期間要由平台組追蹤 Release Notes 中的安全修正（例如 28.3.3 的權限事件），必要時手動升級。
+- Update behavior 只管 Orca 桌面本身；Agent CLI 更新檢查另在 Settings → Agents 設定，手機 App 由商店或 MDM 更新。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 更新行為符合 Ring | Settings → General → Orca Updates | Update behavior 與延遲符合該機器所屬 Ring | 調整設定 |
+| 延遲生效 | 新 Stable 發布後在 Ring 1 機器按 Check for Updates | 在延遲期內顯示等待中，而非立即安裝 | 確認延遲設定與 **Skip Delay Once** 未被使用 |
+| Agent CLI 更新檢查 | Settings → Agents | 依政策開啟或關閉 | 調整設定 |
 
 ### 29.2 升級與相容性注意事項
 
 #### 29.2.1 v1.4.150 之後必須知道的相容性變更
 
-下表從 v1.4.151～v1.4.244 的 Release Notes 中，挑出會直接影響企業維運的變更。升級跨越多個版本時，請把區間內每一列都讀過一次。
+下表從 v1.4.151～v1.4.288 的 Release Notes 中，挑出會直接影響企業維運的變更。升級跨越多個版本時，請把區間內每一列都讀過一次。
 
 | 版本 | 變更 | 對維運的影響 | 建議動作 |
 | --- | --- | --- | --- |
@@ -14199,16 +17163,38 @@ Get-ItemProperty `
 | v1.4.239 | Browser profiles 預設 Shared；Recover server… 可清除 stale lock | 清除 lock 前若有其他機器共用 home 會造成衝突 | 確認無其他機器使用同一 home 後再 Recover |
 | v1.4.241 | 權限下拉從 Settings → Chat 移到 Settings → Agents；拒絕在 OpenCode 2.0.14／2.0.15／2.0.17／2.0.18 上選模型 | 內部教材路徑過時；特定 OpenCode 版本無法選模型 | 更新教材；OpenCode 改用其他版本 |
 | v1.4.242 | Claude subagent 導覽預設開啟，會在各 Claude 設定資料夾的 `keybindings.json` 加入一個快捷鍵 | 會改動使用者的 Claude 設定檔 | 已執行的 Claude session 需重新啟動；有集中管理 Claude 設定者需知會 |
-| v1.4.243 | 新的 terminal host；Worker heartbeat 預設 5 分鐘 | 舊 terminal 停留在舊 host 直到關閉 | 升級後重開 terminal；Orchestration 監控門檻依新預設調整 |
+| v1.4.243 | 新的 terminal host；Worker heartbeat 預設 5 分鐘（v1.4.246 的 Orchestrator V3 已移除 heartbeat 機制與此設定） | 舊 terminal 停留在舊 host 直到關閉 | 升級後重開 terminal；v1.4.246 以上不再需要依 heartbeat 設定監控門檻 |
 | v1.4.244 | 沿用 v1.4.243 的 terminal host；部分修正需主機重啟才生效；iOS 改指向 App Store，移除 TestFlight；Worktree 位置可用 `~` 代表家目錄 | 不必重開 terminal，但部分終端修正要重開機才看得到 | 行動裝置治理文件改為 App Store 版本 |
+| v1.4.245 | 新的 terminal host；外掛系統預設開啟；新增執行中終端機上限設定；WSL 停止的 distro 保持停止；`~/.ssh/config` 匯入以 `ssh -G` 去重 | 舊 terminal 留在舊 host，新上限與修正只套用升級後開的 terminal；降回 v1.4.244 時 Source Control AI 動作的自訂模型與 effort 會重設 | 升級後重開 terminal；依 28.2.3 檢視外掛政策 |
+| v1.4.246 | Orchestrator V3：移除 worker heartbeat 機制與 heartbeat 間隔設定；外掛信任與擴權更新審查；閒置 WSL server 5 分鐘後結束 | Coordinator 結束回合、由 Worker 回報喚醒；v1.4.243 的 heartbeat 預設與監控門檻不再適用 | 更新 Orchestration 教材；改用 Nested depth、Auto-close finished workers 等設定 |
+| v1.4.247～249 | 已知問題：Chat 儲存會隨對話成長、live-history 壓縮暫停；Mac 冷重啟後部分 shell 窗格不顯示先前輸出 | 磁碟用量增加 | 見 29.5.7 |
+| v1.4.248 | 可選更新延遲 None／1／3／7／14／30 天 | 可用於實作 Ring | 見 29.1.5 |
+| v1.4.252 | 需 macOS 13.4 以上；配對碼到期；`orca serve --bind`；本機 CDP proxy 需工作階段 Token；setup 指令須與核准內容相符 | macOS 12～13.3 停在最後相容版本 | 盤點 macOS 版本；降回 v1.4.251 時使用 Plan mode 的 Chat 打不開 |
+| v1.4.254 | 配對碼單次使用；`orca serve` 預設拒絕公網位址；新 repo 第一次啟動 Agent 時詢問信任 | 經公網連線的舊配置可能被拒 | 見 18.5.1、28.2.1 |
+| v1.4.256 | Linux 只安裝伺服器的套件（glibc 2.28 以上） | 不會自動更新 | 納入伺服器更新程序 |
+| v1.4.257 | Allow publishing public artifact links 對新 profile 預設開啟 | 新裝置可能允許公開分享 | 新裝置依 28.5 關閉 |
+| v1.4.258 | Copilot Chat 需 Copilot CLI 1.0.88 以上；新的原生 iOS 版本需 iOS 16.4 以上 | CLI 或手機過舊時功能無法使用 | 同步升級 CLI 與手機 |
+| v1.4.259 | Kimi Chat 需 Kimi 2.5.0 以上；Settings → Workspace Cleanup；`ORCA_MOBILE_PUSH_MODE` | － | 見 30.1.5、19.5.1 |
+| v1.4.261 | Chat 改存入新的 SQLite 儲存；Android 改為 Google Play 新套件 `dev.orca.app`；Memory Saver | 降級再升級後，已轉換的對話可能出現兩份 | 見 29.3.5；Android 重新安裝與配對 |
+| v1.4.262 | Windows terminal 的雜訊字元修正；先前 `orca.yaml` 核准視為後續版本的信任 | 既有 Windows terminal 要關閉重開才生效 | 升級後重開 Windows terminal；以 CODEOWNERS 管控 `orca.yaml` |
+| v1.4.263 | Hermes Chat 需 Hermes 0.23.0 以上且不支援 SSH Workspace；macOS／Linux 可還原 shell 停止後的 terminal 輸出 | － | 同步升級 Hermes |
+| v1.4.265 | Orca Bots（Beta）；Automatic updates（預設關閉） | － | 見 28.4.4、29.1.5 |
+| v1.4.268 | 磁碟將滿時建議清理 Workspace | － | 見 30.1.5 |
+| v1.4.272 | 閒置 WSL distro 可停止；Memory Saver 擴及 This device 分頁 | － | － |
+| v1.4.278 | 移除 Gemini CLI 支援；隱藏的 Workspace 釋放 terminal | 以 Gemini CLI 為主的流程無法使用 | 改用其他核准的 Agent |
+| v1.4.280～283 | Antigravity 用量計移除後於 v1.4.287 恢復為選擇加入；v1.4.282 提供 Windows on Arm | － | － |
+| v1.4.284 | 資料庫原地壓縮；延遲載入用量資料 | 首次啟動可能稍久（教學推論） | 升級前照常備份（29.3） |
+| v1.4.285 | Settings → MCP servers；`orca-sidecar` 檔案監看器預設啟用 | MCP 設定位置改變 | 見 28.3.5、30.2.5 |
+| v1.4.287 | Settings → General → Orca Updates 的 Off／Check／Install；Agent CLI 更新檢查開關 | 既有安裝預設為 Check（依原始碼） | 依 Ring 設定（29.1.5） |
+| v1.4.288 | MDM 受管設定（登入與遙測）；Antigravity 用量預設顯示；無頭伺服器可用 `orca pair devices`／`orca pair revoke` | 政策檔格式錯誤會鎖住 Orca | 見 28.5.2 |
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub Releases](https://github.com/stablyai/orca/releases)（v1.4.212～v1.4.244 各版 Release Notes）、[Troubleshooting & FAQ](https://www.onorca.dev/docs/troubleshooting)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub Releases](https://github.com/stablyai/orca/releases)（v1.4.212～v1.4.288 各版 Release Notes）、[Troubleshooting & FAQ](https://orca.dev/docs/troubleshooting)
 
 #### 29.2.2 理解 terminal host 世代
 
-多個版本（v1.4.220、v1.4.221、v1.4.241、v1.4.243）都提到「更新後啟動新的背景 terminal service／host，舊 terminal 留在舊服務」。這代表：升級完成後，**畫面上已開啟的 terminal 並沒有享受到新版修正**。如果升級是為了修某個終端問題，請關閉該 terminal 後重新開啟再驗證，否則會誤判「升級沒效」。
+多個版本（v1.4.220、v1.4.221、v1.4.241、v1.4.243、v1.4.245）都提到「更新後啟動新的背景 terminal service／host，舊 terminal 留在舊服務」；v1.4.262 的 Windows terminal 雜訊字元修正也要關閉並重開既有 terminal 才會生效。這代表：升級完成後，**畫面上已開啟的 terminal 並沒有享受到新版修正**。如果升級是為了修某個終端問題，請關閉該 terminal 後重新開啟再驗證，否則會誤判「升級沒效」。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub Releases](https://github.com/stablyai/orca/releases)（v1.4.243、v1.4.244）
+> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub Releases](https://github.com/stablyai/orca/releases)（v1.4.243、v1.4.244、v1.4.245、v1.4.262）
 
 #### 29.2.3 升級檢查清單
 
@@ -14219,14 +17205,16 @@ Get-ItemProperty `
 1. 記錄目前版本與目標版本（29.1.4 指令），並讀完兩者之間的 Release Notes 與 29.2.1 對照表。
 2. 確認所有 Worktree 的未提交變更已 commit 或匯出 patch（29.3.3）。
 3. 關閉 Orca 後備份資料目錄（29.3.2）。
-4. 確認 Agent CLI 與 gh 的版本符合新版需求（例如 Codex ≥ 0.136.0）。
-5. 若有 SSH／paired 主機，排定主機端 Orca server 一併升級的時段。
+4. 確認 Agent CLI 與 gh 的版本符合新版需求（例如 Codex ≥ 0.136.0、Copilot CLI ≥ 1.0.88、Kimi ≥ 2.5.0、Hermes ≥ 0.23.0）；macOS 機器需 13.4 以上。
+5. 若有 SSH／paired 主機，排定主機端 Orca server 一併升級的時段；只安裝伺服器套件的 Linux 主機需手動更新。
+6. 若組織以 MDM 派送 Orca 政策（28.5.2），確認目標版本支援所用的鍵，並先在測試裝置驗證。
 
 **升級中**
 
-1. Ring 0 機器以 Settings → General → Updates → Check for Updates 升級（或用派送工具安裝指定版本）。
+1. Ring 0 機器以 Settings → General → Orca Updates → Check for Updates 升級（或用派送工具安裝指定版本）；設有更新延遲時可用 **Skip Delay Once**。
 2. 若跳出「Orca asks which profile copy to use」，除非有特殊理由，選擇 **Use SQLite (Recommended)**。
 3. 升級後關閉所有舊 terminal 再重新開啟。
+4. 若跨越 v1.4.261，Chat 會在背景或第一次開啟時轉換到新儲存，期間不要降級（29.3.5）。
 
 **升級後煙霧測試**
 
@@ -14236,6 +17224,7 @@ Get-ItemProperty `
 4. 執行 `orca status --json`，確認 CLI 能連到執行中的 Orca。
 5. 開啟 Source Control／PR 面板，確認 GitHub 狀態正常更新。
 6. 若有 SSH 主機，於 Settings → SSH Hosts 確認主機狀態與 managed server 版本。
+7. 開啟一個既有 Chat，確認對話紀錄完整且沒有重複的對話。
 
 **範例**：升級前後執行的最小驗證腳本（macOS／Linux）。
 
@@ -14291,7 +17280,7 @@ Repository 層級的設定（`orca.yaml`、`.worktreeinclude`、Hooks 腳本）�
 | Linux | `~/.config/Orca` | 同上 |
 | 所有平台 | `~/.orca/keybindings.json` | 已自訂的快捷鍵覆寫 |
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：官方原始碼 [logs-directory.ts](https://github.com/stablyai/orca/blob/main/src/main/observability/logs-directory.ts)、[profile-state-storage-paths.ts](https://github.com/stablyai/orca/blob/main/src/shared/profile-state-storage-paths.ts)；`~/.orca/keybindings.json` 見 [Settings reference](https://www.onorca.dev/docs/settings)。檔名屬內部實作，未來版本可能調整，請以實際目錄內容為準。
+> 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：官方原始碼 [logs-directory.ts](https://github.com/stablyai/orca/blob/main/src/main/observability/logs-directory.ts)、[profile-state-storage-paths.ts](https://github.com/stablyai/orca/blob/v1.4.288/src/shared/orca-profiles/profile-state-storage-paths.ts)；`~/.orca/keybindings.json` 見 [Settings reference](https://orca.dev/docs/settings)。檔名屬內部實作，未來版本可能調整，請以實際目錄內容為準。
 
 **⚠️ 注意事項**：資料目錄中也可能包含內建瀏覽器的 Cookie 與登入狀態。備份檔必須視為機敏資料：加密保存、限制存取、設定保存期限，且**不可**上傳到公開位置或附在 Issue 上。
 
@@ -14398,7 +17387,7 @@ git -C "$HOME/src/myapp-wt/feat-a" apply --check feat-a.patch && \
 git -C "$HOME/src/myapp-wt/feat-a" apply feat-a.patch
 ```
 
-> 📌 **查證狀態**：官方文件明確記載（profile 副本選擇對話框、舊版可下載且不強制降級 Worktree 資料）｜來源：[Troubleshooting & FAQ](https://www.onorca.dev/docs/troubleshooting)、[Install](https://www.onorca.dev/docs/install)；目錄還原步驟為依官方說明延伸（教學推論）。
+> 📌 **查證狀態**：官方文件明確記載（profile 副本選擇對話框、舊版可下載且不強制降級 Worktree 資料）｜來源：[Troubleshooting & FAQ](https://orca.dev/docs/troubleshooting)、[Install](https://orca.dev/docs/install)；目錄還原步驟為依官方說明延伸（教學推論）。
 
 **✅ 驗證方式**
 
@@ -14413,6 +17402,25 @@ git -C "$HOME/src/myapp-wt/feat-a" apply feat-a.patch
 
 **💡 小技巧**：Orca 的設定大多可重建，真正難以重建的是「尚未 push 的 Agent 分支」與「未提交的修改」。把 29.3.3 的 Git 匯出腳本排進每日下班前的例行作業，效益通常比備份整個資料目錄更高。
 
+#### 29.3.5 Chat 儲存轉換與降級
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[v1.4.261](https://github.com/stablyai/orca/releases/tag/v1.4.261)、[v1.4.262](https://github.com/stablyai/orca/releases/tag/v1.4.262)、[v1.4.284](https://github.com/stablyai/orca/releases/tag/v1.4.284) Release Notes
+
+v1.4.261 起，既有 Chat 會在背景或第一次開啟時轉換到新的儲存，原始的 Chat 檔案在該版仍保留原位。降級後再升級時，在舊版繼續過的對話會被找回；但先前已轉換的對話可能與較新的版本並列，出現成**兩個 Chat**。v1.4.262 起 Settings → Workspace Cleanup 可刪除已刪除 Workspace 的 Chat（刪除後無法復原）；v1.4.284 起 Orca 會原地壓縮資料庫。
+
+**操作建議**
+
+1. 跨越 v1.4.261 升級前，依 29.3.3 完整備份使用者資料目錄。
+2. 升級後若需要降級，先記下要保留的對話；回到新版後若看到重複的 Chat，比對內容與最後更新時間，保留較新的那一份，再刪除另一份（教學推論）。
+3. 不要以手動刪除資料目錄中檔案的方式處理重複，改用 Orca 介面的刪除功能。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 轉換完成 | 升級後逐一開啟常用 Chat | 對話完整可讀 | 保留備份並依 29.4 回報 |
+| 無重複對話 | 檢視 Chat 清單 | 沒有同名、內容重疊的對話 | 比對後刪除較舊的一份 |
+
 ### 29.4 Log 收集
 
 #### 29.4.1 Log 位置
@@ -14425,12 +17433,12 @@ git -C "$HOME/src/myapp-wt/feat-a" apply feat-a.patch
 | macOS | `~/Library/Application Support/Orca/logs` | 同上 |
 | Linux | `~/.config/Orca/logs` | 同上 |
 
-> 📌 **查證狀態**：Help → Open Logs 為官方文件明確記載（[Troubleshooting & FAQ](https://www.onorca.dev/docs/troubleshooting)）；實際目錄與檔名為依官方說明延伸（教學推論），來源為原始碼 [logs-directory.ts](https://github.com/stablyai/orca/blob/main/src/main/observability/logs-directory.ts)。若與實際不符，以 Help → Open Logs 開出的資料夾為準。
+> 📌 **查證狀態**：Help → Open Logs 為官方文件明確記載（[Troubleshooting & FAQ](https://orca.dev/docs/troubleshooting)）；實際目錄與檔名為依官方說明延伸（教學推論），來源為原始碼 [logs-directory.ts](https://github.com/stablyai/orca/blob/main/src/main/observability/logs-directory.ts)。若與實際不符，以 Help → Open Logs 開出的資料夾為準。
 
 另外兩種與排錯相關的資料：
 
 - **Agent 自身的對話紀錄**：在 Session History（AI Vault）中的單一 Session 選單可以開啟或在檔案總管中顯示該 Session 的 Log，適合用來確認 Agent 實際收到的 Prompt 與執行過的指令。
-- **本機診斷追蹤**：依 [Privacy & Telemetry](https://www.onorca.dev/docs/telemetry) 說明，錯誤細節只保存在本機的診斷 trace 檔，**只有你主動分享診斷包時**才會送到 Orca 團隊；匿名 Telemetry 不含錯誤訊息原文。
+- **本機診斷追蹤**：依 [Privacy & Telemetry](https://orca.dev/docs/telemetry) 說明，錯誤細節只保存在本機的診斷 trace 檔，**只有你主動分享診斷包時**才會送到 Orca 團隊；匿名 Telemetry 不含錯誤訊息原文。
 
 #### 29.4.2 標準收集步驟
 
@@ -14496,7 +17504,7 @@ Get-ChildItem .\orca-logs-extracted -Recurse -File |
 
 ```text
 [環境]
-Orca 版本：v1.4.244（Stable）
+Orca 版本：v1.4.288（Stable）
 作業系統：Windows 11 23H2 / macOS 15.x / Ubuntu 24.04
 執行位置：本機 / WSL / SSH（managed server 版本：___） / Remote Orca Server
 相關 Agent CLI：codex 0.1xx、claude x.y.z
@@ -14566,7 +17574,7 @@ flowchart TD
 
 **如何閱讀此圖**：從上方「發生問題」開始，先做「確認版本」與「是否已知問題」兩個所有類別共用的步驟，再依症狀類別分流到各自的第一步。每一條分支最後都匯集到「依驗證方式確認修復」；若仍未解決，就進入 29.4 的 Log 收集與升級處理，而不是在同一條分支反覆嘗試。
 
-> 📌 **查證狀態**：官方文件明確記載（各分支的處理動作）｜來源：[Troubleshooting & FAQ](https://www.onorca.dev/docs/troubleshooting)、[Troubleshooting GitHub errors](https://www.onorca.dev/docs/github-errors)；整體流程的編排為教學示例（非官方）。
+> 📌 **查證狀態**：官方文件明確記載（各分支的處理動作）｜來源：[Troubleshooting & FAQ](https://orca.dev/docs/troubleshooting)、[Troubleshooting GitHub errors](https://orca.dev/docs/github-errors)；整體流程的編排為教學示例（非官方）。
 
 #### 29.5.2 症狀速查表
 
@@ -14591,8 +17599,13 @@ flowchart TD
 | HTTP 404 或 repository is unavailable | remote 錯誤、私有 repo 無權限、repo 已改名 | `git remote -v` | 修正 remote 或申請權限 |
 | GitHub is unreachable | 網路、Proxy、VPN 或 GitHub 服務中斷 | 查看 GitHub Status | 暫時離開 VPN 重試；遠端主機確認可連 `api.github.com` |
 | Orca 說 gh 未安裝但終端可用 | PATH 上有卡住的 gh launcher，或 Windows 的 WSL 與原生環境不一致 | `which gh` 或 `Get-Command gh` | 新版 Orca 會略過卡住的 launcher；仍失敗時完整重啟 Orca，並在 Orca 啟動的同一環境安裝 gh |
+| Mac 收不到 Orca 更新 | macOS 低於 13.4（v1.4.252 起）、Update behavior 為 Off、更新延遲未到期，或團隊政策停用更新 | `sw_vers` 與 Settings → General → Orca Updates | 升級 macOS 到 13.4 以上（macOS 13 可升到 13.7）；調整 Update behavior 或延遲；團隊政策洽管理員 |
+| 升級後 Chat 出現兩份 | 跨越 v1.4.261 時曾降級再升級 | 比對兩份的內容與時間 | 保留較新的一份（29.3.5） |
+| Windows terminal 出現雜訊字元 | 既有 terminal 沒有套用 v1.4.262 的修正 | 確認 terminal 開啟時間 | 關閉並重開該 terminal |
+| 啟動即顯示政策錯誤並鎖定 | MDM 受管政策格式錯誤、是 symlink 或無法讀取（v1.4.288 起 fail-closed） | 依 28.5.2 檢查政策檔 | 由管理員修正政策檔，使用者端無法略過 |
+| 磁碟空間快滿 | Chat 與已刪除 Workspace 的資料累積 | 留意 Orca 的清理建議（v1.4.268 起） | 使用 Settings → Workspace Cleanup（30.1.5） |
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Troubleshooting & FAQ](https://www.onorca.dev/docs/troubleshooting)、[Troubleshooting GitHub errors](https://www.onorca.dev/docs/github-errors)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Troubleshooting & FAQ](https://orca.dev/docs/troubleshooting)、[Troubleshooting GitHub errors](https://orca.dev/docs/github-errors)
 
 #### 29.5.3 Runbook 一 Agent 無法啟動
 
@@ -14701,11 +17714,36 @@ flowchart TD
 
 > 📌 **查證狀態**：教學示例（非官方）
 
+#### 29.5.7 已知問題與暫行做法
+
+> 📌 **查證狀態**：官方文件明確記載（各版 Release Notes 的 Known issues 段落）｜來源：[v1.4.245](https://github.com/stablyai/orca/releases/tag/v1.4.245)、[v1.4.247](https://github.com/stablyai/orca/releases/tag/v1.4.247)、[v1.4.248](https://github.com/stablyai/orca/releases/tag/v1.4.248)、[v1.4.249](https://github.com/stablyai/orca/releases/tag/v1.4.249)、[v1.4.263](https://github.com/stablyai/orca/releases/tag/v1.4.263) Release Notes；是否已全部解決官方未明確宣告（待確認）
+
+| 首次出現 | 已知問題 | 暫行做法 | 後續版本 |
+| --- | --- | --- | --- |
+| v1.4.245 | 降回 v1.4.244 時，Source Control AI 動作的自訂模型與 effort 會重設，再升級也不會恢復 | 降級前記下設定 | － |
+| v1.4.247 | Chat 儲存會隨對話成長，未含自動壓縮 | 定期檢查使用者資料目錄大小 | v1.4.248 回復 live-history 清理、壓縮暫停；v1.4.284 起原地壓縮資料庫 |
+| v1.4.249 | Mac 在完整重啟 App 與 terminal 後，部分 shell 窗格不顯示先前輸出（v1.4.248 也觀察到） | 重要輸出改寫入檔案或用 `tee` 保存 | v1.4.263 起 macOS／Linux 可還原 shell 停止後的輸出 |
+| v1.4.249 | 較舊的配對伺服器上，經 repo 或 URL 開啟 issue 時無法編輯標題、標籤與指派 | 使用 **Open on GitHub** | 升級伺服器 |
+| v1.4.263 | 同 Workspace 另一個 tab 正在執行程式時，Sleep workspace 可能失敗；`orca agent installed --worktree` 在 SSH 與配對伺服器 Workspace 出錯 | 先停止該程式；改在本機 Workspace 執行 | － |
+
+**範例：監看使用者資料目錄大小（macOS／Linux）**
+
+```bash
+du -sh "$HOME/Library/Application Support/Orca" 2>/dev/null || du -sh "$HOME/.config/Orca"
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 已知問題已納入知識庫 | 對照本節與內部 Wiki | 每列都有對應條目與暫行做法 | 補上條目 |
+| 儲存成長受控 | 每月記錄一次資料目錄大小 | 升級到 v1.4.284 以上後不再持續暴增 | 執行 Workspace Cleanup 後仍異常則回報 |
+
 ### 29.6 本章 Review 與驗證清單
 
 - [ ] 能說明 Stable 與 RC 通道的差異，以及 Shift＋點擊、Ctrl／Cmd＋點擊 Check for Updates 的效果
 - [ ] 已用 `gh release view --repo stablyai/orca` 與本機指令完成一次版本盤點
-- [ ] 已建立內部 Release Ring 與「累積相容性清單」，並讀過 v1.4.212～v1.4.244 的相容性變更
+- [ ] 已建立內部 Release Ring 與「累積相容性清單」，並讀過 v1.4.212～v1.4.288 的相容性變更
 - [ ] 理解 terminal host 世代：升級後會關閉並重開 terminal 再驗證
 - [ ] 已在 Orca 完全關閉的狀態下備份使用者資料目錄，並以 `PRAGMA integrity_check` 驗證
 - [ ] 已用 `git bundle` 與 patch 匯出所有 Worktree 的未推送分支與未提交變更，並以 `git bundle verify` 驗證
@@ -14713,6 +17751,10 @@ flowchart TD
 - [ ] 已練習一次 Log 打包、機敏字串掃描與 Bug 回報範本填寫
 - [ ] 能依 29.5.1 決策流程處理 Agent 無法啟動、Worktree 建立失敗、GitHub 限流三類問題
 - [ ] 知道 GitHub API Budget 探測值與真實 REST 額度可能不一致，並能用 `gh api user -i` 確認
+- [ ] 已依 Ring 設定 Update behavior（Off／Check／Install）、更新延遲與 Agent CLI 更新檢查，並知道團隊更新政策的存在
+- [ ] 已盤點 macOS 版本（需 13.4 以上），Homebrew 一律使用 `stablyai/orca/orca` 完整名稱
+- [ ] 知道跨越 v1.4.261 時 Chat 儲存轉換與降級後可能出現重複對話的處理方式
+- [ ] 已把 29.5.7 的已知問題與暫行做法納入內部知識庫
 
 ---
 
@@ -14726,13 +17768,14 @@ flowchart TD
 
 | 資源 | 主要來源 | 官方說明 | 可調整手段 |
 | --- | --- | --- | --- |
-| 記憶體（RAM） | 內建瀏覽器分頁、Split 版面、每個 Agent 的常駐 PTY 與模型 Session | Split 版面搭配大量瀏覽器分頁是最大的 RAM 用戶 | 關閉不用的瀏覽器、啟用 Hibernation |
-| CPU | Terminal 渲染、file watcher、Agent 子程序（編譯、測試） | 每個 Worktree 都維持 file watcher | 關閉不用的 Worktree；v1.4.242 起 terminal 閒置 CPU 已大幅下降 |
-| 磁碟 | 每個 Worktree 是完整 checkout，另加依賴與建置輸出 | Worktree 是 repo 在磁碟上的獨立副本 | Worktree Shared Paths、定期清理 |
+| 記憶體（RAM） | 內建瀏覽器分頁、Split 版面、每個 Agent 的常駐 PTY 與模型 Session | Split 版面搭配大量瀏覽器分頁是最大的 RAM 用戶 | 關閉不用的瀏覽器、啟用 Hibernation；v1.4.261 起 Memory Saver 會釋放長時間未顯示的瀏覽器頁面（30.2.4） |
+| CPU | Terminal 渲染、file watcher、Agent 子程序（編譯、測試） | 每個 Worktree 都維持 file watcher | 關閉不用的 Worktree；v1.4.242 起 terminal 閒置 CPU 已大幅下降；v1.4.285 起預設使用原生 `orca-sidecar` 檔案監看器（30.2.5） |
+| 執行中的 terminal 數 | 每個 Agent 與 dev server 都佔一個 PTY | v1.4.245 起可在 Settings → Terminal → Advanced 設定每台電腦的執行中 terminal 上限 | 依 30.2.4 設定上限 |
+| 磁碟 | 每個 Worktree 是完整 checkout，另加依賴與建置輸出；Chat 紀錄 | Worktree 是 repo 在磁碟上的獨立副本 | Worktree Shared Paths、定期清理；v1.4.259 起 Settings → Workspace Cleanup 自動清理（30.1.5） |
 | Codex 額外開銷 | v1.4.217 起每個 Codex tab 使用獨立 server | Release Notes 註明記憶體用量會增加 | 視需要於 Settings → Agents 關閉「Run each Codex terminal on its own server」 |
 | 網路與 API 額度 | gh 輪詢 PR／Checks、Agent 呼叫 gh | 同一 GitHub 帳號的所有工具共用每小時額度 | 減少 Orca 視窗數、批次化 gh 自動化 |
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Troubleshooting & FAQ](https://www.onorca.dev/docs/troubleshooting)（Performance & memory）、[Worktrees](https://www.onorca.dev/docs/model/worktrees)、[Agent hibernation](https://www.onorca.dev/docs/agents/hibernation)、[GitHub Releases](https://github.com/stablyai/orca/releases)（v1.4.217、v1.4.242）
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Troubleshooting & FAQ](https://orca.dev/docs/troubleshooting)（Performance & memory）、[Worktrees](https://orca.dev/docs/model/worktrees)、[Agent hibernation](https://orca.dev/docs/agents/hibernation)、[GitHub Releases](https://github.com/stablyai/orca/releases)（v1.4.217、v1.4.242、v1.4.245、v1.4.259、v1.4.261、v1.4.285）
 
 #### 30.1.2 用 Resource Manager 觀察實際用量
 
@@ -14745,7 +17788,7 @@ Resource Manager 是狀態列上的一個開關項目（Settings → Appearance 
 3. 需要整理時，使用 **Resource Manager → Clean up workspaces**：列表包含本機 Worktree、主 Worktree、資料夾 Workspace，以及已斷線 SSH 主機上的 Workspace，可依狀態、最近活動、大小、Git 狀態與連結的 Review 搜尋排序。
 4. 勾選要移除的項目。注意：批次刪除**會刪除磁碟上的資料夾**；若 git 判斷某本機分支可能含未合併 commit，Orca 會保留該分支並跳出「Review N Branches」提示，讓你逐一決定是否強制刪除。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://www.onorca.dev/docs/settings)、[Worktrees](https://www.onorca.dev/docs/model/worktrees)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Settings reference](https://orca.dev/docs/settings)、[Worktrees](https://orca.dev/docs/model/worktrees)
 
 #### 30.1.3 硬體規格與平行上限參考表
 
@@ -14815,6 +17858,38 @@ git -C $repo worktree list --porcelain |
 
 **💡 小技巧**：把平行數量當成「審查產能」而不是「機器產能」來設定。人一次能認真審的 Diff 通常只有 2～4 份，其餘 Agent 讓它們在遠端或 Hibernation 中等待即可。
 
+#### 30.1.5 Workspace Cleanup 自動清理
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[CLI reference → Workspace cleanup](https://orca.dev/docs/cli/reference)、[v1.4.259](https://github.com/stablyai/orca/releases/tag/v1.4.259)、[v1.4.262](https://github.com/stablyai/orca/releases/tag/v1.4.262)、[v1.4.268](https://github.com/stablyai/orca/releases/tag/v1.4.268)、[v1.4.277](https://github.com/stablyai/orca/releases/tag/v1.4.277) Release Notes
+
+v1.4.259 起，**Settings → Workspace Cleanup** 可檢視符合規則的 Workspace、啟用自動清理並查看執行紀錄，也能為個別專案設定自己的規則。後續版本的補強：
+
+| 版本 | 變更 |
+| --- | --- |
+| v1.4.262 | 可刪除已刪除 Workspace 的 Orca、Claude Code 與 Codex Chat；預設關閉，啟用時要求確認，並涵蓋先前已刪除的 Workspace；**刪除的 Chat 無法復原** |
+| v1.4.268 | 磁碟快滿時，Orca 會建議清理 Workspace |
+| v1.4.277 | 清理介面依「可安全刪除」分組，刪除前詢問並在背景持續進行 |
+
+CLI 可預覽、執行與查看報告；規則只能在 Orca 設定中變更，這些指令不會修改規則：
+
+```bash
+orca workspace cleanup preview --json   # 依目前規則會移除哪些，以及其他 Workspace 為何保留
+orca workspace cleanup run --json       # 立即套用規則，移除前逐一再檢查，不會強制刪除
+orca workspace cleanup report --json    # 最近的執行紀錄與下次排程
+```
+
+沒有開啟任何規則時不會移除任何東西。**Delete Orca chats when a workspace is deleted**（Settings → Agents，新安裝預設開啟）開啟時，`run` 也會刪除已不存在 Workspace 的 Orca Chat；**Delete Claude Code and Codex history when a workspace is deleted** 對這兩個 Agent 的 transcript 做同樣處理。加上 `--environment <id>` 可在已配對的伺服器上執行。
+
+**⚠️ 注意事項**：刪除 Chat 與 transcript 會影響稽核證據（28.6 的 Agent 對話來源）。高監理專案在啟用前，先確認保存期限要求，必要時先匯出。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 規則符合預期 | `orca workspace cleanup preview --json` | 只列出已合併或已閒置、可安全刪除的 Workspace | 在 Settings → Workspace Cleanup 調整規則 |
+| 執行紀錄 | `orca workspace cleanup report --json` | 有最近的執行與下次排程 | 確認自動清理已啟用 |
+| Chat 保存政策 | Settings → Agents 的兩個刪除選項 | 與組織保存政策一致 | 調整後再執行清理 |
+
 ### 30.2 記憶體與 Hibernation
 
 #### 30.2.1 Agent Hibernation 的運作方式
@@ -14826,17 +17901,17 @@ git -C $repo worktree list --porcelain |
 Orca 只會在**全部**條件都成立時讓 Agent 休眠：
 
 1. Agent 處於 done 狀態（已完成最後一回合，且沒有等待輸入）。
-2. 該 terminal 不在目前作用中的 Worktree，也不在任何正在前景顯示 terminal 的 Worktree。
+2. 該 terminal 分頁不在畫面上（作用中的分頁、另一個 split group 中顯示的分頁，或 Activity 頁上顯示的 terminal）；作用中 Worktree 的其他分頁仍可休眠。
 3. Agent 完成後沒有收到任何按鍵輸入。
-4. 該 Agent 支援可恢復的 Session：Claude、Codex、Gemini、Antigravity、OpenCode、Pi、MiMo Code、Droid、Grok、Devin、OMP。
+4. 該 Agent 支援可恢復的 Session：Claude、Codex、Antigravity、OpenCode、Pi、MiMo Code、Droid、Grok、Devin、OMP（Gemini 已隨 v1.4.278 移除 Gemini CLI 支援而不在清單中）。
 5. 已閒置超過設定的時間窗口（預設 30 分鐘）。
 6. 沒有行動端 Session 正在操作這個 terminal。
 7. 沒有尚未結算的 Orchestration Dispatch（pending、dispatched 或 unknown）；只有在執行階段確認為 completed、failed 或 circuit_broken 後才允許休眠。
 8. 該窗格上沒有仍在執行的 subagent 或 teammate。
 
-同一個 Worktree 若有多個 Agent 窗格，會以 Worktree 為單位一起休眠，不會出現「只睡一半」的狀態。Cursor CLI、Hermes、Copilot、Trae 等不支援恢復的 terminal 會持續執行。
+任何一項不成立，該 terminal 就繼續執行。每個 Agent 窗格**各自**檢查與休眠，因此同一個 Worktree 中，已完成的窗格可以休眠，而旁邊的窗格或分頁繼續執行。手動休眠則不同：它會一次停止整個 Worktree（30.2.2）。Cursor CLI、Hermes、Copilot、Trae 等不支援恢復的 terminal 會持續執行。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Agent hibernation](https://www.onorca.dev/docs/agents/hibernation)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Agent hibernation](https://orca.dev/docs/agents/hibernation)。前一版寫「以 Worktree 為單位一起休眠」有誤，已依官方文件更正為逐窗格休眠。
 
 ```mermaid
 stateDiagram-v2
@@ -14865,7 +17940,7 @@ stateDiagram-v2
 | 同題競賽、需要頻繁比較多個結果 | 60～120 分鐘 | 避免審查途中反覆恢復 |
 | 遠端主機上的長時間批次 | 依主機資源，可設數小時 | 遠端記憶體通常較充裕 |
 
-**手動休眠**：也可以在側邊欄對 Worktree 右鍵選擇 Sleep；有巢狀子 Worktree 時可用 **Sleep with Descendants**。手動休眠會保留已完成與被中斷的可恢復 Session 紀錄，重新開啟時仍能用相同 resume 旗標啟動。若常隱藏休眠中的 Worktree，可在 **Settings → Shortcuts** 指定 **Toggle Sleeping Workspaces** 快捷鍵。
+**手動休眠**：也可以在側邊欄對 Worktree 右鍵選擇 Sleep，會一次停止整個 Worktree；有巢狀子 Worktree 時使用 **Sleep → With Descendants**（v1.4.287 的選單結構）。手動休眠會保留已完成與被中斷的可恢復 Session 紀錄，重新開啟時仍能用相同 resume 旗標啟動。若常隱藏休眠中的 Worktree，可在 **Settings → Shortcuts** 指定 **Toggle Sleeping Workspaces** 快捷鍵。
 
 **恢復時發生什麼事**：Orca 以與 Session History 相同的 resume 旗標重新啟動 Agent CLI（例如 `claude --resume <id>`、`codex resume <id>`），並重用首次開啟時擷取的啟動指令、參數與私有環境變數，不需要任何點擊。
 
@@ -14876,8 +17951,15 @@ stateDiagram-v2
 | v1.4.214 | Profile 改存 SQLite、內建 ripgrep 與 headless Bun | 啟動與搜尋較省資源 |
 | v1.4.242 | Terminal 閒置 CPU 大幅下降；WSL 主機不再每次重啟都重新配對，記憶體大降 | 多 terminal 長時間開著的成本下降 |
 | v1.4.244 | Workspace 切換預熱（滑過即準備）；Windows 新 terminal 立即顯示 prompt；macOS、Linux 關閉或調整 terminal 不再凍結其他 terminal；多 Agent Codex chat 不再讓本機聊天紀錄膨脹到 GB 等級 | 大量 Worktree 間切換更順暢 |
+| v1.4.245 | 新的 terminal host；執行中 terminal 上限預設改為系統上限的一半（最多 4096） | 新上限只套用升級後開的 terminal |
+| v1.4.246 | 閒置的 WSL server 5 分鐘後可結束 | WSL 閒置時省記憶體 |
+| v1.4.261 | 瀏覽器 Memory Saver：未顯示 4 小時的頁面預設釋放，回來時重新載入 | 長期開著的瀏覽器分頁不再一直佔用記憶體 |
+| v1.4.272 | Memory Saver 擴及隱藏的 **This device** 瀏覽器分頁；閒置的 WSL distro 可在 Orca 開著時停止 | 更多閒置資源被釋放 |
+| v1.4.278 | 隱藏的 Workspace 釋放其 terminal；Orca 閒置時不再每 30 秒重新檢查每個 Worktree 的 git 檔案 | 閒置 CPU 與 PTY 數下降 |
+| v1.4.282～284 | 元件延遲載入、記憶體中保留較少的非作用中 Chat；用量資料延遲載入、資料庫原地壓縮 | 大量 Chat 的 Workspace 開啟更省記憶體與磁碟 |
+| v1.4.285 | 預設使用原生 Rust `orca-sidecar` 檔案監看器 | file watcher 負擔降低、監看恢復更穩定 |
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub Releases](https://github.com/stablyai/orca/releases)（v1.4.214、v1.4.242、v1.4.244）
+> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub Releases](https://github.com/stablyai/orca/releases)（v1.4.214、v1.4.242、v1.4.244～v1.4.285）
 
 **範例：啟用並驗證 Hibernation 的步驟**
 
@@ -14899,6 +17981,56 @@ stateDiagram-v2
 
 **⚠️ 注意事項**：Hibernation 會以首次啟動時擷取的環境變數恢復 Agent。若你在 Agent 執行期間輪替了 API Key 或切換了帳號，請確認恢復後的 Session 使用的是預期的身分（Codex 帳號可搭配 Hot-swap，見第八章）。
 
+#### 30.2.4 Memory Saver 與執行中終端機上限
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[v1.4.245](https://github.com/stablyai/orca/releases/tag/v1.4.245)、[v1.4.261](https://github.com/stablyai/orca/releases/tag/v1.4.261)、[v1.4.272](https://github.com/stablyai/orca/releases/tag/v1.4.272) Release Notes
+
+**瀏覽器 Memory Saver（v1.4.261 起）**
+
+- 頁面離開畫面 4 小時（預設）後釋放，回來時原地重新載入；捲動位置與只存在頁面記憶體中的狀態可能重設。
+- 桌面分頁保留標題、瀏覽紀錄、Cookie 與網站資料；偵測到未儲存的編輯，或無法安全判斷時，不會釋放該頁面。
+- 也適用於已更新的 `orca serve` 主機上的瀏覽器分頁；v1.4.272 起擴及隱藏的 **This device** 分頁，在你或 Agent 需要時恢復。
+- 在 **Settings → Browser** 調整閒置時間或關閉 Memory Saver。
+
+**執行中終端機上限（v1.4.245 起）**
+
+- 在 **Settings → Terminal → Advanced** 為每台電腦設定。
+- 預設為該電腦系統 terminal 上限的一半、最多 4096；無法讀取系統上限時維持 256。在 Settings 或環境變數設定的值優先。
+- 調高或調低都不會關閉執行中的 terminal；執行較舊 Orca 的遠端伺服器照常運作，但要更新後才能變更上限。
+
+**範例：依工作站等級設定（教學示例（非官方））**
+
+| 工作站等級 | Memory Saver 閒置時間 | 執行中 terminal 上限 |
+| --- | --- | --- |
+| 16 GB 筆電 | 30 分鐘～1 小時 | 維持預設，搭配 Hibernation |
+| 32 GB 以上 | 4 小時（預設） | 維持預設 |
+| 需長時間保留頁面狀態的前端除錯 | 關閉或拉長 | 維持預設 |
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Memory Saver 生效 | 把測試頁面切到背景超過設定時間後，觀察 Resource Manager | 該頁記憶體被釋放，切回時重新載入 | 確認頁面沒有未儲存的編輯 |
+| 上限已套用 | Settings → Terminal → Advanced | 顯示團隊標準值 | 升級後重開 terminal（新 terminal host 才支援） |
+
+#### 30.2.5 原生檔案監看器
+
+> 📌 **查證狀態**：官方文件明確記載（預設啟用）｜來源：[v1.4.285 Release Notes](https://github.com/stablyai/orca/releases/tag/v1.4.285)；`ORCA_USE_RUST_WATCHER` 開關依 PR #52910、#52943 整理，設為 `0` 退回舊監看器的行為為教學推論（待確認）
+
+v1.4.285 起，Orca 在各平台預設使用原生 Rust 的 `orca-sidecar` 檔案監看器，降低 file watcher 的負擔並讓監看恢復更順暢。此功能原本以 `ORCA_USE_RUST_WATCHER` 環境變數控制。若升級後遇到檔案變更未被偵測（例如 Diff 或檔案樹不更新），先依 29.4 收集 Log 回報；暫行做法可嘗試在啟動 Orca 前設定 `ORCA_USE_RUST_WATCHER=0`（待確認）。
+
+```bash
+# Linux AppImage 範例，只供排錯時暫時使用；確認後移除
+ORCA_USE_RUST_WATCHER=0 ./orca-linux.AppImage
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 檔案變更即時反映 | 在 terminal 修改 Worktree 中的檔案 | Diff Viewer 與檔案樹數秒內更新 | 收集 Log 回報，必要時暫時改用舊監看器 |
+| 監看器行程存在 | 在作業系統行程清單搜尋 `orca-sidecar` | 有對應行程 | 確認版本為 v1.4.285 以上 |
+
 ### 30.3 Context 與 Token 效率
 
 #### 30.3.1 為什麼多 Agent 情境更需要省 Context
@@ -14918,7 +18050,7 @@ stateDiagram-v2
 | Design Mode 只在必要時送截圖與 HTML | Design Mode（第十三章） | 純文字可描述的需求不帶大量 HTML |
 | 同題競賽只用在高不確定任務 | Parallel Worktrees（第十一章） | 減少落選方案的「沉沒 Token」 |
 
-> 📌 **查證狀態**：功能本身為官方文件明確記載｜來源：[Native chat](https://www.onorca.dev/docs/agents/native-chat)、[Agent session history](https://www.onorca.dev/docs/agents/session-history)、[CLI reference](https://www.onorca.dev/docs/cli/reference)、[Automations](https://www.onorca.dev/docs/cli/automations)；「效果」欄為依官方說明延伸（教學推論）。
+> 📌 **查證狀態**：功能本身為官方文件明確記載｜來源：[Native chat](https://orca.dev/docs/agents/native-chat)、[Agent session history](https://orca.dev/docs/agents/session-history)、[CLI reference](https://orca.dev/docs/cli/reference)、[Automations](https://orca.dev/docs/cli/automations)；「效果」欄為依官方說明延伸（教學推論）。
 
 #### 30.3.3 Prompt 對照範例
 
@@ -15014,10 +18146,11 @@ Orca 本身是 MIT 授權的開源桌面應用程式，不另收授權費；實�
 | 80% 警示 | 狀態列 | 跨過 80% 時顯示警示 chip | 只是提示，不會自動停止 Agent |
 | Usage popover | 點擊狀態列用量 | 所有追蹤中的 Provider，最緊的上限排最前 | 部分 Provider 需在 Settings → Accounts 設定 |
 | Provider 餘額 | Usage popover | Claude usage credits、OpenCode Zen、Codex credits | 未回報者顯示 unavailable，不是 0 |
+| Antigravity 用量 | 狀態列 Usage | 以 `agy -p /usage` 讀取的配額（需 `agy` 1.1.11 以上） | v1.4.288 起安裝 `agy` 即預設顯示（30.4.5） |
 | Stats 預估成本 | Stats 分頁 | 已知模型系列的預估費用 | 使用本機價格表，不是帳單；標示 inferred pricing 或 excludes unpriced models 者為部分估計 |
 | GitHub API Budget | Settings → Git | REST、Search、GraphQL 剩餘額度 | 與 AI 用量無關；探測值可能比實際樂觀 |
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Usage & rate-limit tracking](https://www.onorca.dev/docs/agents/usage-tracking)、[Troubleshooting GitHub errors](https://www.onorca.dev/docs/github-errors)。官方明示：權威的支出數字應以 Provider 主控台為準。
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Usage & rate-limit tracking](https://orca.dev/docs/agents/usage-tracking)、[Troubleshooting GitHub errors](https://orca.dev/docs/github-errors)。官方明示：權威的支出數字應以 Provider 主控台為準。
 
 #### 30.4.3 成本治理迴圈
 
@@ -15100,6 +18233,33 @@ API 計量：18,000
 
 **💡 小技巧**：在 Settings → Accounts 定期檢視所有已登入帳號（Claude、Codex、OpenCode、Devin、Antigravity、GLM Coding Plan），把離職或閒置帳號移除；這同時是成本治理與資安治理（第二十八章）。
 
+#### 30.4.5 Claude usage polling 與 Antigravity 用量
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Usage tracking](https://orca.dev/docs/agents/usage-tracking)、[v1.4.280](https://github.com/stablyai/orca/releases/tag/v1.4.280)、[v1.4.283](https://github.com/stablyai/orca/releases/tag/v1.4.283)、[v1.4.287](https://github.com/stablyai/orca/releases/tag/v1.4.287)、[v1.4.288](https://github.com/stablyai/orca/releases/tag/v1.4.288) Release Notes
+
+**Claude usage polling**
+
+- **Settings → Accounts → Claude → Claude usage polling** 預設開啟，Orca 以既有 Claude Code 登入的 Token 呼叫 `https://api.anthropic.com/api/oauth/usage`。
+- 關閉後，手動重新整理、帳號切換、非作用中帳號預覽，以及手機或 Web client 的重新整理都不再呼叫；用量條改用 Claude Code 的 status-line 資料（5 小時與每週百分比與重置時間），需要支援的 Claude Code 版本與 Orca 的 status-line feed。使用者自訂 status line 的 Session 不提供這份資料。
+- 持久設定為 `claudeOAuthUsageEnabled: false`，套用於執行 Agent 的主機（含無頭伺服器），每台主機分別設定。
+
+**Antigravity 用量**
+
+| 版本 | 行為 |
+| --- | --- |
+| v1.4.280、v1.4.283 | 移除 Antigravity 用量計 |
+| v1.4.287 | 恢復為選擇加入，預設關閉（從外部查詢用量並非官方支援） |
+| v1.4.288 | 改以 `agy -p /usage` 讀取（需 `agy` 1.1.11 以上），只要安裝 `agy` 即預設顯示；可從狀態列選單或 **Settings → Appearance → Status bar** 隱藏或停用 |
+
+**⚠️ 注意事項**：用量條只是提醒，權威的支出數字仍以 Provider 主控台為準（30.4.2）。關閉 polling 能減少對外請求，但也會讓用量條在沒有 status-line 資料時顯示不可用。
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Claude 用量來源 | Settings → Accounts → Claude | polling 狀態符合政策 | 在每台主機分別設定 |
+| Antigravity 用量顯示 | 安裝 `agy` 後查看狀態列 | 依政策顯示或已隱藏 | 確認 `agy --version` 為 1.1.11 以上，或在 Status bar 設定停用 |
+
 ### 30.5 本章 Review 與驗證清單
 
 - [ ] 能說明記憶體、CPU、磁碟三種資源各自的主要消耗來源
@@ -15107,11 +18267,15 @@ API 計量：18,000
 - [ ] 已依量測結果訂定平行上限，而非直接套用他人數字
 - [ ] 能說明 Worktree Shared Paths 何時適用、何時會造成依賴污染
 - [ ] 已開啟 Agent Hibernation 並完成一次「休眠到恢復」的驗證
-- [ ] 能說出 Hibernation 的八個前提條件與不支援的 Agent
+- [ ] 能說出 Hibernation 的八個前提條件與不支援的 Agent，並知道自動休眠是逐窗格、手動休眠是整個 Worktree
 - [ ] 能用 `@` 選檔、`/compact`、Hand Off、model 與 effort 參數降低 Token 消耗
 - [ ] 能區分 Orca Stats 預估成本與 Provider 主控台的權威帳單
 - [ ] 已用 30.4.4 的方法算出團隊的「每合併 PR 成本」
 - [ ] 已訂出下月的成本調整動作，並設定品質不下降的驗證條件
+- [ ] 已用 `orca workspace cleanup preview` 檢視清理規則，並確認 Chat 刪除選項符合保存政策
+- [ ] 已依工作站等級設定 Memory Saver 閒置時間與執行中 terminal 上限
+- [ ] 知道 v1.4.285 起預設使用 `orca-sidecar` 檔案監看器，以及檔案變更未偵測時的回報方式
+- [ ] 已依政策設定 Claude usage polling 與 Antigravity 用量顯示
 
 ---
 
@@ -15204,6 +18368,15 @@ flowchart TD
 
 **❌ 常見錯誤**：小團隊一開始就導入八角色 AI Team（第二十一章），結果審查負擔超過人力，兩週後回到單一 Agent。先用 2～3 個角色驗證流程。
 
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 約定已納入版控 | `git log --oneline -- docs/orca-team-rules.md` | 至少一筆 commit，且經 PR 合併 | 補提 PR，由團隊共同 Review |
+| 分支命名一致 | `git branch -r --list 'origin/agent/*'` 與 `git branch -r` 的數量比對 | Agent 參與的分支都符合 `agent/<角色>/<編號>` | 在 PR 範本加入命名檢查，或以 CI 拒絕不合規分支 |
+| 權限模式一致 | 每人截圖 **Settings → Agents → Agent permissions** | 全員為 Auto 或 Manual，沒有人在主 checkout 用 Yolo | 由團隊負責人逐一協助調整 |
+| 平行上限有遵守 | 在 Orca 側邊欄計算每人同時活躍的 Worktree 或 Agent 數 | 每人不超過 3 個 | 檢討任務切分，或暫時降低上限 |
+
 ### 31.3 中型企業
 
 **適用**：數十到數百人的工程組織、多個產品團隊。**目標**：6 個月內達到 L3。
@@ -15221,8 +18394,9 @@ flowchart TD
 
 **治理重點**
 
-- 標準設定基準至少涵蓋：Agent 權限模式、「Trust the folder when Orca starts an agent」是否開啟、Telemetry 政策、Artifacts 公開連結（預設關閉，維持關閉）、Hibernation 開啟與閒置窗口。
-- 帳號：採 BYO 訂閱時，公司要明確規定「哪些 Provider、哪些方案」可以用在公司程式碼上，並定期盤點 Settings → Accounts。
+- 標準設定基準至少涵蓋：Agent 權限模式、「Trust the folder when Orca starts an agent」是否開啟、Telemetry 政策、Artifacts 公開連結（v1.4.257 起新 profile 預設開啟，基準應明訂開或關並逐台確認）、Hibernation 開啟與閒置窗口。
+- 受管設定：若組織已使用 Orca Cloud 或 MDM，可用 v1.4.288 起的受管設定統一強制關閉 Telemetry（`disableTelemetry`），減少逐台抽查的工作量（28.5）。
+- 帳號：採 BYO 訂閱時，公司要明確規定「哪些 Provider、哪些方案」可以用在公司程式碼上，並定期盤點 **Settings → AI Provider Accounts**。
 
 **✅ 驗證方式**
 
@@ -15251,7 +18425,33 @@ flowchart TD
 
 - **GitHub Enterprise 與 SSO**：gh 需針對企業主機名登入（`gh auth login --hostname <企業主機>`），私有組織 repo 的 token 可能需要 SAML SSO 授權（第十五章、29.5）。
 - **託管平台差異**：GitLab、Bitbucket 等整合程度與 GitHub 不同，事業群若使用不同平台，需各自驗證（第十五章 15.5）。
-- **Telemetry 政策**：可用 Settings → Privacy 或環境變數 `ORCA_TELEMETRY_DISABLED=1`、`DO_NOT_TRACK=1` 停用匿名 Telemetry；大型企業通常會在派送設定中統一處理（第二十八章）。
+- **更新政策**：v1.4.287 起可用 Update behavior（Off、Check、Install）與 Update delay 配合 Release Ring；Orca 帳號團隊另有 `disableUpdates`、`forceUpdates`、`minimumVersion` 等更新政策（v1.4.288 起 `minimumVersion` 要求的更新可穿過 `disableUpdates`），但官方尚未文件化設定方式，v1.4.288 的 OS 層級受管設定（MDM）也不含更新相關鍵值，導入前請先實測（第四章 4.7.2）。
+- **Telemetry 政策**：可用 Settings → Privacy 或環境變數 `ORCA_TELEMETRY_DISABLED=1`、`DO_NOT_TRACK=1` 停用匿名 Telemetry。v1.4.288 起，大型企業可改用作業系統層級的**受管設定（Managed Configuration）**：以 MDM（Jamf Pro、Kandji、Microsoft Intune、Fleet、Group Policy）或 Linux `/etc` 派送唯讀政策，`disableTelemetry` 會無視本機設定強制關閉 Telemetry；搭配 Orca Cloud 時，還能以 `requireSignIn`、`allowedOrgIds` 要求以核准的組織登入（28.5）。
+- **受管設定為 fail-closed**：政策檔存在但格式錯誤、為符號連結或無法讀取時，Orca 會鎖定並顯示 policy error，而不是退回未受管模式。派送前務必先在測試 Ring 驗證。
+
+**範例：Linux 受管政策（`/etc/orca/managed-policy.json`，示例值）**
+
+只強制關閉 Telemetry、不要求登入：
+
+```json
+{
+  "disableTelemetry": true
+}
+```
+
+已採用 Orca Cloud、需要限制只能以公司組織登入時（`org_EXAMPLE123` 為假資料，請換成 Orca Cloud Console 顯示的組織 ID）：
+
+```json
+{
+  "requireSignIn": true,
+  "allowedOrgIds": ["org_EXAMPLE123"],
+  "ssoDomainHint": "sso.example.com",
+  "offlineGraceHours": 72,
+  "disableTelemetry": true
+}
+```
+
+macOS 對應 `/Library/Managed Preferences/com.stablyai.orca.plist`（preference domain `com.stablyai.orca`），Windows 對應 `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\StablyAI\Orca`；鍵名不分大小寫。Orca Cloud 使用者可在 **Orca Cloud Console → Settings → Enterprise → Device management (MDM)** 下載預先填好的 `.mobileconfig`、`Orca.admx`／`Orca.adml`、`.reg` 與 `managed-policy.json`。
 
 **✅ 驗證方式**
 
@@ -15259,6 +18459,9 @@ flowchart TD
 | --- | --- | --- | --- |
 | 版本一致性 | 從派送系統匯出版本分布 | 95% 以上在核准版本範圍內 | 追查未更新原因（離線、權限） |
 | Telemetry 政策落地 | 抽查使用者環境變數或 Settings → Privacy | 與政策一致 | 修正派送設定 |
+| 受管政策檔正確（Linux） | `stat -c '%U:%G %a' /etc/orca/managed-policy.json` 與 `python3 -m json.tool /etc/orca/managed-policy.json` | 輸出 `root:root 644`，JSON 可解析且不是符號連結 | 修正擁有者與權限；格式錯誤會讓 Orca 鎖定 |
+| 受管政策檔正確（macOS、Windows） | `defaults read "/Library/Managed Preferences/com.stablyai.orca"`；`reg query HKLM\SOFTWARE\Policies\StablyAI\Orca` | 列出派送的鍵與值 | 檢查 MDM 設定描述檔或 GPO 是否已套用 |
+| 受管政策不影響使用 | 在測試 Ring 的裝置啟動 Orca | 沒有出現 policy error 鎖定畫面 | 依錯誤訊息修正政策檔，再擴大派送 |
 | 事業群彈性有邊界 | 比對各事業群設定與 CoE 基準 | 差異都有書面核准 | 未核准者回復基準 |
 
 ### 31.5 銀行與高監理產業
@@ -15270,7 +18473,7 @@ flowchart TD
 | 里程碑 | 時間 | 交付物 | KPI 與目標（教學示例） | 驗證方式 |
 | --- | --- | --- | --- | --- |
 | M0 風險評估 | 第 1～2 個月 | 威脅模型（第二十八章 28.1）、資料分級、Provider 資料處理條款審閱 | 法遵、風控、資安簽核 | 簽核紀錄 |
-| M1 受控環境 | 第 2～3 個月 | 專用工作站或遠端主機；Agent 權限 Manual；關閉自動信任資料夾；Artifacts 公開連結維持關閉；Telemetry 依政策 | 設定稽核 100% 符合 | 設定檢查表與截圖 |
+| M1 受控環境 | 第 2～3 個月 | 專用工作站或遠端主機；Agent 權限 Manual；關閉自動信任資料夾；Artifacts 公開連結明確關閉（新 profile 預設開啟）；Telemetry 依政策，可用受管設定強制 | 設定稽核 100% 符合 | 設定檢查表與截圖 |
 | M2 周邊系統試點 | 第 3～6 個月 | 內部工具、報表、測試資料產生器等非核心系統 | 審查覆蓋率 100%；逃逸缺陷 0 件 | 31.7 KPI-3、KPI-7 |
 | M3 稽核軌跡 | 第 4～6 個月 | 每個 PR 保存 Prompt、Diff 匯出（含 Attribution metadata）、審查紀錄 | 抽查 20 個 PR 證據完整率 100% | 稽核抽查報告 |
 | M4 擴大評估 | 第 7 個月以後 | 是否延伸到次核心系統的評估報告 | 委員會決議 | 會議紀錄 |
@@ -15280,9 +18483,10 @@ flowchart TD
 | 控制目標 | Orca 設定或做法 | 參考章節 |
 | --- | --- | --- |
 | Agent 不可自行執行未核准指令 | Settings → Agents → Agent permissions 設為 Manual | 第七章 7.2、第二十八章 |
-| 保留 Agent 自身的資料夾信任提示 | 關閉「Trust the folder when Orca starts an agent」 | 第六章 6.5 |
+| 保留 Agent 自身的資料夾信任提示 | 關閉「Trust the folder when Orca starts an agent」；各 repo 的 Agent Folder Trust 選 **Let agents ask** | 第二章 2.4.2、第六章 6.5 |
 | 區分 AI 與人工撰寫的程式碼 | Attribution（本機）＋從 Diff 工具列匯出 metadata 存檔 | 第十四章 14.4 |
-| 防止程式碼經公開連結外流 | Settings → Artifacts「Allow publishing public artifact links」維持關閉 | 第二十八章 |
+| 防止程式碼經公開連結外流 | Settings → Artifacts「Allow publishing public artifact links」明確關閉（v1.4.257 起新 profile 預設開啟） | 第二十八章 |
+| Telemetry 無法被使用者自行開啟 | 受管設定 `disableTelemetry`（v1.4.288 起，MDM 派送） | 28.5 |
 | 行動端存取控管 | 評估是否允許 Mobile Companion；如允許，限定公司管理裝置 | 第十九章 |
 | 憑證外洩風險修補 | 確認未停留在 v1.4.219～220；檢查 `~/.copilot/config.json` 權限 | 29.2.1 |
 
@@ -15291,6 +18495,7 @@ flowchart TD
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
 | 權限模式 | 抽查 Settings → Agents | 全部為 Manual | 列為稽核缺失並限期改正 |
+| 公開連結已關閉 | 抽查 Settings → Artifacts，並執行 `orca artifacts list --json` | 開關為關閉，清單為空 | 關閉開關，以 `orca artifacts delete` 刪除既有連結並通報資安 |
 | 檔案權限 | `ls -l ~/.copilot/config.json`（macOS、Linux） | 僅擁有者可讀寫（例如 `-rw-------`） | `chmod 600 ~/.copilot/config.json` 並評估輪替 token |
 | 稽核證據完整 | 抽查 PR 是否附 Prompt、Diff 匯出、審查紀錄 | 100% 完整 | 補件並檢討流程 |
 | 核心系統未誤用 | 搜尋核心系統 repo 的 Agent 分支 | `git branch -r --list 'origin/agent/*'` 無結果 | 立即停止並啟動事件處理 |
@@ -15306,7 +18511,7 @@ flowchart TD
 - **採購與成本結構**：Orca 本身為 MIT 開源、免授權費，但底層 Agent CLI 需要訂閱或 API 費用；預算編列要分開列示（30.4）。
 - **資料落地與供應商審查**：BYO 模式下，程式碼會送往你選擇的 AI Provider；需確認該 Provider 的資料處理地點與條款符合法規與契約。
 - **版本鎖定**：若採購或資安規範要求固定版本，需自行保存核准版本的安裝檔（GitHub Releases 提供舊版），並以 29.2 的清單評估每次升級。
-- **SI 的多客戶隔離**：不同客戶的程式碼、帳號、遠端主機必須隔離。最保守的做法是「一個客戶一個作業系統帳號或一台工作站」，避免 Orca 的帳號清單、瀏覽器 Profile 與 Session History 混用。
+- **SI 的多客戶隔離**：不同客戶的程式碼、帳號、遠端主機必須隔離。最保守的做法是「一個客戶一個作業系統帳號或一台工作站」，避免 Orca 的帳號清單、瀏覽器 Profile 與 Session History 混用；同一工作站有多個 Codex 帳號時，關閉 **Settings → Agents → Share Codex history across accounts**。
 
 | 里程碑 | 時間 | 交付物 | KPI 與目標（教學示例） | 驗證方式 |
 | --- | --- | --- | --- | --- |
@@ -15319,7 +18524,7 @@ flowchart TD
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
-| 客戶隔離 | 檢查各工作站的 Settings → Accounts 與 Repository 清單 | 每台只有單一客戶的帳號與 repo | 立即移除並記錄 |
+| 客戶隔離 | 檢查各工作站的 Settings → AI Provider Accounts 與 Repository 清單 | 每台只有單一客戶的帳號與 repo | 立即移除並記錄 |
 | 預算分列 | 檢查預算書 | 工具（0 元授權費）與 Provider 訂閱分列 | 修正預算書 |
 | 版本可追溯 | 保存的安裝檔雜湊與 GitHub Releases 比對 | 一致 | 重新下載並記錄雜湊 |
 
@@ -15442,9 +18647,9 @@ git -C ~/src/app log --since=2026-10-01 --until=2026-11-01 --format='%H' --grep=
 
 ## 第三十二章 常見錯誤與 FAQ
 
-本章把讀者在導入 Orca 時最常卡關的問題整理成 105 題問答，依「基礎概念 → 安裝與環境 → Agent 與帳號 → Worktree → Review 與 Git → 遠端與行動端 → 自動化與 CLI → 效能與維運」八大類排列，題號全章連續。每題的回答都遵循同一個原則：**先給可執行的處理步驟，再給一個可以自行確認的驗證方法**，讓讀者不必「相信」答案，而是能親手證明問題已排除。
+本章把讀者在導入 Orca 時最常卡關的問題整理成 117 題問答，依「基礎概念 → 安裝與環境 → Agent 與帳號 → Worktree → Review 與 Git → 遠端與行動端 → 自動化與 CLI → 效能與維運 → 新版新增問答」九大類排列，題號全章連續；Q106～Q117 為 v1.4.245～v1.4.288 新增的常見問題。每題的回答都遵循同一個原則：**先給可執行的處理步驟，再給一個可以自行確認的驗證方法**，讓讀者不必「相信」答案，而是能親手證明問題已排除。
 
-> 📌 **查證狀態**：官方文件明確記載（排錯項目與指令）＋依官方說明延伸（教學推論，處理順序與企業建議）｜來源：[Troubleshooting & FAQ](https://www.onorca.dev/docs/troubleshooting)、[Troubleshooting GitHub errors](https://www.onorca.dev/docs/github-errors)、v1.4.152～v1.4.244 Release Notes
+> 📌 **查證狀態**：官方文件明確記載（排錯項目與指令）＋依官方說明延伸（教學推論，處理順序與企業建議）｜來源：[Troubleshooting & FAQ](https://orca.dev/docs/troubleshooting)、[Troubleshooting GitHub errors](https://orca.dev/docs/github-errors)、v1.4.152～v1.4.288 Release Notes
 
 **如何使用本章**
 
@@ -15484,7 +18689,7 @@ flowchart TD
 **A：**不需要，反而必須保留。Orca 是疊加在 Agent CLI 之上的協調層，沒有 Agent CLI 就無法運作。處理步驟：
 
 1. 在一般終端機確認現有 CLI 可正常使用，例如執行 `claude --version`、`codex --version`。
-2. 對照 [Supported agents](https://www.onorca.dev/docs/agents/supported) 確認該 CLI 是否已內建於 Orca 的 Agent 選單。
+2. 對照 [Supported agents](https://orca.dev/docs/agents/supported) 確認該 CLI 是否已內建於 Orca 的 Agent 選單。
 3. 開啟 **Settings → Agents**，確認該 CLI 出現在 Installed agents 清單中。
 
 驗證方式：在 Orca 建立 Worktree 時，Agent 下拉選單可以選到該 CLI 並成功啟動。
@@ -15509,7 +18714,7 @@ git worktree list
 
 **Q7：使用 Orca 需要註冊帳號嗎？**
 
-**A：**核心功能不需要。官方說明 Orca 沒有帳號系統，Telemetry 也只使用本機產生的匿名 ID。只有兩種情境需要登入 Orca 帳號：一是行動端透過 Orca Relay 配對，二是發佈公開的 Artifact 連結（**Settings → Artifacts**，預設關閉）。驗證方式：未登入狀態下仍可新增 Repository、建立 Worktree 並啟動 Agent。
+**A：**核心功能不需要。官方說明 Orca 沒有帳號系統，Telemetry 也只使用本機產生的匿名 ID。需要登入 Orca 帳號的情境：行動端透過 Orca Relay 配對、發佈公開的 Artifact 連結（**Settings → Artifacts**；v1.4.257 起新 profile 預設允許發佈，既有 profile 維持原設定），以及 Orca Bots 經 Orca Cloud 連到 Slack、GitHub 等外部服務。v1.4.288 起，若組織以 MDM 派送 `requireSignIn` 政策，則必須以核准的組織登入才能使用 Orca（見 28.5.2）。驗證方式：未登入狀態下仍可新增 Repository、建立 Worktree 並啟動 Agent。
 
 **Q8：Orca 會把我的程式碼上傳到 Orca 的伺服器嗎？**
 
@@ -15517,7 +18722,7 @@ git worktree list
 
 **Q9：Orca 到底支援哪些 Agent？要怎麼確認最新清單？**
 
-**A：**截至 v1.4.244，官方 Supported agents 頁面列出 40 餘個預先設定的 Agent，包含 Claude Code、Codex、Cursor CLI、GitHub Copilot CLI、Gemini、OpenCode、Grok、Muse Code、ZCode、DeepSeek Harness、Qoder CLI、Qwen Code、Rovo Dev、Antigravity 等；此外 Orca 也能啟動任何 CLI，因為 Agent 選單本質上只是在終端機啟動一個程序。驗證方式：開啟 **Settings → Agents** 查看 Installed agents，或直接閱讀 [Supported agents](https://www.onorca.dev/docs/agents/supported)。由於幾乎每日發版，請以官方頁面為準，本書清單見第七章。
+**A：**截至 v1.4.288，官方 Supported agents 頁面列出 40 餘個預先設定的 Agent，包含 Claude Code、Codex、Cursor CLI、GitHub Copilot CLI、OpenCode、Grok、Muse Code、ZCode、DeepSeek Harness、Qoder CLI、Qwen Code、Rovo Dev、Antigravity 等；此外 Orca 也能啟動任何 CLI，因為 Agent 選單本質上只是在終端機啟動一個程序。驗證方式：開啟 **Settings → Agents** 查看 Installed agents，或直接閱讀 [Supported agents](https://orca.dev/docs/agents/supported)。由於幾乎每日發版，請以官方頁面為準，本書清單見第七章。注意 Gemini CLI 支援已於 v1.4.278 移除（見 Q106）。
 
 **Q10：Orca 有繁體中文介面嗎？**
 
@@ -15525,9 +18730,9 @@ git worktree list
 
 **Q11：本手冊的說明與官方文件不一致時，以誰為準？**
 
-**A：**以官方文件與最新 Release Notes 為準。本書對應 v1.4.244（2026-10-29），而 Orca 幾乎每日發版。處理步驟：
+**A：**以官方文件與最新 Release Notes 為準。本書對應 v1.4.288（2026-12-04），而 Orca 幾乎每日發版。處理步驟：
 
-1. 先在 **Settings → General → Updates** 確認自己的版本號。
+1. 先在 **Settings → General → Orca Updates**（v1.4.287 前為 Updates）確認自己的版本號。
 2. 對照附錄 C 的版本差異紀錄，判斷差異是否來自版本落差。
 3. 閱讀 [GitHub Releases](https://github.com/stablyai/orca/releases) 中較新版本的說明。
 
@@ -15537,7 +18742,7 @@ git worktree list
 
 **Q12：Orca 有哪些官方安裝管道？**
 
-**A：**官方提供下列管道：macOS（Apple Silicon、Intel 的 `.dmg`）、Windows 安裝程式、Linux 的 AppImage／`.deb`／`.rpm`，以及 macOS Homebrew cask 與 Arch Linux AUR。舊版本一律可在 GitHub Releases 下載。驗證方式：安裝後開啟 **Settings → General → Updates** 能看到版本號，且可執行 Check for Updates。
+**A：**官方提供下列管道：macOS（Apple Silicon、Intel 的 `.dmg`，v1.4.252 起需 macOS 13.4 以上）、Windows 安裝程式（v1.4.282 起另有原生 Windows on Arm 安裝程式）、Linux 的 AppImage／`.deb`／`.rpm`、只安裝伺服器的 Linux 套件（v1.4.256 起），以及 macOS Homebrew cask 與 Arch Linux AUR。舊版本一律可在 GitHub Releases 下載。驗證方式：安裝後開啟 **Settings → General → Orca Updates** 能看到版本號，且可執行 Check for Updates。
 
 ```bash
 # macOS（Homebrew，務必使用完整名稱）
@@ -15569,14 +18774,14 @@ spctl -a -vv /Applications/Orca.app
 
 **Q15：Linux 上 AppImage 無法執行或不會自動更新？**
 
-**A：**AppImage 需要執行權限，部分發行版還需要 FUSE 相關套件。另外官方說明：只有 AppImage 會自行更新；`.deb`／`.rpm` 版本只會提示有新版並給出套件管理器指令，執行該指令前需先完全關閉 Orca。處理步驟：
+**A：**AppImage 需要執行權限，部分發行版還需要 FUSE 相關套件。另外官方說明：只有 AppImage 會自行更新；`.deb`／`.rpm` 版本會下載套件並提供 **Copy Install Command**（例如 `apt -o Binary::file::APT::Sandbox::User=root install`），執行該指令前需先完全關閉 Orca。處理步驟：
 
 ```bash
 chmod +x ./orca-linux.AppImage
 ./orca-linux.AppImage
 ```
 
-若出現 FUSE 相關錯誤，請安裝發行版對應的 FUSE 2 相容套件（例如 Ubuntu 的 `libfuse2` 或新版的 `libfuse2t64`）。驗證方式：AppImage 可正常開啟，且 **Settings → General → Updates** 能檢查更新。
+若出現 FUSE 相關錯誤，請安裝發行版對應的 FUSE 2 相容套件（例如 Ubuntu 的 `libfuse2` 或新版的 `libfuse2t64`）。驗證方式：AppImage 可正常開啟，且 **Settings → General → Orca Updates** 能檢查更新。
 
 **Q16：Linux 上輸入 `orca` 卻打開了螢幕閱讀器？**
 
@@ -15616,7 +18821,7 @@ orca status --json
 
 **Q22：公司有 Proxy 與防火牆，Orca 需要開放哪些連線？**
 
-**A：**Orca 本身需要連線檢查更新（v1.4.243 起更新檢查會使用 Settings 中的代理設定）；Agent CLI 需要連到各自的模型供應商；GitHub 整合透過 `gh` 連到 `api.github.com`；SSH managed server 首次連線需下載 Node.js 執行階段（可改用內部 mirror，見 Q73）；行動端 Relay 配對需要連到 Orca Relay。處理步驟：依實際使用的 Agent 與功能列出網域清單，向資安單位申請白名單。驗證方式：
+**A：**Orca 本身需要連線檢查更新（v1.4.243 起更新檢查會使用 Settings 中的代理設定）；Agent CLI 需要連到各自的模型供應商；GitHub 整合透過 `gh` 連到 `api.github.com`；SSH managed server 首次連線需下載 Node.js 執行階段（可改用內部 mirror，見 Q73）；行動端 Relay 配對需要以 TCP 443 連到 `login.onorca.dev`、`auth.onorca.dev`、`relay.onorca.dev` 與 `*.relay.onorca.dev`，並允許 WebSocket（見 19.2.2）；官方文件網域已遷到 `orca.dev`，舊 `onorca.dev` 網址會轉址。處理步驟：依實際使用的 Agent 與功能列出網域清單，向資安單位申請白名單。驗證方式：
 
 ```bash
 gh api user --jq .login
@@ -15668,7 +18873,7 @@ claude --version
 
 **Q28：Agent 啟動時不再問「是否信任此資料夾」，這安全嗎？**
 
-**A：**v1.4.219 起，Orca 啟動的 Agent（包含 Orchestration worker、Automations、從手機啟動的 Agent）會自動回應 Claude Code、Codex、Cursor、Copilot、Qoder、Antigravity 等的「Trust this folder」提示，預設開啟。若組織要求保留每次信任確認，處理步驟：到 **Settings → Agents** 關閉「Trust the folder when Orca starts an agent」。驗證方式：關閉後在一個新 Worktree 啟動 Claude Code，應再次出現信任提示。
+**A：**v1.4.219 起，Orca 啟動的 Agent（包含 Orchestration worker、Automations、從手機啟動的 Agent）會自動回應 Claude Code、Codex、Cursor、Copilot、Qoder、Antigravity 等的「Trust this folder」提示，預設開啟。若組織要求保留每次信任確認，處理步驟：到 **Settings → Agents** 關閉「Trust the folder when Orca starts an agent」。驗證方式：關閉後在一個新 Worktree 啟動 Claude Code，應再次出現信任提示。v1.4.254 起，設定開啟時，新 repo 第一次啟動 Agent 還會詢問一次 **Trust repository** 或 **Let agents ask**（見 Q112）。
 
 **Q29：切換 Codex 或 Claude 帳號後，正在跑的 Agent 為什麼還是用舊帳號？**
 
@@ -15701,7 +18906,7 @@ test -s ~/.codex/config.toml && echo "config ok"
 
 **Q32：Windows 更新 Orca 後，Codex 又要求信任資料夾，而且我加過的 MCP server 不見了？**
 
-**A：**v1.4.221 起 Windows 版 Codex 改用與 macOS／Linux 相同的真實 `~/.codex` 目錄。官方說明第一次出現 Codex 終端機時會提示：Codex 可能再次詢問信任資料夾或核准指令，而且「只在 Orca 內新增」的 MCP server 需要重新加入。處理步驟：依提示重新信任，並把 MCP server 加回 `~/.codex/config.toml`。驗證方式：在新開的 Codex 分頁執行 `codex mcp list`，確認 MCP server 出現在清單中。
+**A：**v1.4.221 起 Windows 版 Codex 改用與 macOS／Linux 相同的真實 `~/.codex` 目錄。官方說明第一次出現 Codex 終端機時會提示：Codex 可能再次詢問信任資料夾或核准指令，而且「只在 Orca 內新增」的 MCP server 需要重新加入。處理步驟：依提示重新信任，並把 MCP server 加回 `~/.codex/config.toml`；v1.4.285 起建議改在 **Settings → MCP servers** 集中管理，Orca 會把伺服器提供給新的 Agent Session，不必在每個 Agent 各設一次（見 28.3.5）。驗證方式：在新開的 Codex 分頁執行 `codex mcp list`，確認 MCP server 出現在清單中。
 
 **Q33：狀態列的 Usage 顯示「Usage unavailable」或「not signed in」？**
 
@@ -15713,11 +18918,11 @@ test -s ~/.codex/config.toml && echo "config ok"
 
 **Q35：找不到 Native Chat（結構化聊天）介面，或 Codex Chat 無法開啟？**
 
-**A：**Chat UI 需要先啟用，且 Provider 必須在支援範圍內。處理步驟：
+**A：**v1.4.288 的官方文件說明 Chat UI 已對所有人開放，不需再到 Settings → Experimental 啟用；新安裝預設以 Terminal 開啟。處理步驟：
 
-1. 到 **Settings → Experimental** 開啟 Chat UI，結構化 Chat 的外觀與 Provider 選項在 **Settings → Chat**。
-2. 在 **Settings → Chat → Providers** 確認要用的 Provider（Claude、Codex、Grok、OpenCode、OMP、Pi、Antigravity 等）已開啟。
-3. Codex Chat 需要 Codex 0.136.0 以上版本（v1.4.227 起的要求）。
+1. 到 **Settings → Agents**，在 **Installed** 清單中把該 Agent 的 **Chat | CLI** 選為 **Chat**；選 CLI 時新 Session 會開在終端機。
+2. 確認 Agent CLI 版本符合需求：Codex Chat 需 Codex 0.136.0 以上（v1.4.227）、Copilot Chat 需 Copilot CLI 1.0.88 以上（v1.4.258）、Kimi Chat 需 Kimi Code 2.5.0 以上（v1.4.259）、Hermes Chat 需 Hermes 0.23.0 以上且不支援 SSH Workspace（v1.4.263）。
+3. 既有的終端機對話不會因改選 Chat 而轉換；可在 Agent Session History 選 **Resume in New Chat**，或在終端機分頁按右鍵選 **Continue in chat**。
 
 驗證方式：執行 `codex --version` 確認版本，再新建 Codex Chat，應出現結構化的對話介面而非原始終端機。
 
@@ -15850,7 +19055,7 @@ orca worktree create --repo id:<repoId> --name login-audit --branch feature/logi
 
 **Q51：開啟 Agent hibernation 後，Agent 會不會被終止而遺失進度？**
 
-**A：**Hibernation（**Settings → Experimental → Agent hibernation**，預設關閉）只會暫停符合全部條件的終端機：Agent 已完成、不在前景、完成後沒有按鍵輸入、屬於可續接的 Agent（Claude、Codex、Gemini、Antigravity、OpenCode、Pi、Droid、Grok、Devin、OMP 等）、閒置超過設定時間（預設 30 分鐘）、沒有行動端操作中、沒有未結束的 Orchestration Dispatch。重新開啟 Worktree 時，Orca 會用 `claude --resume <id>` 或 `codex resume <id>` 等方式自動續接。Cursor CLI、Hermes、Copilot、Trae 等不可續接的 Agent 不會被休眠。驗證方式：將 Hibernate after 暫設為 1 分鐘，讓一個 Claude 任務完成後切到其他 Worktree，等待後再切回，確認對話內容完整續接。
+**A：**Hibernation（**Settings → Experimental → Agent hibernation**，預設關閉）只會暫停符合全部條件的終端機：Agent 已完成、不在前景、完成後沒有按鍵輸入、屬於可續接的 Agent（Claude、Codex、Antigravity、OpenCode、Pi、MiMo Code、Droid、Grok、Devin、OMP；Gemini 已隨 v1.4.278 移除）、閒置超過設定時間（預設 30 分鐘）、沒有行動端操作中、沒有未結束的 Orchestration Dispatch。每個 Agent 窗格各自判斷是否休眠，同一 Worktree 中仍在執行的窗格不受影響。重新開啟 Worktree 時，Orca 會用 `claude --resume <id>` 或 `codex resume <id>` 等方式自動續接。Cursor CLI、Hermes、Copilot、Trae 等不可續接的 Agent 不會被休眠。驗證方式：將 Hibernate after 暫設為 1 分鐘，讓一個 Claude 任務完成後切到其他 Worktree，等待後再切回，確認對話內容完整續接。
 
 **Q52：用 CLI 或 Automation 建立的 Workspace 在側邊欄找不到？**
 
@@ -15956,7 +19161,7 @@ gh repo view <owner>/<repo>
 
 **Q62：我們用 GitLab、Bitbucket 或 Azure DevOps，Orca 支援到什麼程度？**
 
-**A：**依 v1.4.244 官方文件：GitHub 的 Actions 與 Issue 支援最深入（含 Stacked PR、Projects、Auto-merge）；GitLab 的 MR 與 Issue 使用相同的 Worktree 審查流程，Checks 面板也能看 pipeline 與子 pipeline 的 job log；Bitbucket Cloud 可在 **Settings → Integrations** 以 Email 與 API token 或 Access token 連線並建立 PR（無 Draft PR）；Azure DevOps 與 Gitea 的 PR 會出現在側邊欄與 Checks 面板。處理步驟：在導入評估時，用你們實際的平台走一次「建立 Worktree → Push → 建立 PR／MR → 查看 Checks」完整流程。驗證方式：側邊欄的 Worktree 卡片能顯示連結的 PR／MR 狀態。詳見第十五章。
+**A：**依 v1.4.288 官方文件：GitHub 的 Actions 與 Issue 支援最深入（含 Stacked PR、Projects、Auto-merge）；GitLab 的 MR 與 Issue 使用相同的 Worktree 審查流程，Checks 面板也能看 pipeline 與子 pipeline 的 job log；Bitbucket Cloud 可在 **Settings → Integrations** 以 Email 與 API token 或 Access token 連線並建立 PR（無 Draft PR）；Azure DevOps 與 Gitea 的 PR 會出現在側邊欄與 Checks 面板。處理步驟：在導入評估時，用你們實際的平台走一次「建立 Worktree → Push → 建立 PR／MR → 查看 Checks」完整流程。驗證方式：側邊欄的 Worktree 卡片能顯示連結的 PR／MR 狀態。詳見第十五章。
 
 **Q63：建立 PR 時看不到「Stack this PR above #N」選項？**
 
@@ -16065,7 +19270,7 @@ ssh -G <host> | grep -i gssapi
 
 **Q73：SSH 首次連線時說無法下載 Node.js 執行階段？**
 
-**A：**managed server 需要下載 Node.js 執行階段，若你的電腦與主機都無法連到官方來源，連線錯誤會提供 **Use a Node.js mirror…**。處理步驟：填入公司內部的 mirror 網址，選擇 Save and retry，Orca 會用固定的 checksum 驗證每次下載。若 mirror 也失敗，到 **Settings → Advanced → Network** 修正 mirror 後再連線。驗證方式：連線成功後，**Settings → Managed servers** 顯示該主機的伺服器版本。
+**A：**managed server 需要下載 Node.js 執行階段，若你的電腦與主機都無法連到官方來源，連線錯誤會提供 **Use a Node.js mirror…**。處理步驟：填入公司內部的 mirror 網址，選擇 Save and retry，Orca 會用固定的 checksum 驗證每次下載。若 mirror 也失敗，到 **Settings → Advanced → Network** 修正 **Node.js Download Mirror** 後再連線；這個 mirror 設定也適用於 WSL 主機。驗證方式：連線成功後，**Settings → Managed servers** 顯示該主機的伺服器版本。
 
 **Q74：筆電闔上或網路斷線，遠端的 Agent 會停止嗎？**
 
@@ -16076,9 +19281,10 @@ ssh -G <host> | grep -i gssapi
 **A：**處理步驟：
 
 1. 確認伺服器電腦處於喚醒狀態、Orca 仍在執行、兩台電腦登入同一個 tailnet。
-2. 在伺服器的 **Settings → Remote Orca Servers** 按 Connection address 旁的重新整理，Tailscale 位址通常以 `100.` 開頭。
-3. 檢查 Tailscale ACL 或 grants 是否阻擋兩台裝置互連。
-4. 若伺服器列顯示協定版本不相容，兩台電腦都更新 Orca。
+2. 在伺服器的 **Settings → Remote Orca Servers** 按 **Address** 旁的重新整理，Tailscale 位址通常以 `100.` 開頭。
+3. 伺服器為 Windows 時，檢查 Windows Defender 防火牆是否只允許 Private 網路，或有封鎖 Orca 的規則（見 18.4.1）。
+4. 檢查 Tailscale ACL 或 grants 是否阻擋兩台裝置互連。
+5. 若伺服器列顯示協定版本不相容，兩台電腦都更新 Orca。
 
 驗證方式：
 
@@ -16091,7 +19297,7 @@ tailscale ping <伺服器名稱>
 
 **Q76：Remote Orca Server 的存取連結不小心傳給了錯誤的人？**
 
-**A：**存取連結等同密碼。處理步驟：在伺服器的 **Settings → Remote Orca Servers → Shared Server Access** 找到對應的 grant，按垃圾桶撤銷，使用該 grant 的用戶端會立即斷線；再為正確的用戶端產生新連結（新連結會取代先前未使用的連結）。驗證方式：Shared Server Access 清單中已無該 grant，且事後檢查是否有異常操作紀錄，必要時依第二十八章的資安事件流程通報。
+**A：**存取連結等同密碼。處理步驟：在伺服器的 **Settings → Remote Orca Servers → Share this computer** 的 **Active links** 找到對應連結，按 **Revoke** 撤銷，使用該連結的用戶端會立即斷線；再為正確的用戶端建立新連結（新連結會取代先前未使用的連結）。無頭的 `orca serve` 主機在 v1.4.288 起可於伺服器 shell 執行 `orca pair devices --environment local` 與 `orca pair revoke <id> --environment local`。驗證方式：Active links（或 `orca pair devices`）中已無該連結，且事後檢查是否有異常操作紀錄，必要時依第二十八章的資安事件流程通報。
 
 **Q77：Remote Orca Server 上找不到 Agent CLI？**
 
@@ -16109,19 +19315,19 @@ orca account list
 
 **A：**處理步驟：
 
-1. 若使用 Orca Relay，桌面與手機需登入同一個 Orca 帳號；若使用 LAN，需要選擇可達的位址。
-2. 配對碼幾分鐘後會過期，請重新產生。
+1. 若使用 Orca Relay，桌面需登入 Orca 帳號，且網路要能以 443 連到 Relay 主機（見 19.2.2）；若使用 LAN，需要選擇可達的位址並開放監聽埠（預設 6768）。
+2. 配對碼 10 分鐘內有效（v1.4.252 起），且已更新的裝置配對後即失效（v1.4.254 起）；過期或用過時請重新產生。
 3. 若出現 Authentication failed，先按橫幅的 **Retry**；仍失敗則從桌面 Re-pair，或在手機 Remove host 後重新配對。
 
 驗證方式：配對成功後，手機的主機清單顯示桌面的機器名稱與作業系統，並可看到 Worktree 清單與 Agent 狀態。
 
 **Q79：手機顯示「Update Orca Mobile」或「Update Orca on your computer」？我要怎麼更新 iOS 版？**
 
-**A：**手機與桌面使用有版本的行動協定，任一端太舊就會被封鎖。v1.4.244 起行動設定頁將 iOS 安裝導向 App Store，TestFlight 預覽選項已移除；Android 仍以 APK 安裝。處理步驟：iOS 從 App Store 更新、Android 從官方下載頁取得最新 APK、桌面依第二十九章的升級流程更新，更新後重新整理連線；若訊息仍在，移除主機後重新配對。驗證方式：手機可正常開啟該主機的 Session 與 Quick Commands。
+**A：**手機與桌面使用有版本的行動協定，任一端太舊就會被封鎖。v1.4.244 起行動設定頁將 iOS 安裝導向 App Store，TestFlight 預覽選項已移除；新的原生 iOS 版本需 iOS 16.4 以上（v1.4.258）。Android 自 v1.4.261 起改為 Google Play 上的新套件 `dev.orca.app`（舊 App 無法直接升級，見 Q110）。若某個分頁顯示 **Update mobile**，代表需要更新手機 App（見 Q108）。處理步驟：iOS 從 App Store 更新、Android 從 Google Play 更新（無法使用 Google Play 時才從官方下載頁取得 APK）、桌面依第二十九章的升級流程更新，更新後重新整理連線；若訊息仍在，移除主機後重新配對。驗證方式：手機可正常開啟該主機的 Session 與 Quick Commands。
 
 **Q80：Samsung 手機安裝 Android APK 時被 Auto Blocker 擋下？**
 
-**A：**官方建議：開啟 **設定 → 安全性與隱私權 → Auto Blocker**，暫時關閉後安裝 Orca，安裝完成立即重新開啟；不要停用 Play Protect。另外只允許瀏覽器或檔案 App 安裝未知來源 App，安裝後就關閉該權限。若下載一直不開始，請在 Chrome 等完整瀏覽器開啟下載頁，不要在 Discord 或 GitHub App 內建瀏覽器中下載。驗證方式：Auto Blocker 已重新開啟，且 Orca Mobile 可正常啟動並進入配對畫面。企業 MDM 若禁止側載，需走例外申請。
+**A：**v1.4.261 起 Android 優先從 Google Play 安裝 `dev.orca.app`，不會遇到此問題；以下只適用於必須側載 APK 的裝置。官方建議：開啟 **設定 → 安全性與隱私權 → Auto Blocker**，暫時關閉後安裝 Orca，安裝完成立即重新開啟；不要停用 Play Protect。另外只允許瀏覽器或檔案 App 安裝未知來源 App，安裝後就關閉該權限。若下載一直不開始，請在 Chrome 等完整瀏覽器開啟下載頁，不要在 Discord 或 GitHub App 內建瀏覽器中下載。驗證方式：Auto Blocker 已重新開啟，且 Orca Mobile 可正常啟動並進入配對畫面。企業 MDM 若禁止側載，需走例外申請。
 
 **Q81：手機上某個 Worktree 一直顯示轉圈或 working，但桌面已經 idle？**
 
@@ -16235,7 +19441,8 @@ printf '%s' "$TEXT" | orca computer set-value --app com.apple.Safari --element-i
 
 1. 用 Orchestration 指令查看 worker 狀態，必要時以 `orca terminal read --terminal <handle> --json` 讀取該 worker 的終端輸出。
 2. v1.4.219 起完成報告會重試約兩分鐘；確定放棄時可用 `worker-abandon`。
-3. v1.4.243 起 worker heartbeat 間隔可在 **Settings → Agent Orchestration** 調整或關閉，預設 5 分鐘，變更只套用到新 worker。
+3. v1.4.246 起 Orchestrator V3 讓 coordinator 結束回合、在 worker 回報時被喚醒，不再依賴 heartbeat 輪詢；可對已完成的 worker 指派後續任務或重新開啟已關閉的 worker。V3 已移除 worker heartbeat 機制與 v1.4.243 的 heartbeat 間隔設定，**Settings → Agent Orchestration** 目前提供 Nested depth（預設 4）、Auto-close finished workers，以及 Let coordinators approve worker permission prompts。
+4. 巢狀 worker 的預設深度自 v1.4.251 起為 4；若 worker 再派出的子 worker 被拒絕，檢查 Nested depth 設定。worker 完成後很快消失時，檢查是否開啟了 Auto-close finished workers。
 
 驗證方式：coordinator 收到 `worker_done` 訊息，且該 worker 的 Dispatch 狀態轉為 completed。詳見第十六章。
 
@@ -16252,14 +19459,14 @@ orca skills update --all
 
 **Q93：在 Windows 上執行 `orca serve service install` 失敗？**
 
-**A：**官方說明 `orca serve service` 與 `--supervise` 相關指令目前不支援 Windows。處理步驟：Windows 主機改用桌面版的 **Settings → Remote Orca Servers → Advertise this app as a server**；若一定要無頭執行，請改用 Linux 或 macOS 主機。驗證方式：在 Linux 上執行 `orca serve service status --json` 顯示 running；Linux 若需要登出後持續執行，還需執行 `loginctl enable-linger`。
+**A：**官方說明 `orca serve service` 與 `--supervise` 相關指令目前不支援 Windows。處理步驟：Windows 主機改用桌面版的 **Settings → Remote Orca Servers → Share this computer**（舊版名稱為 Advertise this app as a server），並保持 Orca 開啟、電腦喚醒；若一定要無頭執行，請改用 Linux 或 macOS 主機。驗證方式：在 Linux 上執行 `orca serve service status --json` 顯示 running；Linux 若需要登出後持續執行，還需執行 `loginctl enable-linger`。
 
 **Q94：`orca artifacts share` 失敗，無法產生公開連結？**
 
-**A：**Artifact 發佈是裝置層級的選擇性功能，預設關閉。處理步驟：
+**A：**Artifact 發佈由裝置層級的「Allow publishing public artifact links」控制：v1.4.257 起新 profile 預設開啟，之前建立的 profile 維持原本設定；只有人能變更，沒有 CLI 旗標可以繞過。處理步驟：
 
 1. 到 **Settings → Artifacts** 登入 Orca 帳號。
-2. 開啟「Allow publishing public artifact links」。
+2. 確認「Allow publishing public artifact links」為開啟（若組織政策禁止公開分享，則維持關閉並改用內部管道）。
 3. 確認檔案小於 10 MiB，且 HTML 為自包含檔案（相對路徑的資源不會上傳）。
 
 驗證方式：`orca artifacts list` 能看到新連結。企業環境請先確認資料分級政策，公開連結任何人都可檢視。
@@ -16273,25 +19480,26 @@ orca skills update --all
 1. 關閉目前沒有在用的 Worktree，不用的瀏覽器分頁也一併關閉。
 2. 從狀態列開啟 **Resource Manager** 查看 CPU、記憶體、Session 與各 Workspace 的磁碟用量。
 3. 開啟 Agent hibernation（見 Q51）讓閒置 Agent 自動暫停。
-4. 長時間任務改到 SSH 主機或 Remote Orca Server 執行。
+4. 確認 **Settings → Browser** 的 Memory Saver 已開啟（v1.4.261 起），並在 **Settings → Terminal → Advanced** 檢查執行中 terminal 上限（第三十章 30.2.4）。
+5. 長時間任務改到 SSH 主機或 Remote Orca Server 執行。
 
 驗證方式：調整前後各記錄一次 Resource Manager 的記憶體數字，或在 macOS 用活動監視器、Windows 用工作管理員比較 Orca 相關程序總和。
 
 **Q96：要怎麼一次清理大量不再使用的 Workspace？**
 
-**A：**使用 **Resource Manager → Clean up workspaces**。清單包含本機 Worktree、主 Worktree、資料夾 Workspace 以及斷線 SSH 主機上的 Workspace，可依狀態、最近活動、大小、Git 狀態與連結的 PR 搜尋、篩選、排序後再勾選刪除。處理步驟：先依「大小」排序，優先處理已合併 PR 對應的大型 Workspace。驗證方式：清理後執行 `git worktree list` 與 `git worktree prune --dry-run`，確認沒有殘留紀錄。
+**A：**使用 **Resource Manager → Clean up workspaces**。清單包含本機 Worktree、主 Worktree、資料夾 Workspace 以及斷線 SSH 主機上的 Workspace，可依狀態、最近活動、大小、Git 狀態與連結的 PR 搜尋、篩選、排序後再勾選刪除。處理步驟：先依「大小」排序，優先處理已合併 PR 對應的大型 Workspace。v1.4.259 起也可在 **Settings → Workspace Cleanup** 設定自動清理規則，並以 `orca workspace cleanup preview --json` 預覽、`run` 執行、`report` 查看紀錄（見 30.1.5）。驗證方式：清理後執行 `git worktree list` 與 `git worktree prune --dry-run`，確認沒有殘留紀錄。
 
 **Q97：更新 Orca 後，有些終端機行為跟新開的不一樣？**
 
-**A：**Orca 的終端機由背景的 terminal host 服務持有。v1.4.220、v1.4.221、v1.4.241、v1.4.243 都啟動了新的 terminal host，舊終端機會留在舊 host 直到關閉，所以新舊行為並存。v1.4.244 沿用 v1.4.243 的 host，部分修正要等 host 重新啟動（例如重開機）才生效。處理步驟：在方便的時間點關閉舊終端機重新開啟，或重新開機。驗證方式：重開後的終端機具備新版行為（例如 Windows 提示字元立即出現）。
+**A：**Orca 的終端機由背景的 terminal host 服務持有。v1.4.220、v1.4.221、v1.4.241、v1.4.243、v1.4.245 都啟動了新的 terminal host，舊終端機會留在舊 host 直到關閉，所以新舊行為並存；例如 v1.4.245 的執行中 terminal 上限只套用升級後開的終端機。v1.4.244 沿用 v1.4.243 的 host，部分修正要等 host 重新啟動（例如重開機）才生效；v1.4.262 的 Windows 雜訊字元修正也要關閉並重開既有終端機。處理步驟：在方便的時間點關閉舊終端機重新開啟，或重新開機。驗證方式：重開後的終端機具備新版行為（例如 Windows 提示字元立即出現）。
 
 **Q98：Orca 幾乎每天發版，我們每一版都要升級嗎？**
 
-**A：**不需要逐版追。v1.4.150（2026-07-22）到 v1.4.244（2026-10-29）之間共有 78 個 stable 版本。建議做法：
+**A：**不需要逐版追。v1.4.150（2026-07-22）到 v1.4.244（2026-10-29）之間共有 78 個 stable 版本；v1.4.245 到 v1.4.288（2026-12-04）的 36 天內又有 40 個。建議做法：
 
 1. 每週由指定人員閱讀 Release Notes 的 Compat 段落，標記與團隊相關的變更。
 2. 先在測試機升級，跑過第四章的安裝後健康檢查。
-3. 每兩到四週統一升級一次；遇到安全修正（例如 v1.4.221 的 Copilot 設定檔權限）則立即升級。
+3. 每兩到四週統一升級一次；遇到安全修正（例如 v1.4.221 的 Copilot 設定檔權限）則立即升級。可用 **Settings → General → Orca Updates** 的更新延遲（v1.4.248 起）與 Update behavior（v1.4.287 起）實作，見 29.1.5。
 4. SSH 主機與 Paired server 的 Orca 版本與桌面保持一致，許多新功能需要兩端同版。
 
 驗證方式：團隊版本清冊中每台機器的版本落差不超過一個升級週期。詳見第二十九章與附錄 C。
@@ -16323,7 +19531,7 @@ orca skills update --all
 
 **Q102：如何在企業環境統一關閉 Telemetry？**
 
-**A：**三種方式任一即可，且可同時使用：在 **Settings → Privacy** 關閉「Share anonymous usage data」、設定 `DO_NOT_TRACK=1`，或設定 Orca 專用的 `ORCA_TELEMETRY_DISABLED=1`。企業建議以端點管理工具派送環境變數，避免依賴每位使用者手動切換。驗證方式：
+**A：**下列方式任一即可，且可同時使用：在 **Settings → Privacy** 關閉「Share anonymous usage data」、設定 `DO_NOT_TRACK=1`，或設定 Orca 專用的 `ORCA_TELEMETRY_DISABLED=1`。v1.4.288 起，最可靠的做法是以 MDM 派送受管政策 `disableTelemetry`，不論本機設定都強制關閉（見 28.5.2）；尚未導入 MDM 時，以端點管理工具派送環境變數，避免依賴每位使用者手動切換。驗證方式：
 
 ```powershell
 [Environment]::GetEnvironmentVariable("ORCA_TELEMETRY_DISABLED", "User")
@@ -16349,7 +19557,122 @@ macOS／Linux 則在登入 shell 執行 `echo $ORCA_TELEMETRY_DISABLED`，預期
 
 驗證方式：團隊 FAQ 每個條目都有版本號與最後驗證日期，且最近一季內至少複核過一次。
 
-### 32.9 本章 Review 與驗證清單
+### 32.9 新版新增問答
+
+> 📌 **查證狀態**：官方文件明確記載（各題引用的版本與行為）｜來源：v1.4.245～v1.4.288 [Release Notes](https://github.com/stablyai/orca/releases)、[Mobile companion](https://orca.dev/docs/mobile)、[Remote Orca Servers](https://orca.dev/docs/remote-servers)、[Usage tracking](https://orca.dev/docs/agents/usage-tracking)、[Managed Configuration (MDM)](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/managed-configuration.mdx)；處理順序為依官方說明延伸（教學推論）
+
+**Q106：Agent 選單裡找不到 Gemini CLI？**
+
+**A：**v1.4.278 起 Orca 移除了 Gemini CLI 支援，官方說明原因是 Google 已引導使用者改用 Antigravity；同版起每個 Antigravity Chat 都使用 `agy`，並可在 Orca 內登入 `agy`。處理步驟：
+
+1. 若組織已核准 Antigravity，安裝 `agy` 並在 **Settings → Agents** 為它登入。
+2. 未核准時，改用其他已核准的 Agent，並更新內部教材、Automation 與 Orchestration 腳本中的 `--agent gemini`。
+
+驗證方式：在 repo 中搜尋殘留設定：
+
+```bash
+grep -rn -- "--agent gemini" .orca scripts docs 2>/dev/null
+```
+
+預期沒有任何輸出。
+
+**Q107：Copilot、Kimi、Hermes 或 Cursor 的 Chat 打不開？**
+
+**A：**各 Agent 的 Chat 有各自的最低版本與限制：Copilot Chat 需 Copilot CLI 1.0.88 以上並已登入（v1.4.258）；Kimi Chat 需 Kimi Code 2.5.0 以上並已登入（v1.4.259）；Cursor Chat 使用電腦上的 Cursor 登入（v1.4.261）；Hermes Chat 需工作區所在機器有 Hermes 0.23.0 以上，且 **SSH Workspace 不支援**，已配對的 Orca 伺服器則可以（v1.4.263）。處理步驟：在 Orca 外的終端機確認版本與登入狀態，再於 **Settings → Agents** 把該 Agent 設為 **Chat**。驗證方式：
+
+```bash
+copilot --version
+kimi --version
+hermes --version
+```
+
+版本符合後新建 Chat，應出現結構化對話介面。
+
+**Q108：手機上的分頁顯示「Update mobile」？**
+
+**A：**桌面會提供更新後的手機 Web 頁面，但不會更新已安裝的原生 App；分頁顯示 **Update mobile** 時，代表需要更新手機 App（v1.4.258 起的說明）。處理步驟：iOS 從 App Store、Android 從 Google Play 更新 Orca，然後重新連線主機。新的原生 iOS 版本需 iOS 16.4 以上。驗證方式：重新連線後該分頁可正常顯示內容。
+
+**Q109：`orca serve` 拒絕用戶端連線，log 提到 public address？**
+
+**A：**v1.4.254 起 `orca serve` 只接受 localhost、LAN 與 Tailscale 位址（含伺服器自身網段的位址），預設拒絕其他公網位址；例外是使用 `--allow-public`、`--pairing-address` 為主機名稱或公網 IP、已有用戶端從公網連線過，或變更前已存在的配對。啟動 log 會說明套用了哪一條規則，每小時記錄第一個被拒絕的公網位址。處理步驟：
+
+1. 優先改走 Tailscale、WireGuard 或 SSH 轉送，而不是開放公網。
+2. 確定需要時才加上 `--allow-public`；相反地，要在任何情況都拒絕公網時加上 `--refuse-public`。
+
+驗證方式：重新啟動後檢查 log 中的規則說明，並以預定的私有網路位址成功連線（見 18.5.1）。
+
+**Q110：Android 舊版 Orca App 無法更新到新版？**
+
+**A：**v1.4.261 起 Android 改以新套件 `dev.orca.app` 在 Google Play 與 GitHub 發布，舊 App 無法就地升級為新套件，會引導你另外安裝。處理步驟：
+
+1. 從 Google Play 安裝 Orca（`dev.orca.app`）。
+2. 用新 App 重新配對主機。
+3. 在每台桌面的 Mobile 設定移除舊 App 的裝置，再解除安裝舊 App。
+
+驗證方式：桌面的已配對裝置清單只剩新 App，舊 App 開啟時無法連線。
+
+**Q111：Orca 一直沒有收到新版本？**
+
+**A：**依序檢查四個原因：macOS 低於 13.4（v1.4.252 起，舊版 Mac 停在最後相容版本並顯示一次通知，macOS 13 可升到 13.7）；**Settings → General → Orca Updates** 的 Update behavior 設為 Off（v1.4.287 起）；更新延遲尚未到期（v1.4.248 起，可用 **Skip Delay Once**）；或組織的團隊更新政策停用了更新（低於最低版本的必要更新仍會送達）。驗證方式：
+
+```bash
+sw_vers -productVersion
+gh release view --repo stablyai/orca --json tagName --jq .tagName
+```
+
+比對本機版本與官方最新版，再按 Check for Updates 確認狀態。
+
+**Q112：在新的 repo 啟動 Agent 時，Orca 詢問要不要信任這個 repo？**
+
+**A：**v1.4.254 起，第一次在新 repo 啟動 Agent 時，Orca 會詢問一次要 **Trust repository**（由 Orca 回應 CLI 的資料夾信任提示）或 **Let agents ask**（讓每個 Agent 自己詢問）；已在使用的 repo 不會跳出詢問。處理步驟：自己維護、已審查的 repo 選 Trust repository；第三方或剛 clone 的 repo 選 Let agents ask。答案可在該 repo 的設定中變更。驗證方式：在另一個新 repo 啟動 Agent，確認行為符合所選項目（見 28.2.1）。
+
+**Q113：降級後再升級，Chat 清單出現兩個一樣的對話？**
+
+**A：**v1.4.261 起 Chat 會轉換到新的儲存；降級後再升級時，在舊版繼續過的對話會被找回，但先前已轉換的對話可能與較新的版本並列成兩個 Chat。處理步驟：比對兩者內容與最後更新時間，保留較新的一份，再用 Orca 介面刪除另一份；不要手動刪除資料目錄中的檔案。驗證方式：Chat 清單中不再有重複的對話（見 29.3.5）。
+
+**Q114：狀態列的 Antigravity 用量不見了，或突然出現？**
+
+**A：**Antigravity 用量計曾在 v1.4.280、v1.4.283 移除，v1.4.287 恢復為選擇加入（預設關閉）；v1.4.288 改以 `agy -p /usage` 讀取（需 `agy` 1.1.11 以上），只要安裝 `agy` 就預設顯示。處理步驟：要顯示時確認 `agy` 版本；不想顯示時從狀態列選單或 **Settings → Appearance → Status bar** 隱藏或停用。驗證方式：執行 `agy --version` 確認版本，再檢查狀態列是否符合設定。
+
+**Q115：Windows 終端機在切回忙碌的窗格後出現亂碼字元？**
+
+**A：**v1.4.262 修正了 Windows 上切回忙碌窗格後出現的跳脫字元殘留，但既有的終端機要關閉並重新開啟才會套用。處理步驟：升級到 v1.4.262 以上，關閉受影響的終端機後重開。驗證方式：在新終端機執行長時間輸出的指令，切到其他分頁再切回，不再出現殘留字元。
+
+**Q116：磁碟快滿了，Orca 建議清理 Workspace？**
+
+**A：**v1.4.268 起磁碟將滿時 Orca 會建議清理。處理步驟：
+
+1. 以 `orca workspace cleanup preview --json` 預覽依目前規則會移除的 Workspace。
+2. 在 **Settings → Workspace Cleanup** 調整規則後，以 `orca workspace cleanup run --json` 執行。
+3. 需要時開啟刪除已刪除 Workspace 之 Chat 的選項（刪除後無法復原，先確認保存政策）。
+
+驗證方式：`orca workspace cleanup report --json` 有本次執行紀錄，且磁碟可用空間增加（見 30.1.5）。
+
+**Q117：Orca 一啟動就顯示政策錯誤並鎖定，無法使用？**
+
+**A：**v1.4.288 起若電腦上有 MDM 受管政策，而該政策格式錯誤、是 symlink 或無法讀取，Orca 會 fail-closed 鎖定，而不是退回未受管模式；設定 `requireSignIn` 時，未以核准組織登入也會被擋下。處理步驟：使用者端無法略過，請聯絡管理員依 28.5.2 檢查政策檔；若有 `requireSignIn`，以核准的組織帳號登入。驗證方式：管理員修正後重新啟動 Orca，不再出現政策錯誤。
+
+**範例：把新增問答整理成團隊排錯清單**
+
+```text
+[Orca 版本] v1.4.288
+[症狀] 手機分頁顯示 Update mobile
+[對應題號] Q108
+[處理] iOS 從 App Store 更新後重新連線
+[驗證] 分頁正常顯示；記錄於團隊 FAQ，最後驗證日期 2026-12-04
+```
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Gemini 殘留設定已清除 | Q106 的 `grep` 指令 | 無輸出 | 改用其他核准的 Agent |
+| Chat 版本需求 | Q107 的版本指令 | 皆符合最低版本 | 升級 Agent CLI |
+| 手機 App 為新版 | 手機 App 資訊頁 | Android 為 `dev.orca.app`，iOS 為 App Store 版本 | 依 Q108、Q110 處理 |
+| 更新狀態 | Q111 的版本比對 | 本機版本符合團隊 Ring 政策 | 調整 Update behavior、延遲或升級 macOS |
+| 受管政策可讀 | 依 28.5.2 的各平台檢查 | 不觸發政策錯誤鎖定 | 由管理員修正政策檔 |
+
+### 32.10 本章 Review 與驗證清單
 
 - [ ] 能說明「先在 Orca 外重現、再判斷是否為 Orca 問題」的通用排錯原則
 - [ ] 已在自己的環境執行 `orca status --json`（Linux 為 `orca-ide status --json`）並取得正常回應
@@ -16361,11 +19684,15 @@ macOS／Linux 則在登入 shell 執行 `echo $ORCA_TELEMETRY_DISABLED`，預期
 - [ ] 已確認 **Settings → Agents → Agent permissions** 符合組織政策（Manual、Auto 或 Yolo）
 - [ ] 已確認本機與 SSH 主機上 `~/.copilot/config.json` 的權限為僅擁有者可讀
 - [ ] 能說明 SSH managed server 的運作方式，以及 Download Folder、Open in VS Code、Kerberos、FIDO2 的前提條件
-- [ ] 能說明 Remote Orca Server 存取連結外流時的撤銷步驟
+- [ ] 能說明 Remote Orca Server 存取連結外流時的撤銷步驟（Share this computer → Active links → Revoke，無頭伺服器用 `orca pair revoke`）
 - [ ] 已用 `orca tab create` 排除過一次 `browser_no_tab` 錯誤
 - [ ] 已以 `--disabled` 建立一個 Automation，手動執行並檢查 runs 紀錄
 - [ ] 已知道 **Help → Open Logs** 的位置，並了解回報 Bug 前必須移除機敏資訊
 - [ ] 已建立團隊自有 FAQ 的格式與每季複核機制
+- [ ] 知道 Gemini CLI 已移除，以及各 Agent Chat 的最低版本需求
+- [ ] 能說明配對碼 10 分鐘到期、單次使用，以及 Android 新套件 `dev.orca.app` 的移轉方式
+- [ ] 能依 Q111 排查收不到更新的四個原因
+- [ ] 能處理新 repo 的信任詢問、降級後的重複 Chat 與 MDM 政策錯誤鎖定
 
 ---
 
@@ -16373,7 +19700,7 @@ macOS／Linux 則在登入 shell 執行 `echo $ORCA_TELEMETRY_DISABLED`，預期
 
 本章把全書的經驗濃縮成 100 條可執行的規則，依 8 個主題分類、連續編號。每一條都是「規則＋簡短範例」，需要對照時以 ❌／✅ 呈現。建議用法：導入初期挑出與你目前成熟度（第三十一章）相關的 20～30 條作為團隊約定，其餘作為檢查清單逐季補上。
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）｜規則中引用的 Orca 功能與設定路徑以 v1.4.244 官方文件與 Release Notes 為準；規則本身為教學建議，非官方規範。
+> 📌 **查證狀態**：依官方說明延伸（教學推論）｜規則中引用的 Orca 功能與設定路徑以 v1.4.288 官方文件與 Release Notes 為準（第 32、33、68、69、74、75、87、90、98 條已依 v1.4.245～v1.4.288 的變更修訂）；規則本身為教學建議，非官方規範。
 
 ### 33.1 架構規劃
 
@@ -16525,11 +19852,11 @@ macOS／Linux 則在登入 shell 執行 `echo $ORCA_TELEMETRY_DISABLED`，預期
 
 **32. 用分割窗格同時監看，但只把需要注意的 Agent 放在前景。**
 
-範例：兩個需要互動的 Agent 放左右分割，其餘在背景由 Agent Dashboard 追蹤狀態。
+範例：兩個需要互動的 Agent 放左右分割，其餘在背景由側邊欄的 **Agents** 動態追蹤狀態（v1.4.280 起 Agent Dashboard 不再提供給新使用者）。
 
-**33. 善用 Agent Dashboard 與 Notifications，而不是逐一切換 tab 檢查。**
+**33. 善用 Agents 動態與 Notifications，而不是逐一切換 tab 檢查。**
 
-範例：開啟 Agent Dashboard，只處理 Needs You 欄位中的項目。
+範例：離開一段時間後先開側邊欄的 **Agents** 動態，只處理完成或卡在問題上的項目；已啟用 Agent Dashboard 的既有使用者可繼續使用。
 
 **34. 合併前一律走 Pull Request，不在本機直接合進 main。**
 
@@ -16700,11 +20027,11 @@ macOS／Linux 則在登入 shell 執行 `echo $ORCA_TELEMETRY_DISABLED`，預期
 
 **68. 高監理環境關閉「Trust the folder when Orca starts an agent」。**
 
-範例：保留每個 Agent 自己的資料夾信任提示，作為額外確認點。
+範例：保留每個 Agent 自己的資料夾信任提示，作為額外確認點；一般環境則對第三方 repo 在 v1.4.254 起的信任詢問選 **Let agents ask**。
 
-**69. Artifacts 公開連結維持預設關閉。**
+**69. Artifacts 公開連結依政策主動關閉，不依賴預設值。**
 
-範例：Settings → Artifacts 的「Allow publishing public artifact links」不開啟；需要分享時走內部文件系統。
+範例：v1.4.257 起新 profile 預設允許發佈，新裝置交付前在 Settings → Artifacts 關閉「Allow publishing public artifact links」；需要分享時走內部文件系統。
 
 **70. 依公司政策設定 Telemetry。**
 
@@ -16724,11 +20051,11 @@ macOS／Linux 則在登入 shell 執行 `echo $ORCA_TELEMETRY_DISABLED`，預期
 
 **74. 行動端只允許公司管理的裝置配對，並定期撤銷不用的存取連結。**
 
-範例：每季檢查 Settings → Remote Orca Servers 的存取連結，撤銷離職或遺失裝置。
+範例：每季檢查 Settings → Remote Orca Servers → Share this computer 的 **Active links** 並 **Revoke** 不用的連結；遺失手機則在每台桌面的 Mobile 設定移除。
 
 **75. 第三方 Plugins 與 Browser extensions 視為不受信任的軟體。**
 
-範例：Settings → Plugins 只啟用經資安審查的外掛；實驗性 Browser extensions 預設不開。
+範例：外掛系統自 v1.4.245 起預設開啟，執行程式碼的外掛核准後具完整電腦存取；Settings → Plugins 只啟用經資安審查的外掛並審查擴權更新，實驗性 Browser extensions 預設不開。
 
 **76. 定期盤點並移除不再需要的 Provider 帳號。**
 
@@ -16784,9 +20111,9 @@ macOS／Linux 則在登入 shell 執行 `echo $ORCA_TELEMETRY_DISABLED`，預期
 
 範例：協調者 Agent 派工前先執行狀態檢查，失敗則停止派工。
 
-**87. Orchestration 的 heartbeat 與監控門檻依 v1.4.243 新預設（5 分鐘）調整。**
+**87. Orchestration 依團隊規模設定 Nested depth 與 Auto-close finished workers，不再依賴 heartbeat。**
 
-範例：Settings → Agent Orchestration 調整 heartbeat 間隔；變更只套用新 worker。
+範例：v1.4.246 的 Orchestrator V3 已移除 worker heartbeat 與其間隔設定；在 Settings → Agent Orchestration 維持 Nested depth 預設 4（v1.4.251），需要事後檢查 worker 輸出的團隊關閉 Auto-close finished workers。
 
 **88. Computer Use 與瀏覽器自動化遇到敏感輸入時交還人工。**
 
@@ -16808,7 +20135,7 @@ macOS／Linux 則在登入 shell 執行 `echo $ORCA_TELEMETRY_DISABLED`，預期
 
 **90. 採用 Release Ring，先在平台組與試點團隊升級。**
 
-範例：Stable 發布當天 Ring 0 升級，2～3 個工作天後 Ring 1，一週後全體。
+範例：Stable 發布當天 Ring 0 升級，2～3 個工作天後 Ring 1，一週後全體；以 Settings → General → Orca Updates 的更新延遲（v1.4.248）與 Update behavior（v1.4.287）落實各 Ring。
 
 **91. Orca 與各 Agent CLI 的版本分開追蹤，並記錄兩者相依。**
 
@@ -16840,7 +20167,7 @@ macOS／Linux 則在登入 shell 執行 `echo $ORCA_TELEMETRY_DISABLED`，預期
 
 **98. 啟用 Resource Manager 並定期掃描 Workspace 磁碟用量。**
 
-範例：每月一次 Clean up workspaces，依大小排序清理已合併的 Worktree。
+範例：每月一次 Clean up workspaces，依大小排序清理已合併的 Worktree；或在 Settings → Workspace Cleanup 設定規則（v1.4.259），先以 `orca workspace cleanup preview --json` 預覽。
 
 **99. 每月計算每合併 PR 成本，並以 Provider 主控台為準。**
 
@@ -16857,6 +20184,7 @@ macOS／Linux 則在登入 shell 執行 `echo $ORCA_TELEMETRY_DISABLED`，預期
 | 相容性清單有更新 | 檢查 Wiki 修訂紀錄 | 最近 7 天內有更新 | 指定負責人與週期 |
 | 備份可用 | 抽查一份備份做還原演練 | 還原成功 | 依第二十九章 29.3 修正流程 |
 | Hibernation 已啟用 | Settings → Experimental | 已開啟且閒置窗口符合標準 | 依第三十章調整 |
+| 更新設定符合 Ring | Settings → General → Orca Updates | 更新延遲與 Update behavior 符合所屬 Ring | 依第二十九章 29.1.5 調整 |
 
 ### 33.9 本章 Review 與驗證清單
 
@@ -16869,6 +20197,7 @@ macOS／Linux 則在登入 shell 執行 `echo $ORCA_TELEMETRY_DISABLED`，預期
 - [ ] 遠端主機與桌面端版本一致，遠端 gh 已各自登入
 - [ ] 已建立升級、備份、Log 回報與成本計算的例行作業
 - [ ] 已排定每季回顧本章規則並增修
+- [ ] 已依 v1.4.288 修訂的規則（第 32、33、68、69、74、75、87、90、98 條）更新團隊約定
 
 ---
 
@@ -16876,7 +20205,7 @@ macOS／Linux 則在登入 shell 執行 `echo $ORCA_TELEMETRY_DISABLED`，預期
 
 AI 開發工具在 2026 年的演進速度，與 Orca 本身一樣快。本章的目的不是替任何工具打分數，而是提供一套**可重複使用的比較框架**：先定義比較維度，再列出各工具的公開定位，最後給出選型建議與一套「用自己的任務實測」的驗證方法。
 
-> 📌 **查證狀態**：Orca 欄位為官方文件明確記載（v1.4.244）｜其他工具欄位為**依公開資訊整理（查證日 2026-10-30）**，本手冊未逐項實測，也刻意不列出價格、效能分數等精確數字。正式選型前，請以各工具官方網站與文件的當下版本為準，並用 34.3.3 的方法自行驗證。
+> 📌 **查證狀態**：Orca 欄位為官方文件明確記載（v1.4.288，查證日 2026-12-04）｜其他工具欄位為**依公開資訊整理（查證日 2026-10-30）**，本手冊未逐項實測，也刻意不列出價格、效能分數等精確數字。正式選型前，請以各工具官方網站與文件的當下版本為準，並用 34.3.3 的方法自行驗證。
 
 ### 34.1 比較維度說明
 
@@ -16900,7 +20229,7 @@ AI 開發工具在 2026 年的演進速度，與 Orca 本身一樣快。本章�
 
 | 工具 | 產品型態 | 主要執行位置 | 平行多 Agent 與隔離 | Agent 與模型來源 |
 | --- | --- | --- | --- | --- |
-| Orca | 開源桌面 ADE，管理多個 Agent CLI | 本機、WSL、SSH 主機、Remote Orca Server；Cloud VM 為實驗功能 | 原生核心能力：每個任務一個 git Worktree，Dashboard 集中追蹤 | 包裝多家 Agent CLI（Claude Code、Codex、Cursor CLI、Copilot CLI、Gemini、OpenCode、Devin 等）；BYO 帳號 |
+| Orca | 開源桌面 ADE，管理多個 Agent CLI | 本機、WSL、SSH 主機、Remote Orca Server；Cloud VM 為實驗功能 | 原生核心能力：每個任務一個 git Worktree，側邊欄狀態與 Agents feed 集中追蹤 | 包裝多家 Agent CLI（Claude Code、Codex、Cursor CLI、Copilot CLI、Antigravity、OpenCode、Devin 等），每個 Agent 可選 Chat UI 或終端機；BYO 帳號（Gemini CLI 已於 v1.4.278 移除） |
 | Cursor | AI 優先的程式碼編輯器（VS Code 系） | 本機編輯器，另有雲端背景 Agent | 依公開資訊，近期版本支援多 Agent 平行並可使用 worktree 或雲端環境隔離 | 自家 Agent，內建多家模型供選擇 |
 | Claude Code（獨立使用） | Anthropic 的終端 Agent，另有 IDE 擴充與其他介面 | 本機終端為主；依公開資訊另有網頁與雲端執行形式 | 可開多個 Session；隔離需自行建立 worktree 或使用其 subagent 機制 | Anthropic Claude 模型 |
 | Codex app | OpenAI 的 Codex 桌面應用程式 | 本機與 OpenAI 雲端任務 | 依公開資訊，支援多個平行執行緒並內建 worktree 隔離 | OpenAI 模型；Codex CLI 本身為開源 |
@@ -16913,7 +20242,7 @@ AI 開發工具在 2026 年的演進速度，與 Orca 本身一樣快。本章�
 
 | 工具 | 審查與 Git 整合 | 遠端與行動端 | 授權與成本模式 | 開源程度 | 企業治理重點 |
 | --- | --- | --- | --- | --- | --- |
-| Orca | Diff Viewer、Annotate AI Diff、Attribution（本機）、GitHub PR 與 Checks、Stacked PR、Linear 與 Jira | SSH Worktrees、Remote Orca Servers、`orca serve`；iOS（App Store）與 Android（APK）行動端 | 工具免費；AI 用量走各 CLI 自備訂閱或 API | 開源（MIT） | Manual、Auto、Yolo 權限模式；Telemetry 可停用；版本迭代快需 Release Ring |
+| Orca | Diff Viewer、Annotate AI Diff、Attribution（本機）、Git Graph、git blame、GitHub PR 與 Checks、Stacked PR、Linear 與 Jira | SSH Worktrees、Remote Orca Servers、`orca serve`；iOS（App Store）與 Android（Google Play 或 APK）行動端 | 工具免費；AI 用量走各 CLI 自備訂閱或 API | 開源（MIT） | Manual、Auto、Yolo 權限模式與每個 repo 的 Agent Folder Trust；Telemetry 可停用；集中管理僅見團隊更新政策；版本迭代快需 Release Ring |
 | Cursor | 編輯器內 Diff 與審查；標準 git | 依公開資訊有網頁或行動端管理雲端 Agent 的方式，請以官方為準 | 訂閱制，依方案提供用量 | 專有軟體 | 依方案提供團隊管理與隱私模式，細節以官方為準 |
 | Claude Code（獨立使用） | 終端內顯示變更；標準 git 與 gh | 可在任何能 SSH 的主機執行；其他介面以官方為準 | Anthropic 訂閱或 API 用量計費 | 專有軟體 | 自身有權限與設定檔機制；可被 Orca 包裝使用 |
 | Codex app | 應用程式內審查 Diff；可建立 PR | 依公開資訊可將任務交給雲端執行 | 依 OpenAI 方案或 API 用量 | App 為專有軟體；Codex CLI 開源 | 依 OpenAI 企業方案的管理功能；Codex CLI 可被 Orca 包裝 |
@@ -16922,13 +20251,24 @@ AI 開發工具在 2026 年的演進速度，與 Orca 本身一樣快。本章�
 | Windsurf | 編輯器內 Diff 與審查；標準 git | 以官方為準 | 訂閱制 | 專有軟體 | 依方案提供團隊管理，細節以官方為準 |
 | Devin | 以 PR 形式交付；可與 Slack、GitHub 等整合 | 雲端執行，透過網頁或整合工具互動 | 依官方方案，通常以用量單位計費 | 專有服務 | 程式碼需在供應商雲端執行，需評估資料處理條款 |
 
-> 📌 **查證狀態**：Orca 列為官方文件明確記載｜來源：[Supported agents](https://www.onorca.dev/docs/agents/supported)、[Ways to run Orca](https://www.onorca.dev/docs/ways-to-run)、[Mobile companion](https://www.onorca.dev/docs/mobile)、[Attribution](https://www.onorca.dev/docs/review/attribution)、[GitHub Releases](https://github.com/stablyai/orca/releases)。其餘各列為依公開資訊整理（查證日 2026-10-30）。
+> 📌 **查證狀態**：Orca 列為官方文件明確記載（v1.4.288）｜來源：[Supported agents](https://orca.dev/docs/agents/supported)、[Ways to run Orca](https://orca.dev/docs/ways-to-run)、[Mobile companion](https://orca.dev/docs/mobile)、[Attribution](https://orca.dev/docs/review/attribution)、[GitHub Releases](https://github.com/stablyai/orca/releases)。其餘各列為依公開資訊整理（查證日 2026-10-30）。
 
 **⚠️ 注意事項**：
 
 - 「Orca 對比 X」常常不是二選一。Orca 本身不提供模型，而是包裝 Claude Code、Codex、Cursor CLI、Copilot CLI、Devin 等 Agent CLI；很多團隊的實際組合是「Orca ＋ 一到兩個 Agent CLI」或「VS Code 或 Cursor 寫碼，Orca 管平行任務」。
 - Orca 的 Attribution 只存在本機、不寫入 git；如果稽核需求要求持久化，需要從 Diff 工具列匯出 metadata（第十四章）。
 - Orca 的版本節奏很快（第二十九章），比較表中的 Orca 能力也會持續變動。
+
+**✅ 驗證方式**
+
+比較表本身也是可能過時或被 AI 改寫失真的產出。引用本表做選型決策前，請依下表驗證：
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| Orca 欄位為最新 | 對照 [Supported agents](https://orca.dev/docs/agents/supported)、[Ways to run Orca](https://orca.dev/docs/ways-to-run) 與附錄 C | 與目前使用的 Orca 版本一致 | 依附錄 C.2 至 C.4 更新後再引用 |
+| 其他工具敘述有來源 | 每個工具抽 3 格，到其官方網站或文件核對 | 敘述仍然成立 | 修正內容並更新本章查證日期 |
+| 沒有未經證實的數字 | 搜尋表格中的價格、效能分數或市占數字 | 本表不含此類數字 | 刪除，或附上可查證來源與日期 |
+| 結論可重現 | 依 34.3 的加權方式，由兩位審查者各自獨立評分 | 排名一致，或差異能以權重定義解釋 | 先統一維度與權重定義再重評 |
 
 ### 34.3 選型建議
 
@@ -17037,9 +20377,9 @@ flowchart TD
 
 ## 第三十五章 Mermaid 圖表彙整
 
-本章有兩個目的：第一，提供全書 Mermaid 圖表的**索引**，讓讀者在準備教育訓練簡報、撰寫內部規範或審查 AI 產出的架構文件時，能快速找到對應圖表；第二，補齊前面各章較少出現的圖表類型（Sequence、Class、ER、gitGraph、State、Deployment），並把每一張圖都對應到 Orca v1.4.244 的真實行為，附上「如何閱讀此圖」與「如何驗證此圖與現實一致」。
+本章有兩個目的：第一，提供全書 Mermaid 圖表的**索引**，讓讀者在準備教育訓練簡報、撰寫內部規範或審查 AI 產出的架構文件時，能快速找到對應圖表；第二，補齊前面各章較少出現的圖表類型（Sequence、Class、ER、gitGraph、State、Deployment），並把每一張圖都對應到 Orca v1.4.288 的真實行為，附上「如何閱讀此圖」與「如何驗證此圖與現實一致」。
 
-> 📌 **查證狀態**：依官方說明延伸（教學推論）｜本章所有圖表皆為**教學示意（非官方原廠圖）**，依官方文件快照（查證日期 2026-10-30）繪製，不代表 Orca 內部實作或資料庫結構｜來源：[Orca Docs](https://www.onorca.dev/docs)
+> 📌 **查證狀態**：依官方說明延伸（教學推論）｜本章所有圖表皆為**教學示意（非官方原廠圖）**，依官方文件快照（查證日期 2026-10-30）繪製，不代表 Orca 內部實作或資料庫結構｜來源：[Orca Docs](https://orca.dev/docs)
 
 **為什麼圖表也需要「驗證」**：AI Agent 很擅長產出看起來合理的 Mermaid 圖，但圖與真實系統不一致時，會讓新人建立錯誤心智模型，甚至讓稽核文件失真。因此本章每張圖都附「✅ 驗證方式」，示範如何用 `git worktree list`、`orca` CLI 與 Orca UI 反向比對圖中每一個節點與箭頭。這也是第二十二章「AI 產出的 Review 與驗證方法論」在圖表類產出上的具體應用。
 
@@ -17095,7 +20435,7 @@ npx -p @mermaid-js/mermaid-cli mmdc -i diagram.mmd -o diagram.svg
 
 ### 35.2 Flowchart 新人導入流程
 
-> 📌 **查證狀態**：教學示意（非官方原廠圖）｜依官方說明延伸（教學推論）｜來源：[Your first 3-agent session](https://www.onorca.dev/docs/first-session)、[Worktrees](https://www.onorca.dev/docs/model/worktrees)
+> 📌 **查證狀態**：教學示意（非官方原廠圖）｜依官方說明延伸（教學推論）｜來源：[Your first 3-agent session](https://orca.dev/docs/first-session)、[Worktrees](https://orca.dev/docs/model/worktrees)
 
 新進工程師導入 Orca 時，最常見的問題不是「不會用」，而是**跳過驗證步驟**：例如 Agent CLI 只在筆電登入、卻在 Remote Orca Server 上執行；或沒設定 `.worktreeinclude`，導致新 Worktree 少了 `.env` 而測試全部失敗。下圖把導入流程畫成含兩個檢查關卡的流程圖。
 
@@ -17141,7 +20481,7 @@ flowchart TD
 
 ### 35.3 Sequence Design Mode 互動
 
-> 📌 **查證狀態**：教學示意（非官方原廠圖）｜官方文件明確記載互動步驟，圖形為教學整理｜來源：[Design Mode](https://www.onorca.dev/docs/browser/design-mode)、[Fix a UI bug with Design Mode](https://www.onorca.dev/docs/recipes/design-mode-fix)
+> 📌 **查證狀態**：教學示意（非官方原廠圖）｜官方文件明確記載互動步驟，圖形為教學整理｜來源：[Design Mode](https://orca.dev/docs/browser/design-mode)、[Fix a UI bug with Design Mode](https://orca.dev/docs/recipes/design-mode-fix)
 
 Design Mode 把 Orca 內建瀏覽器變成「指向即程式碼」的工具：點選畫面元素，元素的 HTML、Computed CSS、裁切截圖（以及在有 dev source map 時的原始檔與行號）會作為單一附件送進作用中的 Agent。下圖以時序呈現一次完整的修正往返。
 
@@ -17189,7 +20529,7 @@ sequenceDiagram
 
 ### 35.4 Class Diagram 核心概念模型
 
-> 📌 **查證狀態**：教學示意（非官方原廠圖）｜依官方說明延伸（教學推論）；類別與屬性名稱為教學用抽象，**不是** Orca 原始碼中的型別｜來源：[Worktrees](https://www.onorca.dev/docs/model/worktrees)、[Agents and sessions](https://www.onorca.dev/docs/model/agents-sessions)、[Ways to run Orca](https://www.onorca.dev/docs/ways-to-run)
+> 📌 **查證狀態**：教學示意（非官方原廠圖）｜依官方說明延伸（教學推論）；類別與屬性名稱為教學用抽象，**不是** Orca 原始碼中的型別｜來源：[Worktrees](https://orca.dev/docs/model/worktrees)、[Agents and sessions](https://orca.dev/docs/model/agents-sessions)、[Ways to run Orca](https://orca.dev/docs/ways-to-run)
 
 第二章介紹了 Project、Worktree、Agent、Session 等概念。下圖用類別圖把它們的「一對多」關係一次呈現，特別加入 v1.4.x 後越來越重要的 Host（執行位置）、Linked Work（關聯的 PR／Issue）與巢狀 Worktree（Parent workspace）。
 
@@ -17272,7 +20612,7 @@ classDiagram
 
 ### 35.5 ER Diagram 設定與工作階段
 
-> 📌 **查證狀態**：教學示意（非官方原廠圖）｜依官方說明延伸（教學推論）；**非** Orca 實際資料庫綱要，僅用於理解物件間的業務關聯｜來源：[Scheduled automations](https://www.onorca.dev/docs/cli/automations)、[Orchestration](https://www.onorca.dev/docs/cli/orchestration)、[Usage tracking](https://www.onorca.dev/docs/agents/usage-tracking)
+> 📌 **查證狀態**：教學示意（非官方原廠圖）｜依官方說明延伸（教學推論）；**非** Orca 實際資料庫綱要，僅用於理解物件間的業務關聯｜來源：[Scheduled automations](https://orca.dev/docs/cli/automations)、[Orchestration](https://orca.dev/docs/cli/orchestration)、[Usage tracking](https://orca.dev/docs/agents/usage-tracking)
 
 企業導入時，稽核人員最常問：「這次程式變更是哪個 Automation 觸發？用了哪個帳號？在哪台主機跑？」下圖以實體關係圖串起 Host、Worktree、Agent 帳號、Automation 與 Orchestration，作為設計稽核欄位與追溯流程的參考。
 
@@ -17351,7 +20691,7 @@ erDiagram
 
 ### 35.6 Git Flow 多 Agent 分支策略
 
-> 📌 **查證狀態**：教學示意（非官方原廠圖）｜依官方說明延伸（教學推論）｜來源：[Worktrees](https://www.onorca.dev/docs/model/worktrees)、[Run parallel agents](https://www.onorca.dev/docs/recipes/parallel-agents)
+> 📌 **查證狀態**：教學示意（非官方原廠圖）｜依官方說明延伸（教學推論）｜來源：[Worktrees](https://orca.dev/docs/model/worktrees)、[Run parallel agents](https://orca.dev/docs/recipes/parallel-agents)
 
 Orca 每個 Worktree 都有自己的分支，從 **Branch from** 指定的起點（預設為 Repo 的 base ref，通常是 `origin/main`）分出。下圖示範一個典型情境：三個 Agent 同題競賽，Codex 的方案勝出並合併；另有一條「堆疊在審查中 PR 之上」的文件分支，最後依序合併。
 
@@ -17367,9 +20707,9 @@ gitGraph
     commit id: "codex-impl"
     commit id: "codex-tests"
     checkout main
-    branch agent-gemini
-    checkout agent-gemini
-    commit id: "gemini-impl"
+    branch agent-cursor
+    checkout agent-cursor
+    commit id: "cursor-impl"
     checkout agent-codex
     branch stacked-docs
     checkout stacked-docs
@@ -17383,9 +20723,9 @@ gitGraph
 **如何閱讀此圖**
 
 1. `main` 上的 `base` 是三個競賽 Worktree 共同的起點，確保比較公平。
-2. `agent-claude`、`agent-codex`、`agent-gemini` 各對應一個 Worktree 與一個 Agent，彼此檔案完全隔離。
+2. `agent-claude`、`agent-codex`、`agent-cursor` 各對應一個 Worktree 與一個 Agent，彼此檔案完全隔離（v1.4.278 起 Orca 已移除 Gemini CLI，本例第三個 Agent 改用 Cursor）。
 3. `stacked-docs` 從 `agent-codex` 分出，對應建立 Worktree 時在 **Branch from** 選擇「另一個本地分支」，適合在 PR 審查期間先行撰寫文件。
-4. 只有 `agent-codex` 與 `stacked-docs` 被合併；`agent-claude`、`agent-gemini` 為落選方案，應刪除 Worktree。刪除時 Orca 會一併移除目錄與分支，若 git 因可能含未合併 commit 而保留分支，會出現 **Review N Branches** 提示，讓你決定是否強制刪除。
+4. 只有 `agent-codex` 與 `stacked-docs` 被合併；`agent-claude`、`agent-cursor` 為落選方案，應刪除 Worktree。刪除時 Orca 會一併移除目錄與分支，若 git 因可能含未合併 commit 而保留分支，會出現 **Review N Branches** 提示，讓你決定是否強制刪除。
 
 **✅ 驗證方式**
 
@@ -17402,16 +20742,16 @@ gitGraph
    ```text
    /repo                     a1b2c3d [main]
    /repo-wt/agent-claude     b2c3d4e [agent-claude]
-   /repo-wt/agent-gemini     c3d4e5f [agent-gemini]
+   /repo-wt/agent-cursor     c3d4e5f [agent-cursor]
    ```
 
-3. 判讀：`git branch --merged main` 應包含 `agent-codex` 與 `stacked-docs`；若仍看到已合併分支對應的 Worktree，代表尚未清理。落選的 `agent-claude`、`agent-gemini` 在決策完成後也應從 `git worktree list` 消失。
+3. 判讀：`git branch --merged main` 應包含 `agent-codex` 與 `stacked-docs`；若仍看到已合併分支對應的 Worktree，代表尚未清理。落選的 `agent-claude`、`agent-cursor` 在決策完成後也應從 `git worktree list` 消失。
 
 **❌ 常見錯誤**：讓三個 Agent 從不同起點分支（例如有人選了舊 commit），導致比較結果失真。建立競賽 Worktree 時應統一 Branch from。
 
 ### 35.7 CI CD Pipeline
 
-> 📌 **查證狀態**：教學示意（非官方原廠圖）｜依官方說明延伸（教學推論）；Orca 不提供 CI 伺服器，CI 由 GitHub Actions 或企業自有平台執行｜來源：[Commit and push](https://www.onorca.dev/docs/review/commit-push)、[GitHub integration](https://www.onorca.dev/docs/review/github)
+> 📌 **查證狀態**：教學示意（非官方原廠圖）｜依官方說明延伸（教學推論）；Orca 不提供 CI 伺服器，CI 由 GitHub Actions 或企業自有平台執行｜來源：[Commit and push](https://orca.dev/docs/review/commit-push)、[GitHub integration](https://orca.dev/docs/review/github)
 
 Orca 負責「開發與審查」端：在 Worktree 中完成實作、審查 Diff、Commit、Push、建立 PR，並可在 Orca 內等待 Checks。部署則屬於企業自有管線。下圖把兩者的交接點畫清楚，避免誤以為 Agent 可以直接部署到正式環境。
 
@@ -17457,9 +20797,9 @@ flowchart LR
 
 ### 35.8 Deployment 遠端執行拓撲
 
-> 📌 **查證狀態**：教學示意（非官方原廠圖）｜官方文件明確記載四種執行方式，拓撲為教學整理｜來源：[Ways to run Orca](https://www.onorca.dev/docs/ways-to-run)、[SSH worktrees](https://www.onorca.dev/docs/ssh)、[Remote Orca Servers](https://www.onorca.dev/docs/remote-servers)
+> 📌 **查證狀態**：教學示意（非官方原廠圖）｜官方文件明確記載四種執行方式，拓撲為教學整理｜來源：[Ways to run Orca](https://orca.dev/docs/ways-to-run)、[SSH worktrees](https://orca.dev/docs/ssh)、[Remote Orca Servers](https://orca.dev/docs/remote-servers)
 
-Orca 的每個 Worktree 都必須「在某處執行」。v1.4.244 提供四種方式：Local、SSH Target、Remote Orca Server、Cloud VM（每工作區環境），而且可在同一個安裝中混用。下圖呈現 UI、Runtime、Agent 與檔案在各模式下的位置。
+Orca 的每個 Worktree 都必須「在某處執行」。v1.4.288 提供四種方式：Local、SSH Target、Remote Orca Server、Cloud VM（每工作區環境），而且可在同一個安裝中混用。下圖呈現 UI、Runtime、Agent 與檔案在各模式下的位置。
 
 ```mermaid
 flowchart TB
@@ -17523,11 +20863,11 @@ flowchart TB
 | Cloud VM Recipe 生效 | 建立 Worktree 時 Run on 清單 | 出現 Recipe 選項 | Recipe 必須寫在主要 checkout 的 `orca.yaml` |
 | 未暴露公網 | 從外部網路掃描 Orca 連接埠 | 無法連線 | 關閉連接埠轉送，改走 Tailscale |
 
-**⚠️ 企業治理考量**：Remote Orca Server 的存取連結等同密碼，每個配對用戶端都有可撤銷的獨立 Token，可在 **Shared Server Access** 撤銷。企業應定期盤點授權並記錄撤銷紀錄，詳見第二十八章 28.4。
+**⚠️ 企業治理考量**：Remote Orca Server 的存取連結等同密碼，每個配對用戶端都有可撤銷的獨立 Token，可在主機端 **Settings → Remote Orca Servers → Share this computer** 的 **Active links** 撤銷（無頭 server 用 `orca pair revoke <id> --environment local`）。企業應定期盤點授權並記錄撤銷紀錄，詳見第二十八章 28.4。
 
 ### 35.9 State Diagram Agent 狀態機
 
-> 📌 **查證狀態**：教學示意（非官方原廠圖）｜依官方說明延伸（教學推論）；狀態名稱對應官方狀態指示，轉換條件為教學整理｜來源：[Agents and sessions](https://www.onorca.dev/docs/model/agents-sessions)、[Agent hibernation](https://www.onorca.dev/docs/agents/hibernation)
+> 📌 **查證狀態**：教學示意（非官方原廠圖）｜依官方說明延伸（教學推論）；狀態名稱對應官方狀態指示，轉換條件為教學整理｜來源：[Agents and sessions](https://orca.dev/docs/model/agents-sessions)、[Agent hibernation](https://orca.dev/docs/agents/hibernation)
 
 Orca 透過終端機的 OSC 標題序列與 Agent Hooks 偵測 Agent 狀態，並在 Worktree 卡片、分頁與 Agent Dashboard 用一致的圖示呈現。理解狀態機，能幫助你判斷「哪個 Agent 需要我」以及「哪些 Agent 會被休眠以節省記憶體」。
 
@@ -17561,7 +20901,7 @@ stateDiagram-v2
 **如何閱讀此圖**
 
 1. 每個狀態對應 UI 圖示：Spinner 為工作中、琥珀色問號為等待你、翠綠勾或點為完成、紅點為受阻或失敗、灰點為閒置；一般 shell（非已知 Agent）則沒有指示。
-2. **NeedsYou** 在 Agent Dashboard（**Settings → Experimental → Agent Dashboard**）會出現在 Needs You 欄並以琥珀色標示，是最需要人工介入的狀態。
+2. **NeedsYou** 在 Agent Dashboard（**Settings → Experimental → Agent Dashboard**；v1.4.287 起不再提供給新使用者，只有先前已開啟者才看得到此開關）會出現在 Needs You 欄並以琥珀色標示，是最需要人工介入的狀態。
 3. **Hibernated** 需在 **Settings → Experimental → Agent hibernation** 啟用，且同時符合：已完成、非前景 Worktree、完成後無按鍵、屬可 resume 的 Agent、超過閒置時間（預設 30 分鐘，可設 1 分鐘至 24 小時）、沒有行動端操作、沒有未結束的 Orchestration Dispatch。
 4. **Exited** 狀態下分頁會出現 Restart Chip，一鍵以相同工作目錄重新啟動；Codex 的 Restart Chip 會保留目前帳號。
 5. 本圖為教學簡化，例如 Agent Dashboard 的 Idle 欄預設隱藏，需在看板設定中開啟 Show idle agents。
@@ -17600,7 +20940,7 @@ stateDiagram-v2
 2. **預期產出**：AI 應交付的成品形態，讓你事先知道「要收什麼」。
 3. **🧑‍⚖️ 驗證要點**：人工審查者用來確認 AI 產出正確性的檢查項目，盡量以可執行指令或可量化準則表達。
 
-> 📌 **查證狀態**：教學示例（非官方）｜Prompt 內容為本書撰寫之教學範例；其中引用的 Orca CLI 指令依官方文件快照（v1.4.244，查證日期 2026-10-30）｜來源：[Orca CLI reference](https://www.onorca.dev/docs/cli/reference)、[Orchestration](https://www.onorca.dev/docs/cli/orchestration)、[Scheduled automations](https://www.onorca.dev/docs/cli/automations)
+> 📌 **查證狀態**：教學示例（非官方）｜Prompt 內容為本書撰寫之教學範例；其中引用的 Orca CLI 指令依官方文件快照（v1.4.288，查證日期 2026-12-04）｜來源：[Orca CLI reference](https://orca.dev/docs/cli/reference)、[Orchestration](https://orca.dev/docs/cli/orchestration)、[Scheduled automations](https://orca.dev/docs/cli/automations)
 
 ### 36.1 使用方式與驗證原則
 
@@ -19486,7 +22826,7 @@ API 呼叫以 Mock 取代；使用以角色或標籤查詢元素的方式，不�
 2. 已安裝 Orca Skills：`orca skills install --skill orca-cli --skill orchestration`。
 3. 使用 Orchestration 前已在 **Settings → Experimental** 啟用。
 
-> 📌 **查證狀態**：官方文件明確記載 CLI 指令｜Prompt 為教學示例（非官方）｜CLI 旗標會隨版本演進，Agent 應先執行 `orca skills get orca-cli` 或 `orca skills get orchestration --full` 取得與已安裝版本相符的指引｜來源：[Orchestration](https://www.onorca.dev/docs/cli/orchestration)、[Skills registry](https://www.onorca.dev/docs/cli/skills)
+> 📌 **查證狀態**：官方文件明確記載 CLI 指令｜Prompt 為教學示例（非官方）｜CLI 旗標會隨版本演進，Agent 應先執行 `orca skills get orca-cli` 或 `orca skills get orchestration --full` 取得與已安裝版本相符的指引｜來源：[Orchestration](https://orca.dev/docs/cli/orchestration)、[Skills registry](https://orca.dev/docs/cli/skills)
 
 **P109｜監督式 Orchestration 協調者**
 
@@ -19497,8 +22837,8 @@ API 呼叫以 Mock 取代；使用以角色或標籤查詢元素的方式，不�
 1. orca orchestration run-create --objective "<整體目標>" --json 建立 Run。
 2. 將目標拆成 2 至 4 個彼此不重疊的 Task，各以 orca orchestration task-create --spec "<規格>" --task-title "<標題>" --json 建立；每個規格需包含允許修改的路徑與驗收標準。
 3. 以 orca orchestration worker-start --task <taskId> --worktree new-child --agent <agent> --setup run --json 為每個 Task 啟動 Worker。
-4. 以 orca orchestration check --wait --types worker_done,escalation,question --timeout-ms 900000 --json 等待訊息；處理完一個 Delivery 後用 --ack 確認。
-5. 全部完成後輸出彙整：每個 Task 的結果、修改檔案、未完成事項，並以 worker-release 釋放已完成的 Worker 終端機。
+4. 啟動所有 Worker 後結束你的回合，等待 Orca 在 Worker 回報、提問或停止時喚醒你；被喚醒時若提示要執行 orca orchestration check，就執行並處理它列出的每一封郵件（check 預設即標記已處理，不要使用 --ack，也不要以 check --wait 迴圈空轉）。Worker 停在權限提示時，只能以 orca orchestration deny 附理由拒絕，或交由人類決定。
+5. 全部完成後輸出彙整：每個 Task 的結果、修改檔案、未完成事項，並以 worker-release 釋放已完成的 Worker 終端機（或等待自動關閉）。
 ```
 
 預期產出：一個 Run、數個 Task 與子 Worktree，以及最終彙整報告。
@@ -19515,8 +22855,8 @@ API 呼叫以 Mock 取代；使用以角色或標籤查詢元素的方式，不�
 ```text
 你是被分派的 Worker。請遵守以下合約：
 1. 只處理 Dispatch 規格中的範圍。
-2. 遇到需要決策的問題時，使用 orca orchestration ask --to <coordinatorHandle> --question "<問題>" --options "<選項1>,<選項2>" --timeout-ms 600000 --json，不要在終端機中等待人工輸入。
-3. 長時間工作期間依 Dispatch 要求發送 heartbeat。
+2. 遇到需要決策的問題時，使用 orca orchestration ask --question "<問題>" --options "<選項1>,<選項2>"；它會立即回傳 pending，接著結束你的回合，Orca 會把答案以郵件喚醒你（喚醒提示要求時執行 orca orchestration check）。不要在終端機中等待人工輸入。
+3. 不需要定期發送 heartbeat；遇到阻擋問題時以 ask 提問，或寄信到 run:<runId> 回報。
 4. 完成時（無論成功或失敗）必須且只能執行一次：
    orca orchestration send --type worker_done --subject "<一行摘要>" --body "<做了什麼、發現什麼、剩下什麼>" --task-id <taskId> --dispatch-id <dispatchId> --outcome <succeeded 或 failed> --files-modified "<檔案清單>" --json
 ```
@@ -19688,7 +23028,7 @@ Provider：<Docker、Fly、Modal 或 Vercel Sandbox>。
 
 - [ ] 回報中無任何 Token 或配對連結
 - [ ] 從用戶端 **Settings → Remote Orca Servers** 確認狀態為 Connected
-- [ ] 在 **Shared Server Access** 檢查授權清單，撤銷不再使用的用戶端
+- [ ] 在 **Share this computer → Active links**（或 `orca pair devices --environment local`）檢查授權清單，撤銷不再使用的用戶端
 
 **P120｜Worktree 盤點與清理建議**
 
@@ -19728,7 +23068,7 @@ Provider：<Docker、Fly、Modal 或 Vercel Sandbox>。
 
 本章為全書收尾，回答三個問題：Orca 最適合哪些組織與專案、從零開始導入的完整路徑長什麼樣子，以及 ADE（Agentic Development Environment）這個類別接下來可能往哪裡走。最後的全書總檢查清單依九個部整理，可直接複製到團隊的導入追蹤工具中使用。
 
-> 📌 **查證狀態**：37.1、37.2 依官方文件與本書各章整理；37.3 為依官方說明延伸（教學推論）｜來源：[Orca 官方文件](https://www.onorca.dev/docs)、[GitHub Releases](https://github.com/stablyai/orca/releases)
+> 📌 **查證狀態**：37.1、37.2 依官方文件與本書各章整理；37.3 為依官方說明延伸（教學推論）｜來源：[Orca 官方文件](https://orca.dev/docs)、[GitHub Releases](https://github.com/stablyai/orca/releases)
 
 ### 37.1 最適合的組織與專案
 
@@ -19800,7 +23140,7 @@ flowchart TD
 
 > 📌 **查證狀態**：依官方說明延伸（教學推論）｜來源：[GitHub Releases](https://github.com/stablyai/orca/releases)、附錄 C 版本差異紀錄
 
-以下趨勢是根據 v1.4.150 到 v1.4.244 的發版方向推論，並非官方路線圖，規劃時請以最新 Release Notes 為準。
+以下趨勢是根據 v1.4.150 到 v1.4.288 的發版方向推論，並非官方路線圖，規劃時請以最新 Release Notes 為準。
 
 **趨勢一：從「一人多 Agent」走向「多人多 Agent」**
 
@@ -19808,7 +23148,7 @@ flowchart TD
 
 **趨勢二：Agent 協作的結構化**
 
-Orchestration 的 Dispatch、worker heartbeat、完成報告重試，以及 Stacked PR，顯示 Agent 之間的分工正從「人工開多個分頁」走向「由 coordinator 分派、追蹤與彙整」。組織應提早建立任務拆分與交接規範（第二十一章），因為工具越自動化，規範不清造成的錯誤擴散得越快。
+Orchestration 的 Dispatch、完成報告重試、v1.4.246 的 Orchestrator V3（coordinator 結束回合後等 worker 回報再喚醒、輸出更精簡）、v1.4.251 起預設允許巢狀 worker，以及 Stacked PR，顯示 Agent 之間的分工正從「人工開多個分頁」走向「由 coordinator 分派、追蹤與彙整」。組織應提早建立任務拆分與交接規範（第二十一章），因為工具越自動化，規範不清造成的錯誤擴散得越快。
 
 **趨勢三：審查成為瓶頸，工具往審查端投資**
 
@@ -19816,11 +23156,19 @@ Annotate AI Diff、Attribution、Checks 面板整合多平台 CI、大型 Diff �
 
 **趨勢四：Agent 中立與供應商分散**
 
-支援的 Agent CLI 持續增加，並提供帳號熱切換與用量追蹤。企業不必押注單一模型供應商，可依任務、成本與合規要求選擇。建議在採購策略中保留至少兩個核准的供應商，以因應價格、額度或政策變動。
+支援的 Agent CLI 持續增加，並提供帳號熱切換與用量追蹤。企業不必押注單一模型供應商，可依任務、成本與合規要求選擇。建議在採購策略中保留至少兩個核准的供應商，以因應價格、額度或政策變動。v1.4.278 移除 Gemini CLI 支援（Google 改導向 Antigravity）、v1.4.280 依 Antigravity 官方對整合方式的指引移除部分 `agy` 用途，都說明整合範圍也會隨供應商政策改變。
 
 **趨勢五：從桌面延伸到自動化與電腦操作**
 
 Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可以在無人值守的情況下定時工作，甚至操作 GUI。這帶來的治理需求包括：排程任務的權限邊界、機密資訊的傳遞方式、產出物的外流風險。導入這些功能前，應先完成第二十八章的安全審查。
+
+**趨勢六：Plugins 讓 Orca 本身可擴充**
+
+v1.4.245 起外掛系統預設開啟，v1.4.246 推出社群 catalog、隔離行程與 TypeScript、TSX 面板開發，Settings 標示為 Alpha。可以預期組織內部會出現自建主題、語法、自訂編輯器與工作流程面板的需求；同時外掛核准後具完整本機權限，治理方式應比照「安裝軟體」，由平台團隊維護核准清單與內部 marketplace（第六章 6.8.1）。
+
+**趨勢七：Orca Bots 讓 Agent 成為團隊成員**
+
+v1.4.265 起推出 Orca Bots（Beta）：每個受管 Agent Session 擁有自己的工具與身分，可回應 Slack 討論串、Gmail 觸發與各種 connectors，並以群組與 Soul & Memory（v1.4.268）累積脈絡；之後陸續支援更多 Agent 與跨配對電腦的群組。這代表 ADE 正從「工程師桌面上的工具」延伸為「團隊協作頻道裡的成員」。官方文件站目前尚無 Bots 專頁，導入前應先界定 Bot 可存取的頻道、信箱與 connectors，並把 Bot 的產出同樣納入人工審查（第二十八章）。
 
 **對組織的建議**
 
@@ -19916,14 +23264,15 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 - [ ] 能區分 37.3 中的官方事實與教學推論，並知道以最新 Release Notes 為準
 - [ ] 已將 37.4 全書總檢查清單複製到團隊追蹤工具，並指派各部負責人
 - [ ] 已排定第一次季度複核日期
+- [ ] 已評估 Plugins（Alpha）與 Orca Bots（Beta）是否納入試點，並先定義其權限與審查範圍
 
 ---
 
 ## 附錄A 名詞表
 
-本附錄整理全書使用的 Orca 與 AI 開發相關名詞。英文名稱以 Orca v1.4.244 介面與官方文件的用語為準；中文為本書統一譯名，介面上顯示英文的項目，正文中通常保留英文以便對照操作。
+本附錄整理全書使用的 Orca 與 AI 開發相關名詞。英文名稱以 Orca v1.4.288 介面與官方文件的用語為準；中文為本書統一譯名，介面上顯示英文的項目，正文中通常保留英文以便對照操作。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca 官方文件](https://www.onorca.dev/docs)
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca 官方文件](https://orca.dev/docs)
 
 ### A.1 核心概念
 
@@ -19945,12 +23294,15 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 | Quick Open | 快速開啟 | 在目前 Worktree 中快速開啟檔案 | 第二章 |
 | Jump Palette | 跳轉面板 | Cmd+J 跨 Worktree、最近項目與分頁的跳轉 | 第二章、第十一章 |
 | BYO subscription | 自備訂閱 | 使用者以自己的 Agent 訂閱或 API Key 付費，Orca 不轉售模型 | 第一章、第三十章 |
+| App Rail | 應用程式導覽列 | 把 Artifacts、Automations、Skills、Tasks、Plugins 等頁面收進側邊精簡圖示列；v1.4.274 起新使用者預設開啟，既有使用者可在 **Settings → Experimental → App rail** 開啟 | 第二章、第六章 |
+| Workspace Cleanup | 工作區清理 | v1.4.259 起 **Settings → Workspace Cleanup** 可預覽符合條件的 Workspace、啟用自動清理並設定個別專案規則 | 第十一章 |
+| Memory Saver | 記憶體節省 | v1.4.261 起自動釋放長時間未顯示的瀏覽器分頁（預設 4 小時），回到分頁時重新載入；於 **Settings → Browser** 調整 | 第十三章 |
 
 ### A.2 Agent 與帳號
 
 | 名詞 | 中文 | 說明 | 參見章節 |
 | --- | --- | --- | --- |
-| Native Chat | 原生聊天介面 | 建立在支援 Agent Session 之上的選用聊天介面，提供結構化對話紀錄 | 第七章 |
+| Native Chat（Chat UI） | 原生聊天介面 | 建立在支援 Agent Session 之上的聊天介面，提供結構化對話紀錄；v1.4.246 起脫離 Experimental，可在各 Agent 的 Settings 列選擇 Chat 或 CLI | 第七章 |
 | Agent permissions（Manual、Auto、Yolo） | 代理權限模式 | v1.4.232 起於 Settings → Agents 設定的權限模式，由嚴到寬 | 第六章、第七章 |
 | Trust folder | 信任資料夾 | Agent CLI 首次在目錄執行時要求的信任確認 | 第七章 |
 | Hot-swap | 帳號熱切換 | 一鍵切換作用中的 Codex 等帳號，不中斷工作 | 第八章 |
@@ -19961,6 +23313,7 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 | Hibernation | 休眠 | 自動暫停閒置背景 Agent 終端機，重開 Worktree 時恢復 | 第十章 |
 | Agents feed | 代理動態 | 跨 Worktree 的 Agent 完成、阻塞與建立事件串流 | 第十章 |
 | Inbox | 收件匣 | 集中顯示需要使用者處理的通知 | 第十章 |
+| Activity inbox（Activity Center） | 活動收件匣 | v1.4.282 起的實驗功能，將未讀的 Agent 回覆、等待輸入的 Agent 與 Bot 待辦集中在一個清單；v1.4.288 起保留已讀列並跨配對裝置同步，於 **Settings → Experimental → Activity Center** 開啟 | 第十章 |
 | Keep computer awake（Caffeinate） | 保持喚醒 | 防止電腦在 Agent 工作時進入睡眠的設定 | 第十章、第三十二章 |
 | Hand Off | 交接 | 將工作從一個 Agent 或位置轉交給另一個 | 第二十一章 |
 
@@ -19988,6 +23341,8 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 | GitHub API Budget | GitHub API 預算 | Settings → Git 中顯示 GitHub 額度的面板 | 第十五章、第三十二章 |
 | Linear、Jira drawer | Linear、Jira 抽屜 | 在任務抽屜瀏覽、建立並連結 Issue 至 Worktree | 第十五章 |
 | Recipe | 操作食譜 | 官方文件中針對特定情境的逐步操作範例 | 附錄 B |
+| Git Graph | Git 線圖 | v1.4.254 起的分頁，顯示本機與遠端分支、tag 與每個 commit 的變更檔案；v1.4.255 起可直接 checkout、cherry-pick、revert | 第十四章 |
+| Plugins | 外掛 | v1.4.245 起於 **Settings → Plugins** 安裝圖示主題、語法高亮、自訂編輯器與面板；會執行程式碼的外掛安裝前需同意，核准後具有電腦的完整存取權 | 第六章、第二十八章 |
 
 ### A.4 CLI、自動化、遠端與治理
 
@@ -20001,15 +23356,17 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 | Heartbeat | 心跳 | worker 定期回報存活狀態，預設 5 分鐘 | 第十六章、第三十二章 |
 | Skills | 技能 | 提供給 Agent 的 Orca 使用指南，隨版本更新 | 第十六章 |
 | MCP（Model Context Protocol） | 模型上下文協定 | Agent 與外部工具溝通的協定，Orca 提供對應整合 | 第十六章 |
+| MCP servers（in Orca） | Orca 內的 MCP 伺服器 | v1.4.285 起可直接在 Orca 新增 MCP 伺服器並提供給 Agent 與 Bot；v1.4.288 起可用 `orca mcp list --json` 列出 | 第十六章 |
 | Automations | 排程自動化 | 依排程執行 Prompt 的 CLI 功能 | 第十七章 |
 | Precheck | 預先檢查 | Automation 執行前的 shell 探測，非零結束碼即跳過 | 第十七章 |
+| Orca Bots（Beta） | Orca 機器人 | v1.4.265 起的受管 Agent Session，具備自己的工具與身分，可由 Slack 討論串、Gmail 等觸發並代表擁有者分享成果 | 第十七章 |
 | Computer Use | 電腦操作 | Agent 透過無障礙樹與截圖操作桌面 App（Beta） | 第十七章 |
-| Artifacts | 產出物連結 | 將檔案發佈為公開連結的選用功能，預設關閉 | 第十七章 |
+| Artifacts | 產出物連結 | 將檔案發佈為公開連結的功能；發布閘門 v1.4.257 起對新 profile 預設開啟 | 第十七章 |
 | SSH worktree | SSH 工作樹 | 位於遠端 SSH 主機上的 Worktree | 第十八章 |
 | Managed Orca server | 受管 Orca 伺服器 | v1.4.224 起 Orca 在 SSH 主機上自行管理的伺服器程序 | 第十八章 |
 | Remote Orca Server | 遠端 Orca 伺服器 | 在另一台電腦執行 Orca，從筆電連入 | 第十八章 |
 | orca serve | 無頭伺服器模式 | 以命令列啟動不含桌面介面的 Orca 伺服器 | 第十八章 |
-| Shared Server Access | 共用伺服器存取 | 管理 Remote Orca Server 存取連結與撤銷 | 第十八章、第二十八章 |
+| Share this computer（舊稱 Shared Server Access） | 分享此電腦 | 伺服器端 **Settings → Remote Orca Servers → Share this computer**，在 **Active links** 檢視並撤銷各配對用戶端的存取權 | 第十八章、第二十八章 |
 | Tailscale | Tailscale 私有網路 | 常用於連接 Remote Orca Server 的 WireGuard 私有網路 | 第十八章 |
 | Port forwarding | 連接埠轉送 | 將遠端開發伺服器埠轉送到本機的 Ports 分頁功能 | 第十八章 |
 | GSSAPI（Kerberos） | GSSAPI 驗證 | 企業單一登入常用的 SSH 驗證方式，交由系統 OpenSSH 處理 | 第十八章 |
@@ -20019,7 +23376,8 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 | Orca Relay | Orca 中繼 | 手機與桌面不在同一網路時的中繼連線，需登入 Orca 帳號 | 第十九章 |
 | Terminal host | 終端機主機程序 | 持有終端機程序的背景服務，升級時可能新舊並存 | 第二十九章、第三十二章 |
 | RC channel | RC 發行管道 | 搶先試用的 Release Candidate 版本 | 第四章、第二十九章 |
-| Telemetry | 遙測 | 匿名使用資料收集，可由設定或環境變數關閉 | 第三章、第二十八章 |
+| Telemetry | 遙測 | 匿名使用資料收集，可由設定、環境變數或受管設定關閉 | 第三章、第二十八章 |
+| Managed Configuration（MDM） | 受管設定 | v1.4.288 起由作業系統層級唯讀政策（macOS plist、Windows 登錄、Linux `/etc/orca/managed-policy.json`）強制關閉 Telemetry 或要求以核准組織登入；格式錯誤時 fail-closed | 第二十八章、第三十一章 |
 | Profile（SQLite） | 設定檔資料庫 | Orca 儲存設定與狀態的本機資料庫 | 第二十九章 |
 
 如何使用此名詞表：撰寫團隊內部文件時，請沿用「中文」欄的譯名並在首次出現時附上英文；若官方未來調整介面用語，以 Settings 實際顯示的英文為準，並同步更新團隊名詞表。
@@ -20028,126 +23386,129 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 
 ## 附錄B 官方文件連結索引
 
-本附錄列出 Orca 官方文件網站截至 v1.4.244（2026-10-29）的全部 57 頁，依主題分為 12 類，每頁附一句說明與本書對應章節。官方文件會持續更新，引用時請以網站最新內容為準。
+本附錄列出 Orca 官方文件網站截至 v1.4.288（2026-12-04，查證日 2026-12-04）已上線的全部 58 頁，依主題分為 12 類，每頁附一句說明與本書對應章節。官方網域已由 onorca.dev 遷至 orca.dev，舊連結會 307 轉址。官方文件會持續更新，引用時請以網站最新內容為準。
 
-> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca 官方文件](https://www.onorca.dev/docs)
+相較 v1.4.244，本版新增 [MCP servers](https://orca.dev/docs/agents/mcp-servers) 一頁；另有四頁已存在於 Repository 原始碼（tag `v1.4.288`），但查證日在官方網站仍回應 404，見 B.14。
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[Orca 官方文件](https://orca.dev/docs)
 
 ### B.1 入門
 
 | 文件 | 說明 | 本書章節 |
 | --- | --- | --- |
-| [What is Orca?](https://www.onorca.dev/docs) | 一分鐘了解 Orca 的定位與適用情境 | 第一章 |
-| [Install](https://www.onorca.dev/docs/install) | macOS、Windows、Linux 安裝方式與 RC 版本 | 第四章、第二十九章 |
-| [Your first 3-agent session](https://www.onorca.dev/docs/first-session) | 五分鐘內讓三個 Agent 平行運作 | 第五章 |
-| [Ways to run Orca](https://www.onorca.dev/docs/ways-to-run) | 本機、SSH、自架 Orca 伺服器與按需 VM 的選擇 | 第一章、第三章、第十八章 |
+| [What is Orca?](https://orca.dev/docs) | 一分鐘了解 Orca 的定位與適用情境 | 第一章 |
+| [Install](https://orca.dev/docs/install) | macOS、Windows、Linux 安裝方式與 RC 版本 | 第四章、第二十九章 |
+| [Your first 3-agent session](https://orca.dev/docs/first-session) | 五分鐘內讓三個 Agent 平行運作 | 第五章 |
+| [Ways to run Orca](https://orca.dev/docs/ways-to-run) | 本機、SSH、自架 Orca 伺服器與按需 VM 的選擇 | 第一章、第三章、第十八章 |
 
 ### B.2 核心模型
 
 | 文件 | 說明 | 本書章節 |
 | --- | --- | --- |
-| [Worktrees](https://www.onorca.dev/docs/model/worktrees) | 每個功能或 Bug 對應一個 Git Worktree 的運作方式 | 第二章、第十一章 |
-| [Agents & sessions](https://www.onorca.dev/docs/model/agents-sessions) | 狀態點、重新啟動標籤與 Agent Session 生命週期 | 第二章、第十章 |
-| [Tabs, panes & split layouts](https://www.onorca.dev/docs/model/tabs-panes-splits) | 拖曳分割窗格、分頁群組與快捷鍵 | 第二章 |
-| [Quick Open & Jump Palette](https://www.onorca.dev/docs/model/quick-open) | Cmd+J 跨 Worktree、最近項目與分頁跳轉 | 第二章 |
-| [Session restore](https://www.onorca.dev/docs/model/session-restore) | 重開 Orca 後恢復工作狀態 | 第二章 |
+| [Worktrees](https://orca.dev/docs/model/worktrees) | 每個功能或 Bug 對應一個 Git Worktree 的運作方式 | 第二章、第十一章 |
+| [Agents & sessions](https://orca.dev/docs/model/agents-sessions) | 狀態點、重新啟動標籤與 Agent Session 生命週期 | 第二章、第十章 |
+| [Tabs, panes & split layouts](https://orca.dev/docs/model/tabs-panes-splits) | 拖曳分割窗格、分頁群組與快捷鍵 | 第二章 |
+| [Quick Open & Jump Palette](https://orca.dev/docs/model/quick-open) | Cmd+J 跨 Worktree、最近項目與分頁跳轉 | 第二章 |
+| [Session restore](https://orca.dev/docs/model/session-restore) | 重開 Orca 後恢復工作狀態 | 第二章 |
 
 ### B.3 Agents
 
 | 文件 | 說明 | 本書章節 |
 | --- | --- | --- |
-| [Supported agents](https://www.onorca.dev/docs/agents/supported) | 內建支援的 Agent 清單 | 第七章、第二十八章 |
-| [Claude Code in Orca](https://www.onorca.dev/docs/agents/claude-code) | Claude Code 的整合、帳號與用量 | 第七章、第九章 |
-| [Codex in Orca](https://www.onorca.dev/docs/agents/codex) | Codex 的深度整合與疑難排解 | 第七章、第四章 |
-| [Hot-swap Codex accounts](https://www.onorca.dev/docs/agents/codex-hot-swap) | 一鍵切換多個 Codex 帳號 | 第八章 |
-| [Cursor CLI in Orca](https://www.onorca.dev/docs/agents/cursor-cli) | Cursor CLI 的啟動與狀態偵測 | 第七章 |
-| [How to use GLM-5.2 in Orca ADE](https://www.onorca.dev/docs/agents/glm-agent) | 讓 Claude Code 等 CLI 改用 GLM 模型 | 第七章 |
-| [Chat UI (native chat)](https://www.onorca.dev/docs/agents/native-chat) | 選用的原生聊天介面 | 第七章 |
-| [Usage & rate-limit tracking](https://www.onorca.dev/docs/agents/usage-tracking) | 各供應商用量與限流追蹤 | 第八章、第三十章 |
-| [Agent hooks & memory](https://www.onorca.dev/docs/agents/hooks-memory) | Hooks 與 Memory 慣例的支援 | 第九章 |
-| [Agent session history](https://www.onorca.dev/docs/agents/session-history) | 瀏覽與恢復過去的 Agent Session | 第九章 |
-| [Agent hibernation](https://www.onorca.dev/docs/agents/hibernation) | 閒置 Agent 自動暫停與恢復 | 第十章、第三十章 |
+| [Supported agents](https://orca.dev/docs/agents/supported) | 內建支援的 Agent 清單 | 第七章、第二十八章 |
+| [Claude Code in Orca](https://orca.dev/docs/agents/claude-code) | Claude Code 的整合、帳號與用量 | 第七章、第九章 |
+| [Codex in Orca](https://orca.dev/docs/agents/codex) | Codex 的深度整合與疑難排解 | 第七章、第四章 |
+| [Hot-swap Codex accounts](https://orca.dev/docs/agents/codex-hot-swap) | 一鍵切換多個 Codex 帳號 | 第八章 |
+| [Cursor CLI in Orca](https://orca.dev/docs/agents/cursor-cli) | Cursor CLI 的啟動與狀態偵測 | 第七章 |
+| [How to use GLM-5.2 in Orca ADE](https://orca.dev/docs/agents/glm-agent) | 讓 Claude Code 等 CLI 改用 GLM 模型 | 第七章 |
+| [Chat UI (native chat)](https://orca.dev/docs/agents/native-chat) | 原生聊天介面，每個 Agent 可選 Chat 或 CLI（v1.4.246 起脫離 Experimental） | 第七章 |
+| [MCP servers](https://orca.dev/docs/agents/mcp-servers) | 每台主機一份 MCP server 清單，登入一次即可分配給各 Agent 與 Workspace（v1.4.285 新增） | 第十六章、第二十八章 |
+| [Usage & rate-limit tracking](https://orca.dev/docs/agents/usage-tracking) | 各供應商用量與限流追蹤 | 第八章、第三十章 |
+| [Agent hooks & memory](https://orca.dev/docs/agents/hooks-memory) | Hooks 與 Memory 慣例的支援 | 第九章 |
+| [Agent session history](https://orca.dev/docs/agents/session-history) | 瀏覽與恢復過去的 Agent Session | 第九章 |
+| [Agent hibernation](https://orca.dev/docs/agents/hibernation) | 閒置 Agent 自動暫停與恢復 | 第十章、第三十章 |
 
 ### B.4 終端機與編輯器
 
 | 文件 | 說明 | 本書章節 |
 | --- | --- | --- |
-| [Terminal](https://www.onorca.dev/docs/terminal) | 以 xterm.js 為基礎、為 Agent 工作流調整的終端機 | 第十二章 |
-| [Monaco editor & autosave](https://www.onorca.dev/docs/editing/monaco) | 程式碼編輯器與自動儲存 | 第十二章 |
-| [File explorer & external drag-drop](https://www.onorca.dev/docs/editing/file-explorer) | 檔案瀏覽器與外部拖放 | 第十二章 |
-| [Rich markdown editor](https://www.onorca.dev/docs/editing/markdown) | Markdown 富文字編輯器 | 第十二章 |
-| [HTML, Mermaid, PDF & image viewers](https://www.onorca.dev/docs/editing/viewers) | 內建的各類檔案檢視器 | 第十二章 |
+| [Terminal](https://orca.dev/docs/terminal) | 以 xterm.js 為基礎、為 Agent 工作流調整的終端機 | 第十二章 |
+| [Monaco editor & autosave](https://orca.dev/docs/editing/monaco) | 程式碼編輯器與自動儲存 | 第十二章 |
+| [File explorer & external drag-drop](https://orca.dev/docs/editing/file-explorer) | 檔案瀏覽器與外部拖放 | 第十二章 |
+| [Rich markdown editor](https://orca.dev/docs/editing/markdown) | Markdown 富文字編輯器 | 第十二章 |
+| [HTML, Mermaid, PDF & image viewers](https://orca.dev/docs/editing/viewers) | 內建的各類檔案檢視器 | 第十二章 |
 
 ### B.5 瀏覽器
 
 | 文件 | 說明 | 本書章節 |
 | --- | --- | --- |
-| [Per-worktree browser](https://www.onorca.dev/docs/browser/overview) | 每個 Worktree 專屬的內建 Chromium 瀏覽器 | 第十三章 |
-| [Browser-use profiles](https://www.onorca.dev/docs/browser/profiles) | 以特定登入身分執行瀏覽器 | 第十三章 |
-| [Design Mode](https://www.onorca.dev/docs/browser/design-mode) | 點選 UI 元素並交給 Agent 修改 | 第十三章 |
+| [Per-worktree browser](https://orca.dev/docs/browser/overview) | 每個 Worktree 專屬的內建 Chromium 瀏覽器 | 第十三章 |
+| [Browser-use profiles](https://orca.dev/docs/browser/profiles) | 以特定登入身分執行瀏覽器 | 第十三章 |
+| [Design Mode](https://orca.dev/docs/browser/design-mode) | 點選 UI 元素並交給 Agent 修改 | 第十三章 |
 
 ### B.6 Review 與整合
 
 | 文件 | 說明 | 本書章節 |
 | --- | --- | --- |
-| [Diff viewer](https://www.onorca.dev/docs/review/diff-viewer) | 為 AI 程式碼審查設計的差異檢視器 | 第十四章 |
-| [Annotate AI Diff](https://www.onorca.dev/docs/review/annotate-ai-diff) | 逐行註記並批次送回 Agent 的審查循環 | 第十四章 |
-| [Attribution](https://www.onorca.dev/docs/review/attribution) | 標示每一行由誰撰寫 | 第十四章 |
-| [Commit & push from Orca](https://www.onorca.dev/docs/review/commit-push) | 在 Orca 內 Commit、Push 與開啟審查 | 第十四章 |
-| [Hosted reviews, issues & Actions](https://www.onorca.dev/docs/review/github) | PR／MR、Issue 與 CI 的整合 | 第十五章 |
-| [Linear items drawer](https://www.onorca.dev/docs/review/linear) | Linear Issue 的瀏覽、建立與連結 | 第十五章 |
-| [Jira items drawer](https://www.onorca.dev/docs/review/jira) | Jira Cloud 與自架版 Issue 的連結 | 第十五章 |
+| [Diff viewer](https://orca.dev/docs/review/diff-viewer) | 為 AI 程式碼審查設計的差異檢視器 | 第十四章 |
+| [Annotate AI Diff](https://orca.dev/docs/review/annotate-ai-diff) | 逐行註記並批次送回 Agent 的審查循環 | 第十四章 |
+| [Attribution](https://orca.dev/docs/review/attribution) | 標示每一行由誰撰寫 | 第十四章 |
+| [Commit & push from Orca](https://orca.dev/docs/review/commit-push) | 在 Orca 內 Commit、Push 與開啟審查 | 第十四章 |
+| [Hosted reviews, issues & Actions](https://orca.dev/docs/review/github) | PR／MR、Issue 與 CI 的整合 | 第十五章 |
+| [Linear items drawer](https://orca.dev/docs/review/linear) | Linear Issue 的瀏覽、建立與連結 | 第十五章 |
+| [Jira items drawer](https://orca.dev/docs/review/jira) | Jira Cloud 與自架版 Issue 的連結 | 第十五章 |
 
 ### B.7 CLI 與自動化
 
 | 文件 | 說明 | 本書章節 |
 | --- | --- | --- |
-| [Orca CLI overview](https://www.onorca.dev/docs/cli/overview) | CLI 的用途與安裝 | 第十六章 |
-| [Orca CLI reference](https://www.onorca.dev/docs/cli/reference) | 指令、選擇器與 Agent 友善的使用模式 | 第十六章 |
-| [Orchestration](https://www.onorca.dev/docs/cli/orchestration) | 以 Run、task、worker 與決策閘門協調 Agent | 第十六章 |
-| [Orca skills registry & MCP](https://www.onorca.dev/docs/cli/skills) | Agent skills 的安裝、更新與 MCP | 第十六章 |
-| [Worktree checkpoints](https://www.onorca.dev/docs/cli/worktree-checkpoints) | Worktree 的狀態註記欄位 | 第十六章 |
-| [Scheduled automations](https://www.onorca.dev/docs/cli/automations) | 依排程執行 Prompt | 第十七章 |
-| [Computer use](https://www.onorca.dev/docs/cli/computer-use) | 讓 Agent 操作本機桌面 App | 第十七章 |
+| [Orca CLI overview](https://orca.dev/docs/cli/overview) | CLI 的用途與安裝 | 第十六章 |
+| [Orca CLI reference](https://orca.dev/docs/cli/reference) | 指令、選擇器與 Agent 友善的使用模式 | 第十六章 |
+| [Orchestration](https://orca.dev/docs/cli/orchestration) | 以 Run、task、worker 與決策閘門協調 Agent | 第十六章 |
+| [Orca skills registry & MCP](https://orca.dev/docs/cli/skills) | Agent skills 的安裝與更新（`computer-use` 已更名 `orca-computer-use`）；MCP 設定改指向 MCP servers 頁 | 第十六章 |
+| [Worktree checkpoints](https://orca.dev/docs/cli/worktree-checkpoints) | Worktree 的狀態註記欄位 | 第十六章 |
+| [Scheduled automations](https://orca.dev/docs/cli/automations) | 依排程執行 Prompt | 第十七章 |
+| [Computer use](https://orca.dev/docs/cli/computer-use) | 讓 Agent 操作本機桌面 App | 第十七章 |
 
 ### B.8 遠端與行動
 
 | 文件 | 說明 | 本書章節 |
 | --- | --- | --- |
-| [SSH worktrees](https://www.onorca.dev/docs/ssh) | 透過 SSH 在遠端主機執行 Agent | 第十八章、第二十八章 |
-| [Remote Orca Servers](https://www.onorca.dev/docs/remote-servers) | 在另一台電腦執行 Orca 並從筆電連入 | 第十八章、第二十八章 |
-| [Mobile companion](https://www.onorca.dev/docs/mobile) | 手機配對、監看與操作 Agent | 第十九章 |
-| [Install Orca Mobile on Android](https://www.onorca.dev/docs/android-apk) | Android APK 下載與安裝 | 第十九章、第四章 |
+| [SSH worktrees](https://orca.dev/docs/ssh) | 透過 SSH 在遠端主機執行 Agent | 第十八章、第二十八章 |
+| [Remote Orca Servers](https://orca.dev/docs/remote-servers) | 在另一台電腦執行 Orca 並從筆電連入 | 第十八章、第二十八章 |
+| [Mobile companion](https://orca.dev/docs/mobile) | 手機配對、監看與操作 Agent | 第十九章 |
+| [Install Orca Mobile on Android](https://orca.dev/docs/android-apk) | 無法使用 Google Play 時的 Android APK 下載與安裝 | 第十九章、第四章 |
 
 ### B.9 通知與活動
 
 | 文件 | 說明 | 本書章節 |
 | --- | --- | --- |
-| [Notifications & Inbox](https://www.onorca.dev/docs/notifications) | Agent 完成或等待時的通知與收件匣 | 第十章 |
-| [Agents feed](https://www.onorca.dev/docs/activity) | 跨 Worktree 的 Agent 事件串流 | 第十章 |
+| [Notifications & Inbox](https://orca.dev/docs/notifications) | Agent 完成或等待時的通知與收件匣 | 第十章 |
+| [Agents feed](https://orca.dev/docs/activity) | 跨 Worktree 的 Agent 事件串流 | 第十章 |
 
 ### B.10 設定與隱私
 
 | 文件 | 說明 | 本書章節 |
 | --- | --- | --- |
-| [Settings reference](https://www.onorca.dev/docs/settings) | 全部 Settings 窗格與選項說明 | 第六章 |
-| [Privacy & Telemetry](https://www.onorca.dev/docs/telemetry) | 收集與不收集的資料，以及關閉方式 | 第三章、第六章、第二十八章 |
+| [Settings reference](https://orca.dev/docs/settings) | 全部 Settings 窗格與選項說明 | 第六章 |
+| [Privacy & Telemetry](https://orca.dev/docs/telemetry) | 收集與不收集的資料，以及關閉方式 | 第三章、第六章、第二十八章 |
 
 ### B.11 疑難排解
 
 | 文件 | 說明 | 本書章節 |
 | --- | --- | --- |
-| [Troubleshooting & FAQ](https://www.onorca.dev/docs/troubleshooting) | Agent 啟動、Worktree、CLI、SSH 等常見問題 | 第二十九章、第三十二章 |
-| [Troubleshooting GitHub errors](https://www.onorca.dev/docs/github-errors) | 限流、驗證失敗與其他 GitHub CLI 錯誤 | 第十五章、第二十九章、第三十二章 |
+| [Troubleshooting & FAQ](https://orca.dev/docs/troubleshooting) | Agent 啟動、Worktree、CLI、SSH 等常見問題 | 第二十九章、第三十二章 |
+| [Troubleshooting GitHub errors](https://orca.dev/docs/github-errors) | 限流、驗證失敗與其他 GitHub CLI 錯誤 | 第十五章、第二十九章、第三十二章 |
 
 ### B.12 Recipes
 
 | 文件 | 說明 | 本書章節 |
 | --- | --- | --- |
-| [Race three agents on the same task](https://www.onorca.dev/docs/recipes/parallel-agents) | 同一任務交給三個 Agent 比較結果 | 第五章、第十一章 |
-| [Jump between 10 worktrees](https://www.onorca.dev/docs/recipes/jump-worktrees) | 以 Jump Palette 與狀態點管理大量 Worktree | 第十一章 |
-| [Fix a UI bug with Design Mode](https://www.onorca.dev/docs/recipes/design-mode-fix) | 一分鐘內完成 UI 修正循環 | 第十三章 |
-| [Review an AI diff line-by-line](https://www.onorca.dev/docs/recipes/review-ai-diff) | 逐行審查 AI 差異的完整流程 | 第十四章 |
-| [Work on a remote machine over SSH](https://www.onorca.dev/docs/recipes/remote-worktrees) | 把 SSH 主機當作本機使用 | 第十八章 |
+| [Race three agents on the same task](https://orca.dev/docs/recipes/parallel-agents) | 同一任務交給三個 Agent 比較結果 | 第五章、第十一章 |
+| [Jump between 10 worktrees](https://orca.dev/docs/recipes/jump-worktrees) | 以 Jump Palette 與狀態點管理大量 Worktree | 第十一章 |
+| [Fix a UI bug with Design Mode](https://orca.dev/docs/recipes/design-mode-fix) | 一分鐘內完成 UI 修正循環 | 第十三章 |
+| [Review an AI diff line-by-line](https://orca.dev/docs/recipes/review-ai-diff) | 逐行審查 AI 差異的完整流程 | 第十四章 |
+| [Work on a remote machine over SSH](https://orca.dev/docs/recipes/remote-worktrees) | 把 SSH 主機當作本機使用 | 第十八章 |
 
 ### B.13 GitHub 與其他官方連結
 
@@ -20156,40 +23517,56 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 | [stablyai/orca](https://github.com/stablyai/orca) | 原始碼 Repository，根目錄 README 含功能總覽與多語版本 | 第一章 |
 | [Releases](https://github.com/stablyai/orca/releases) | 各版本 Release Notes 與安裝檔 | 第二十九章、附錄 C |
 | [Issues](https://github.com/stablyai/orca/issues) | Bug 回報與功能需求 | 第二十九章、第三十二章 |
-| [Download](https://onorca.dev/download) | 官方桌面版下載頁 | 第四章 |
-| [Android APK 下載](https://www.onorca.dev/download/android) | Orca Mobile Android 安裝檔 | 第十九章 |
+| [Download](https://orca.dev/download) | 官方桌面版下載頁 | 第四章 |
+| [Google Play（dev.orca.app）](https://play.google.com/store/apps/details?id=dev.orca.app) | Orca Mobile Android 版（v1.4.261 起的新套件） | 第十九章 |
+| [Android APK 下載](https://orca.dev/download/android) | 無 Google Play 時使用的 Android 安裝檔 | 第十九章 |
 | [Orca IDE（App Store）](https://apps.apple.com/us/app/orca-ide/id6766130217) | Orca Mobile iOS 版 | 第十九章 |
 | [Discord](https://discord.gg/fzjDKHxv8Q) | 官方社群 | 第三十二章 |
 | [X（@orca_build）](https://x.com/orca_build) | 官方公告帳號 | 附錄 D |
+
+### B.14 已存在於原始碼但尚未上線的頁面
+
+下列四頁在 Repository tag `v1.4.288` 的 `docs/site/content/docs/` 中已存在，`meta.json` 也已列入側邊欄，但 2026-12-04 查證時 `orca.dev` 對應網址回應 404。本書引用時連到 GitHub 原始檔；網站上線後請改回官方文件網址（列入附錄 C.7 待確認事項）。
+
+| 文件 | 說明 | 本書章節 |
+| --- | --- | --- |
+| [Antigravity CLI setup](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/agents/antigravity.mdx) | 安裝與尋找 `agy` CLI、自訂路徑、WSL 與遠端主機、API key 驗證 | 第七章 |
+| [Antigravity accounts](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/agents/antigravity-accounts.mdx) | 儲存多個 `agy` 登入並切換（共用單一登入，非並行帳號） | 第八章 |
+| [Hermes Agent setup](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/agents/hermes.mdx) | Hermes 安裝、Chat 權限模式對應、gateway 行為與已知限制 | 第七章 |
+| [Managed Configuration (MDM)](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/managed-configuration.mdx) | 以 macOS、Windows、Linux 的 OS 層級受管政策強制登入、限定組織與關閉遙測（v1.4.288 新增） | 第二十八章 |
+
+另外，`model/orca-yaml`（orca.yaml 與 .worktreeinclude 參考）自 v1.4.244 起即存在於原始碼，但官方網站同樣回應 404，本書第二章引用其 GitHub 原始檔。
 
 **✅ 驗證方式**
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
 | 連結有效 | 以瀏覽器或 `curl -sI <網址>` 逐一檢查 | 回應 200 或正常轉址 | 到官方文件首頁搜尋新路徑並更新本附錄 |
-| 頁數完整 | 比對官方文件側邊欄頁數 | 與本附錄 57 頁一致 | 新增頁面依分類補列並標註本書章節 |
-| 內容版本 | 對照官方文件與最新 Release Notes | 內容未與 v1.4.244 之後的變更衝突 | 依附錄 C 格式記錄差異 |
+| 頁數完整 | 比對官方文件側邊欄頁數 | 已上線頁數與本附錄 58 頁一致，B.14 四頁上線後為 62 頁 | 新增頁面依分類補列並標註本書章節 |
+| 內容版本 | 對照官方文件與最新 Release Notes | 內容未與 v1.4.288 之後的變更衝突 | 依附錄 C 格式記錄差異 |
+| 原始碼差異 | `gh api "repos/stablyai/orca/compare/v1.4.288...<新版本>" --jq '.files[].filename' \| grep docs/site/content` | 列出兩版之間變動的文件原始檔 | 檔案超過 300 個時改為下載兩個 tag 的 `docs/site/content` 後以 `diff -ru` 比對 |
 
 ---
 
 ## 附錄C 版本差異紀錄
 
-本附錄整理 v1.4.150（2026-07-22）到 v1.4.244（2026-10-29）之間的重要變更，作為從舊版文件或舊版安裝升級時的對照表。內容依 GitHub Releases 的 Release Notes 濃縮改寫，只收錄對企業使用者有影響的項目；完整清單請以 Releases 頁面為準。
+本附錄整理 v1.4.150（2026-07-22）到 v1.4.288（2026-12-04）之間的重要變更，作為從舊版文件或舊版安裝升級時的對照表；本版（第二期）新增 v1.4.245～v1.4.288 的紀錄，並在 C.6、C.7 記錄本手冊的修訂與待確認事項。內容依 GitHub Releases 的 Release Notes 濃縮改寫，只收錄對企業使用者有影響的項目；完整清單請以 Releases 頁面為準。
 
 > 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub Releases](https://github.com/stablyai/orca/releases)
 
 ### C.1 期間概況
 
-| 項目 | 內容 |
-| --- | --- |
-| 起點版本 | v1.4.150（2026-07-22） |
-| 終點版本 | v1.4.244（2026-10-29） |
-| 期間長度 | 約 14 週 |
-| stable 版本數 | 起點之後共 78 個 stable 版本，平均每週 5 至 6 版 |
-| 跳號說明 | 部分版本號未發布；v1.4.157 的 tag 作廢，內容改以 v1.4.158 發布；v1.4.172 建置失敗，修正併入 v1.4.173 |
-| 主要方向 | 遠端執行（managed server、Remote Orca Servers）、原生聊天介面、支援 Agent 大幅增加、GitHub／Jira 整合深化、多語系介面 |
+| 項目 | 第一期 | 第二期（本版新增） |
+| --- | --- | --- |
+| 起點版本 | v1.4.150（2026-07-22） | v1.4.244（2026-10-29） |
+| 終點版本 | v1.4.244（2026-10-29） | v1.4.288（2026-12-04） |
+| 期間長度 | 約 14 週 | 約 5 週 |
+| stable 版本數 | 起點之後共 78 個 stable 版本，平均每週 5 至 6 版 | 起點之後共 40 個 stable 版本，平均每週約 8 版，常有一天兩版 |
+| 跳號說明 | 部分版本號未發布；v1.4.157 的 tag 作廢，內容改以 v1.4.158 發布；v1.4.172 建置失敗，修正併入 v1.4.173 | v1.4.260 與 v1.4.270 有 tag 但沒有 Release；v1.4.275 與 v1.4.276 沒有 tag；v1.4.253、v1.4.264、v1.4.267、v1.4.274 為小型修正版 |
+| 主要方向 | 遠端執行（managed server、Remote Orca Servers）、原生聊天介面、支援 Agent 大幅增加、GitHub／Jira 整合深化、多語系介面 | Chat UI 正式化、Orchestrator V3、Orca Bots（Beta）、Plugins、MCP servers、Managed Configuration（MDM）、效能與記憶體、行動端功能補齊、遠端與配對安全強化 |
+| 行動端 | iOS 改由 App Store 安裝 | Android 改為 Google Play 套件 `dev.orca.app`（Android App 另有 `android-v0.0.x` 版號，不在本表統計內） |
 
-如何解讀：Orca 屬於高頻發版的產品，企業不需要逐版升級，但需要有人持續閱讀 Release Notes 的相容性段落，並依第二十九章的升級節奏統一升級。
+如何解讀：Orca 屬於高頻發版的產品，企業不需要逐版升級，但需要有人持續閱讀 Release Notes 的相容性段落，並依第二十九章的升級節奏統一升級。第二期每週發版次數更高，建議搭配 4.7 的更新延遲設定，讓測試機先行。
 
 ### C.2 重要版本時間軸
 
@@ -20235,6 +23612,39 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 | v1.4.242 | 2026-10-27 | Claude subagent transcript；Codex Ask mode 唯讀；終端機閒置 CPU 降低 | 第七章、第三十章 |
 | v1.4.243 | 2026-10-28 | Chrome extensions（實驗性）；終端 Session 即時轉為 Chat；worker heartbeat 可調；新 terminal host | 第十三章、第十六章 |
 | v1.4.244 | 2026-10-29 | 新增繁體中文、德文、俄文、土耳其文介面；遠端影音播放；`orca worktree create --branch`；iOS 改走 App Store | 第四章、第十九章 |
+| v1.4.245 | 2026-10-30 | 效能改善；Plugins；macOS 背景 Computer use；每台電腦的 running terminal limit；Source Control 動作可選 Model／Effort | 第六章、第十二章、第十七章 |
+| v1.4.246 | 2026-11-02 | Orchestrator V3；Chat UI 脫離 Experimental；追加訊息預設排隊；社群 Plugin 目錄；手機主題與語言 | 第七章、第十六章、第十九章 |
+| v1.4.247 | 2026-11-03 | 額度重置後自動續行；手機逐 commit 審查與 PR 留言；Plugin hooks | 第七章、第十九章 |
+| v1.4.248 | 2026-11-04 | 更新延遲；Format on save；Source Control 文字動作的 Model／Effort 選單 | 第四章、第十二章、第十四章 |
+| v1.4.249 | 2026-11-04 | Onboarding 選擇 Chat 或 Terminal；閒置 Chat Agent 停止時機；Markdown 預設檢視；Insert Final Newline | 第五章、第七章、第十二章 |
+| v1.4.250 | 2026-11-05 | 終端機 ligature 記憶體修正；Chat 顯示變更檔案；瀏覽器密碼管理員 | 第七章、第十三章、第三十章 |
+| v1.4.251 | 2026-11-06 | Worker 可再啟動 worker（預設深度 4）；新安裝預設重啟後續行 Chat；任意選取內容加入 Chat | 第二章、第七章、第十六章 |
+| v1.4.252 | 2026-11-07 | 從任一回覆 Fork；Plan mode；跨機器巢狀 Workspace；macOS 最低 13.4；配對碼到期；CDP proxy token；setup script 核准 | 第四章、第七章、第二十八章 |
+| v1.4.254 | 2026-11-08 | Git Graph；`/btw`、`/fork`；手機裝置端聽寫；單次使用配對碼；`orca serve` 拒絕公網位址；新 repo 資料夾信任詢問 | 第十四章、第十八章、第十九章、第二十八章 |
+| v1.4.255 | 2026-11-09 | Session History 搜尋移到背景 worker；手機 Agents 分頁；Git Graph 可 checkout、cherry-pick、revert | 第九章、第十四章、第十九章 |
+| v1.4.256 | 2026-11-10 | 語音輸入設定簡化與詞彙表；recipe VM 的 Suspend／Resume；用量顯示 Used、Left 與重置時間 | 第六章、第八章、第十八章 |
+| v1.4.257 | 2026-11-12 | 瀏覽器未送出的標註會保留並可用 `orca tab annotations` 讀取；連線中終端機可貼上；folder workspace 的 setup／archive scripts；新 profile 預設允許公開 Artifact | 第九章、第十二章、第十三章、第二十八章 |
+| v1.4.258 | 2026-11-13 | GitHub Copilot Chat；Add project 一次完成瀏覽、clone 或建立；瀏覽器 Extensions 預設啟用 | 第五章、第七章、第十三章 |
+| v1.4.259 | 2026-11-14 | Workspace Cleanup；Subagent 專屬檢視；Kimi Code Chat；隱藏專案 | 第七章、第十一章 |
+| v1.4.261 | 2026-11-16 | Cursor Chat；Memory Saver；可自訂的 + 選單；Chat 歷史改存新儲存區；Android 新套件 | 第三章、第七章、第十三章、第十九章 |
+| v1.4.262 | 2026-11-17 | git blame；Workspace Cleanup 可刪除已刪 Workspace 的對話；帳號命名；Codex 自動審查被拒時可 Approve once | 第八章、第十一章、第十四章 |
+| v1.4.263 | 2026-11-18 | Hermes Chat；Extension side panel；Managed SSH ports 的 Forward；Browser identity 預設 Native；`orca linear connect`；`orca agent installed` | 第七章、第十三章、第十五章、第十八章 |
+| v1.4.265 至 v1.4.266 | 2026-11-19 至 11-20 | Orca Bots（Beta）；Automatic updates；Bots 與 Projects 可在側邊欄排序 | 第四章、第十七章 |
+| v1.4.268 | 2026-11-21 | Bots 支援 Cursor、GitHub Copilot、Hermes；`orca slack` 排程、pin、canvas 等指令；磁碟將滿時建議清理 | 第十七章、第二十九章 |
+| v1.4.269 | 2026-11-21 | Bots 再支援八種 Agent；Kiro、Auggie、Goose 可開 Chat；Antigravity 可用 Orca 內建 Google 登入或 `agy` | 第七章、第十七章 |
+| v1.4.271 | 2026-11-22 | 跨配對電腦的 Bot group；可連結多個 GitHub 帳號；Chat 可刪除，額度用盡後預設續行 | 第七章、第十五章、第十七章 |
+| v1.4.272 | 2026-11-23 | Bots 中斷後可靠續行；SSH 與 paired-server 分頁可用擴充功能；`/side` 側聊；閒置 WSL distro 可停止 | 第七章、第十三章、第十八章 |
+| v1.4.273 至 v1.4.274 | 2026-11-24 | Bot 面板顯示下次執行；App Rail 對新使用者預設開啟 | 第六章、第十七章 |
+| v1.4.277 | 2026-11-26 | 每個 Agent 可指定 Google 帳號；Workspace Cleanup 分組並於背景執行 | 第十一章、第十七章 |
+| v1.4.278 | 2026-11-26 | Antigravity 一律走 `agy`；Gemini CLI 移除；Connectors 新增六個 App；伺服器頁面的下載可存到本機 | 第七章、第十三章、第十七章 |
+| v1.4.279 至 v1.4.280 | 2026-11-27 | Git 審查面板改版、Graph 移入 Changes 選單；移除 `agy` 用於用量、Bot 頭像與 Source Control 文字 | 第七章、第八章、第十四章 |
+| v1.4.281 | 2026-11-28 | `/mcp` 在送出前列出伺服器；暫停中的 rebase／merge 顯示在 branch 列；Mac 恢復 GPU 繪製 | 第十四章、第十六章 |
+| v1.4.282 | 2026-11-29 | Windows on Arm 原生版；Activity inbox（實驗性）；手機可編輯 Workspace 檔案；Artifacts 批次管理 | 第四章、第十章、第十九章 |
+| v1.4.283 至 v1.4.284 | 2026-11-30 | 降低背景工作與記憶體；PR 頁新版面；手機建立專案；資料庫就地壓縮 | 第十四章、第十九章、第三十章 |
+| v1.4.285 | 2026-12-01 | 原生 Rust file watcher（`orca-sidecar`）預設啟用；MCP servers 加入 Orca；Source Control list／tree 檢視 | 第十四章、第十六章、第三十章 |
+| v1.4.286 | 2026-12-01 | 側邊欄捲軸固定避免抖動；Bot group 請求的 room 邊界；非 ASCII 名稱修正 | 第十一章、第十七章 |
+| v1.4.287 | 2026-12-02 | Antigravity 用量表改為 opt-in；Windows 冷啟動加速；Off／Check／Install 更新控制與 agent CLI 更新檢查 | 第四章、第八章、第二十九章 |
+| v1.4.288 | 2026-12-04 | Managed Configuration（MDM）與 `disableTelemetry` 政策；Antigravity 用量改為預設追蹤；DeepSeek Harness 原生 Chat；minimal Workspace 卡片；`orca pair devices`、`orca pair revoke`；`orca mcp list` | 第七章、第八章、第十六章、第十八章、第二十八章 |
 
 ### C.3 相容性與升級注意事項
 
@@ -20254,6 +23664,25 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 | v1.4.242 | Claude subagent 導覽會在 Claude 的 `keybindings.json` 加入快捷鍵；執行中的 Claude Session 需重啟 | 檢查快捷鍵衝突 |
 | v1.4.243 | 新 terminal host；Chrome extensions 需在 Settings → Experimental 開啟並重啟；heartbeat 變更只套用新 worker | 企業環境先評估擴充功能政策再開啟 |
 | v1.4.244 | 沿用 v1.4.243 的 terminal host；部分修正需重開機才生效；SSH 與 paired server 修正需主機同版；Worktree 位置的 `~` 代表家目錄；iOS 改由 App Store 安裝 | 升級後安排一次重開機；通知 iOS 使用者改從 App Store 安裝 |
+| v1.4.245 | 新 terminal host；Plugins 預設開啟，會執行程式碼的 plugin 同意後具完整存取；新增 **Share Codex history across accounts**（預設開）；降級回 v1.4.244 會讓 Source Control AI 動作的自訂 model／effort 重設 | 重開終端機以套用新 host；建立 Plugin 允許清單；避免降級 |
+| v1.4.246 | Chat UI 不再需要 Experimental 開關，新安裝預設 Terminal；追加訊息預設排隊；桌面 Plugin 面板改用隔離行程且封鎖直接網路存取 | 在 Settings → Agents 統一設定 Chat｜CLI 預設；更新手機 App |
+| v1.4.247 至 v1.4.249 | Chat 儲存會隨對話成長（壓縮功能暫停）；Orchestration panel 數度停用再恢復；更新延遲 14 或 30 天可能錯過版本 | 監控 Orca 資料目錄大小；以 Orchestration CLI 為主；延遲以 7 天以內為宜 |
+| v1.4.251 | 巢狀 worker 深度預設 4（原本設為 1 的 profile 會改為 4）；Chat UI 選單移除「Fork Agent Session…」；清除 Claude 自行結束的 needs permission 狀態需 Claude 2.1.118 以上 | 需要限制巢狀時在 Settings 改回並記錄；更新 Claude Code |
+| v1.4.252 | macOS 最低 13.4；Zipformer EN 聽寫模型移除；新 profile 預設開在 `~` folder workspace；未使用的配對碼 10 分鐘（手機）或 60 分鐘（另一台 Orca）到期；本機 CDP proxy 需 token；用過 Plan mode 的對話無法以 v1.4.251 開啟 | 盤點 macOS 版本；改用 Parakeet v2 並下載模型；避免降級 |
+| v1.4.254 | 新 repo 首次啟動 Agent 時詢問資料夾信任；配對碼在新裝置取得自有登入後失效；`orca serve` 預設拒絕公網位址；Windows 終端字重改為 Regular；新 Mac profile 以 Cmd+K 開搜尋 | 依 28 章政策回答信任詢問；需公網連線時明確加 `--allow-public` |
+| v1.4.256 | 既有的本機語音模型可能需要更新後才能聽寫 | 離線環境先在 Voice 設定完成下載 |
+| v1.4.257 | 新建 profile 的 **Allow publishing public artifact links** 預設開啟 | 企業基準明確關閉（見 6.9） |
+| v1.4.258 | Copilot Chat 需 Copilot CLI 1.0.88 以上；自原生 iOS 建置需 iOS 16.4 以上；瀏覽器 Extensions 預設啟用 | 執行 `copilot --version` 確認；評估擴充功能政策 |
+| v1.4.259 | Workspace Cleanup 規則預設關閉，啟用後符合條件的 Workspace 可能在數秒內被刪除；Kimi Chat 需 Kimi Code 2.5.0 以上 | 啟用前先看刪除預覽 |
+| v1.4.261 | 既有 Chat 轉入新儲存區，降級再升級可能出現重複對話；舊 Android App 無法升級為 `dev.orca.app` | 避免降級；通知 Android 使用者重新安裝 |
+| v1.4.262 | 開啟 Codex history 共享時帳號會遷移到同一對話儲存，首次啟動可能變慢；Windows 終端需重開才套用修正；舊的 `orca.yaml` 核准視為對該 repo 後續 setup 版本的信任 | 安排非尖峰時段首次啟動；重開終端機；高合規 repo 重新審查 setup 指令 |
+| v1.4.263 | Hermes Chat 需 Hermes 0.23.0 以上且 SSH workspace 不支援；Browser identity 預設改為 Native；`orca agent installed --worktree` 在 SSH 與 paired-server workspace 會出錯 | 依需求調整 Browser identity；腳本避開該旗標 |
+| v1.4.265 | **Automatic updates** 預設關閉，開啟後會依更新頻道與延遲自動安裝並重新啟動 | 企業環境維持關閉，由 IT 控制升級時程 |
+| v1.4.278 | Gemini CLI 移除；Antigravity 一律使用 `agy` | 將 Gemini 相關 Agent、Automation、Bot 改用其他 Agent |
+| v1.4.280 | 依 Antigravity 官方指引，`agy` 只能用於 CLI 與 Orca Chat，不再用於用量表、Bot 頭像與 Source Control 文字 | 升級到 v1.4.280 以上 |
+| v1.4.285 | 原生 Rust file watcher 預設啟用；MCP servers 改在 **Settings → MCP servers** 管理 | 觀察大型 repo 的檔案監看行為；將 Agent 各自的 MCP 設定整併到 Orca |
+| v1.4.287 | Antigravity 用量表改為預設關閉的 opt-in；新增 Off／Check／Install 更新控制與 agent CLI 更新檢查 | 依企業政策設定更新模式 |
+| v1.4.288 | Antigravity 用量改為以 `agy -p /usage` 預設追蹤（需 `agy` 1.1.11 以上），可在狀態列選單或 **Settings → Appearance → Status bar** 隱藏；受管政策存在但格式錯誤、為符號連結或無法讀取時 Orca 會鎖定（fail-closed）；受管政策生效時忽略 `ORCA_CLOUD_*` 環境變數 | 部署 MDM 前先在測試機驗證政策檔；不允許用量查詢時在狀態列停用 Antigravity 用量 |
 
 ### C.4 已移除或改名的功能
 
@@ -20267,6 +23696,19 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 | v1.4.233 | Remote Orca Servers 由六個區段合併為單一清單 | 舊的分區說明已不適用 |
 | v1.4.241 | Settings → Chat 的權限下拉選單移除 | 權限一律在 Settings → Agents 設定 |
 | v1.4.244 | 行動設定頁的 TestFlight 預覽選項移除 | iOS 一律從 App Store 安裝 |
+| v1.4.246 | **Settings → Experimental → Chat UI** 開關移除 | 改在 **Settings → Agents** 為每個 Agent 選 Chat｜CLI |
+| v1.4.251 | Chat UI 選單的「Fork Agent Session…」移除 | 終端機分頁仍保留該動作；Chat 改用 Fork |
+| v1.4.252 | Zipformer EN 聽寫模型移除 | 改用 Parakeet v2 |
+| v1.4.254 | 新分頁啟動選單移除 Permissions 與 Arguments；Onboarding 的 Antigravity Install 按鈕移除 | 權限與參數一律在 Agent 設定調整 |
+| v1.4.259 | 已合併 Workspace 的清理提示與其 Delete Workspace 動作撤回 | 改用 Workspace Cleanup |
+| v1.4.278 | Gemini CLI 支援移除 | 舊文件中的 Gemini 啟動旗標、用量追蹤與 `@gemini` 群組位址不再適用 |
+| v1.4.280 | `agy` 用於獨立用量表、Bot 頭像、Source Control 文字的功能移除 | v1.4.287 起用量表以 opt-in 恢復，v1.4.288 起改為預設顯示 |
+| 官方文件記載 | Remote Orca Servers 的 Advertise this app as a server、New Link、Generate Access Link、Shared Server Access 改為 **Share this computer**、**Create link**、**Active links**；Default host for new projects 改為 **New projects open on** | 舊截圖與步驟需更新（第十八章） |
+| 官方文件記載 | **Settings → Agents → Codex Accounts** 改為 **Settings → AI Provider Accounts**；MCP 由 Settings → Integrations 移到 **Settings → MCP servers** | 更新內部設定文件的路徑 |
+| 官方文件記載 | Continue in Chat UI／Continue with Terminal Agent 改為 **Continue in chat**／**Continue in terminal**；終端機選單的 Hand Off to Another Agent 改為 **Hand off to agent** | 名詞依新版統一 |
+| 官方文件記載 | Skill `computer-use` 改名 `orca-computer-use`；`worker-retain` 改為 `worker-keep-open`；orchestration 不再要求 worker 送 heartbeat | 更新 Prompt 與腳本中的名稱 |
+| 官方文件記載 | Agent Dashboard 不再提供給新使用者；Sleep with Descendants 改為 **Sleep → With Descendants** 子選單；GPT-4o mini／GPT-4o Transcribe 聽寫選項合併為 **GPT Transcribe** | 已開啟 Dashboard 者可繼續使用 |
+| 官方文件記載 | 官方網域由 onorca.dev 遷至 orca.dev | 舊網址會轉址；書籤與白名單一併更新 |
 
 ### C.5 升級作業程序
 
@@ -20274,17 +23716,169 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 2. 在測試機升級，執行第四章的安裝後健康檢查。
 3. 若團隊使用 SSH 主機或 Remote Orca Server，同步規劃主機端 Orca 的升級。
 4. 通知使用者升級時間、需要重開的終端機與需要重新登入的項目。
-5. 升級後依下表驗證，並更新團隊版本清冊。
+5. 確認企業基準設定（6.9）沒有被新版預設值改變，特別是 v1.4.257 起新 profile 預設開啟的公開 Artifact，以及 Plugins 與更新模式。
+6. 升級後依下表驗證，並更新團隊版本清冊。
 
 **✅ 驗證方式**
 
 | 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
 | --- | --- | --- | --- |
 | 桌面版本 | `orca status --json`（Linux 為 `orca-ide`） | 版本為目標版本 | 重新下載安裝並完全重啟 Orca |
+| macOS 版本 | `sw_vers -productVersion` | 13.4 或更新 | 先升級 macOS，否則停留在最後相容版本 |
 | SSH 主機版本 | `orca environment status --environment <selector> --json` | managed server 版本與桌面相容 | 在 Settings → Managed servers 執行 Update |
 | 憑證檔權限 | `ls -l ~/.copilot/config.json` | 權限為僅擁有者可讀寫 | 執行 `chmod 600 ~/.copilot/config.json` |
+| 已安裝的 Agent | `orca agent installed --json` | 列出核准的 Agent，沒有 Gemini | 依第七章 7.1 調整，Gemini 改用其他 Agent |
 | Agent 可啟動 | 在新 Worktree 啟動核准的 Agent | 正常啟動且狀態點顯示工作中 | 依第三十二章 32.3 排錯 |
+| 企業基準設定 | 檢查 **Settings → Artifacts**、**Settings → Plugins**、**Settings → General → Updates** | 與 6.9 基準一致（公開 Artifact 關閉、Plugin 僅允許清單內、更新模式依政策） | 依 6.9 修正並記錄 |
 | GitHub 整合 | `gh auth status -h github.com` 並開啟 PR 面板 | 登入正常且 PR 顯示 | 依第三十二章 32.5 排錯 |
+| 行動端版本 | 手機 App 的版本資訊與分頁是否出現 **Update mobile** | 沒有 Update mobile 提示 | 更新手機 App 後重新連線 |
+
+### C.6 本版修訂與驗證紀錄
+
+本節記錄本手冊從 v1.4.244 基準改版到 v1.4.288 基準時，查了哪些資料、怎麼查、改了什麼。審查者可依 C.6.2 的指令自行重現查證，抽驗 C.6.3 的任一列。
+
+> 📌 **查證狀態**：官方文件明確記載｜來源：[GitHub Releases](https://github.com/stablyai/orca/releases)（v1.4.245～v1.4.288）、[Orca 官方文件](https://orca.dev/docs)、[Repository 原始碼](https://github.com/stablyai/orca/tree/v1.4.288)
+
+#### C.6.1 改版範圍與基準
+
+| 項目 | 內容 |
+| --- | --- |
+| 前一版基準 | Orca Desktop v1.4.244（2026-10-29 發布，2026-10-30 查證） |
+| 本版基準 | Orca Desktop v1.4.288（2026-12-04 發布，2026-12-04 查證） |
+| 涵蓋版本 | v1.4.245～v1.4.288，共 40 個 stable 版本 |
+| 官方網域 | `onorca.dev` 遷移到 `orca.dev`（舊網址以 307 轉址）；本版全書連結改用 `https://orca.dev/` |
+| 章節結構 | 37 章與附錄 A～D 不變；新增 `### 17.7 Orca Bots Beta`，原 17.7 改為 17.8；其餘新內容一律以 `####` 子節併入既有小節，其他編號不變 |
+| 新增附錄小節 | 0.4 新版重大更新摘要、B.14 已存在於原始碼但尚未上線的頁面、C.6、C.7 |
+
+#### C.6.2 資料來源與查證方法
+
+| 來源 | 用途 | 查證方式 |
+| --- | --- | --- |
+| GitHub Releases v1.4.245～v1.4.288 | 功能新增、預設值變更、相容性與已知問題 | 逐版閱讀 Highlights、Compatibility、Known issues 與 PR 清單 |
+| 官方文件原始碼（`docs/site/content/docs`） | 設定名稱、UI 路徑、CLI 旗標 | 比對 tag v1.4.244、v1.4.287、v1.4.288 三個版本的差異 |
+| `orca.dev` 線上文件 | 頁面是否已上線、連結是否有效 | 逐頁檢查 HTTP 狀態；原始碼有、線上 404 的頁面列入 B.14 |
+| Repository 原始碼（tag v1.4.288） | 文件落後於程式時的仲裁依據 | 以 `gh api` 讀取指定 tag 的檔案，例如 Agent permissions 的 `auto` 模式、AI Provider Accounts 設定頁名稱 |
+
+審查者可用下列指令重現查證（需已登入 `gh`）：
+
+```bash
+# 1. 列出期間內的 stable Release 並讀取指定版本的 Release Notes
+gh release list --repo stablyai/orca --limit 60 --exclude-pre-releases
+gh release view v1.4.288 --repo stablyai/orca
+
+# 2. 比對兩個 tag 之間官方文件的差異（只下載需要的檔案）
+git clone --filter=blob:none --no-checkout https://github.com/stablyai/orca.git orca-src
+git -C orca-src diff --stat v1.4.244 v1.4.288 -- docs/site/content/docs
+
+# 3. 文件與程式不一致時，讀取指定 tag 的原始碼
+gh api "repos/stablyai/orca/contents/src/shared/agent-launch/choices/agent-launch-settings.ts?ref=v1.4.288" \
+  -q .content | base64 -d | grep -n "'auto'"
+```
+
+#### C.6.3 主要修正紀錄
+
+下表列出影響操作或治理判斷的修正；純文字潤飾與連結網域更新不逐一列出。
+
+| 位置 | 原敘述 | 修正後 | 依據 |
+| --- | --- | --- | --- |
+| 全書 Artifacts 敘述（3.5、6.6、6.9 B09、12.6、13.5、16.x、17.6、28 章、31 章、33 章、附錄 A） | 「Allow publishing public artifact links」預設關閉 | v1.4.257 起新建立的 profile 預設開啟，舊 profile 沿用原設定；企業基準改為「明確關閉並稽核」 | [settings.mdx](https://orca.dev/docs/settings)、v1.4.257（PR #40948） |
+| 1.1、6.5、7.7 Native Chat | 需在 Settings → Experimental 開啟 Chat UI | v1.4.246 起正式功能；每個 Agent 在 Settings → Agents 選 Chat \| CLI | v1.4.246 |
+| 1.5、2.4、7.1、7.2、6.9 腳本、35 章 | 支援 Gemini CLI | v1.4.278 起移除，改以 Antigravity（`agy`）等 Agent 示範 | v1.4.278 |
+| 3.3、6.7、附錄 A | Advertise this app、Shared Server Access | Share this computer → Create link、Active links／Revoke | [remote-servers.mdx](https://orca.dev/docs/remote-servers) |
+| 3.3.1 | 無頭 server 的配對裝置管理（待確認） | `orca pair devices --environment local`、`orca pair revoke <id> --environment local` | v1.4.288 remote-servers.mdx |
+| 3.5、28.5、31.4、附錄 A | Telemetry 只能用設定或環境變數關閉 | v1.4.288 起可用受管設定（MDM）`disableTelemetry` 強制關閉，並可要求以核准組織登入 | [managed-configuration.mdx](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/managed-configuration.mdx) |
+| 4.1、4.2、4.3 | 未列最低版本、只有 x64 | macOS 13.4 以上；Windows Arm64；Linux arm64 與 server-only 套件 | v1.4.252、v1.4.256、v1.4.282 |
+| 4.4 | `orca_*.deb`、`dpkg -s orca` | `orca-ide_*`、`dpkg -s orca-ide` | [install.mdx](https://orca.dev/docs/install) |
+| 4.7、6.2、6.9 B17 | 自動更新開或關 | Update behavior Off／Check／Install、Update delay、團隊更新政策 | v1.4.248、v1.4.265、v1.4.287（PR #53707） |
+| 6.6、15.2 | GitHub 可用 OAuth 連線 | 一律使用 `gh` 登入，沒有 Orca OAuth App | [settings.mdx](https://orca.dev/docs/settings) |
+| 6.5、16.4、附錄 A | MCP 位於 Settings → Integrations | v1.4.285 起 Settings → MCP servers，每台主機一份清單；v1.4.288 起 `orca mcp list --json` | v1.4.285、v1.4.288 |
+| 第八章、31 章 | Settings → Accounts | Settings → AI Provider Accounts | v1.4.288 原始碼設定頁名稱 |
+| 7.1、8.2 Antigravity | 用量追蹤 | v1.4.287 為選用，v1.4.288 起預設開啟（`agy -p /usage`，需 agy 1.1.11 以上） | v1.4.287、v1.4.288 |
+| 7.1、7.6.1 DeepSeek Harness | 以 dsh-tui profile 啟動 | 官方 `dsh --profile acp` 提供原生 Chat；終端機模式選用 | v1.4.288 |
+| 10.1、5.5、34 章 | Agent Dashboard | 不再提供給新使用者；改用 Agents feed 與 Activity inbox | v1.4.280、v1.4.282、v1.4.288 |
+| 10.4 | Dock badge 同步未讀數 | 選用、預設關閉 | v1.4.285 |
+| 14.2、20～27 章 | Send to agent | Send N notes | v1.4.281 |
+| 16.3、20～27、36 章 | heartbeat 合約、`check --wait --ack` 迴圈、`ask --to` | Orchestrator V3 喚醒模型；`check --run <runId>`；ask 立即回傳 pending | v1.4.246、[orchestration.mdx](https://orca.dev/docs/cli/orchestration) |
+| 16.4 | `computer-use` Skill | `orca-computer-use`；新增 `orca-plugin-authoring` | [skills.mdx](https://orca.dev/docs/cli/skills) |
+| 18.5、28.4.2 | 未提公網位址限制 | v1.4.254 起 `orca serve` 預設拒絕公網位址，另有 `--bind`、`--allow-public`、`--refuse-public` | v1.4.252、v1.4.254 |
+| 19.1、32 章 Q79、Q80 | Android 不在 Google Play，只能側載 APK | Google Play 套件 `dev.orca.app`（v1.4.261），APK 作為備援；iOS 需 16.4 以上 | [mobile.mdx](https://orca.dev/docs/mobile)、v1.4.258、v1.4.261 |
+| 19.2、28.4.3 | 配對碼一次性、數分鐘後過期 | 手機配對碼 10 分鐘、給另一台 Orca 的連結 60 分鐘；配對完成即失效 | v1.4.252、v1.4.254 |
+| 19.2 | Relay 需要桌面與手機都登入 | 只有桌面需要登入 Orca 帳號 | [mobile.mdx](https://orca.dev/docs/mobile) |
+| 28.5.2 | 無 | 新增受管設定（MDM）：三平台政策位置、5 個設定鍵、fail-closed 安全模型與驗證方法 | [managed-configuration.mdx](https://github.com/stablyai/orca/blob/v1.4.288/docs/site/content/docs/managed-configuration.mdx) |
+| 29.1.1、29.1.4 | `brew upgrade --cask orca` | `brew upgrade --cask stablyai/orca/orca`（單寫 `orca` 會指到無關的 cask） | [install.mdx](https://orca.dev/docs/install) |
+| 29.1.3 | 官方沒有停用自動更新的開關 | 有 Update delay、Off／Check／Install 與團隊更新政策；受管設定不含更新相關鍵值 | v1.4.248、v1.4.287 |
+| 29.2.1、32 章 Q91、33 章第 87 條 | Worker heartbeat 預設 5 分鐘並據此設監控門檻 | v1.4.246 起移除 heartbeat；改以 Nested depth（預設 4）、Auto-close finished workers 治理 | v1.4.246 |
+| 30.2.1 | 自動休眠以 Worktree 為單位 | 自動休眠逐窗格判斷，手動休眠才是整個 Worktree（原文錯誤） | [hibernation.mdx](https://orca.dev/docs/agents/hibernation) |
+| 32 章 Q35 | 到 Settings → Experimental 啟用 Chat UI | 在 Settings → Agents 為每個 Agent 選 Chat 或 CLI，並列出各 Agent 版本需求 | [native-chat.mdx](https://orca.dev/docs/agents/native-chat) |
+| 6.1、6.9 B08、18.4、28 章、35 章、37 章 | Advertise、New Link、Shared Server Access | Share this computer → Create link；Active links → Revoke；無頭 server 用 `orca pair devices`／`orca pair revoke` | [remote-servers.mdx](https://orca.dev/docs/remote-servers)、v1.4.288 |
+
+#### C.6.4 新增小節一覽
+
+| 章 | 新增小節 |
+| --- | --- |
+| 第二章 | 2.2.1、2.3.1、2.3.2、2.4.1、2.4.2、2.4.3、2.7.1 |
+| 第三至六章 | 3.3.1、4.7.1、4.7.2、5.1.1、6.2.1、6.3.1、6.5.1、6.5.2、6.8.1 |
+| 第七至十二章 | 7.3.1、7.4.1、7.5.1、7.6.1、7.6.2、7.7.1、8.2.1、8.3.1、8.3.2、9.2.1、10.1.1、10.4.1、11.5.1、11.5.2、12.1.1、12.4.1 |
+| 第十三至十七章 | 13.1.1、13.3.1、14.1.1、15.2.1、15.3.1、16.2.3、16.2.4、16.4.1、17.4.1、17.7（`###`） |
+| 第十八、十九章 | 18.2.1、18.2.2、18.4.1、18.5.1～18.5.5、19.2.1、19.2.2、19.3.3、19.5.1 |
+| 第二十八至三十章 | 28.2.1、28.2.2、28.2.3、28.3.5、28.4.4、28.5.1、28.5.2、29.1.5、29.3.5、29.5.7、30.1.5、30.2.4、30.2.5、30.4.5；威脅表新增 T13（外掛）、T14（Bot 連接器） |
+| 第三十二、三十三章 | 32.9 新版新增問答（Q106～Q117，`###`，原 32.9 改為 32.10）；第 33 章修訂 9 條規範，總數維持 100 條 |
+| 第二十五、二十六、三十一、三十四章 | 25.1 升級阻礙盤點範例與驗證表、26.2 驗證表、31.2 驗證表、31.4 受管設定範例、34.2 驗證表 |
+| 附錄 | 0.4、A（新增 9 個名詞）、B.14、C.6、C.7 |
+
+#### C.6.5 本版驗證結果
+
+| 檢查項目 | 驗證方法 | 結果 |
+| --- | --- | --- |
+| Hugo 建置 | `hugo -d "$env:TEMP/hugo-check"`（Hugo v0.151.0 Extended） | 成功，無錯誤 |
+| 目錄連結對應實際錨點 | `python tools/markdown/generate_toc.py <本手冊> --verify-html <Hugo 輸出的 index.html>` | 535 個標題 id、575 個目錄連結；失效連結 0、重複 id 0；除兩個目錄標題外，所有 H2～H4 都在目錄中 |
+| 目錄與標題交叉檢查 | `pwsh ./check-toc.ps1 -Path <本手冊>` | 找不到標題的連結 0、未收錄的編號標題 0、重複錨點 0 |
+| Markdown 格式 | `pwsh ./check-md.ps1 -Path <本手冊>` | 0 筆問題（含 MD040 程式碼區塊語言） |
+| 外部連結 | 以 PowerShell 逐一請求全書 203 個不重複網址 | `orca.dev` 文件與 GitHub Release 連結皆可開啟；修正 404 或轉址共 5 處；範例用的假網域（`acme`、`example`）與需授權的 API 端點（401）屬預期；`x.ai/cli` 對自動化請求回應 403，需以瀏覽器人工確認 |
+| 網域遷移 | 搜尋 `onorca.dev` | 只剩遷移說明，以及 Relay、登入主機名稱（`relay.onorca.dev`、`login.onorca.dev`、`auth.onorca.dev`） |
+| 版本基準 | 搜尋 `v1.4.244` | 只出現在歷史比較、附錄 C 與版本區間敘述 |
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 修正有依據 | 從 C.6.3 隨機抽 5 列，依「依據」欄找到原文 | 原文支持修正後的敘述 | 改回原敘述或移到 C.7 |
+| 版本基準一致 | 全書搜尋「v1.4.244」 | 只出現在歷史比較、附錄 C 與「v1.4.244 至 v1.4.288」等區間敘述 | 把仍代表現行版本的敘述改為 v1.4.288 |
+| 新增小節都在目錄中 | 對照 C.6.4 與文首「子目錄（詳細版）」 | 每個新增小節都有目錄連結且可跳轉 | 重新產生目錄 |
+
+### C.7 待確認事項
+
+下列項目在 2026-12-04 查證時，官方文件、Release Notes 與原始碼說法不一，或尚無官方文件。本書採用表中「目前寫法」，下次改版時應優先複查。
+
+| # | 項目 | 目前寫法 | 不一致或缺少的來源 | 建議確認方式 |
+| --- | --- | --- | --- | --- |
+| 1 | 官方網站尚未上線的頁面 | 連到 GitHub `blob/v1.4.288` 原始檔（B.14） | `agents/antigravity`、`agents/antigravity-accounts`、`agents/hermes`、`managed-configuration` 與 `model/orca-yaml` 線上回應 404 | 定期檢查 `orca.dev` 對應網址，上線後改回官方網址 |
+| 2 | Orca Bots 的官方說明 | 依 Release Notes 整理（17.7，教學推論） | 官方文件站沒有 Bots 專頁，UI 標籤可能變動 | 文件站新增 Bots 頁後逐項比對 17.7 |
+| 3 | Agent permissions 的 Auto 模式 | 保留 Manual、Auto、Yolo 三種 | settings.mdx 與 supported.mdx 只列 Yolo、Manual；v1.4.288 原始碼仍有 `auto` | 在 Settings → Agents 實機確認選項 |
+| 4 | 新安裝預設以 Chat 或 Terminal 開啟 Agent | 依文件寫 Terminal | v1.4.265 Release Notes 有「Default new users to Chat UI」 | 在乾淨的使用者帳號全新安裝後確認 |
+| 5 | 「刪除已刪 Workspace 的聊天」開關位置與預設值 | Settings → Agents；Orca chats 新安裝預設開 | v1.4.262 Release Notes 寫在 Workspace Cleanup、預設關 | 實機檢查兩個設定頁 |
+| 6 | Windows 與 Linux 的 Jump Palette 鍵位 | 依 first-session 頁寫 Ctrl-Shift-J | v1.4.254 Release Notes 寫新 profile 使用 Ctrl+K | 在新 profile 實機按鍵確認 |
+| 7 | 團隊更新政策（`disableUpdates`、`forceUpdates`、`minimumVersion`）的設定方式 | 只說明行為（4.7.2） | 官方未文件化；v1.4.288 受管設定鍵值不含這些項目 | 追蹤官方文件或 Orca Cloud Console 說明 |
+| 8 | 新安裝的 Update behavior 預設值 | 未寫死，請以 Settings 為準 | PR 只寫明既有安裝預設為 Check | 全新安裝後檢查 Settings → General |
+| 9 | Insert Final Newline、End of Line 的設定頁位置 | 依 settings.mdx 寫在 General | Release Notes 寫 Settings → Editor | 實機確認 |
+| 10 | Antigravity 文件頁內容 | 依 v1.4.288 Release Notes 寫用量預設開啟 | antigravity.mdx 未隨 v1.4.288 更新，仍寫選用並提到 `gemini` | 該頁上線後比對 |
+| 11 | Hermes 的權限旗標 | Chat 不帶 `--yolo` | supported.mdx 仍把 Hermes 列在 `--yolo` 清單 | 實機以 Chat 與 CLI 各啟動一次並檢查程序參數 |
+| 12 | 密碼管理員是否預設開啟 | 需在 Settings → Browser 啟用 | Release Notes 與 PR 說法不一 | 新 profile 實機確認 |
+| 13 | `orca plugin`、`orca tab annotations`、`orca mcp list` 的完整旗標 | 只寫已確認的子指令 | 官方 CLI reference 尚未完整收錄 | 執行 `orca <指令> --help` |
+| 14 | `--no-ua-spoof` 旗標是否仍存在 | 改以 Browser identity 說明，旗標列為待確認 | v1.4.263 改為 Browser identity 後文件未再提及 | 執行 `orca --help` 搜尋 |
+| 15 | Orchestration panel 是否恢復 | 註明 v1.4.249 起停用 | 之後的 Release Notes 未提到恢復 | 檢查 Settings → Experimental |
+| 16 | 團隊更新政策的管理介面與欄位 | 只寫已見於原始碼的欄位與行為 | 官方未文件化 | 追蹤 Orca Cloud 文件 |
+| 17 | Repo 信任詢問的按鈕文字與逾時行為 | 依 Release Notes 與 PR 寫入 | 官方文件未記載逾時 | 在新 repo 實機啟動 Agent 確認 |
+| 18 | `ORCA_USE_RUST_WATCHER=0` 能否退回舊的檔案監看器 | 標示為教學推論 | 只見於 PR | 實機測試 |
+| 19 | 受管設定 `disableTelemetry` 生效時 Settings → Privacy 的畫面 | 未寫入畫面描述 | 官方文件只說明會強制關閉 | 在測試裝置派送政策後截圖確認 |
+| 20 | Remote Orca Servers 介面改名的確切版本 | 只寫「v1.4.287 文件已改名」 | Release Notes 未明確標示 | 逐版比對 remote-servers.mdx |
+
+**✅ 驗證方式**
+
+| 檢查項目 | 驗證方法 | 預期結果 | 若不符合 |
+| --- | --- | --- | --- |
+| 待確認項目有人追蹤 | 為每一列建立追蹤票並指派負責人 | 每列都有票號與負責人 | 由手冊維護者指派 |
+| 已確認項目回寫 | 確認後修改正文，並從本表刪除該列 | 本表只剩仍未確認的項目 | 補做回寫 |
 
 ---
 
@@ -20296,12 +23890,14 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 
 | 資料 | 連結 | 用途 |
 | --- | --- | --- |
-| Orca 官方文件 | <https://www.onorca.dev/docs> | 全書功能說明的主要依據，57 頁清單見附錄 B |
-| Orca 官方網站與下載頁 | <https://onorca.dev/download> | 安裝檔下載 |
+| Orca 官方文件 | <https://orca.dev/docs> | 全書功能說明的主要依據，58 頁清單見附錄 B |
+| Orca 官方網站與下載頁 | <https://orca.dev/download> | 安裝檔下載 |
 | GitHub Repository | <https://github.com/stablyai/orca> | 原始碼、README 與授權資訊 |
 | GitHub Releases | <https://github.com/stablyai/orca/releases> | 版本差異（附錄 C）與安裝檔 |
 | GitHub Issues | <https://github.com/stablyai/orca/issues> | 已知問題與回報管道 |
-| Android APK 下載頁 | <https://www.onorca.dev/download/android> | Orca Mobile Android 版 |
+| Orca Mobile（Google Play） | <https://play.google.com/store/apps/details?id=dev.orca.app> | Orca Mobile Android 版（v1.4.261 起的新套件） |
+| Android APK 下載頁 | <https://orca.dev/download/android> | 無 Google Play 時的 Android 安裝檔 |
+| 官方文件原始碼 | <https://github.com/stablyai/orca/tree/v1.4.288/docs/site/content/docs> | 文件站內容的版本化原始檔，供兩版之間比對差異 |
 | Orca IDE（App Store） | <https://apps.apple.com/us/app/orca-ide/id6766130217> | Orca Mobile iOS 版 |
 | Orca Discord | <https://discord.gg/fzjDKHxv8Q> | 官方社群與支援 |
 | Orca 官方 X 帳號 | <https://x.com/orca_build> | 版本與活動公告 |
@@ -20331,7 +23927,7 @@ Automations、Computer Use、Artifacts 與無頭的 `orca serve`，讓 Agent 可
 
 ### D.4 查證方式與基準日期
 
-1. 本書功能描述以 Orca v1.4.244（2026-10-29 發布）及當時的官方文件為基準。
+1. 本書功能描述以 Orca v1.4.288（2026-12-04 發布）及 2026-12-04 擷取的官方文件為基準；前一版基準為 v1.4.244（2026-10-30 查證）。
 2. 版本日期以 `gh release list -R stablyai/orca` 的輸出為準。
 3. 官方文件與 Release Notes 不一致時，以實際安裝版本的 Settings 介面與 `orca --help` 輸出為最終依據。
 4. 標註「教學推論」的內容是依官方說明延伸的建議，並非官方承諾。
