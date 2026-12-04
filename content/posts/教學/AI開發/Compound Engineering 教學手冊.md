@@ -19,7 +19,7 @@ categories = ['教學']
 | **文件定位** | 企業標準技術白皮書／內部標準教材：**Compound Engineering 方法論、Plugin 安裝與組態、36 個 Skills 的用法、Compound Packs、跨模型協作、企業流程整合、治理與導入** |
 | **適用對象** | 已在使用 AI coding agent（Claude Code、Codex、Cursor、GitHub Copilot 等）的開發人員、技術主管、架構師、平台／DevOps 工程師、資安與稽核人員 |
 | **前置知識** | Git 與 Pull Request 流程、至少一種 AI coding agent 的基本操作、CI/CD 基本概念 |
-| **姊妹文件** | 《claude code cli 教學手冊》、《Claude Code生態圈教學手冊》、《Claude Code企業級軟體開發教學手冊》、《github copilot生態圈教學手冊》、《github使用教學》、《git使用教學》 |
+| **姊妹文件** | 《Claude Code 工具教學手冊》（原名《claude code cli 教學手冊》）、《Claude Code生態圈教學手冊》、《Claude Code企業級軟體開發教學手冊》、《github copilot生態圈教學手冊》、《github使用教學》、《git使用教學》 |
 | **前一版本** | v3.16.0（2026-06-30；當時以 Plugin 版本號作為手冊版本號，對應 27 個 Skills） |
 
 > 📌 **v2.0 改版重點**：章節依上游 `docs/guides` 的分類重新編排為 18 章與 8 個附錄，全面對齊 Plugin v3.30.3。
@@ -866,7 +866,7 @@ v3.24.0 起，`/ce-setup` 會偵測這段已退役的 tool map。
 | 路徑長度 | `ce-work` 與 `ce-worktree` 會建立 worktree；建議專案路徑簡短，或啟用 Windows 長路徑（`git config --global core.longpaths true`） |
 | `gh` 輸出 | v3.22 修正了 Windows 上 `gh` 輸出的 UTF-8 解碼 |
 
-Windows 上安裝 Claude Code 與 `gh` 的方式請參考《claude code cli 教學手冊》與《github使用教學》。
+Windows 上安裝 Claude Code 與 `gh` 的方式請參考《Claude Code 工具教學手冊》與《github使用教學》。
 
 ### 3.10 本地開發模式
 

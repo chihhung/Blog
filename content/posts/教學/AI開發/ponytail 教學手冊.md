@@ -1297,7 +1297,7 @@ Ponytail 的輸出格式規範本身就是一種 Prompt 層級的壓縮——強
 
 ## 15.6 Memory Optimization
 
-對於支援持久記憶（Persistent Memory）機制的 Agent 平台（如本系列「claude code cli 教學手冊」第 10.5 節介紹的子 Agent 持久記憶），可以將「本專案已有哪些工具函式」「曾經被 Ponytail 標記但保留的特殊邏輯」等資訊寫入記憶，避免每次新對話都要重新搜尋一次。
+對於支援持久記憶（Persistent Memory）機制的 Agent 平台（如本系列「Claude Code 工具教學手冊」第 10.5 節介紹的子 Agent 持久記憶），可以將「本專案已有哪些工具函式」「曾經被 Ponytail 標記但保留的特殊邏輯」等資訊寫入記憶，避免每次新對話都要重新搜尋一次。
 
 ## 15.7 實際數據案例
 
