@@ -1,7 +1,8 @@
 +++
-date = '2026-09-27T15:47:17+08:00'
+date = '2026-09-27T10:00:00+08:00'
+lastmod = '2026-12-11T09:00:00+08:00'
 draft = false
-title = 'Hindsight 教學手冊'
+title = 'Hindsight 企業級 AI Agent 長期記憶系統教學手冊'
 tags = ['教學', 'AI開發']
 categories = ['教學']
 +++
@@ -10,21 +11,22 @@ categories = ['教學']
 
 > **Documentation Status**
 >
-> - **Research Date**：2026-09-27
-> - **Hindsight Version**：v0.10.1（GitHub Release 2026-09-21；OpenAPI `info.version = 0.10.1`）
-> - **Documentation Status**：Verified against official sources（官方 GitHub README、`hindsight.vectorize.io/llms-full.txt`〔產生時間 2026-09-25〕、`openapi.json`〔v0.10.1〕、`/best-practices`、`/developer/multilingual`、`hindsight-integrations/*` 各 README〔共 57 個整合目錄〕、GitHub Releases）
-> - **文件版本**：v1.1
+> - **Research Date**：2026-12-11（初版 2026-09-27）
+> - **Hindsight Version**：**v1.3.2**（GitHub Release 2026-12-10；OpenAPI `info.version = 1.3.2`；Helm Chart 1.3.2）
+> - **Integration Versions**：`@vectorize-io/hindsight-coding-agents` 0.9.1、`hindsight-client`（Python / npm）1.3.2、`hindsight-cursor` 0.2.1（其餘見 19.6.2）
+> - **Documentation Status**：Verified against official sources（v1.3.2 原始碼〔tag `v1.3.2`〕、`hindsight-docs/`、`openapi.json`〔1.3.2〕、`hindsight-integrations/*` 各 README〔共 48 個整合目錄〕、GitHub Releases v0.10.2～v1.3.2），並以 v1.3.2 **不接 LLM** 實測：主要環境為 Windows 原生 `hindsight-api`（pip），再以 **Podman 容器**交叉驗證（56 個步驟結果一致），CLI 使用 Windows 原生 binary（標 ✅ 者；詳見附錄 E.3）
+> - **文件版本**：v2.0
 > - **適用對象**：PM、SA、Architect、前後端工程師、QA、Security、DevOps / Platform Engineer、AI Agent 開發人員、新進同仁
 >
-> **官方網站 / 文件**：[hindsight.vectorize.io](https://hindsight.vectorize.io) ｜ **GitHub**：[vectorize-io/hindsight](https://github.com/vectorize-io/hindsight) ｜ **論文**：[arXiv:2512.12818](https://arxiv.org/abs/2512.12818)
+> **官方網站 / 文件**：[hindsight.ai/oss](https://hindsight.ai/oss) ｜ **GitHub**：[hindsightai/hindsight](https://github.com/hindsightai/hindsight) ｜ **論文**：[arXiv:2512.12818](https://arxiv.org/abs/2512.12818)
 
 ---
 
 > [!IMPORTANT]
 > **【版本注意】**
 >
-> Hindsight 以「每週至雙週一版」的節奏快速演進（2026-08 ~ 09 共發布 v0.9.0、v0.9.1、v0.9.2、v0.10.0、v0.10.1）。
-> 本手冊所有 API、CLI、環境變數、整合方式皆以 **2026-09-27** 查閱之官方來源為準；若與日後官方文件不一致，**一律以最新官方文件為準**。
+> Hindsight 以「每週至雙週一版」的節奏快速演進：2026-09-27 本手冊初版時為 v0.10.1，到 2026-12-10 已發布至 **v1.3.2**（期間經過 **v1.0.0 GA**，共 11 個版本）。
+> 本手冊所有 API、CLI、環境變數、整合方式皆以 **2026-12-11** 查閱之官方來源與實測為準；若與日後官方文件不一致，**一律以最新官方文件為準**。從 v0.10.x 升級請先讀第 44.4 節與附錄 E。
 >
 > 無法從官方來源確認的內容，一律標記為 **⚠️ 需確認目前版本**；隨版本而異的內容標記為 `Version-dependent`。
 >
@@ -37,9 +39,21 @@ categories = ['教學']
 > | v0.9.2 | 2026-08-25 | MCP 原生 Knowledge-base CRUD tools、Knowledge Page refresh trigger 可設定、Mental Model refresh 追蹤與最小間隔 |
 > | v0.10.0 | 2026-09-14 | tiktoken → quicktok、每個 Bank 可關閉 Text Search、Knowledge base 納入 document transfer、Helm 支援 Prometheus ServiceMonitor |
 > | v0.10.1 | 2026-09-21 | 統一 Bank Transfer API、每頁 Knowledge Page 設定、`autoInject`（選擇注入 reflect / pages / recall）、多項 deadlock 修正與 memory defense 改善 |
+> | v0.10.2 | 2026-09-29 | Bank Aliases（零停機改 ID）、per-scope `consolidation_strategies`、Operation Validator 擴充點、coding-agents `paths.<prefix>` 與 `defaultBankConfig` |
+> | v0.10.3 | 2026-10-08 | per-caller tag scope、Knowledge Base／Entity 的 tag 篩選、DB pool slow-acquire 門檻可設定 |
+> | **v1.0.0** | 2026-10-13 | **GA**（「the API is a promise」）；OpenClaw 移除 agent-sdk 與 `agent_knowledge_*` 工具（breaking） |
+> | v1.1.0 | 2026-10-21 | **Decision Models**、LLM Request Extension、tag glob 與 `default_observation_scopes`、Anthropic Workload Identity Federation、Helm Gateway API |
+> | v1.2.0 | 2026-11-03 | **移除 per-agent Coding 套件**（改用 coding-agents）、ModelCallExtension、預設 Reranker 改為多語言 `hs-rerank-1` |
+> | v1.2.1 | 2026-11-10 | **Knowledge Pages 更名 Pages**、`hindsight-admin reembed`、DB connect hook、CLI Windows 原生 binary |
+> | v1.2.2 / v1.2.3 | 2026-11-19 | Knowledge Banks（多模態文件庫，功能旗標）、Observation Tree、`mental_model.refreshed` webhook |
+> | v1.3.0 | 2026-11-24 | **Knowledge Banks 預設啟用**、`hindsight kb`、MCP `/mcp/kb/{bank_id}/`、每 Bank MCP instructions、Memory Defense `exclude` |
+> | v1.3.1 | 2026-12-02 | 品牌改名（Hindsight AI、`hindsightai`、`images.hindsight.ai`）、Recall `proof_count`、text2date、coding-agents 大量新設定 |
+> | v1.3.2 | 2026-12-10 | Pydantic AI 2.x `HindsightMemory`、Mental Model 混合搜尋與 MCP `search_mental_models`、批次取得記憶 |
 
 > [!WARNING]
-> **授權標示不一致**：GitHub README 標示 **MIT License**，但 `openapi.json` 的 `info.license` 欄位為 **Apache 2.0**。企業導入前請由法務以 Repository 根目錄 `LICENSE` 檔為準確認（⚠️ 需確認目前版本）。
+> **授權**：Repository 根目錄 `LICENSE` 為 **MIT License**（著作權人 Vectorize AI, Inc.；2026-12-01 更名公告亦重申維持 MIT）。v1.3.2 的 `openapi.json` 的 `info.license` 欄位仍寫 **Apache 2.0**，屬上游 metadata 不一致（📖 已查證 `hindsight_api/api/http.py`），**以 `LICENSE` 檔為準**。第三方元件授權見 Release 附件 `THIRD_PARTY_LICENSES.txt`，導入前仍應由法務確認。
+>
+> **品牌更名**：2026-12-01 Vectorize 更名為 **Hindsight AI**。網域改為 `hindsight.ai`（文件在 `hindsight.ai/oss`）、GitHub 組織改為 `hindsightai`、容器映像改為 `images.hindsight.ai`；舊網址與 `ghcr.io/vectorize-io/*` 仍可用（轉址或同 digest）。npm（`@vectorize-io/*`）與 PyPI 套件名稱**暫不更名**。
 
 ---
 
@@ -48,6 +62,7 @@ categories = ['教學']
 | 版本 | 日期 | 說明 |
 |------|------|------|
 | v1.0 | 2026-09-27 | 初版：第 0 章 + Executive Summary + 第 1–50 章 + 附錄 A–C；依 v0.10.1 官方文件查證 |
+| v2.0 | 2026-12-11 | 版本基準由 v0.10.1 升為 **v1.3.2**，三方研究（原始碼、官方文件、網路資料）逐章複核，並以 Podman（不接 LLM）與 Windows CLI 實測。**重寫**：第 7 章（Knowledge Pages → Pages）、第 15 章（per-agent Plugin 退役 → coding-agents 0.9.1）、16.1、17.1、18.2、19.7。**新增**：3.6、6.8、7.7–7.10、8.8–8.11、10.7–10.8、11.7–11.8、12.7–12.10、13.11–13.13、14.6–14.7、15.11–15.13、16.6–16.7、17.5–17.6、18.4–18.5、19.12–19.13、30.9–30.11、31.6–31.7、32.4、33.8–33.10、35.5、36.1、44.4–44.7、附錄 D（AI 產出審查總表）、附錄 E（v0.10.1 → v1.3.2 對照與實測紀錄）；第 3、6–8、10–19、30–33、44 章章末加「本章 AI 產出審查」（好例／壞例／可重跑檢查）。**修正**：品牌與網址、映像與 Helm 位置、預設 Reranker 已支援中文、MCP 工具數、Metrics label 預設、`/health` 語意、授權結論等 |
 | v1.1 | 2026-09-27 | 依官方 Best Practices、Multilingual 文件、OpenAPI 與各整合 README 逐章複核（版本基準仍為 v0.10.1）。新增：3.5 官方 Anti-Pattern 十誡、8.7 Observation Scopes 與 Entity Labels、12.6 繁體中文與多語言設定、13.10 `include` 選項與稽核、15.10 `hindsight-coding-agents` 與 Portable Agent Plugin、19.6–19.11 Agent Framework / Workflow 平台整合；擴充 17.1、18.2、36、45、48、References、附錄 B / C；第 19 章更名為「LiteLLM 與 Agent Framework 整合」；修正第 45 章標題層級；Claude Code 文件網址更新為 `code.claude.com/docs` |
 
 ---
@@ -67,7 +82,7 @@ categories = ['教學']
   - [ES.4 導入路徑](#es4-導入路徑)
 - [1. Hindsight 簡介](#1-hindsight-簡介)
   - [1.1 Hindsight 是什麼](#11-hindsight-是什麼)
-  - [1.2 Vectorize 是誰](#12-vectorize-是誰)
+  - [1.2 Hindsight AI（原 Vectorize）是誰](#12-hindsight-ai原-vectorize是誰)
   - [1.3 Hindsight 解決什麼問題](#13-hindsight-解決什麼問題)
   - [1.4 為什麼傳統 Conversation Memory 不足](#14-為什麼傳統-conversation-memory-不足)
   - [1.5 Traditional Memory vs Hindsight](#15-traditional-memory-vs-hindsight)
@@ -83,8 +98,9 @@ categories = ['教學']
   - [3.3 Reflect：從經驗形成知識](#33-reflect從經驗形成知識)
   - [3.4 實務案例與注意事項](#34-實務案例與注意事項)
   - [3.5 官方 Anti-Pattern 十誡](#35-官方-anti-pattern-十誡)
+  - [3.6 本章 AI 產出審查](#36-本章-ai-產出審查)
 - [4. Hindsight Memory Architecture](#4-hindsight-memory-architecture)
-  - [4.1 整體架構（依官方 v0.10.1 修正）](#41-整體架構依官方-v0101-修正)
+  - [4.1 整體架構（依官方 v1.3.2 確認）](#41-整體架構依官方-v132-確認)
   - [4.2 各元件職責](#42-各元件職責)
   - [4.3 資料流](#43-資料流)
   - [4.4 部署拓撲](#44-部署拓撲)
@@ -103,13 +119,18 @@ categories = ['教學']
   - [6.5 Mental Model 如何避免重複犯錯](#65-mental-model-如何避免重複犯錯)
   - [6.6 Directives：Reflect 的硬性規則](#66-directivesreflect-的硬性規則)
   - [6.7 注意事項](#67-注意事項)
-- [7. Knowledge Pages](#7-knowledge-pages)
-  - [7.1 Knowledge Page 是什麼](#71-knowledge-page-是什麼)
-  - [7.2 Knowledge Page vs Observation vs Mental Model](#72-knowledge-page-vs-observation-vs-mental-model)
+  - [6.8 本章 AI 產出審查](#68-本章-ai-產出審查)
+- [7. Pages（原 Knowledge Pages）](#7-pages原-knowledge-pages)
+  - [7.1 Page 是什麼](#71-page-是什麼)
+  - [7.2 Page vs Observation vs Mental Model](#72-page-vs-observation-vs-mental-model)
   - [7.3 適合存放的內容](#73-適合存放的內容)
   - [7.4 操作範例](#74-操作範例)
   - [7.5 形成團隊技術知識、避免過時](#75-形成團隊技術知識避免過時)
   - [7.6 企業開發範例](#76-企業開發範例)
+  - [7.7 新舊名稱對照（Knowledge Pages → Pages）](#77-新舊名稱對照knowledge-pages--pages)
+  - [7.8 Observation Tree：不花 LLM 的知識瀏覽](#78-observation-tree不花-llm-的知識瀏覽)
+  - [7.9 實測：新舊路徑與 CLI 相容性（v1.3.2，不接 LLM）](#79-實測新舊路徑與-cli-相容性v132不接-llm)
+  - [7.10 本章 AI 產出審查](#710-本章-ai-產出審查)
 - [8. Memory Banks](#8-memory-banks)
   - [8.1 Bank 是什麼、為什麼需要](#81-bank-是什麼為什麼需要)
   - [8.2 Bank 類型設計（[Engineering Recommendation]）](#82-bank-類型設計engineering-recommendation)
@@ -118,6 +139,10 @@ categories = ['教學']
   - [8.5 建立與設定 Bank](#85-建立與設定-bank)
   - [8.6 注意事項](#86-注意事項)
   - [8.7 Observation Scopes 與 Entity Labels 設計](#87-observation-scopes-與-entity-labels-設計)
+  - [8.8 Bank Aliases：零停機遷移 Bank ID](#88-bank-aliases零停機遷移-bank-id)
+  - [8.9 Observation 範圍進階：預設 scope、tag glob 與 consolidation_strategies](#89-observation-範圍進階預設-scopetag-glob-與-consolidation_strategies)
+  - [8.10 Knowledge Banks：逐字保存的文件庫](#810-knowledge-banks逐字保存的文件庫)
+  - [8.11 本章 AI 產出審查](#811-本章-ai-產出審查)
 - [9. Hindsight 與 RAG 的差異](#9-hindsight-與-rag-的差異)
   - [9.1 完整比較](#91-完整比較)
   - [9.2 兩者互補：Enterprise AI Architecture](#92-兩者互補enterprise-ai-architecture)
@@ -130,6 +155,8 @@ categories = ['教學']
   - [10.4 MCP 整合架構](#104-mcp-整合架構)
   - [10.5 設定範例](#105-設定範例)
   - [10.6 注意事項](#106-注意事項)
+  - [10.7 實測：工具數量、initialize 與 instructions](#107-實測工具數量initialize-與-instructions)
+  - [10.8 本章 AI 產出審查](#108-本章-ai-產出審查)
 - [11. 安裝環境](#11-安裝環境)
   - [11.1 前置需求](#111-前置需求)
   - [11.2 Docker 安裝（單容器，POC）](#112-docker-安裝單容器poc)
@@ -137,6 +164,8 @@ categories = ['教學']
   - [11.4 Local Development（原始碼與 pip）](#114-local-development原始碼與-pip)
   - [11.5 Production Deployment（Kubernetes / Helm）](#115-production-deploymentkubernetes--helm)
   - [11.6 注意事項](#116-注意事項)
+  - [11.7 不接 LLM 的驗證環境（`LLM_PROVIDER=none`）](#117-不接-llm-的驗證環境llm_providernone)
+  - [11.8 本章 AI 產出審查](#118-本章-ai-產出審查)
 - [12. Hindsight 設定](#12-hindsight-設定)
   - [12.1 設定層級](#121-設定層級)
   - [12.2 常用環境變數](#122-常用環境變數)
@@ -144,6 +173,10 @@ categories = ['教學']
   - [12.4 Bank 層級設定（Retain / Recall / Reflect）](#124-bank-層級設定retain--recall--reflect)
   - [12.5 注意事項](#125-注意事項)
   - [12.6 繁體中文與多語言設定（台灣企業必讀）](#126-繁體中文與多語言設定台灣企業必讀)
+  - [12.7 Decision Models（選配）](#127-decision-models選配)
+  - [12.8 換 Embedding 模型：`hindsight-admin reembed`](#128-換-embedding-模型hindsight-admin-reembed)
+  - [12.9 v1.x 維運相關新設定](#129-v1x-維運相關新設定)
+  - [12.10 本章 AI 產出審查](#1210-本章-ai-產出審查)
 - [13. Hindsight API](#13-hindsight-api)
   - [13.1 API 總覽](#131-api-總覽)
   - [13.2 Retain](#132-retain)
@@ -155,38 +188,52 @@ categories = ['教學']
   - [13.8 Java（Spring Boot）以 REST 呼叫範例](#138-javaspring-boot以-rest-呼叫範例)
   - [13.9 注意事項](#139-注意事項)
   - [13.10 Recall / Reflect 的 `include` 選項與稽核](#1310-recall--reflect-的-include-選項與稽核)
+  - [13.11 v0.10.2～v1.3.2 的 API 變更速覽](#1311-v0102v132-的-api-變更速覽)
+  - [13.12 實測：Retain／Recall／Reflect 與 Webhook（不接 LLM）](#1312-實測retainrecallreflect-與-webhook不接-llm)
+  - [13.13 本章 AI 產出審查](#1313-本章-ai-產出審查)
 - [14. Hindsight CLI](#14-hindsight-cli)
   - [14.1 安裝與設定](#141-安裝與設定)
   - [14.2 常用指令](#142-常用指令)
   - [14.3 管理指令（hindsight-admin）](#143-管理指令hindsight-admin)
   - [14.4 Debug 與 Troubleshooting](#144-debug-與-troubleshooting)
   - [14.5 注意事項](#145-注意事項)
+  - [14.6 v1.3.2 CLI：Windows 原生 binary 與新指令](#146-v132-cliwindows-原生-binary-與新指令)
+  - [14.7 本章 AI 產出審查](#147-本章-ai-產出審查)
 - [15. Hindsight + Claude Code](#15-hindsight--claude-code)
   - [15.1 兩種整合方式](#151-兩種整合方式)
   - [15.2 Claude Code + Hindsight 工作流](#152-claude-code--hindsight-工作流)
-  - [15.3 安裝官方 Plugin](#153-安裝官方-plugin)
-  - [15.4 MCP 設定（不使用 Plugin 時）](#154-mcp-設定不使用-plugin-時)
+  - [15.3 安裝 coding-agents（取代舊 Plugin）](#153-安裝-coding-agents取代舊-plugin)
+  - [15.4 MCP 設定（不使用 coding-agents 時）](#154-mcp-設定不使用-coding-agents-時)
   - [15.5 CLAUDE.md 配合方式](#155-claudemd-配合方式)
   - [15.6 Skills 配合方式](#156-skills-配合方式)
   - [15.7 Hooks 配合方式](#157-hooks-配合方式)
   - [15.8 Project Memory Strategy](#158-project-memory-strategy)
   - [15.9 注意事項](#159-注意事項)
   - [15.10 通用安裝器 hindsight-coding-agents 與 Portable Agent Plugin](#1510-通用安裝器-hindsight-coding-agents-與-portable-agent-plugin)
+  - [15.11 coding-agents 0.9.x 進階設定（企業基線）](#1511-coding-agents-09x-進階設定企業基線)
+  - [15.12 從舊 Plugin 遷移](#1512-從舊-plugin-遷移)
+  - [15.13 本章 AI 產出審查](#1513-本章-ai-產出審查)
 - [16. Hindsight + Codex](#16-hindsight--codex)
   - [16.1 官方整合：Codex CLI Hooks](#161-官方整合codex-cli-hooks)
   - [16.2 MCP 整合（Codex 以 MCP 呼叫 Hindsight）](#162-mcp-整合codex-以-mcp-呼叫-hindsight)
   - [16.3 AGENTS.md 配合](#163-agentsmd-配合)
   - [16.4 Codex 整合流程](#164-codex-整合流程)
   - [16.5 注意事項](#165-注意事項)
+  - [16.6 Claude Code 委派 Codex 時避免重複保存](#166-claude-code-委派-codex-時避免重複保存)
+  - [16.7 本章 AI 產出審查](#167-本章-ai-產出審查)
 - [17. Hindsight + Gemini CLI](#17-hindsight--gemini-cli)
   - [17.1 官方支援現況](#171-官方支援現況)
   - [17.2 以 MCP 設定](#172-以-mcp-設定)
   - [17.3 GEMINI.md 配合](#173-geminimd-配合)
   - [17.4 注意事項](#174-注意事項)
+  - [17.5 每個 Bank 的 MCP Server Instructions](#175-每個-bank-的-mcp-server-instructions)
+  - [17.6 本章 AI 產出審查](#176-本章-ai-產出審查)
 - [18. Hindsight + Cursor](#18-hindsight--cursor)
   - [18.1 官方 Cursor Plugin](#181-官方-cursor-plugin)
   - [18.2 其他支援 MCP 的 Coding Agent](#182-其他支援-mcp-的-coding-agent)
   - [18.3 注意事項](#183-注意事項)
+  - [18.4 Cursor 兩條官方路的選擇](#184-cursor-兩條官方路的選擇)
+  - [18.5 本章 AI 產出審查](#185-本章-ai-產出審查)
 - [19. Hindsight + LiteLLM 與 Agent Framework 整合](#19-hindsight--litellm-與-agent-framework-整合)
   - [19.1 兩種 LiteLLM 相關能力（不要混淆）](#191-兩種-litellm-相關能力不要混淆)
   - [19.2 架構](#192-架構)
@@ -199,6 +246,8 @@ categories = ['教學']
   - [19.9 範例：OpenAI Agents SDK 與 CrewAI](#199-範例openai-agents-sdk-與-crewai)
   - [19.10 Workflow / No-code 平台](#1910-workflow--no-code-平台)
   - [19.11 注意事項](#1911-注意事項)
+  - [19.12 v1.x 框架與平台的重大變更](#1912-v1x-框架與平台的重大變更)
+  - [19.13 本章 AI 產出審查](#1913-本章-ai-產出審查)
 - [20. Web Application 開發實戰](#20-web-application-開發實戰)
   - [20.1 AI Coding Workflow](#201-ai-coding-workflow)
   - [20.2 階段對照](#202-階段對照)
@@ -213,7 +262,7 @@ categories = ['教學']
   - [22.2 Reverse Engineering Workflow](#222-reverse-engineering-workflow)
   - [22.3 保存什麼、怎麼 Tag](#223-保存什麼怎麼-tag)
   - [22.4 避免重複分析：Agent 流程](#224-避免重複分析agent-流程)
-  - [22.5 Knowledge Pages 作為逆向工程知識庫](#225-knowledge-pages-作為逆向工程知識庫)
+  - [22.5 Pages 作為逆向工程知識庫](#225-pages-作為逆向工程知識庫)
   - [22.6 注意事項](#226-注意事項)
 - [23. Hindsight + Framework 升級](#23-hindsight--framework-升級)
   - [23.1 Framework Upgrade Workflow](#231-framework-upgrade-workflow)
@@ -258,16 +307,22 @@ categories = ['教學']
   - [30.6 Memory Poisoning 防護模型](#306-memory-poisoning-防護模型)
   - [30.7 金融業 / 企業環境注意事項](#307-金融業--企業環境注意事項)
   - [30.8 注意事項](#308-注意事項)
+  - [30.9 v1.x 安全擴充點與實測](#309-v1x-安全擴充點與實測)
+  - [30.10 外部安全框架對照](#3010-外部安全框架對照)
+  - [30.11 本章 AI 產出審查](#3011-本章-ai-產出審查)
 - [31. Hindsight Memory Governance](#31-hindsight-memory-governance)
   - [31.1 治理架構](#311-治理架構)
   - [31.2 Memory Classification（[Engineering Recommendation]）](#312-memory-classificationengineering-recommendation)
   - [31.3 角色與責任（RACI）](#313-角色與責任raci)
   - [31.4 治理作業範例](#314-治理作業範例)
   - [31.5 注意事項](#315-注意事項)
+  - [31.6 作業紀錄、LLM Trace 與匯出檔的保存（個資刪除流程必讀）](#316-作業紀錄llm-trace-與匯出檔的保存個資刪除流程必讀)
+  - [31.7 本章 AI 產出審查](#317-本章-ai-產出審查)
 - [32. Hindsight Memory Lifecycle](#32-hindsight-memory-lifecycle)
   - [32.1 生命週期](#321-生命週期)
   - [32.2 各階段說明](#322-各階段說明)
   - [32.3 注意事項](#323-注意事項)
+  - [32.4 本章 AI 產出審查](#324-本章-ai-產出審查)
 - [33. Hindsight 系統維運](#33-hindsight-系統維運)
   - [33.1 Health Check](#331-health-check)
   - [33.2 Metrics（Prometheus，`GET /metrics`）](#332-metricsprometheusget-metrics)
@@ -276,13 +331,18 @@ categories = ['教學']
   - [33.5 Database Maintenance 與 Memory Cleanup](#335-database-maintenance-與-memory-cleanup)
   - [33.6 Security Monitoring](#336-security-monitoring)
   - [33.7 注意事項](#337-注意事項)
+  - [33.8 實測：`/metrics` 的預設內容](#338-實測metrics-的預設內容)
+  - [33.9 v1.x 維運工具與 Helm 新設定](#339-v1x-維運工具與-helm-新設定)
+  - [33.10 本章 AI 產出審查](#3310-本章-ai-產出審查)
 - [34. Hindsight Troubleshooting](#34-hindsight-troubleshooting)
 - [35. Hindsight 效能與成本](#35-hindsight-效能與成本)
   - [35.1 成本組成](#351-成本組成)
   - [35.2 Without Memory vs With Hindsight](#352-without-memory-vs-with-hindsight)
   - [35.3 POC 量測方法（[Engineering Recommendation]）](#353-poc-量測方法engineering-recommendation)
   - [35.4 注意事項](#354-注意事項)
+  - [35.5 v1.x 的成本開關](#355-v1x-的成本開關)
 - [36. Hindsight 與其他 Memory Framework 比較](#36-hindsight-與其他-memory-framework-比較)
+  - [36.1 各專案現況（2026-12-11 查證）](#361-各專案現況2026-12-11-查證)
 - [37. Enterprise Reference Architecture](#37-enterprise-reference-architecture)
   - [37.1 依 Hindsight 實際架構修正後的參考架構](#371-依-hindsight-實際架構修正後的參考架構)
   - [37.2 元件說明](#372-元件說明)
@@ -320,6 +380,10 @@ categories = ['教學']
   - [44.1 升級流程](#441-升級流程)
   - [44.2 重點說明](#442-重點說明)
   - [44.3 黃金問題集範例](#443-黃金問題集範例)
+  - [44.4 從 v0.10.1 升級到 v1.3.2 的步驟](#444-從-v0101-升級到-v132-的步驟)
+  - [44.5 Breaking changes（v0.10.2 → v1.3.2）](#445-breaking-changesv0102--v132)
+  - [44.6 預設值改變與 deprecated 名稱](#446-預設值改變與-deprecated-名稱)
+  - [44.7 本章 AI 產出審查](#447-本章-ai-產出審查)
 - [45. Hindsight Production Checklist](#45-hindsight-production-checklist)
   - [45.1 Architecture](#451-architecture)
   - [45.2 Deployment](#452-deployment)
@@ -360,6 +424,16 @@ categories = ['教學']
   - [A.4 發現問題時](#a4-發現問題時)
 - [附錄 B：常用指令速查](#附錄-b常用指令速查)
 - [附錄 C：文件品質自我檢查](#附錄-c文件品質自我檢查)
+- [附錄 D：AI 產出審查總表](#附錄-dai-產出審查總表)
+  - [D.1 各章審查重點索引](#d1-各章審查重點索引)
+  - [D.2 可重跑的檢查工具](#d2-可重跑的檢查工具)
+  - [D.3 審查時的三個原則](#d3-審查時的三個原則)
+- [附錄 E：v0.10.1 → v1.3.2 對照與實測紀錄](#附錄-ev0101--v132-對照與實測紀錄)
+  - [E.1 名稱與位置變更總表](#e1-名稱與位置變更總表)
+  - [E.2 新增功能總表](#e2-新增功能總表)
+  - [E.3 本手冊 v2.0 的實測環境與方法](#e3-本手冊-v20-的實測環境與方法)
+  - [E.4 實測中發現、官方文件沒有寫清楚的行為](#e4-實測中發現官方文件沒有寫清楚的行為)
+  - [E.5 v2.0 獨立審查紀錄](#e5-v20-獨立審查紀錄)
 <!-- TOC-END -->
 
 ---
@@ -379,6 +453,9 @@ categories = ['教學']
 | **[Experimental]** | 官方標示為實驗性、或尚未穩定的功能 | 低 |
 | **⚠️ 需確認目前版本** | 官方文件未明確記載，或版本間可能不同 | 請自行驗證 |
 | `Version-dependent` | API / CLI / 設定隨版本改變，使用前請對照官方文件 | — |
+| ✅ **實測** | 本手冊以 v1.3.2 實際執行過（Podman 啟動伺服器、不接 LLM；或 Windows 原生 CLI），輸出節錄自實測 log | 高 |
+| 📖 **原始碼查證** | 已對照 v1.3.2 原始碼或 OpenAPI，但未實際執行 | 高 |
+| 🧪 **未實測** | 需要 LLM、GPU 或外部服務，本手冊未實際執行；請在 Sandbox 驗證後再使用 | 中 |
 
 ## 0.2 建議閱讀路徑
 
@@ -390,7 +467,9 @@ categories = ['教學']
 | Architect / Tech Lead | 全部，重點 3–10、12.6、19.6、20–25、30–38、49–50 | 6 小時 |
 | DevOps / Platform | 4、11、12（含 12.6 繁中設定）、15.10、33–35、44、45 | 3 小時 |
 | QA | 12.6.5、20、21、28、29、34 | 1.5 小時 |
-| Security / 稽核 | 8（含 8.7）、13.10、15.10.3、30–32、45、49 | 2 小時 |
+| Security / 稽核 | 8（含 8.7）、13.10、15.10.3、30–32（含 30.9）、45、49、附錄 D | 2 小時 |
+| 審查 AI 產出的 Reviewer | 各章「本章 AI 產出審查」、附錄 D、附錄 E | 1.5 小時 |
+| 從 v0.10.x 升級的維運人員 | 44.4–44.6、附錄 E、7.7、15.12 | 1 小時 |
 | PM / 主管 | Executive Summary、1、9、38、42、43、49、50 | 1.5 小時 |
 
 ## 0.3 本手冊的核心主張
@@ -421,7 +500,10 @@ AI Coding Agent
 | Experience Fact | 經驗事實 | Bank 所屬 Agent 自身的行動與互動 |
 | Observation | 觀察 | 由多筆事實自動整併、帶證據的信念 |
 | Mental Model | 心智模型 | 針對固定問題、持續自動更新的「常駐答案」 |
-| Knowledge Page | 知識頁 | 預設好參數、以資料夾組織的 Mental Model（Wiki 形式） |
+| Page（舊稱 Knowledge Page） | 頁面 / 知識頁 | 預設好參數、以資料夾組織的 Mental Model（Wiki 形式）；v1.2.1 更名 |
+| Knowledge Bank | 知識庫（文件庫） | v1.3.0 起預設啟用：逐字保存文件、**不經 LLM 萃取**，只供搜尋與 Reflect 引用 |
+| Decision Model | 決策模型 | v1.1.0 起選配的小模型，處理 Recall 排序、Consolidation 分流等判斷題 |
+| Bank Alias | Bank 別名 | 讓 Bank 以另一個 ID 被存取，用於零停機改名 |
 | Directive | 指令規則 | Reflect 時必須遵守的硬性規則 |
 | Disposition | 性格傾向 | Bank 的 skepticism / literalism / empathy 特質 |
 | Consolidation | 整併 | 背景把事實整併為 Observation 的程序 |
@@ -432,7 +514,7 @@ AI Coding Agent
 
 ## ES.1 一句話說明
 
-**Hindsight 是 Vectorize 開源的 AI Agent 長期記憶系統，核心是 Retain → Recall → Reflect 三個操作，目標不只是「記得」，而是讓 Agent 從過去經驗中「學習」。**
+**Hindsight 是 Hindsight AI（原 Vectorize）以 MIT 授權開源的 AI Agent 長期記憶系統，核心是 Retain → Recall → Reflect 三個操作，目標不只是「記得」，而是讓 Agent 從過去經驗中「學習」。**
 
 ## ES.2 為什麼企業需要它
 
@@ -441,7 +523,7 @@ AI Coding Agent
 | 重複分析 | 每個 Session 重讀相同 Legacy 程式 | 召回既有分析結果與業務規則 |
 | 重複犯錯 | 同樣的 Spring Boot 升級錯誤一再發生 | 召回過去錯誤與解法 |
 | 規範不一致 | Agent 忘記團隊的 API 錯誤格式 | Mental Model / Directive 持續提供規則 |
-| 知識流失 | 資深同仁離職後經驗消失 | 經驗保存在 Bank，並以 Knowledge Page 呈現 |
+| 知識流失 | 資深同仁離職後經驗消失 | 經驗保存在 Bank，並以 Page 呈現 |
 | Context 爆量 | 每次把整份規範塞進 Prompt | 依任務召回必要記憶，控制 Token 預算 |
 
 ## ES.3 關鍵架構決策（摘要）
@@ -451,9 +533,9 @@ AI Coding Agent
 | 部署方式 | Self-hosted Docker / Helm + 外部 PostgreSQL（pgvector），不用內建 pg0 上 Production | [Official Documentation] + [Engineering Recommendation] |
 | 認證 | 啟用 `ApiKeyTenantExtension`；進階需求自行實作 TenantExtension（JWT/OAuth） | [Official Documentation] |
 | Bank 切分 | 以「專案 × 環境」為主、以 Tag 區分角色 / Agent | [Engineering Recommendation] |
-| Coding Agent 整合 | Claude Code / Codex / Cursor 使用官方 Plugin 或 Hooks；其餘走 MCP 或 `hindsight-coding-agents`（明確指定 `--server self-hosted`，並設定 `optInOnly`、`gitIngest: "message"`） | [Official] + [Engineering Recommendation] |
+| Coding Agent 整合 | v1.2.0 起 CLI 型 Agent（Claude Code、Codex 等 22 種）統一用 `hindsight-coding-agents`（明確指定 `--server self-hosted`，並設定 `optInOnly`、`gitIngest: "message"`、`autoUpdate: false`）；Cursor IDE 用 `hindsight-cursor`；其餘走 MCP | [Official] + [Engineering Recommendation] |
 | 自建 Agent 整合 | LangGraph / CrewAI / Claude Agent SDK / OpenAI Agents SDK 等使用官方套件；固定 Recall，Retain 由流程控制，不交給 LLM 自行決定 | [Official] + [Engineering Recommendation] |
-| 繁體中文 | **建立 Production Bank 前**先改用 `bge-m3` + `bge-reranker-v2-m3` + `pgroonga`（預設模型只支援英文，事後更換需要重建索引） | [Official Documentation] + [Engineering Recommendation] |
+| 繁體中文 | **建立 Production Bank 前**先改用 `bge-m3` + `pgroonga`（預設 Embedding 只支援英文、預設 BM25 切不了中文；v1.2.0 起預設 Reranker `hs-rerank-1` 已支援中文）；事後換 Embedding 需執行 `hindsight-admin reembed` | [Official Documentation] + [Engineering Recommendation] |
 | 敏感資料 | 開啟 Memory Defense（預設關閉）、Audit Log（預設關閉）、縮短 LLM Trace 保存 | [Official Documentation] + [Engineering Recommendation] |
 | 治理 | Memory Classification、Owner、定期審查、Invalidate 機制 | [Engineering Recommendation] |
 
@@ -488,15 +570,24 @@ Phase 1 POC（2–4 週）→ Phase 2 Pilot（1–2 個專案）→ Phase 3 Team
 
 - **Observations**：背景自動整併的、帶證據的信念（官方設定文件標示為 **Experimental**）。
 - **Mental Models**：你定義問題，Hindsight 維護一份持續更新的答案。
-- **Knowledge Pages**：以 Wiki 資料夾形式組織、預設參數已調好的 Mental Model（v0.9 起）。
+- **Pages**：以 Wiki 資料夾形式組織、預設參數已調好的 Mental Model（v0.9 起）。
 
-## 1.2 Vectorize 是誰
+## 1.2 Hindsight AI（原 Vectorize）是誰
 
-**[Official]** Hindsight 由 **Vectorize（vectorize.io）** 開發並以開源方式釋出於 GitHub `vectorize-io/hindsight`；同時提供託管服務 **Hindsight Cloud**（`https://api.hindsight.vectorize.io`，官方宣稱 99.9% uptime SLA、依用量計費）。
+**[Official]** Hindsight 由 **Vectorize AI, Inc.** 開發，2026-12-01 起以 **Hindsight AI**（hindsight.ai）為品牌名稱；法律實體、合約與發票不變。原始碼以 MIT 授權釋出於 GitHub [`hindsightai/hindsight`](https://github.com/hindsightai/hindsight)（舊組織 `vectorize-io` 會自動轉址）。
+
+| 項目 | 現況（2026-12-11） |
+|------|--------------------|
+| 開源版 | v1.3.2；v1.0.0 於 2026-10-13 GA |
+| 託管服務 | **Hindsight Cloud**：API `https://api.hindsight.ai`、主控台 `https://ui.hindsight.ai`（舊網域 `api.hindsight.vectorize.io` 仍會處理請求） |
+| 企業版 | 1.0 同時推出以物件儲存為後端的 **Memlake**（隨 Enterprise 提供；本手冊未評估） |
+| 套件名稱 | npm `@vectorize-io/*`、PyPI `hindsight-*`、Go module `github.com/vectorize-io/hindsight/...` 暫不更名 |
+| 容器映像 | `images.hindsight.ai/hindsight`（`ghcr.io/vectorize-io/hindsight` 為同一 digest） |
+
 研究論文 **"Hindsight is 20/20: Building Agent Memory that Retains, Recalls, and Reflects"**（Chris Latimer、Nicoló Boschi、Andrew Neeser 等，arXiv:2512.12818，2025-12-14）描述其架構。
 
 > [!NOTE]
-> 企業評估 Vendor 時，請另外確認：公司規模、商業支援合約、資安認證（例如 SOC 2）、資料所在地——本手冊**未查證**上述商務資訊（⚠️ 需確認）。
+> 企業評估 Vendor 時，請另外確認：公司規模、商業支援合約、資安認證（例如 SOC 2）、資料所在地——本手冊**未查證**上述商務資訊（⚠️ 需確認）。官方 `SECURITY.md` 只對**最新版**提供安全修補，停留在舊版即收不到修補（第 44 章）。
 
 ## 1.3 Hindsight 解決什麼問題
 
@@ -527,7 +618,7 @@ Hindsight 的目標：
                     下一次 Agent 工作直接站在過去經驗上
 ```
 
-> **Hindsight 不只是讓 Agent「記得以前發生過什麼」，而是讓 Agent 把過去的工作經驗整併成可重複使用的知識（Observations / Mental Models / Knowledge Pages）與行為約束（Directives）。**
+> **Hindsight 不只是讓 Agent「記得以前發生過什麼」，而是讓 Agent 把過去的工作經驗整併成可重複使用的知識（Observations / Mental Models / Pages）與行為約束（Directives）。**
 
 ## 1.4 為什麼傳統 Conversation Memory 不足
 
@@ -549,7 +640,7 @@ Hindsight 的目標：
 | 檢索 | 單一向量相似度 | Semantic + Keyword(BM25) + Graph + Temporal 平行，RRF 融合 + Cross-encoder Rerank |
 | 時間推理 | 通常無 | `occurred_start/end`、`mentioned_at`、`query_timestamp`、`temporal_window` |
 | 知識整併 | 無 | Consolidation 產生 Observations（保留證據、以新證據精煉而非覆蓋） |
-| 高層知識 | 無 | Mental Models、Knowledge Pages |
+| 高層知識 | 無 | Mental Models、Pages |
 | 推理 | 交給呼叫端 LLM | `reflect` Agentic Loop，引用來源 |
 | 規則約束 | 靠 System Prompt | Directives（依 Tag 範圍套用） |
 | 隔離 | 通常靠 user_id 欄位 | Bank 完全隔離 + Tag 範圍過濾 |
@@ -580,6 +671,7 @@ Hindsight 的目標：
 **案例**：某團隊用 Claude Code 維護 Spring Boot 專案。導入前，Agent 每次都產生不符合公司規範的 `ResponseEntity` 錯誤格式；導入後，第一次 Code Review 指出問題時由 Agent Retain，之後的 Session 由 Plugin 在 `UserPromptSubmit` 自動 Recall，Agent 直接套用正確格式。
 
 > [!WARNING]
+>
 > - 官方 README 自稱在 LongMemEval 達到 state-of-the-art，並說明已由 Virginia Tech Sanghani Center 與 The Washington Post 獨立重現；**其他廠商分數為各自自述**。這些是對話記憶基準，**不等於** Coding Agent 場景的效益，請以自家 POC 量測（第 43 章）。
 > - Hindsight 的記憶品質高度依賴萃取用 LLM；模型太弱會導致 JSON 解析失敗或事實品質低落（官方提供 `HINDSIGHT_API_LLM_STRICT_SCHEMA` 緩解）。
 
@@ -597,8 +689,8 @@ Hindsight 的目標：
 | Long-term Memory | 跨 Session 持久保存 | 「本專案用 MapStruct」 | Bank 內的所有記憶 |
 | Semantic Memory | 一般性知識、事實 | 「Order 表以 `ORD_` 為前綴」 | `world` facts |
 | Episodic Memory | 特定時間發生的事件 | 「9/20 升級 Hibernate 6 時 N+1 爆量」 | `world`/`experience` + 時間欄位 |
-| Procedural Memory | 怎麼做事的方法 | 「升級時先跑 OpenRewrite 再修編譯錯誤」 | Mental Model / Knowledge Page / Directive |
-| Knowledge Memory | 整理過的知識文件 | 「API 錯誤處理規範」 | Knowledge Page |
+| Procedural Memory | 怎麼做事的方法 | 「升級時先跑 OpenRewrite 再修編譯錯誤」 | Mental Model / Page / Directive |
+| Knowledge Memory | 整理過的知識文件 | 「API 錯誤處理規範」 | Page |
 | Agent Experience | Agent 自身做過什麼、結果如何 | 「我上次修 flaky test 用了 Testcontainers reuse」 | `experience` facts |
 
 ## 2.2 Context、Memory、Knowledge、Experience、Learning
@@ -615,7 +707,7 @@ Learning    = 經驗 → 知識 → 改變下一次行為（Recall/Reflect 影�
 flowchart LR
     C["Context<br/>本次 Prompt"] -->|Retain| M["Memory<br/>Raw Facts"]
     M -->|Consolidation| K["Knowledge<br/>Observations"]
-    K -->|Curate| MM["Mental Models<br/>Knowledge Pages"]
+    K -->|Curate| MM["Mental Models<br/>Pages"]
     E["Experience<br/>Agent 行動與結果"] -->|Retain| M
     MM -->|Recall / Reflect| C2["下一次 Context"]
     K -->|Recall| C2
@@ -669,7 +761,7 @@ Content（對話/文件/事件）
   → Entity Resolution + 時間正規化 + Embedding
   → 寫入 PostgreSQL（memory units、documents、chunks、entities、links）
   → 背景 Consolidation → Observations
-  → 觸發 Mental Model / Knowledge Page refresh（依 trigger 設定）
+  → 觸發 Mental Model / Page refresh（依 trigger 設定）
 ```
 
 ### 3.1.4 避免垃圾記憶的五個手段
@@ -691,7 +783,14 @@ Content（對話/文件/事件）
 | Graph | 實體關聯、因果追蹤 | 「和 `CUST_MASTER` 有關的批次」 |
 | Temporal | 時間推理 | 「上個月的升級決策」 |
 
-結果經 RRF 融合後由 Cross-encoder Reranker 排序，並依 `max_tokens`（預設 4096）截斷。可控參數包括：`types`、`budget`（`low`/`mid`/`high`，預設 `mid`）、`tags` + `tags_match`、`tag_groups`、`min_scores`、`query_timestamp`、`temporal_window`、`prefer_observations`。
+結果經 RRF 融合後由 Cross-encoder Reranker 排序，並依 `max_tokens`（預設 4096）截斷。可控參數包括：`types`、`budget`（`low`/`mid`/`high`，預設 `mid`）、`tags` + `tags_match`、`tag_groups`、`min_scores`、`query_timestamp`、`temporal_window`、`prefer_observations`，以及 v1.2.0 起需要 Decision Model 的 `rerank`（`prune`、`dedup`）。
+
+v1.x 的 Recall 行為補充（📖 v1.3.2 原始碼與設定文件）：
+
+- `prefer_observations` **預設仍為 `false`**；v1.1.0 起可用 `HINDSIGHT_API_RECALL_PREFER_OBSERVATIONS` 或 Bank 設定 `recall_prefer_observations` 改變預設值。
+- 結果中的 Observation 帶有 `proof_count`（v1.3.1，支撐它的事實數量），可作為可信度訊號。
+- 查詢中的日期預設由多語言小模型 `text2date` 解析（v1.3.1），可改回 `dateparser`。
+- 新舊程度權重 `HINDSIGHT_API_RECENCY_ALPHA` 預設 `0.2`（分數最多 ±10%），設 `0` 關閉；啟用 Decision Model 重排時不套用。
 
 ### 3.2.1 Recall 與一般 RAG 的差異
 
@@ -736,7 +835,7 @@ Agent 規劃時即納入上述限制，而非寫完再被 Review 退回。
 - **可追溯**：`based_on` 回傳引用的記憶，方便人工驗證。
 - **結構化輸出**：`response_schema` 可要求回 JSON（例如回傳「升級檢查清單」結構）。
 
-### 3.3.2 Observations、Mental Models、Knowledge Pages 如何形成
+### 3.3.2 Observations、Mental Models、Pages 如何形成
 
 ```text
 Retain → Raw Facts
@@ -748,7 +847,7 @@ Retain → Raw Facts
        Mental Models（常駐答案） ──┐
           │                          │ 同一引擎、預設不同
           ▼                          ▼
-       Knowledge Pages（Wiki 形式、資料夾、預設只讀 Observations、delta 更新）
+       Pages（Wiki 形式、資料夾、預設只讀 Observations、delta 更新）
 ```
 
 ### 3.3.3 Reflect 與 RAG Summarization 的差異
@@ -767,6 +866,7 @@ Retain → Raw Facts
 **案例**：逆向工程團隊每天 Retain 分析筆記。兩週後，SA 以 Reflect 詢問「目前已知的利息計算規則有哪些？有沒有互相矛盾？」，Reflect 會優先讀 Mental Model「利息計算規則」，再搜尋 Observations，最後用原始事實驗證並列出引用。
 
 > [!TIP]
+>
 > - Recall 回傳「素材」，Reflect 回傳「結論」。**Coding Agent 預設用 Recall**（便宜、可控），需要綜合判斷時才用 Reflect。
 > - Reflect 預設 `budget=low`，Recall 預設 `budget=mid`（REST）；MCP 的 `recall` 工具預設 `budget=high`，請注意延遲差異。
 
@@ -782,7 +882,7 @@ Retain → Raw Facts
 | 4 | 把 `metadata` 當過濾條件 | `metadata` **不能**用來過濾，只會隨結果回傳 | 需要過濾的一律用 `tags`；`metadata` 只用於來源追蹤與稽核 | 8.4 |
 | 5 | Mission 寫得模糊 | 萃取標準不明確，產生大量雜訊記憶（官方指出這是記憶品質低落的**首要原因**） | `retain_mission` 明確列出「要萃取什麼」與「要忽略什麼」 | 8.5、12.4 |
 | 6 | 多租戶 Bank 使用 `tags_match="any"` | `any` 會一併回傳**未帶 Tag** 的記憶，造成跨使用者 / 跨專案洩漏 | 使用 `any_strict` 或 `all_strict` | 8.4、30.4 |
-| 7 | 同一個請求內先 Retain 再 Recall | Retain 預設非同步，剛寫入的內容還沒被索引 | 回合結束時 Retain，下一回合再 Recall；需要立即確認時使用同步模式 | 13.2 |
+| 7 | 同一個請求內先 Retain 再 Recall | REST Retain 預設**同步**（`async: false`），但 **MCP `retain` 工具預設非同步**，而 Observation 一律由背景 Consolidation 產生；剛寫入的內容可能還沒被索引或整併 | 回合結束時 Retain，下一回合再 Recall；需要立即確認時用 REST 同步模式或 MCP `sync_retain` | 13.2 |
 | 8 | 一個 Mental Model 包辦所有主題 | 準確度低、Refresh 慢 | 每個知識面向建立一個窄範圍的 Mental Model（例如「錯誤處理慣例」「交易邊界規則」） | 6.3 |
 | 9 | 每次 Recall 都用 `high` budget | 延遲與成本上升，但效益有限 | 簡單查詢用 `low`，預設用 `mid`，只有深度探索才用 `high` | 13.3、35 |
 | 10 | Retain 時不帶 `timestamp` | 時間檢索策略失效，無法回答「上次」「最近」這類問題 | 以 ISO 8601 帶入內容**實際發生**的時間（不是寫入時間） | 13.2 |
@@ -790,13 +890,28 @@ Retain → Raw Facts
 > [!TIP]
 > 建議把這張表放進 Code Review Checklist：凡是呼叫 Hindsight API 的程式碼，Review 時逐條檢查。
 
+## 3.6 本章 AI 產出審查
+
+請 AI 解釋 Hindsight 概念或撰寫設計文件時，常見的錯誤說法：
+
+| # | AI 常見說法（壞例） | 實際情況 | 怎麼驗證 |
+|---|---------------------|----------|----------|
+| 1 | 「Recall 會呼叫 LLM 產生答案」 | Recall 只做檢索與排序，不呼叫 LLM（設定 Decision Model 時會用小模型排序）；產生答案的是 Reflect | 第 13.12 節：`LLM_PROVIDER=none` 時 Recall 正常、Reflect 回 400 |
+| 2 | 「Retain 一定是非同步」 | REST 預設同步，MCP `retain` 預設非同步 | 看回應的 `async` 欄位 |
+| 3 | 「`prefer_observations` 在 v1.1 改為預設開啟」 | 預設仍為 `false`，只是預設值可設定 | `GET …/config` 看 `recall_prefer_observations` |
+| 4 | 「Observation 是寫入時立刻產生的」 | 由背景 Consolidation 產生，且需要 LLM | `GET …/operations` 看 consolidation 作業 |
+| 5 | 「Knowledge Bank 就是 Knowledge Pages」 | Knowledge Bank 是逐字文件庫（v1.3.0），Pages 是 Mental Model 投影 | 第 7.7、8.10 節 |
+
+> [!TIP]
+> 審查概念說明時，只問一個問題：「這個說法能不能用一個 API 呼叫證明？」不能的，就要求 AI 附上官方文件或原始碼出處。
+
 ---
 
 # 4. Hindsight Memory Architecture
 
-## 4.1 整體架構（依官方 v0.10.1 修正）
+## 4.1 整體架構（依官方 v1.3.2 確認）
 
-> 相較於一般「Retain → Observations」的簡化理解，官方實際架構是：**Retain 產生 Raw Facts**；**Observations 由背景 Worker 的 Consolidation 產生**；**Reflect 是讀取端的 Agentic Loop**，不直接「萃取知識」；Mental Models / Knowledge Pages 則由背景 refresh 維護。
+> 相較於一般「Retain → Observations」的簡化理解，官方實際架構是：**Retain 產生 Raw Facts**；**Observations 由背景 Worker 的 Consolidation 產生**；**Reflect 是讀取端的 Agentic Loop**，不直接「萃取知識」；Mental Models / Pages 則由背景 refresh 維護。
 
 ```mermaid
 flowchart TB
@@ -819,7 +934,7 @@ flowchart TB
     subgraph Worker["Background Worker"]
         W1["Async Retain"]
         W2["Consolidation → Observations"]
-        W3["Mental Model / Knowledge Page Refresh"]
+        W3["Mental Model / Page Refresh"]
         W4["Maintenance Sweeps"]
     end
 
@@ -849,18 +964,20 @@ flowchart TB
 
 | 元件 | 職責 | 標籤 |
 |------|------|------|
-| Client | Plugin / SDK / CLI / MCP Client / Control Plane | [Official] |
+| Client | coding-agents / IDE Plugin / SDK / CLI / MCP Client / Control Plane | [Official] |
 | API Service | REST + MCP，預設 Port 8888；`/health`、`/health/ready`、`/health/live`、`/metrics`、`/version` | [Official] |
-| Control Plane | Next.js Web UI，預設 Port 9999，可檢視 Bank、記憶圖、Knowledge Base | [Official] |
+| Control Plane | Next.js Web UI，預設 Port 9999，可檢視 Bank、記憶圖、Pages | [Official] |
 | Worker | 處理佇列作業：async retain、consolidation、mental model refresh；可與 API 分離並水平擴充 | [Official] |
-| Memory Bank | 完全隔離的記憶單位：memories、documents、entities、relationships、directives、mental models | [Official Documentation] |
+| Memory Bank | 完全隔離的記憶單位：memories、documents、entities、relationships、directives、mental models；可用 Alias 以另一個 ID 存取 | [Official Documentation] |
+| Knowledge Bank | v1.3.0 起預設啟用的逐字文件庫（不經 LLM 萃取），可連到 Memory Bank 供 Reflect 引用 | [Official Documentation] |
 | Storage | PostgreSQL（pg0 僅開發用）；另支援 Oracle AI Database 23ai（官方 `developer/oracle.md`） | [Official Documentation] |
 | LLM | 事實萃取、實體解析、Consolidation、Reflect；支援 OpenAI、Anthropic、Gemini、Vertex AI、Bedrock、Azure（via LiteLLM）、Ollama、LM Studio、Groq 等 | [Official Documentation] |
-| Embedding | 預設 `local`（SentenceTransformers），可改 `tei`、`openai`、`cohere`、`google`、`litellm` 等 | [Official Documentation] |
-| Reranker | 預設 `local` Cross-encoder；可改 `tei`、`cohere`、`rrf`（不重排）等 | [Official Documentation] |
+| Embedding | 預設 `local`（`BAAI/bge-small-en-v1.5`），可改 `onnx`、`tei`、`hindsight`、`openai`、`cohere`、`google`、`litellm` 等 | [Official Documentation] |
+| Reranker | 預設 `local` Cross-encoder `hindsight-ai/hs-rerank-1`（v1.2.0 起，多語言）；可改 `tei`、`cohere`、`onnx`、`rrf`（不重排）等 | [Official Documentation] |
+| Decision Model | v1.1.0 起選配的小模型，處理 Recall 排序、Consolidation 分流等判斷題 | [Official Documentation] |
 | Metadata / Tags | 每筆記憶可帶 `context`、`metadata`、`tags`、`document_id`、時間 | [Official Documentation] |
-| Knowledge Layer | Observations、Mental Models、Knowledge Pages、Directives | [Official Documentation] |
-| Extensions | TenantExtension（認證/多租戶）、OperationValidatorExtension 等 | [Official Documentation] |
+| Knowledge Layer | Observations、Mental Models、Pages、Directives | [Official Documentation] |
+| Extensions | TenantExtension（認證/多租戶）、OperationValidatorExtension、LLMRequestExtension、ModelCallExtension、HttpExtension、MCPExtension 等 | [Official Documentation] |
 
 ## 4.3 資料流
 
@@ -896,10 +1013,11 @@ sequenceDiagram
 
 | 拓撲 | 組成 | 適用 |
 |------|------|------|
-| 單容器 | `ghcr.io/vectorize-io/hindsight:latest`（API + Control Plane + pg0） | 個人 / POC |
+| 單容器 | `images.hindsight.ai/hindsight:<版本>`（API + Control Plane + pg0） | 個人 / POC |
+| 原生 pip | `pip install hindsight-api`（內建 pg0；Windows x86_64 也支援，第 11.7 節） | 開發、教育訓練、CI |
 | Compose | Hindsight 容器 + `pgvector/pgvector:pg18` | 小團隊 |
 | Kubernetes | Helm Chart：API Deployment + Worker StatefulSet + 外部 PostgreSQL | 部門 / 企業 |
-| Embedded | `hindsight-embed`（Plugin 自動以 `uvx` 啟動的本機 Daemon，預設 Port 9077） | 開發者單機（Claude Code / Codex Plugin 預設） |
+| Embedded | `hindsight-embed`（coding-agents 的 `--server daemon` 模式以 `uvx` 啟動，使用 Port 9077；`hindsight-embed` 自身預設 profile 為 8888） | 開發者單機（個人 POC） |
 | Cloud | Hindsight Cloud（託管） | 可接受 SaaS 的單位 |
 
 ## 4.5 注意事項
@@ -921,12 +1039,12 @@ sequenceDiagram
 | `type` | `observation` |
 | `source_fact_ids` | 支持它的原始事實 |
 | History | `HINDSIGHT_API_ENABLE_OBSERVATION_HISTORY` 開啟時保存每次變更（`GET /memories/{id}/history`） |
-| Scope | 依 Tag 範圍整併（`observation_scopes`、`CONSOLIDATION_STRATEGIES`） |
+| Scope | 依 Tag 範圍整併（item 的 `observation_scopes`、Bank 設定 `default_observation_scopes` 與 `consolidation_strategies`，見 8.9） |
 | Stale | 範圍內有新事實尚未整併時，Reflect 會回頭驗證 |
 
 ## 5.2 Observation vs Conversation Message vs Knowledge
 
-| 比較 | Conversation Message | Raw Fact | Observation | Mental Model / Knowledge Page |
+| 比較 | Conversation Message | Raw Fact | Observation | Mental Model / Page |
 |------|---------------------|----------|-------------|------------------------------|
 | 產生者 | 使用者 / Agent | Retain（LLM 萃取） | Consolidation（背景、自動） | 人定義問題，系統產生內容 |
 | 粒度 | 一段對話 | 一個陳述 | 一個信念（多事實整併） | 一份文件（回答一個問題） |
@@ -1072,7 +1190,7 @@ curl -s -X POST http://localhost:8888/v1/default/banks/proj-order-api/mental-mod
 **CLI**：
 
 ```bash
-hindsight mental-model create proj-order-api \
+hindsight mental-model create proj-order-api --id error-handling-convention \
   "order-api 例外處理規範" \
   "What are the exception handling and REST error response conventions in order-api?"
 
@@ -1083,7 +1201,9 @@ hindsight mental-model dry-run-refresh proj-order-api error-handling-convention
 hindsight mental-model history proj-order-api error-handling-convention
 ```
 
-**MCP 工具**（單一 Bank 模式）：`create_mental_model`、`list_mental_models`、`get_mental_model`、`update_mental_model`、`refresh_mental_model`、`clear_mental_model`、`delete_mental_model`。
+**MCP 工具**（單一 Bank 模式）：`create_mental_model`、`list_mental_models`、`search_mental_models`（v1.3.2）、`get_mental_model`、`update_mental_model`、`refresh_mental_model`、`clear_mental_model`、`delete_mental_model`。
+
+> 建立 Mental Model 時伺服器會以 LLM 產生內容；在 `LLM_PROVIDER=none` 的環境，建立 Page（本質上就是 Mental Model）實測回 HTTP 500，但記錄已建立（第 7.9 節）。Mental Model 的行為推測相同（🧪 未個別實測）。
 
 > [!WARNING]
 > **[Official Documentation]** 有 `tags` 但未指定 `tags_match` 的 Mental Model，refresh 時預設用 **`all_strict`**——記憶必須帶有「全部」Tag 才會被納入。若記憶使用單一主題 Tag，請明確設定 `"tags_match": "any"`，否則 Mental Model 可能一直是空的。
@@ -1092,8 +1212,10 @@ hindsight mental-model history proj-order-api error-handling-convention
 
 | 欄位 | 說明 |
 |------|------|
-| `mode` | `full`（每次重生）/ `delta`（增量修改） |
-| `refresh_after_consolidation` | 每次整併後重建（與 `refresh_cron` 互斥） |
+| `mode` | `full`（每次重生，**預設**）/ `delta`（增量修改；Page 的預設） |
+| `refresh_after_consolidation` | 每次整併後重建（預設 `false`；與 `refresh_cron` 互斥） |
+| `full_refresh_cron` | v1.1.0：`delta` 模式下排程做一次完整重建，避免增量修改累積偏差 |
+| `budget` | refresh 可用的迭代倍數（v1.x） |
 | `refresh_cron` | UTC 五欄 cron，例如 `0 3 * * *`；僅在 stale 時執行 |
 | `min_refresh_interval_seconds` | 自動 refresh 最小間隔，大量 Retain 時合併為一次 |
 | `fact_types` | 讀取 `world` / `experience` / `observation` |
@@ -1131,37 +1253,52 @@ hindsight directive update proj-order-api "$DIRECTIVE_ID" --is-active false
 - 大量 Mental Model 設為 `refresh_after_consolidation` 會放大 LLM 成本，請設定 `min_refresh_interval_seconds` 或改用 `refresh_cron`。
 - 用 `dry-run-refresh` 預覽 refresh 結果（不持久化），適合調整 `source_query`。
 
+## 6.8 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | 有 `tags` 但沒寫 `tags_match` | refresh 預設用 `all_strict`，單一主題 Tag 的記憶全部讀不到，Mental Model 永遠是空的 | 明確寫 `tags_match` | 建立後讀回 `GET …/mental-models/{id}` 的 `content` 是否為空 |
+| 2 | 每個 Mental Model 都 `refresh_after_consolidation: true` | 每次整併都呼叫 LLM，成本暴增 | 設 `min_refresh_interval_seconds` 或用 `refresh_cron` | 審查 trigger；看 LLM Requests 的 refresh 次數 |
+| 3 | 以為 `mode` 預設是 `delta` | 預設是 `full`（Page 才預設 `delta`） | 需要增量就明確寫 `delta`，並搭配 `full_refresh_cron` | 讀回 `trigger.mode` |
+| 4 | 一個 Mental Model 回答所有問題 | 準確度低、refresh 慢（3.5 節 Anti-Pattern #8） | 一個面向一個 Model | 審查 `source_query` 是否只問一件事 |
+| 5 | 把不可違反的規則只寫在 Mental Model | Mental Model 會隨記憶改寫 | 寫成 Directive | 檢查規則是否有對應的 Directive |
+
 ---
 
-# 7. Knowledge Pages
+# 7. Pages（原 Knowledge Pages）
 
-## 7.1 Knowledge Page 是什麼
+> [!IMPORTANT]
+> **【v1.2.1 更名】** Knowledge Pages 已更名為 **Pages**（PR #6477）。REST 路徑 `/knowledge-base/*`、CLI 子指令 `hindsight knowledge-base`、MCP 工具 `*_knowledge_*`、回應欄位 `is_knowledge_page` 等**舊名在 2.x 以前仍可用，但已 deprecated**。本章一律使用新名稱，新舊對照見 7.7 節。
+> 注意：v1.3.0 新增的 `hindsight kb` 是 **Knowledge Banks**（逐字保存的文件庫，第 8.10 節），**不是** knowledge-base 的縮寫。
 
-**[Official Documentation]**（v0.9.0 起）Knowledge Page 是「Bank 為自己撰寫、隨學習自動改寫的活文件」。每頁回答一個問題，以**資料夾樹**組織，可瀏覽、可搜尋，並可投影到磁碟成為一般 Markdown 檔。官方的比喻：「外觀是 Wiki，底層引擎是記憶」。
+## 7.1 Page 是什麼
 
-**Knowledge Page 本質上就是 Mental Model**，只是預設值已調整好：
+**[Official Documentation]** Page 是「Bank 為自己撰寫、隨學習自動改寫的活文件」。每頁回答一個問題，以**資料夾樹**組織，可瀏覽、可搜尋，並可投影到磁碟成為一般 Markdown 檔。官方的比喻：「外觀是 Wiki，底層引擎是記憶」。
+
+**Page 本質上就是 Mental Model**（回應中 `is_page: true`），只是預設值已調整好：
 
 | 預設行為 | 說明 |
 |----------|------|
-| 只讀 Observations | 不讀原始對話細節 |
+| 只讀 Observations | `fact_types` 預設 `observation`，不讀原始對話細節 |
 | `mode: delta` 增量更新 | 每次整併後編修文件而非重生 |
 | 不讀其他頁面 | 避免頁面互相引用造成回饋迴圈 |
-| 較大內容預算 | 因為是文件而非答案 |
+| 較大內容預算 | `max_tokens` 預設 4096（Mental Model 為 2048） |
+| 帶 tags 的頁面 | 預設以 `all_strict` 比對 |
 
-## 7.2 Knowledge Page vs Observation vs Mental Model
+## 7.2 Page vs Observation vs Mental Model
 
-| 項目 | Observation | Mental Model | Knowledge Page |
-|------|-------------|--------------|----------------|
-| 產生 | 自動 | 手動定義問題 | 手動定義問題（或 Agent 經 MCP 建立） |
+| 項目 | Observation | Mental Model | Page |
+|------|-------------|--------------|------|
+| 產生 | 自動（Consolidation） | 手動定義問題 | 手動定義問題（或 Agent 經 MCP 建立） |
 | 組織 | 平面 | 平面（ID） | **資料夾樹** |
-| 搜尋 | Recall（事實級） | 名稱 / Tag | **文件級** Hybrid 搜尋（BM25 + 向量，無 Rerank） |
-| 呈現 | JSON | Markdown 內容 | Markdown，可 `hindsight fs mount` 投影成檔案、可匯出 bundle |
+| 搜尋 | Recall（事實級） | 名稱 / Tag；v1.3.2 起有 `mental-models/search` | **文件級** Hybrid 搜尋（BM25 + 向量） |
+| 呈現 | JSON；v1.2.2 起可用 Observation Tree 瀏覽（7.8） | Markdown 內容 | Markdown，可 `hindsight fs mount` 投影成檔案、可匯出 bundle |
 | 適用 | 共識片段 | 常駐答案、Agent 開機知識 | 團隊 Wiki、Runbook、架構說明 |
 
 ## 7.3 適合存放的內容
 
 ```text
-Knowledge Base（proj-order-api）
+Pages（proj-order-api）
 ├── Architecture/
 │   ├── 模組與元件（What are the components here?）
 │   └── 分層與相依規則
@@ -1182,60 +1319,148 @@ Knowledge Base（proj-order-api）
 ```bash
 BANK=proj-order-api
 
-# 1) 建立資料夾
-hindsight knowledge-base create-folder $BANK "Conventions"
-# 取得 FOLDER_ID（從 tree 的 JSON 輸出）
-hindsight knowledge-base tree $BANK -o json
+# 1) 建立資料夾（不需 LLM）
+hindsight pages create-folder $BANK "Conventions"
+# 取得 FOLDER_ID（從 tree 的 JSON 輸出取 name 為 Conventions 的資料夾；需要 jq）
+FOLDER_ID=$(hindsight pages tree $BANK -o json | jq -r '.roots[] | select(.kind=="folder" and .name=="Conventions") | .id')
+echo "FOLDER_ID=$FOLDER_ID"   # 空值代表上一步沒建立成功，不要繼續
 
 # 2) 建立頁面：名稱 + 問題；--tags 是「範圍」而非標籤（只讀帶這些 Tag 的記憶）
-hindsight knowledge-base create-page $BANK \
+#    建立後先放入佔位內容，再由背景作業以 LLM 產生第一版（需要 LLM）
+hindsight pages create-page $BANK \
   "REST 錯誤處理規範" \
   "What is our REST API error-handling convention and why?" \
   --parent-id "$FOLDER_ID" \
   --tags area:error-handling
 
-# 3) 文件級搜尋
-hindsight knowledge-base search $BANK "how do we deploy" --limit 5
+# 3) 文件級搜尋（--limit 範圍 1–50）
+hindsight pages search $BANK "how do we deploy" --limit 5
 
 # 4) 匯出為 Markdown bundle（可提交到 Git 做審查快照）
-hindsight knowledge-base export $BANK
+hindsight pages export $BANK
 
-# 5) 投影到本機資料夾，讓 Agent 以一般檔案工具讀取
+# 5) 投影到本機資料夾，讓 Agent 以一般檔案工具讀取（預設唯讀、單向）
 hindsight fs mount --bank $BANK
 ```
 
-REST 對應（`Version-dependent`）：
+> Windows 原生 CLI 的 `hindsight fs mount` 只支援前景模式；`fs start`、`fs mount --detach` 為 Unix 限定（📖 `docs/sdks/cli.mdx`）。
 
-| 動作 | Method / Path（前綴 `/v1/default/banks/{bank_id}`） |
-|------|---------------|
-| 取得樹狀結構 | `GET /knowledge-base/tree` |
-| 建立資料夾 | `POST /knowledge-base/folders`（`name`, `parent_id`） |
-| 建立頁面 | `POST /knowledge-base/pages`（`name`, `source_query`, `parent_id`, `tags`, `max_tokens`, `trigger`） |
-| 讀取頁面 | `GET /knowledge-base/pages/{page_id}` |
-| 搜尋 | `GET /knowledge-base/search?q=...&limit=10` |
-| 更名 / 移動 / 改設定 | `PATCH /knowledge-base/nodes/{node_id}` |
-| 刪除 | `DELETE /knowledge-base/nodes/{node_id}`（資料夾連同子樹刪除） |
-| 匯出 | `GET /knowledge-base/export` |
+REST 對應（前綴 `/v1/default/banks/{bank_id}`；📖 v1.3.2 OpenAPI）：
+
+| 動作 | v1.2.1 起（新） | 舊路徑（deprecated，2.x 移除） |
+|------|-----------------|-------------------------------|
+| 取得樹狀結構 | `GET /pages/tree` | `GET /knowledge-base/tree` |
+| 建立資料夾 | `POST /pages/folders`（`name`, `parent_id`） | `POST /knowledge-base/folders` |
+| 建立頁面 | `POST /pages`（必填 `name`, `source_query`；選填 `parent_id`, `tags`, `max_tokens`, `trigger`） | `POST /knowledge-base/pages` |
+| 讀取頁面 | `GET /pages/{page_id}` | `GET /knowledge-base/pages/{page_id}` |
+| 搜尋 | `GET /pages/search?q=...&limit=10` | `GET /knowledge-base/search` |
+| 更名 / 移動 / 改設定 | `PATCH /pages/nodes/{node_id}` | `PATCH /knowledge-base/nodes/{node_id}` |
+| 刪除 | `DELETE /pages/nodes/{node_id}`（資料夾連同子樹刪除） | `DELETE /knowledge-base/nodes/{node_id}` |
+| 匯出 | `GET /pages/export` | `GET /knowledge-base/export` |
 
 > [!NOTE]
-> Claude Code Plugin 內建的 MCP Server 提供 `agent_knowledge_*` 工具（list / get / create / update / delete page、recall、ingest、ingest_file、get_current_bank），讓 Agent 在 Session 中自行維護知識頁；Bank ID 由 Plugin 設定決定，工具不暴露 `bank_id`。
+> 舊 Claude Code Plugin 的 `agent_knowledge_*` 工具已隨 Plugin 在 v1.2.0 移除。coding-agents（第 15 章）提供的是 `hindsight_search_pages`、`hindsight_list_pages`、`hindsight_read_page` 等唯讀工具，**不提供** Page 的建立／刪除；Agent 要維護 Page 請用伺服器端 MCP 的 `create_page` 等工具（第 10 章），並以 `mcp_enabled_tools` 控管。
 
 ## 7.5 形成團隊技術知識、避免過時
 
-**[Official Documentation]** 官方強調 Knowledge Page 是「**投影視圖**」（projection），不是儲存本身：刪除頁面不會遺失知識，會從記憶重新投影；當團隊先決定 X 後修正為 Y，頁面會反映整併後的現況。原始文件仍是「說過什麼」的真實來源，頁面是「現在成立什麼」的整併結果。
+**[Official Documentation]** 官方強調 Page 是「**投影視圖**」（projection），不是儲存本身：刪除頁面不會遺失知識，會從記憶重新投影；當團隊先決定 X 後修正為 Y，頁面會反映整併後的現況。原始文件仍是「說過什麼」的真實來源，頁面是「現在成立什麼」的整併結果。
 
 **[Engineering Recommendation]** 企業仍需額外治理：
 
 | 風險 | 對策 |
 |------|------|
-| 頁面內容來自錯誤 Observation | 每月由 Owner 審查 Control Plane 中 stale / 變更的頁面 |
+| 頁面內容來自錯誤 Observation | 每月由 Owner 審查 Control Plane 中 stale（`is_stale`）/ 變更的頁面 |
 | 規範已改但記憶未更新 | 公告新規範時主動 Retain「規範變更事件」（帶日期），並 Invalidate 舊事實 |
 | 頁面被誤當正式文件 | 在 `source_query` 要求頁首加註「AI 衍生內容，正式規範以 docs/adr 為準」 |
 | 匯出內容含敏感資訊 | 匯出前走資料分級檢查（第 31 章） |
 
 ## 7.6 企業開發範例
 
-> **情境**：新進工程師加入 order-api。過去需要資深同仁口述 2 小時；現在執行 `hindsight fs mount --bank proj-order-api`，在 IDE 中閱讀 `Architecture/`、`Conventions/`、`Pitfalls/`，再由 Claude Code 依同一 Bank 協助開發。資深同仁的角色轉為**審查知識頁是否正確**。
+> **情境**：新進工程師加入 order-api。過去需要資深同仁口述 2 小時；現在執行 `hindsight fs mount --bank proj-order-api`，在 IDE 中閱讀 `Architecture/`、`Conventions/`、`Pitfalls/`，再由 Claude Code 依同一 Bank 協助開發。資深同仁的角色轉為**審查頁面是否正確**。
+
+## 7.7 新舊名稱對照（Knowledge Pages → Pages）
+
+| 層面 | 舊名（deprecated） | 新名（v1.2.1 起） |
+|------|---------------------|--------------------|
+| 功能名稱 | Knowledge Pages / Knowledge Base | Pages |
+| CLI | `hindsight knowledge-base …` | `hindsight pages …` |
+| REST | `/knowledge-base/*` | `/pages/*`（建立頁面改為 `POST /pages`） |
+| MCP 工具 | `get_knowledge_base_tree`、`search_knowledge_base`、`get_knowledge_page`、`create_knowledge_folder`、`create_knowledge_page`、`update_knowledge_node`、`delete_knowledge_node` | `get_page_tree`、`search_pages`、`get_page`、`create_page_folder`、`create_page`、`update_page_node`、`delete_page_node` |
+| 回應欄位 | `is_knowledge_page` | `is_page` |
+| Python client | `create_knowledge_page()`、`get_knowledge_base_tree()` … | `create_page()`、`get_page_tree()` … |
+
+舊名的相容行為（✅ 為本手冊以 v1.3.2 實測，見 7.9）：
+
+- 舊 REST 路徑仍回同樣內容，但 OpenAPI 標示 `deprecated: true`。
+- 舊 CLI 子指令是新指令的 alias（原始碼註明「Remove in 2.x」）。
+- 舊 MCP 工具名仍可呼叫，`HINDSIGHT_API_MCP_ENABLED_TOOLS` 中的舊名也會被轉成新名，但 `tools/list` **不再列出**舊名。
+
+## 7.8 Observation Tree：不花 LLM 的知識瀏覽
+
+**[Experimental]** v1.2.2 起，`GET /v1/default/banks/{bank_id}/observations/tree` 依實體把 Bank 內所有 Observation 分組成 Markdown 檔樹（Open Knowledge Format）。每次請求即時重建、**不呼叫 LLM**。Control Plane 位置為 Pages → Observations。
+
+```bash
+curl -s "http://localhost:8888/v1/default/banks/proj-order-api/observations/tree"
+hindsight memory observation-tree proj-order-api -o json
+```
+
+> 端點本身不需 LLM，但要有內容，Bank 必須先經過 Consolidation（需要 LLM）。
+
+## 7.9 實測：新舊路徑與 CLI 相容性（v1.3.2，不接 LLM）
+
+| # | 動作 | 結果 |
+|---|------|------|
+| 1 | `POST /pages/folders`（`{"name": "Conventions"}`） | HTTP 201，`kind: "folder"` |
+| 2 | `GET /pages/tree` 與舊路徑 `GET /knowledge-base/tree` | 兩者回應**完全相同**（HTTP 200；舊路徑回應標頭沒有 Deprecation 提示，只有 OpenAPI 標示 deprecated） |
+| 3 | `POST /pages`（建立頁面） | **HTTP 500**：`Mental model refresh requires an LLM provider. Current provider is set to 'none'…` |
+| 4 | 舊 CLI `hindsight knowledge-base tree … -o json` | 結束碼 0，可正常使用；而且列出步驟 3 的頁面記錄（`kp-…`） |
+
+> [!WARNING]
+> 步驟 3 雖然回 500，頁面記錄**已經建立**（步驟 4 看得到），只是內容沒有產生。自動化腳本不要把「500 = 什麼都沒寫入」當成前提：失敗後先 `GET /pages/tree` 確認，再決定重試或刪除（`DELETE /pages/nodes/{node_id}`）。
+
+## 7.10 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | `hindsight knowledge-base tree` | 舊名，2.x 會失效 | `hindsight pages tree` | `grep -rn "knowledge-base" scripts/ docs/` |
+| 2 | `POST /knowledge-base/pages` | 舊路徑 | `POST /pages` | 用 v1.3.2 openapi.json 檢查 `deprecated` |
+| 3 | 「`hindsight kb` 就是 knowledge-base 的縮寫」 | 混淆兩個功能 | `kb` 是 Knowledge Banks | 看 `hindsight kb --help` 的說明 |
+| 4 | 「建立 Page 後立刻就有內容」 | 內容由背景作業以 LLM 產生 | 建立後查 operation 或稍後讀取 | `GET /pages/{id}` 看 `body` 是否為空（✅ 實測：未產生內容時 `body` 為空；回應欄位只有 `id`、`name`、`type`、`description`、`tags`、`timestamp`、`body`、`markdown`） |
+| 5 | MCP 白名單只寫舊工具名 | 目前可用，但 `tools/list` 不列出，2.x 失效 | 改用新名 | 第 10.7 節的 `tools/list` 比對 |
+
+**可重跑的檢查**：用官方 OpenAPI 判斷 AI 寫的路徑是否已 deprecated（openapi.json 可由 `GET /openapi.json` 從自己的伺服器下載）。
+
+```python
+# check_deprecated_paths.py：列出指令稿中用到、但 OpenAPI 標為 deprecated 或不存在的路徑
+import json
+import re
+import sys
+
+spec = json.load(open(sys.argv[1], encoding="utf-8"))          # openapi.json
+text = open(sys.argv[2], encoding="utf-8").read()               # 要檢查的腳本或文件
+ops = {}
+for path, item in spec["paths"].items():
+    for method, op in item.items():
+        if isinstance(op, dict):
+            ops[(method.upper(), path)] = op.get("deprecated", False)
+
+def match(method, used):
+    for (m, p), dep in ops.items():
+        if m == method and re.fullmatch(re.sub(r"\{[^}]+\}", r"[^/]+", p), used):
+            return "DEPRECATED" if dep else "OK"
+    return "UNKNOWN"
+
+bad = 0
+for m in re.finditer(r"-X (GET|POST|PUT|PATCH|DELETE)\s+\S*?(/v1/[^\s\"'?]+)", text):
+    status = match(m.group(1), m.group(2).rstrip("/"))
+    if status != "OK":
+        bad += 1
+        print(status, m.group(1), m.group(2))
+print("OK" if not bad else f"{bad} problem(s)")
+sys.exit(1 if bad else 0)
+```
+
+> 這支腳本只看 `curl -X <METHOD> <URL>` 形式；沒寫 `-X` 的 GET 請一併改成明確的 `-X GET` 再檢查。
 
 ---
 
@@ -1243,7 +1468,7 @@ REST 對應（`Version-dependent`）：
 
 ## 8.1 Bank 是什麼、為什麼需要
 
-**[Official Documentation]** Memory Bank 是完全隔離的儲存單位，包含 Memories、Documents、Entities、Relationships、Directives（以及 Mental Models、Knowledge Base、設定）。**一個 Bank 的記憶對其他 Bank 完全不可見**。
+**[Official Documentation]** Memory Bank 是完全隔離的儲存單位，包含 Memories、Documents、Entities、Relationships、Directives（以及 Mental Models、Pages、設定）。**一個 Bank 的記憶對其他 Bank 完全不可見**。
 
 - 不需事先建立：第一次「寫入」時自動以預設值建立；**讀取不存在的 Bank 回 404**（避免拼錯 ID 卻得到空結果）。
 - 每個 Bank 可獨立設定：`retain_mission`、`retain_extraction_mode`、`reflect_mission`、`observations_mission`、disposition、`enable_*_retrieval`、`memory_defense`、`audit_log_enabled` 等（`PATCH /banks/{id}/config`，Body 為 `{"updates": {...}}`）。
@@ -1351,11 +1576,11 @@ curl -s http://localhost:8888/v1/default/banks/proj-order-api/config \
 ```
 
 > [!NOTE]
-> `PUT /banks/{id}` 中的 `mission`、`background`、`disposition*`、`name` 在 v0.10.1 OpenAPI 已標示 **Deprecated**，請改用 `reflect_mission` 與 `PATCH .../config`（`Version-dependent`）。Python SDK 文件仍示範 `create_bank(..., mission=..., disposition=...)`，實作時以 OpenAPI 為準。
+> `PUT /banks/{id}` 中的 `mission`、`background`、`disposition*`、`name` 在 OpenAPI（v0.10.1 起，v1.3.2 仍是）標示為 **Deprecated**，請改用 `reflect_mission` 與 `PATCH .../config`（`Version-dependent`）。Python SDK 文件仍示範 `create_bank(..., mission=..., disposition=...)`，實作時以 OpenAPI 為準。
 
 ## 8.6 注意事項
 
-- Bank ID 是所有資料的主鍵，**改名需停機**（`hindsight-admin rename-bank`）；過渡期可用 Alias。
+- Bank ID 是所有資料的主鍵，真正改名需停機（`hindsight-admin rename-bank`）；v0.10.2 起可用 **Bank Alias** 做零停機遷移（8.8）。
 - Alias 不會隨 Export / Import / Clone 帶走。
 - 命名規範建議：`{scope}-{name}[-{env}]`，全小寫、連字號分隔；**不要把客戶名稱或個資放進 Bank ID**（Bank ID 會出現在 URL、Log、Metrics label）。
 
@@ -1365,7 +1590,7 @@ Bank 決定「記憶放在哪裡」；**Observation Scopes** 決定「哪些記�
 
 ### 8.7.1 Observation Scopes：控制整併範圍
 
-**[Official]** `observation_scopes` 是 **Retain 時每筆記憶（item）的參數**，不是 Bank 設定。它決定 Consolidation 以哪些 Tag 組合為單位產生 Observation：
+**[Official]** `observation_scopes` 是 **Retain 時每筆記憶（item）的參數**；v1.1.0 起另可用 Bank 設定 **`default_observation_scopes`** 指定「item 沒帶時的預設值」（8.9）。它決定 Consolidation 以哪些 Tag 組合為單位產生 Observation：
 
 | 值 | 行為 | 成本 | 適用情境 |
 |----|------|------|----------|
@@ -1456,6 +1681,144 @@ curl -s -X PATCH http://localhost:8888/v1/default/banks/proj-order-api/config \
 - 詞彙表要由 Bank Owner 維護並納入版本控制（例如把 JSON 放在平台 Repository），避免各專案自行增減、導致詞彙不一致。
 - `per_tag` 與 `all_combinations` 會增加 Consolidation 的 LLM 呼叫次數，請在第 35 章的成本模型中納入計算。
 
+## 8.8 Bank Aliases：零停機遷移 Bank ID
+
+**[Official]**（v0.10.2）Alias 是 Bank 的另一個入口，所有接受 `bank_id` 的端點都接受 Alias。
+
+| 規則 | 說明 |
+|------|------|
+| 身分 | `bank_id` 仍是唯一身分，授權、計量、稽核都用它；`primary: true` 只影響顯示名稱（`display_alias`） |
+| 唯一性 | 不能與任何 Bank 或其他 Alias 重名（衝突回 409）；不能以底線開頭 |
+| 生命週期 | 不隨 export / import / clone 帶走；刪除 Bank 時一併刪除 |
+| 傳播 | 多副本環境需數秒（`HINDSIGHT_API_BANK_ALIAS_CACHE_TTL_SECONDS`） |
+
+```bash
+API=http://localhost:8888
+curl -s -X POST $API/v1/default/banks/proj-order-api/aliases \
+  -H "Content-Type: application/json" -d '{"alias": "order-api"}'
+curl -s $API/v1/default/banks/proj-order-api/aliases
+curl -s $API/v1/default/banks/order-api/config            # 經由 Alias 存取
+curl -s -X PATCH $API/v1/default/banks/proj-order-api/aliases/order-api \
+  -H "Content-Type: application/json" -d '{"primary": true}'
+# CLI：hindsight bank alias add|list|primary|remove
+```
+
+**零停機改名流程**（[Engineering Recommendation]）：
+
+1. 新名稱加為 Alias 並設 `primary`。
+2. 各 Client（coding-agents、MCP URL、服務設定）逐步改用新名稱。
+3. 確認舊 ID 不再有流量（Audit Log 或 API Gateway log）後，排定維護視窗執行 `hindsight-admin rename-bank`。
+
+✅ 實測結果（v1.3.2，不接 LLM）：
+
+```text
+POST /banks/proj-order-api/aliases {"alias":"order-api"}    -> HTTP 201
+GET  /banks/proj-order-api/aliases                         -> {"bank_id": "proj-order-api", "aliases": [{"alias": "order-api", "primary": false}]}
+GET  /banks/order-api/config（經由 Alias）                 -> "bank_id": "proj-order-api"（身分仍是原 ID）
+PATCH /banks/proj-order-api/aliases/order-api {"primary":true} -> {"bank_id": "proj-order-api", "aliases": [{"alias": "order-api", "primary": true}]}
+GET  /banks                                                -> proj-order-api 的 display_alias = "order-api"
+POST /banks/sandbox-live/aliases {"alias":"order-api"}      -> HTTP 409 {"detail": "'order-api' is already taken by another bank or alias"}
+$ hindsight bank alias list proj-order-api
+Aliases that also reach 'proj-order-api':
+  order-api  (shown)
+```
+
+## 8.9 Observation 範圍進階：預設 scope、tag glob 與 consolidation_strategies
+
+**[Official]** v0.10.2～v1.1.0 新增三項 Bank 設定（皆透過 `PATCH /banks/{id}/config`，會驗證格式）：
+
+| 設定 | 用途 | 注意 |
+|------|------|------|
+| `default_observation_scopes` | item 沒帶 `observation_scopes` 時套用（預設 `combined`） | 空陣列 `[]` 等於 0 個 scope，會**靜默退回** `combined` |
+| tag glob | 自訂 scope 可用 fnmatch，例如 `[["module:*"]]` 依每筆記憶自己的 `module:` Tag 分組 | 沒有 Tag 的 scope 永遠不會被 strategy 匹配 |
+| `consolidation_strategies` | 依 scope 覆寫 `observations_mission`、`max_observations_per_scope` 等；**第一個符合的 strategy 勝出** | 環境變數 `HINDSIGHT_API_CONSOLIDATION_STRATEGIES` 仍存在但**不驗證**，請改用 Bank 設定 |
+
+```bash
+curl -s -X PATCH http://localhost:8888/v1/default/banks/proj-order-api/config \
+  -H "Content-Type: application/json" \
+  -d '{"updates": {
+        "default_observation_scopes": [["module:*"]],
+        "consolidation_strategies": [
+          {"scopes": [{"tags": ["module:*"]}],
+           "observations_mission": "Record only verified engineering conventions and their rationale.",
+           "max_observations_per_scope": 50}
+        ]}}'
+
+# 預覽 strategy 會匹配哪些現有 scope（不呼叫 LLM）
+curl -s -X POST http://localhost:8888/v1/default/banks/proj-order-api/consolidation-strategies/preview \
+  -H "Content-Type: application/json" \
+  -d '{"strategies": [{"scopes": [{"tags": ["module:*"]}]}], "sample_limit": 5}'
+```
+
+> 既有文件要改 scope：`PATCH /documents/{id}` 帶 `observation_scopes`（v1.1.0，會觸發重建）。
+
+✅ 實測結果：
+
+```text
+PATCH /banks/proj-order-api/config（default_observation_scopes + consolidation_strategies） -> HTTP 200
+GET   /banks/proj-order-api/config -> "default_observation_scopes": [["module:*"]]
+POST  /banks/proj-order-api/consolidation-strategies/preview -> {"strategies": [{"active": false, "claimed_count": 0, "rules": [{"match_count": 0, "taken_count": 0, "observation_count": 0, "samples": []}]}], "default": {"match_count": 0, "observation_count": 0, "samples": []}, "scopes_scanned": 0, "complete": true}
+GET   /banks/proj-order-api/observations/scopes -> {"scopes": [], "total": 0, "limit": 100, "offset": 0}
+```
+
+判讀：preview 在空 Bank 上回 `scopes_scanned: 0`、`complete: true`；不呼叫 LLM。Observation 範圍要等 Consolidation（需要 LLM）後才會出現。
+
+## 8.10 Knowledge Banks：逐字保存的文件庫
+
+**[Official]**（v1.2.2 功能旗標，**v1.3.0 預設啟用**）Knowledge Bank 與 Memory Bank 是兩種東西：
+
+| 項目 | Memory Bank | Knowledge Bank |
+|------|-------------|----------------|
+| 寫入 | Retain → LLM 萃取事實 | Ingest → 切 passage 後嵌入，**不經 LLM** |
+| 讀取 | Recall / Reflect | `search`（回傳原文 passage、頁碼／時間戳） |
+| 格式 | 文字、content blocks | PDF、圖片、音訊、影片、文字、Office 檔 |
+| 與另一方的關係 | 設定 `knowledge_banks: [...]` 後，**只有 Reflect** 會一併搜尋（Recall 與 Consolidation 不讀）；文件與記憶衝突時以文件為準 | 與 Memory Bank 共用 ID 空間 |
+| 預設 embedder | `BAAI/bge-small-en-v1.5`（英文） | `google/embeddinggemma-2`（Full 映像內建，約 1.5 GB） |
+
+適用情境：規格書、政策、合約條款這類「**要引用原文、不能被改寫**」的文件。這正好補足第 9 章：需要逐字權威的內容，放 Knowledge Bank 再連到 Memory Bank，而不是 Retain 成記憶。
+
+```bash
+API=http://localhost:8888
+curl -s -X POST $API/v1/default/knowledge-banks \
+  -H "Content-Type: application/json" -d '{"bank_id": "kb-order-api-specs"}'
+curl -s -X POST $API/v1/default/knowledge-banks/kb-order-api-specs/ingest \
+  -H "Content-Type: application/json" \
+  -d '{"items": [{"document_id": "refund-policy", "text": "# Refund\n\nRefunds above 10000 TWD require manager approval.", "tags": ["policy"]}]}'
+curl -s -X POST $API/v1/default/knowledge-banks/kb-order-api-specs/search \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Who must approve a large refund?", "max_tokens": 1024}'
+# 連到 Memory Bank（只影響 Reflect）
+curl -s -X PATCH $API/v1/default/banks/proj-order-api/config \
+  -H "Content-Type: application/json" -d '{"updates": {"knowledge_banks": ["kb-order-api-specs"]}}'
+# CLI：hindsight kb create / kb ingest-text / kb search / kb list-documents
+```
+
+> [!WARNING]
+> 改用外部 KB embedder（Gemini、Voyage、Cohere 等）等於「把文件內容送到外部服務」，須先經資安與法務核准。Slim 映像沒有內建 KB embedder，必須另外設定。
+
+✅ 實測結果：
+
+```text
+POST /knowledge-banks {"bank_id":"kb-order-api-specs"}  -> HTTP 200
+POST /knowledge-banks/kb-order-api-specs/ingest（第一次）   -> {"document_ids": ["refund-policy"], "operation_ids": [], "unchanged_document_ids": []}
+POST /knowledge-banks/kb-order-api-specs/ingest（同內容再一次） -> {"document_ids": ["refund-policy"], "operation_ids": [], "unchanged_document_ids": ["refund-policy"]}
+POST /knowledge-banks/kb-order-api-specs/search            -> {"document_id": "refund-policy", "filename": "refund-policy.md", "media_type": "text", "text": "# Refund\n\nRefunds above 10000 TWD require manager approval.", "document_url": "/v1/default/knowledge-banks/kb-order-api-specs/documents/refund-policy/file"}
+$ hindsight kb search kb-order-api-specs "large refund approval"   -> 結束碼 0，列出 refund-policy.md
+```
+
+判讀：整個流程沒有 LLM 參與（本環境 `LLM_PROVIDER=none`）；同內容重送會出現在 `unchanged_document_ids`（可用來確認匯入腳本是冪等的）；搜尋回傳的是**原文**而不是萃取後的事實。
+
+## 8.11 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | 「改 Bank ID 要停機，所以先不要改」 | 忽略 Alias | 先加 Alias 過渡（8.8） | 問 AI：Alias 能不能解決？ |
+| 2 | `"default_observation_scopes": []` | 等於退回 `combined`，看似設定其實沒效果 | 明確寫 `"combined"`、`"per_tag"` 或清單 | `GET …/config` 檢查實際值 |
+| 3 | 用 `HINDSIGHT_API_CONSOLIDATION_STRATEGIES` 設 strategy | 環境變數不驗證，寫錯不會報錯 | 用 Bank 設定（會回 4xx） | 用 preview 端點確認匹配結果 |
+| 4 | 把合約條文 Retain 進 Memory Bank | 會被 LLM 改寫成「事實」 | 放 Knowledge Bank，再連到 Memory Bank | 檢查 Retain 內容是否為長篇原文 |
+| 5 | 「Knowledge Bank 會被 Recall 搜到」 | 只有 Reflect 會讀 | Recall 不含 KB；要搜原文用 KB `search` | 第 8.10 節實測 |
+| 6 | Memory Defense 寫成 `"memory_defense": [{"on": …}]` | 結構錯誤 | `{"enabled": true, "rules": [...]}` | 實測：結構錯誤會被拒絕（第 30.9 節） |
+
 ---
 
 # 9. Hindsight 與 RAG 的差異
@@ -1506,7 +1869,7 @@ flowchart TB
 
 ## 9.4 注意事項
 
-- 不要把大量正式文件複製進 Hindsight 取代 RAG：萃取會改寫原文，且造成重複來源。若確需匯入，考慮 `retain_extraction_mode: "verbatim"` 或 `"chunks"`，並設 `document_id` 以利更新。
+- 不要把大量正式文件複製進 Hindsight 取代 RAG：萃取會改寫原文，且造成重複來源。v1.3.0 起，需要逐字權威、可引用原文的文件請放 **Knowledge Bank**（第 8.10 節），再連結到 Memory Bank（只影響 Reflect）；`retain_extraction_mode: "verbatim"` / `"chunks"` 只適合少量、需要進入 Recall 的短文件，並設 `document_id` 以利更新。
 - RAG 答案與 Hindsight 記憶衝突時：**以 RAG 的正式文件為準**，並把衝突 Retain 為「待確認事項」交由 Owner 處理。
 
 ---
@@ -1525,30 +1888,36 @@ flowchart TB
 |------|------|
 | 啟用 | **預設開啟**，掛在 API 的 `/mcp`；關閉：`HINDSIGHT_API_MCP_ENABLED=false` |
 | 傳輸 | Streamable HTTP（`Accept: application/json, text/event-stream`） |
-| 單一 Bank 模式（建議） | `http://<host>:8888/mcp/{bank_id}/`，27 個工具，工具**不暴露** `bank_id` |
-| 多 Bank 模式 | `http://<host>:8888/mcp/`，30 個工具，含 `list_banks`、`create_bank`、`get_bank_stats` |
-| Bank 解析順序 | URL path → `X-Bank-Id` header → `HINDSIGHT_MCP_BANK_ID`（預設 `default`） |
+| 單一 Bank 模式（建議） | `http://<host>:8888/mcp/{bank_id}/`，**37** 個工具（v1.3.2），工具**不暴露** `bank_id` |
+| 多 Bank 模式 | `http://<host>:8888/mcp/`，**50** 個工具（40 個記憶工具＋10 個 Knowledge Bank 工具；`HINDSIGHT_API_ENABLE_KB=false` 時為 40），含 `list_banks`、`create_bank`、`get_bank_stats` |
+| Knowledge Bank 模式 | `http://<host>:8888/mcp/kb/{bank_id}/`（v1.3.0），只列 8 個 Knowledge Bank 工具 |
+| Bank 解析順序 | URL path（**唯一的單一 Bank 模式**）→ `X-Bank-Id` header → `HINDSIGHT_MCP_BANK_ID`（預設 `default`）；後兩者都是**多 Bank 模式**，只決定預設 Bank，不限制存取 |
 | 認證 | **預設開放**；啟用 `ApiKeyTenantExtension` 後需 `Authorization: Bearer <key>`，否則 401；另可用 `HINDSIGHT_API_MCP_AUTH_TOKEN` 單獨為 MCP 設 Bearer Token |
 | 工具白名單 | 伺服器層級 `HINDSIGHT_API_MCP_ENABLED_TOOLS`（例如只開 `recall`）；Bank 層級 config `mcp_enabled_tools`（不在清單的工具仍列出，但呼叫時回錯誤） |
 | 傳輸模式 | `HINDSIGHT_API_MCP_STATELESS`（預設 `false`，stateful 支援 GET/SSE） |
-| 客製說明 | `HINDSIGHT_API_MCP_INSTRUCTIONS`：附加到 `retain` / `recall` 工具描述（例如 Tag 規則） |
+| 客製說明 | `HINDSIGHT_API_MCP_INSTRUCTIONS`：附加到 `retain` / `recall` 工具描述（例如 Tag 規則）；v1.3.0 起另有 MCP `initialize` 回應的 `instructions`：伺服器預設 `HINDSIGHT_API_MCP_SERVER_INSTRUCTIONS`、每個 Bank 的 `mcp_server_instructions`（只在單一 Bank 端點送出，最多 4000 字元） |
 | 安全提示 | 唯讀工具標 `readOnlyHint: true`；刪除類標 `destructiveHint: true` |
 
 ## 10.3 主要 MCP 工具
 
+v1.3.2 的完整工具清單（📖 `hindsight_api/mcp_tools.py`；✅ 實測 `tools/list` 數量見 10.7）：
+
 | 類別 | 工具 |
 |------|------|
-| 記憶 | `retain`（非同步）、`sync_retain`（等待完成）、`recall`、`reflect` |
-| Mental Models | `create_mental_model`、`list_mental_models`、`get_mental_model`、`update_mental_model`、`refresh_mental_model`、`clear_mental_model`、`delete_mental_model` |
+| 記憶 | `retain`（非同步）、`sync_retain`（等待完成）、`recall`（預設 `budget=high`、`max_tokens=4096`）、`reflect` |
+| Mental Models | `list_mental_models`、`search_mental_models`（v1.3.2）、`get_mental_model`、`create_mental_model`、`update_mental_model`、`delete_mental_model`、`refresh_mental_model`、`clear_mental_model` |
 | Directives | `list_directives`、`create_directive`、`delete_directive` |
-| 記憶 / 文件 | `list_memories`、`get_memory`、`list_documents`、`get_document`、`delete_document`、`clear_memories` |
+| 記憶 / 文件 | `list_memories`、`get_memory`、`update_memory`、`invalidate_memory`、`list_documents`、`get_document`、`delete_document`、`clear_memories` |
 | 作業 | `list_operations`、`get_operation`、`cancel_operation` |
 | Bank | `get_bank`、`update_bank`、`delete_bank`、`list_tags`（多 Bank 模式另有 `list_banks`、`create_bank`、`get_bank_stats`） |
-| Knowledge Base | `get_knowledge_base_tree`、`search_knowledge_base`、`get_knowledge_page`、`create_knowledge_folder`、`create_knowledge_page`、`update_knowledge_node`、`delete_knowledge_node` |
+| Pages（v1.2.1 更名） | `get_page_tree`、`search_pages`、`get_page`、`create_page_folder`、`create_page`、`update_page_node`、`delete_page_node` |
+| Knowledge Banks（v1.3.0） | `list_knowledge_banks`、`create_knowledge_bank`、`get_knowledge_bank`、`delete_knowledge_bank`、`search_knowledge_bank`、`ingest_knowledge_text`、`list_knowledge_documents`、`get_knowledge_document`、`delete_knowledge_document`、`list_knowledge_tags` |
 
 > [!CAUTION]
-> `delete_bank`、`clear_memories`、`delete_document` 等破壞性工具預設也會暴露給 Agent。企業環境請以白名單限制，例如：
-> `HINDSIGHT_API_MCP_ENABLED_TOOLS=retain,recall,reflect,list_mental_models,get_mental_model,search_knowledge_base,get_knowledge_page`
+> `delete_bank`、`clear_memories`、`delete_document`、`invalidate_memory`、`update_bank`（可改寫 Bank 的 MCP instructions）等工具預設也會暴露給 Agent。企業環境請以白名單限制，例如：
+> `HINDSIGHT_API_MCP_ENABLED_TOOLS=retain,recall,reflect,list_mental_models,search_mental_models,get_mental_model,search_pages,get_page`
+>
+> 舊工具名（例如 `search_knowledge_base`、`get_knowledge_page`）寫在白名單中仍會被轉成新名，但 2.x 會失效，請改用新名。
 
 ## 10.4 MCP 整合架構
 
@@ -1586,10 +1955,11 @@ flowchart LR
 claude mcp add --transport http hindsight http://localhost:8888/mcp/proj-order-api/ \
   --header "Authorization: Bearer YOUR_HINDSIGHT_API_KEY"
 
-# 官方文件另一寫法：以 X-Bank-Id header 指定 Bank
-claude mcp add --transport http hindsight http://localhost:8888/mcp \
-  --header "Authorization: Bearer YOUR_HINDSIGHT_API_KEY" \
-  --header "X-Bank-Id: proj-order-api"
+# ⚠️ 不要給 Coding Agent 用：/mcp 加 X-Bank-Id header 是「多 Bank 模式」，
+#    ✅ 實測 tools/list 為 50 個工具，含 list_banks、create_bank、delete_bank，且每個工具都可帶任意 bank_id。
+#    X-Bank-Id 只是「沒帶 bank_id 參數時的預設 Bank」，不是存取限制。
+# claude mcp add --transport http hindsight http://localhost:8888/mcp \
+#   --header "Authorization: Bearer ${HINDSIGHT_API_KEY}" --header "X-Bank-Id: proj-order-api"
 ```
 
 **專案層級 `.mcp.json`（Claude Code，可提交 Git；Token 以環境變數展開）**：
@@ -1626,6 +1996,95 @@ curl -s -X POST http://localhost:8888/mcp/proj-order-api/ \
 - MCP 工具呼叫會出現在 Transcript，便於稽核；Hook 自動注入的記憶則對使用者不可見（Claude Code Plugin 以 `additionalContext` 注入）。
 - MCP 的 `recall` 預設 `budget=high`、`max_tokens=4096`，對 Coding Agent 可能過重，可在 Prompt 或 `HINDSIGHT_API_MCP_INSTRUCTIONS` 中要求使用 `budget: "mid"`、較小的 `max_tokens`。
 
+## 10.7 實測：工具數量、initialize 與 instructions
+
+以下為 v1.3.2、不接 LLM 的實測（✅）。重點觀察：
+
+1. 三個端點各列出幾個工具。
+2. 不先送 `initialize` 能否直接 `tools/list`。
+3. Bank 層級 `mcp_server_instructions` 是否出現在 `initialize` 回應。
+
+| 端點 | `tools/list` 數量 | `initialize` 的 `instructions` | destructive 工具 |
+|------|------------------:|--------------------------------|------------------|
+| `/mcp/proj-order-api/`（單一 Bank） | 37 | `Read page:conventions first. Tag new facts with project:order-api.`（Bank 的 `mcp_server_instructions`） | clear_memories, clear_mental_model, delete_bank, delete_directive, delete_document, delete_mental_model, delete_page_node, invalidate_memory |
+| `/mcp/`（多 Bank） | 50 | （無） | clear_memories, clear_mental_model, delete_bank, delete_directive, delete_document, delete_knowledge_bank, delete_knowledge_document, delete_mental_model, delete_page_node, invalidate_memory |
+| `/mcp/kb/kb-order-api-specs/` | 8 | （無） | delete_knowledge_bank, delete_knowledge_document |
+
+不先 `initialize` 就直接 `tools/list`（預設 stateful 模式）：
+
+```text
+{"jsonrpc":"2.0","id":"server-error","error":{"code":-32600,"message":"Bad Request: Missing session ID"}}
+HTTP 400
+```
+
+伺服器白名單（**故意寫舊工具名**）重新啟動後：
+
+```text
+$ HINDSIGHT_API_MCP_ENABLED_TOOLS=recall,reflect,search_knowledge_base,get_knowledge_page
+$ python mcp_flow.py .../mcp/proj-order-api/
+tools: 4
+names: get_page, recall, reflect, search_pages
+destructive: (none)
+EXIT 0
+$ python mcp_tools_audit.py .../mcp/proj-order-api/
+tools: 4
+destructive: (none)
+EXIT 0
+```
+
+> 舊名 `search_knowledge_base`、`get_knowledge_page` 被轉成新名 `search_pages`、`get_page`；工具數從 37 降為 4，且沒有任何 destructive 工具，稽核腳本結束碼為 0。
+
+> 正確流程是 `initialize` → 取回應標頭 `Mcp-Session-Id` → `notifications/initialized` → 之後每個請求都帶 `Mcp-Session-Id`。MCP Client（Claude Code 等）會自動處理；**自己寫 curl 或腳本測試時最常漏掉這一步**。設 `HINDSIGHT_API_MCP_STATELESS=true` 可改為無狀態模式。
+
+## 10.8 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | 白名單寫 `get_knowledge_base_tree,create_knowledge_page` | 舊名，`tools/list` 不再列出 | `get_page_tree,create_page` | 對照 10.3 表或 `tools/list` |
+| 2 | 「Hindsight MCP 有 27 個工具」 | v0.10 的數字 | 單一 Bank 37、多 Bank 50、KB 端點 8 | 用下方腳本數 |
+| 3 | 給 Coding Agent 連多 Bank 端點 `/mcp/` | Agent 可列出、建立、刪除任意 Bank | 用單一 Bank 端點 `/mcp/{bank_id}/` | 檢查 Client 設定的 URL |
+| 4 | 沒有白名單直接上線 | 暴露破壞性工具 | 設 `HINDSIGHT_API_MCP_ENABLED_TOOLS` 與 Bank `mcp_enabled_tools` | 伺服器層級：數 `tools/list`；**Bank 層級的工具仍會出現在 `tools/list`**，要實際 `tools/call` 一個不在清單的工具（例如 `delete_bank`），應回錯誤 |
+
+**可重跑的檢查**：列出某個 MCP 端點實際暴露的工具，並標出破壞性工具。Hindsight MCP 預設是 stateful 模式，**必須先 `initialize` 取得 `Mcp-Session-Id`**，否則 `tools/list` 會回 400（10.7 實測）。
+
+```python
+# mcp_tools_audit.py：列出 MCP 端點的工具與 destructiveHint（含 initialize 與 session 處理）
+# 用法：python mcp_tools_audit.py http://localhost:8888/mcp/proj-order-api/
+import json
+import os
+import sys
+import urllib.request
+
+URL = sys.argv[1]
+HEADERS = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+if os.environ.get("HINDSIGHT_API_KEY"):
+    HEADERS["Authorization"] = "Bearer " + os.environ["HINDSIGHT_API_KEY"]
+
+
+def post(payload, session=None):
+    headers = dict(HEADERS, **({"Mcp-Session-Id": session} if session else {}))
+    req = urllib.request.Request(URL, json.dumps(payload).encode(), headers)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        raw, sid = resp.read().decode("utf-8"), resp.headers.get("Mcp-Session-Id")
+    data = [ln[5:].strip() for ln in raw.splitlines() if ln.startswith("data:")]  # SSE 或純 JSON
+    return (json.loads(data[-1]) if data else (json.loads(raw) if raw.strip() else None)), sid
+
+
+_, sid = post({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+               "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                          "clientInfo": {"name": "audit", "version": "1.0"}}})
+post({"jsonrpc": "2.0", "method": "notifications/initialized"}, sid)
+tools = post({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, sid)[0]["result"]["tools"]
+danger = sorted(t["name"] for t in tools if (t.get("annotations") or {}).get("destructiveHint"))
+print(f"tools: {len(tools)}")
+print("destructive:", ", ".join(danger) or "(none)")
+sys.exit(1 if danger else 0)
+```
+
+> 結束碼 1 代表端點有暴露破壞性工具：上線前應為 0（或只剩經核准的工具）。本腳本已對 v1.3.2 實測：單一 Bank 端點回報 37 個工具、8 個 destructive；設定伺服器白名單後為 4 個、0 個（10.7）。
+>
+> **適用範圍**：只能驗證**伺服器層級**的 `HINDSIGHT_API_MCP_ENABLED_TOOLS`。Bank 層級 `mcp_enabled_tools` 不會從 `tools/list` 移除工具（只在呼叫時拒絕），這時腳本仍會回報 destructive；請另外以 `tools/call` 實際呼叫驗證。
+
 ---
 
 # 11. 安裝環境
@@ -1636,7 +2095,7 @@ curl -s -X POST http://localhost:8888/mcp/proj-order-api/ \
 |------|------|------|
 | OS | Linux（x86_64 / ARM64，Production 建議）、macOS（Apple Silicon；Intel 僅 slim）、Windows x86_64 | [Official Documentation] |
 | Runtime | Docker（建議）；或 Python（pip 安裝 `hindsight-api`）；Plugin 本機 Daemon 需 `uv`/`uvx` | [Official Documentation] |
-| Python 版本 | Codex Plugin 需 Python 3.9+；Server 端請依 Repository `.python-version` / `pyproject.toml`（⚠️ 需確認目前版本） | 部分 [Official] |
+| Python 版本 | Server 端 `requires-python >= 3.11`（`.python-version` 為 3.11；Intel Mac 只能用 slim 且 Python ≤ 3.13）；coding-agents 需要 Node（Devin CLI 需 Node 22.5+） | [Official] 📖 |
 | Docker Compose | v2（`docker compose`） | [Engineering Recommendation] |
 | Kubernetes | Helm 3.8+ | [Official Documentation] |
 | Git | 取得原始碼、Compose 範本 | — |
@@ -1648,7 +2107,7 @@ curl -s -X POST http://localhost:8888/mcp/proj-order-api/ \
 
 | 元件 | 最低 RAM | 建議 RAM | 說明 |
 |------|----------|----------|------|
-| API（Full image） | 1.5 GB | 2 GB | 內含本機 BGE Embedder 與 MiniLM Cross-encoder |
+| API（Full image） | 1.5 GB | 2 GB | 內含本機 Embedder `BAAI/bge-small-en-v1.5`、Reranker `hindsight-ai/hs-rerank-1`（v1.2.0 起預設；官方硬體表仍寫 MiniLM，屬文件未更新）與 Knowledge Bank 用的 `google/embeddinggemma-2` |
 | API（Slim image） | 512 MB | 1 GB | 無本機模型，需外部 Embedding / Reranker |
 | Control Plane | 128 MB | 256 MB | Next.js |
 | Worker（分離時） | 同 API | 同 API | 載入相同模型 |
@@ -1664,12 +2123,13 @@ curl -s -X POST http://localhost:8888/mcp/proj-order-api/ \
 export OPENAI_API_KEY=YOUR_API_KEY
 
 # 2) 啟動：API :8888、Control Plane :9999；資料放在具名 Volume
-docker run -it --pull always --name hindsight --restart unless-stopped --shm-size=1g \
+#    --stop-timeout 75：Worker 關機時最多需 60 秒交還任務，Docker 預設 10 秒就強制結束
+docker run -it --pull always --name hindsight --restart unless-stopped --shm-size=1g --stop-timeout 75 \
   -p 8888:8888 -p 9999:9999 \
   -e HINDSIGHT_API_LLM_API_KEY=$OPENAI_API_KEY \
   -e HINDSIGHT_API_WORKER_ID=hindsight-poc \
   -v hindsight-data:/home/hindsight/.pg0 \
-  ghcr.io/vectorize-io/hindsight:latest
+  images.hindsight.ai/hindsight:1.3.2
 
 # 3) 健康檢查
 curl -s http://localhost:8888/health
@@ -1680,20 +2140,24 @@ curl -s http://localhost:8888/version
 
 | Tag | 大小（AMD64） | 用途 |
 |-----|---------------|------|
-| `ghcr.io/vectorize-io/hindsight:latest` | ~9 GB | Full：API + Control Plane，內含本機 Embedding / Reranker |
-| `ghcr.io/vectorize-io/hindsight:latest-slim` | ~500 MB | Slim：需外部 Embedding / Reranker |
-| `ghcr.io/vectorize-io/hindsight:<version>` / `<version>-slim` | — | 固定版本（**Production 必須固定**） |
-| `ghcr.io/vectorize-io/hindsight-api:*` | — | 只有 API |
-| `ghcr.io/vectorize-io/hindsight-control-plane:latest` | — | 只有 Control Plane |
+| `images.hindsight.ai/hindsight:latest` | ~4.5 GB（下載 ~2.2 GB） | Full：API + Control Plane，內含本機 Embedding / Reranker / KB embedder，可離線 |
+| `images.hindsight.ai/hindsight:latest-slim` | ~1.4 GB（下載 ~600 MB） | Slim：需外部 Embedding / Reranker |
+| `images.hindsight.ai/hindsight:<version>` / `<version>-slim` | — | 固定版本（例如 `1.3.2`；**Production 必須固定**） |
+| `images.hindsight.ai/hindsight-api:*` | — | 只有 API |
+| `images.hindsight.ai/hindsight-control-plane:latest` | — | 只有 Control Plane |
+
+> `images.hindsight.ai/<name>` 與舊位置 `ghcr.io/vectorize-io/<name>` 是**同一個映像（相同 digest）**，既有設定仍可運作；新設定請使用 `images.hindsight.ai`。
 
 > [!WARNING]
-> - 容器以非 root **UID 1000** 執行。若改用主機目錄掛載，需 `sudo chown -R 1000:1000 <dir>`；**不要**用 `--user` 改 UID（官方說明會導致 `getpwuid()` 錯誤）。
-> - 映像以 **Cosign keyless** 簽章，企業可在 CI 驗證：
->   ```bash
->   cosign verify ghcr.io/vectorize-io/hindsight:<tag> \
->     --certificate-identity-regexp '^https://github\.com/vectorize-io/hindsight/\.github/workflows/(sign-images|release)\.yml@.*' \
->     --certificate-oidc-issuer https://token.actions.githubusercontent.com
->   ```
+> 容器以非 root **UID 1000** 執行。若改用主機目錄掛載，需 `sudo chown -R 1000:1000 <dir>`；**不要**用 `--user` 改 UID（官方說明會導致 `getpwuid()` 錯誤）。
+
+映像以 **Cosign keyless** 簽章，企業可在 CI 驗證（GitHub 組織更名後，身分 regex 需同時接受 `vectorize-io` 與 `hindsightai`）：
+
+```bash
+cosign verify images.hindsight.ai/hindsight:1.3.2 \
+  --certificate-identity-regexp '^https://github\.com/(vectorize-io|hindsightai)/hindsight/\.github/workflows/(sign-images|release)\.yml@.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
 
 ## 11.3 Docker Compose（外部 PostgreSQL + pgvector）
 
@@ -1723,7 +2187,8 @@ services:
 
   hindsight:
     # [Engineering Recommendation] Production 固定版本，不使用 latest
-    image: ghcr.io/vectorize-io/hindsight:${HINDSIGHT_VERSION:-0.10.1}
+    image: images.hindsight.ai/hindsight:${HINDSIGHT_VERSION:-1.3.2}
+    stop_grace_period: 75s  # 官方範本：讓 Worker 有時間交還任務
     container_name: hindsight-app
     restart: unless-stopped
     ports:
@@ -1754,16 +2219,16 @@ curl -s http://localhost:8888/health/ready
 ```
 
 > [!NOTE]
-> 官方 `docker/docker-compose/` 另提供：`alloydb`、`claude-code`、`cuda`、`custom-models`、`local-llm`、`nginx`、`pg_search`、`pg_textsearch`、`pgroonga`、`s3-file-storage`、`tei`、`timescale`、`vchord` 等範本，可依需求選用。
+> 官方 `docker/docker-compose/` 另提供：`alloydb`、`claude-code`、`cuda`、`cuda-onnx`、`custom-models`、`local-llm`、`nginx`、`pg_search`、`pg_textsearch`、`pgroonga`、`s3-file-storage`、`tei`、`timescale`、`vchord` 等範本，可依需求選用。官方範本以 `${HINDSIGHT_API_LLM_API_KEY:?…}` 強制必填 LLM Key；不接 LLM 的測試環境請改設 `HINDSIGHT_API_LLM_PROVIDER=none`（11.7）。
 
 ## 11.4 Local Development（原始碼與 pip）
 
 ```bash
 # 取得原始碼（參考官方 Compose / Helm 範本、整合程式）
-git clone https://github.com/vectorize-io/hindsight.git
+git clone https://github.com/hindsightai/hindsight.git
 cd hindsight
 
-# 方式 A：pip 安裝 API（內建 pg0，資料在 ~/.hindsight/data/）
+# 方式 A：pip 安裝 API（內建 pg0；✅ 實測資料在 ~/.pg0/instances/<名稱>/data，官方文件寫 ~/.hindsight/data/ 與實際不符，見 11.7）
 pip install hindsight-api              # Full
 # pip install hindsight-api-slim       # Slim（需外部 Embedding/Reranker/DB）
 export HINDSIGHT_API_LLM_PROVIDER=openai
@@ -1786,23 +2251,40 @@ hindsight-embed daemon status
 ## 11.5 Production Deployment（Kubernetes / Helm）
 
 ```bash
-# 使用外部 PostgreSQL（Production 建議），LLM Key 由 Secret 提供
-helm install hindsight oci://ghcr.io/vectorize-io/charts/hindsight \
-  --version <CHART_VERSION> \
-  --set api.llm.provider=openai \
-  --set api.llm.apiKey=YOUR_API_KEY \
-  --set postgresql.enabled=false \
-  --set api.database.url=postgresql://hindsight:YOUR_SECRET@postgres.internal:5432/hindsight
+# 1) 先建立 Secret（值由 Secret Manager / External Secrets 注入，不要寫在指令或版控中）
+#    必要鍵：postgres-password（外部 DB）、HINDSIGHT_API_LLM_API_KEY
+kubectl create secret generic hindsight-secrets \
+  --from-literal=postgres-password="$PG_PASSWORD" \
+  --from-literal=HINDSIGHT_API_LLM_API_KEY="$LLM_API_KEY"
+
+# 2) values 檔只放非機敏設定
+cat > values-prod.yaml <<'YAML'
+existingSecret: hindsight-secrets
+postgresql:
+  enabled: false
+  external:
+    host: postgres.internal
+    port: 5432
+    database: hindsight
+    username: hindsight
+api:
+  env:
+    HINDSIGHT_API_LLM_PROVIDER: "openai"
+    HINDSIGHT_API_LLM_MODEL: "REPLACE_ME"   # 換成：公司核可的模型（Chart 預設值為 openai/gpt-oss-120b）
+YAML
+
+# 3) 安裝固定版本的 Chart
+helm install hindsight oci://images.hindsight.ai/charts/hindsight --version 1.3.2 -f values-prod.yaml
 
 # 高吞吐：啟用獨立 Worker（StatefulSet，Pod 名稱即穩定 WORKER_ID）
-helm upgrade hindsight oci://ghcr.io/vectorize-io/charts/hindsight \
+helm upgrade hindsight oci://images.hindsight.ai/charts/hindsight \
   --reuse-values \
   --set worker.enabled=true \
   --set worker.replicaCount=3
 ```
 
 > [!WARNING]
-> 上例的 `--set api.llm.apiKey=...` 取自官方範例，但會讓 Key 留在 Shell History 與 Helm Release 值中。**企業環境請改用 values 檔引用既有 Kubernetes Secret 或 External Secrets Operator**；Chart 支援的 Secret 參數名稱請查 `helm/hindsight/values.yaml`（⚠️ 需確認目前版本）。
+> 官方安裝文件與 README 的 `--set api.llm.provider=…`、`--set api.llm.apiKey=…`：📖 v1.3.2 Chart 的 templates **完全沒有引用 `.Values.api.llm`**（實際讀取的是 `api.env`、`api.secrets` 與 `existingSecret`），照抄的話這兩個值會被**默默忽略**，LLM Key 根本沒有設定；而且 Key 會留在 Shell History 與 Helm Release 值中。**企業環境請改用 values 檔引用既有 Kubernetes Secret 或 External Secrets Operator**。v1.3.2 Chart（📖 `helm/hindsight/values.yaml`）的做法：頂層 `existingSecret`（以 `envFrom` 注入 Secret 內所有鍵，例如 `HINDSIGHT_API_LLM_API_KEY`），或 `api.secrets` / `worker.secrets`。v1.1.0 起另支援 Gateway API `HTTPRoute`、`extraObjects`、`revisionHistoryLimit`（第 33.9 節）。
 
 **Production 檢查面向**：
 
@@ -1819,11 +2301,64 @@ helm upgrade hindsight oci://ghcr.io/vectorize-io/charts/hindsight \
 
 ## 11.6 注意事項
 
-- Full image ~9 GB，首次拉取時間長；內網環境請先同步到私有 Registry。
+- Full image 約 4.5 GB（下載約 2.2 GB），首次拉取時間長；內網環境請先同步到私有 Registry。本手冊實測時，公司網路對容器 Registry CDN 的下載速度只有約 60 KB/s（同一台機器對 PyPI、Hugging Face 約 11 MB/s），因此 **POC 若拉不動映像，可改用 11.7 的 pip 原生方式**。
 - Docker 映像**不含** llama.cpp；本機推論請另起 Ollama / vLLM / LM Studio 並設定 `HINDSIGHT_API_LLM_BASE_URL`。
-- Windows 原生安裝需自行編譯 pgvector（官方說明需 Visual Studio Build Tools），**建議 Windows 開發者直接用 Docker Desktop**。
+- **Windows x86_64 已完整支援**：`pip install hindsight-api` 搭配內建 pg0 即可原生執行（✅ 本手冊 11.7 實測）；只有改連**外部 PostgreSQL** 時才需自行編譯 pgvector。
 
----
+## 11.7 不接 LLM 的驗證環境（`LLM_PROVIDER=none`）
+
+**[Official Documentation]** 把 `HINDSIGHT_API_LLM_PROVIDER` 設為 `none` 時，伺服器不需要任何 LLM Key 就能啟動：
+
+| 功能 | `none` 時的行為 |
+|------|-----------------|
+| Retain | 自動改用 `chunks` 模式：原文切塊保存，**不萃取事實** |
+| Recall | 正常運作（Embedding、BM25、Reranker 都在本機） |
+| Reflect | 回 **HTTP 400** |
+| Consolidation / Observations | 停用 |
+| Bank 設定、Aliases、Pages 資料夾、Knowledge Banks、Webhooks、MCP | 正常 |
+
+這個模式適合：CI 驗證 API 呼叫格式、教育訓練、確認網路與權限、驗證 AI 寫的設定檔。本手冊所有 ✅ 標記的輸出都在此模式取得。
+
+✅ 本手冊的實測環境（Windows 11、Python 3.12、`hindsight-api==1.3.2`，內建 pg0）：
+
+```powershell
+# 在隔離的 venv 安裝（不影響系統 Python）
+uv venv hs-venv --python 3.12
+$env:VIRTUAL_ENV = "$PWD\hs-venv"
+uv pip install "hindsight-api==1.3.2"
+
+# 不接 LLM 啟動（API 預設 :8888）
+$env:HINDSIGHT_API_LLM_PROVIDER = "none"
+.\hs-venv\Scripts\hindsight-api.exe
+```
+
+實測輸出（API 位址 `http://127.0.0.1:18888`，以 `HINDSIGHT_API_PORT=18888` 啟動；`HINDSIGHT_API_DATABASE_URL=pg0://<名稱>` 指定內建 pg0 的 instance 名稱）：
+
+```text
+$ curl http://127.0.0.1:18888/health
+{"status": "healthy", "database": "connected", "db_acquire_ms": 0.0, "db_pool_waiting": 0, "db_pool_in_use": 0, "db_pool_max": 100, "db_pool_idle": 5}
+$ curl http://127.0.0.1:18888/version
+{"api_version": "1.3.2", "features": {"observations": false, "mcp": true, "worker": true, "bank_config_api": true, "bank_llm_health": false, "file_upload_api": true, "document_export_api": true, "document_import_api": true, "knowledge_banks": true, "audit_log": false, "llm_trace": true, "store_document_text": true}}
+```
+
+判讀重點：
+
+- `/health` 就是 `/health/ready`（會檢查資料庫連線），liveness 請用 `/health/live`。
+- `features.observations` 為 `false`：`LLM_PROVIDER=none` 時 Consolidation 停用；`knowledge_banks` 為 `true`（v1.3.0 起預設啟用）。
+- 內建 pg0 的資料固定放在 **`~/.pg0/instances/<名稱>/data`**（不是 `~/.hindsight/data`，也不受 `HOME` / `USERPROFILE` 影響），並會占用本機 PostgreSQL 埠（本次為 5432）。停止 API 後 pg0 的 postgres 行程仍會留著，需用 `pg0 stop --name <名稱>` 停止。
+
+**交叉驗證（Podman 容器）**：同一套實測腳本（56 個步驟）也對容器 `ghcr.io/vectorize-io/hindsight:1.3.2`（`podman run … -e HINDSIGHT_API_LLM_PROVIDER=none`，映像 digest `sha256:ca6b4698ea4c…`）執行一次，**每個步驟的 HTTP 狀態碼與結束碼都和 Windows 原生環境相同**，MCP 工具數、Memory Defense 遮蔽與中文 Recall 排序也相同。容器在本機約 50 秒就緒。
+
+## 11.8 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | `image: ghcr.io/vectorize-io/hindsight:latest` | 舊位置（仍可用）且未固定版本 | `images.hindsight.ai/hindsight:1.3.2` | `grep -rn "hindsight:latest" deploy/` |
+| 2 | Compose 沒有 `stop_grace_period` | 重啟時任務被強制中斷，成為卡住的 operation | `stop_grace_period: 75s` | 檢查 Compose / `docker run --stop-timeout` |
+| 3 | `helm install … --set api.llm.apiKey=sk-…` | Key 留在 Shell History 與 Release 值 | `existingSecret` | `helm get values <release>` 不應出現金鑰 |
+| 4 | `helm install … oci://ghcr.io/vectorize-io/charts/hindsight` | 舊 Chart 位置 | `oci://images.hindsight.ai/charts/hindsight` | grep `charts/hindsight` |
+| 5 | Cosign regex 只寫 `vectorize-io` | 組織更名後新簽章會驗證失敗 | `(vectorize-io\|hindsightai)` | 用新版映像實跑 `cosign verify` |
+| 6 | 「Windows 只能用 Docker」 | v1.x 已支援原生 | 11.7 | 實測 |
 
 # 12. Hindsight 設定
 
@@ -1846,15 +2381,15 @@ helm upgrade hindsight oci://ghcr.io/vectorize-io/charts/hindsight \
 | Vector | `HINDSIGHT_API_VECTOR_EXTENSION` | `pgvector` | `vchord` / `pgvectorscale` / `scann` |
 | Text Search | `HINDSIGHT_API_TEXT_SEARCH_EXTENSION` | `native` | BM25 後端：`native`、`vchord`、`pgroonga`、`pg_textsearch`、`pg_search` |
 | LLM | `HINDSIGHT_API_LLM_PROVIDER` | `openai` | 支援 openai、anthropic、gemini、vertexai、bedrock、litellm、ollama、lmstudio、groq、`none` 等 |
-| LLM | `HINDSIGHT_API_LLM_MODEL` | `gpt-5-mini`（`Version-dependent`） | 萃取 / 整併 / Reflect 模型 |
+| LLM | `HINDSIGHT_API_LLM_MODEL` | 依 Provider 而定（`openai` 為 `gpt-6-luna`；`Version-dependent`） | 萃取 / 整併 / Reflect 模型；**請明確指定公司核可的模型**，不要依賴預設值 |
 | LLM | `HINDSIGHT_API_LLM_API_KEY` / `HINDSIGHT_API_LLM_BASE_URL` | — | Key / 自訂端點 |
-| LLM | `HINDSIGHT_API_LLM_TIMEOUT` / `HINDSIGHT_API_LLM_STRICT_SCHEMA` | — / `false` | 弱模型 JSON 失敗時開啟 strict schema |
-| Embedding | `HINDSIGHT_API_EMBEDDINGS_PROVIDER` | `local` | `onnx`、`tei`、`openai`、`cohere`、`google`、`litellm`… |
-| Reranker | `HINDSIGHT_API_RERANKER_PROVIDER` | `local` | `tei`、`cohere`、`rrf`（不重排）… |
+| LLM | `HINDSIGHT_API_LLM_TIMEOUT` / `HINDSIGHT_API_LLM_STRICT_SCHEMA` | `120` 秒 / `false` | 弱模型 JSON 失敗時開啟 strict schema |
+| Embedding | `HINDSIGHT_API_EMBEDDINGS_PROVIDER` | `local`（`BAAI/bge-small-en-v1.5`） | `onnx`（預設多語言 `intfloat/multilingual-e5-small`）、`tei`、`hindsight`（`hs-embed-1`）、`openai`、`cohere`、`google`、`nvidia`、`litellm`… |
+| Reranker | `HINDSIGHT_API_RERANKER_PROVIDER` | `local`（`hindsight-ai/hs-rerank-1`，v1.2.0 起） | `tei`、`cohere`、`onnx`、`nvidia`、`hindsight`、`rrf`（不重排）…；`typesafe` 已 deprecated |
 | Auth | `HINDSIGHT_API_TENANT_EXTENSION` | 無（**不驗證**） | `hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension` |
 | Auth | `HINDSIGHT_API_TENANT_API_KEY` | 無 | Client 以 `Authorization: Bearer <key>` 傳送 |
 | MCP | `HINDSIGHT_API_MCP_ENABLED` / `HINDSIGHT_API_MCP_ENABLED_TOOLS` | `true` / 全部 | 工具白名單 |
-| MCP | `HINDSIGHT_API_MCP_AUTH_TOKEN` / `HINDSIGHT_API_MCP_INSTRUCTIONS` | — | MCP 專用 Token / 附加工具說明 |
+| MCP | `HINDSIGHT_API_MCP_AUTH_TOKEN` / `HINDSIGHT_API_MCP_INSTRUCTIONS` / `HINDSIGHT_API_MCP_SERVER_INSTRUCTIONS` | — | MCP 專用 Token（原始碼標為 legacy，建議改用 Tenant Extension）/ 附加工具說明 / `initialize` 的伺服器 instructions |
 | Retain | `HINDSIGHT_API_RETAIN_MISSION` | — | 全域萃取焦點（Bank 可覆寫） |
 | Reflect | `HINDSIGHT_API_REFLECT_MISSION` | — | 全域 Reflect 身分框架 |
 | Observations | `HINDSIGHT_API_ENABLE_OBSERVATIONS` / `HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION` | `true` / `true` | [Experimental] |
@@ -1864,7 +2399,7 @@ helm upgrade hindsight oci://ghcr.io/vectorize-io/charts/hindsight \
 | LLM Trace | `HINDSIGHT_API_LLM_TRACE_ENABLED` | **`true`** | 保存完整 Prompt / Output |
 | LLM Trace | `HINDSIGHT_API_LLM_TRACE_RETENTION_DAYS` / `MAX_CHARS` | `1` / `50000` | 敏感環境建議關閉或縮小 |
 | Tracing | `HINDSIGHT_API_OTEL_TRACES_ENABLED` / `HINDSIGHT_API_OTEL_EXPORTER_OTLP_ENDPOINT` | `false` / — | OpenTelemetry |
-| Files | `HINDSIGHT_API_FILE_STORAGE_TYPE` | `postgres`（native） | `s3` / `gcs` / `azure` |
+| Files | `HINDSIGHT_API_FILE_STORAGE_TYPE` | `native`（存在 PostgreSQL） | `s3` / `gcs` / `azure` |
 | Control Plane | `HINDSIGHT_CP_DATAPLANE_API_URL` / `HINDSIGHT_CP_DATAPLANE_API_KEY` | `http://localhost:8888` / — | UI 連 API 的位址與 Token |
 | Control Plane | `HINDSIGHT_CP_ACCESS_KEY` | 無（**不驗證**） | 保護 UI |
 
@@ -1878,7 +2413,7 @@ HINDSIGHT_API_VECTOR_EXTENSION=pgvector
 
 # --- LLM（以企業核可的 Provider 為準；此處以 OpenAI 相容端點示意） ---
 HINDSIGHT_API_LLM_PROVIDER=openai
-HINDSIGHT_API_LLM_MODEL=gpt-5-mini
+HINDSIGHT_API_LLM_MODEL=REPLACE_ME   # 換成：公司核可的模型名稱（不要依賴 Provider 預設值）
 HINDSIGHT_API_LLM_API_KEY=YOUR_API_KEY
 # HINDSIGHT_API_LLM_BASE_URL=https://llm-gateway.internal/v1   # 公司 LLM Gateway
 
@@ -1891,7 +2426,7 @@ HINDSIGHT_API_TENANT_EXTENSION=hindsight_api.extensions.builtin.tenant:ApiKeyTen
 HINDSIGHT_API_TENANT_API_KEY=YOUR_SECRET
 
 # --- MCP：限制可用工具（移除破壞性工具） ---
-HINDSIGHT_API_MCP_ENABLED_TOOLS=retain,recall,reflect,list_mental_models,get_mental_model,search_knowledge_base,get_knowledge_page,get_knowledge_base_tree
+HINDSIGHT_API_MCP_ENABLED_TOOLS=retain,recall,reflect,list_mental_models,get_mental_model,search_pages,get_page,get_page_tree
 HINDSIGHT_API_MCP_INSTRUCTIONS=Always tag memories with project:<name> and type:<decision|convention|bug|rule>. Never store secrets or personal data.
 
 # --- Audit / Trace（依資安政策調整） ---
@@ -1930,27 +2465,28 @@ HINDSIGHT_CP_ACCESS_KEY=YOUR_SECRET
 ```bash
 # 工程情境的 disposition 與 entity_labels（鍵名以 GET .../config 回傳為準，Version-dependent）
 hindsight bank set-disposition proj-order-api --skepticism 4 --literalism 4 --empathy 2
-hindsight bank mission proj-order-api "Long-term engineering memory for order-api. Cite sources and flag uncertainty."
+# bank mission 送出的是已 deprecated 的 mission 欄位；改用 config API 的 reflect_mission
+hindsight bank set-config proj-order-api --reflect-mission "Long-term engineering memory for order-api. Cite sources and flag uncertainty."
 ```
 
 ## 12.5 注意事項
 
 - 設定改動後以 `GET .../config` 確認「解析後」的值（伺服器預設 + Bank 覆寫）。
 - `observations_mission`、`retain_custom_instructions` 會**取代**官方內建規則，影響品質，務必在 Sandbox Bank 先驗證（可用 `POST .../memories/dry-run-extract` 與 `POST .../consolidation-strategies/preview` 預覽）。
-- 改 Embedding 模型等同改變向量空間，需重建索引（⚠️ 請先查官方遷移說明再動作）。
+- 改 Embedding 模型等同改變向量空間：v1.2.1 起用 `hindsight-admin reembed` 不停機重新嵌入（12.8）；**即使新舊模型維度相同也必須執行**。
 - 繁體中文團隊請務必先閱讀 12.6 節，**在建立 Production Bank 之前**決定 Embedding 模型。
 
 ## 12.6 繁體中文與多語言設定（台灣企業必讀）
 
 > [!IMPORTANT]
-> **Hindsight 的預設設定是為英文優化的。** 預設 Embedding 模型 `BAAI/bge-small-en-v1.5` 與預設 Reranker 都**只支援英文**；預設 BM25 全文檢索後端 `native` 只支援歐洲語系，**不支援中日韓（CJK）斷詞**。繁體中文團隊若沿用預設值，Recall 品質會明顯下降，而且系統不會出現任何錯誤訊息。
+> **Hindsight 的預設 Embedding 與 BM25 是為英文優化的。** 預設 Embedding 模型 `BAAI/bge-small-en-v1.5` **只支援英文**；預設 BM25 全文檢索後端 `native` 只支援歐洲語系，**不支援中日韓（CJK）斷詞**。v1.2.0 起預設 Reranker 改為 `hindsight-ai/hs-rerank-1`，官方列出支援英、西、法、德、葡、日、韓、**中**等 8 種語言（對繁體中文的實際品質，官方未提供數據，需以黃金問題集驗證）。繁體中文團隊若沿用預設值，Recall 品質仍會下降，而且系統不會出現任何錯誤訊息。
 
 ### 12.6.1 影響範圍
 
 | 環節 | 預設值 | 對繁體中文的影響 | 建議設定 |
 |------|--------|------------------|----------|
 | Embedding（語意檢索） | `BAAI/bge-small-en-v1.5` | 中文語意向量品質差，語意檢索大幅失準 | `BAAI/bge-m3`（100+ 語言，官方列為多語言首選） |
-| Reranker（重排序） | 英文模型 | 中文結果排序不可靠 | `BAAI/bge-reranker-v2-m3` |
+| Reranker（重排序） | `hindsight-ai/hs-rerank-1`（v1.2.0 起，多語言含中文） | 官方宣稱支援中文；繁中品質未公布 | 先保留預設；黃金問題集不達標時改 `BAAI/bge-reranker-v2-m3`（100+ 語言） |
 | BM25（關鍵字檢索） | `native` | 無法斷詞，中文關鍵字幾乎查不到 | `pgroonga`（以 TokenBigram 處理 CJK 與混合語言） |
 | 事實萃取 / Reflect | 由 LLM 處理 | 預設保留原文語言；實體名稱不翻譯 | 維持預設（不設 `LLM_OUTPUT_LANGUAGE`） |
 
@@ -1962,8 +2498,8 @@ hindsight bank mission proj-order-api "Long-term engineering memory for order-ap
 flowchart TD
     Q1{"Bank 內容是否包含<br/>中文（含中英混合）？"} -->|否，純英文| D1["維持預設<br/>native + bge-small-en"]
     Q1 -->|是| Q2{"可以使用外部 PostgreSQL<br/>並安裝 PGroonga 嗎？"}
-    Q2 -->|可以（Production 建議）| D2["pgroonga<br/>+ bge-m3<br/>+ bge-reranker-v2-m3"]
-    Q2 -->|不行（只能用內建 pg0）| D3["native BM25 中文效果差<br/>→ 至少更換 Embedding / Reranker<br/>→ POC 後應改用外部 PG"]
+    Q2 -->|可以（Production 建議）| D2["pgroonga<br/>+ bge-m3<br/>+ 預設 hs-rerank-1（不達標再換 bge-reranker-v2-m3）"]
+    Q2 -->|不行（只能用內建 pg0）| D3["native BM25 中文效果差<br/>→ 至少更換 Embedding<br/>→ POC 後應改用外部 PG"]
     D2 --> V["以團隊資料執行<br/>黃金問題集驗證（第 44.3 節）"]
     D3 --> V
 ```
@@ -1974,7 +2510,8 @@ flowchart TD
 # ============ 繁體中文 / 中英混合建議設定（使用 Full image 內建的本機模型時） ============
 # --- 語意檢索與重排序：改用多語言模型 ---
 HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL=BAAI/bge-m3
-HINDSIGHT_API_RERANKER_LOCAL_MODEL=BAAI/bge-reranker-v2-m3
+# Reranker：v1.2.0 起預設 hs-rerank-1 已支援中文；黃金問題集不達標時才改用下一行
+# HINDSIGHT_API_RERANKER_LOCAL_MODEL=BAAI/bge-reranker-v2-m3
 
 # --- 關鍵字檢索：改用支援 CJK 的 PGroonga（需外部 PostgreSQL 已安裝擴充） ---
 HINDSIGHT_API_TEXT_SEARCH_EXTENSION=pgroonga
@@ -1985,9 +2522,10 @@ HINDSIGHT_API_DATABASE_URL=postgresql://hindsight:${DB_PASSWORD}@pg.internal:543
 ```
 
 > [!WARNING]
-> - **PGroonga 與 `pg_search` 無法在內建 pg0 上使用**，必須以 `HINDSIGHT_API_DATABASE_URL` 指向已安裝擴充的外部 PostgreSQL。官方 `docker/docker-compose/pgroonga` 提供範本（第 11.3 節）。
-> - **更換 Embedding 模型等同於更換向量空間**：既有 Bank 必須重建向量索引，請在建立 Production Bank **之前**就決定好模型（第 12.5 節）。
-> - `bge-m3` 的模型較大，會增加 API 容器的記憶體用量與冷啟動時間；使用 TEI 等外部推論服務時，改設 `HINDSIGHT_API_EMBEDDINGS_PROVIDER` / `HINDSIGHT_API_RERANKER_PROVIDER`（第 12.2 節）。
+> **PGroonga 與 `pg_search` 無法在內建 pg0 上使用**，必須以 `HINDSIGHT_API_DATABASE_URL` 指向已安裝擴充的外部 PostgreSQL。官方 `docker/docker-compose/pgroonga` 提供範本（第 11.3 節）。
+
+- **更換 Embedding 模型等同於更換向量空間**：既有 Bank 必須以 `hindsight-admin reembed` 重新嵌入（第 12.8 節），最好在建立 Production Bank **之前**就決定好模型。
+- `bge-m3` 的模型較大，會增加 API 容器的記憶體用量與冷啟動時間；使用 TEI 等外部推論服務時，改設 `HINDSIGHT_API_EMBEDDINGS_PROVIDER` / `HINDSIGHT_API_RERANKER_PROVIDER`（第 12.2 節）。
 
 ### 12.6.4 語言保留與輸出語言
 
@@ -2019,17 +2557,183 @@ POC 階段請建立一組中文黃金問題（第 44.3 節），並分別在「�
 | 中英混合 | 以「中文敘述 + 英文類別名稱」查詢，例如「OrderService 的退款例外處理」 |
 | 延遲 | 比較 `bge-m3` 與預設模型的 Recall p95 延遲 |
 
+### 12.6.6 實測：預設模型下的中文 Recall
+
+下列是 v1.3.2 **預設模型**（`bge-small-en-v1.5` + `hs-rerank-1` + 內建 pg0 的 `native` BM25）、不接 LLM（chunks 模式）時，寫入三筆繁體中文記憶後的 Recall 結果（✅）。這只是「能不能動」的煙霧測試，不是品質評估；正式評估仍需 12.6.5 的黃金問題集。
+
+三筆記憶：`zh-outbox`（退款先寫 outbox）、`zh-react-query`（前端用 React Query）、`zh-settle-job`（批次失敗重跑）。
+
+查詢 A「退款事件為什麼要先寫 outbox？」（含英文詞）：
+
+| document_id | final | reranker | semantic | keyword |
+|---|---:|---:|---:|---:|
+| zh-outbox | 1.0994 | 0.9994 | 0.8364 | 0.1000 |
+| zh-react-query | 0.0017 | 0.0016 | 0.6559 | — |
+| zh-settle-job | 0.0016 | 0.0014 | 0.6590 | — |
+
+查詢 B「畫面要怎麼取得後端資料？」（同義改寫，沒有共同詞彙）：
+
+| document_id | final | reranker | semantic | keyword |
+|---|---:|---:|---:|---:|
+| zh-react-query | 0.0075 | 0.0068 | 0.6842 | — |
+| zh-outbox | 0.0026 | 0.0024 | 0.7174 | — |
+| zh-settle-job | 0.0003 | 0.0003 | 0.7052 | — |
+
+查詢 C「settle-job 失敗怎麼處理」（中英混合）：
+
+| document_id | final | reranker | semantic | keyword |
+|---|---:|---:|---:|---:|
+| zh-settle-job | 1.0862 | 0.9875 | 0.8598 | 0.2000 |
+| zh-outbox | 0.0042 | 0.0038 | 0.6738 | — |
+| zh-react-query | 0.0016 | 0.0015 | 0.6603 | — |
+
+判讀（這正是 12.6 節建議要改設定的原因）：
+
+1. `keyword` 只在查詢含**英文詞**（outbox、settle-job）時有分數：`native` BM25 切不了中文。
+2. 英文 Embedding 對三筆中文的 `semantic` 分數擠在 0.65～0.72 之間，查詢 B 的 semantic 最高分甚至是**錯的文件**。
+3. 三題的第一名都正確，靠的是多語言 Reranker `hs-rerank-1`；但查詢 B 的最高分只有 0.0068，代表信心很低。資料量變大後，這種「只靠 Reranker 撐住」的情況就容易排錯。
+
+> [!WARNING]
+> **Windows 的 curl 陷阱**：在 Git Bash / PowerShell 用 `-d '{"content": "中文…"}'` 直接帶中文，送到伺服器的位元組會被主控台編碼弄壞，回 `HTTP 400 {"detail":"There was an error parsing the body"}`（本次實測）。請把 JSON 存成 **UTF-8 檔案**，用 `--data-binary @retain.json` 送出；用 Python / TypeScript Client 則沒有這個問題。
+
+## 12.7 Decision Models（選配）
+
+**[Official Documentation]**（v1.1.0 起）Decision Model 是回答「是／否、選哪個、可能性多高」這類判斷題的小模型，用來減少 LLM 呼叫。**不設定時行為完全不變**。
+
+| 作業 | 使用 Decision Model 後的變化 | 失敗時 |
+|------|------------------------------|--------|
+| Recall | 改由 Decision Model 判斷每筆候選「有沒有幫助」並排序，可 `prune`／`dedup`；**不再加上 recency／temporal／proof-count 加權**。預設**不啟用**，需另設 `HINDSIGHT_API_RECALL_DECISION_MODEL_PROVIDER` | **Recall 失敗**（除非設定 v1.2.1 的 `HINDSIGHT_API_RECALL_DECISION_MODEL_FALLBACK`，失敗時退回 reranker） |
+| Consolidation | 先分流：重述既有 Observation 的事實直接當證據、閒聊略過，其餘才交給 LLM（官方 eval 約少 40% LLM 呼叫） | 改由 LLM 處理 |
+| Reflect | 一次查詢平行搜所有層，由 Decision Model 判斷證據是否足夠 | 退回 Agent 模式 |
+| Page refresh | 逐筆判斷新記憶「會不會改變頁面」，沒有就不呼叫 LLM | 退回 reflect |
+
+```bash
+# 自架（GPU + vLLM 的 /v1/systemone 端點；URL 為假資料，Key 由 Secret 注入）
+HINDSIGHT_API_DECISION_MODEL_PROVIDER=hindsight
+HINDSIGHT_API_DECISION_MODEL_BASE_URL=http://decision-model.internal:8000
+HINDSIGHT_API_DECISION_MODEL_MODEL=hs-decide-1-flash
+HINDSIGHT_API_DECISION_MODEL_API_KEY=REPLACE_ME   # 換成：vLLM 啟動時的 --api-key
+```
+
+| 企業注意事項 | 說明 |
+|--------------|------|
+| 託管選項的資料外送 | Hindsight Inference（`hindsight-admin cloud login`）會把查詢與記憶內容送到外部服務，**須先經資安與法務核准** |
+| 模型授權 | `hs-decide-1-flash` 0.8B，Apache 2.0；`hs-rerank-1`、`hs-embed-1` 為 MIT（官方表格） |
+| 支援範圍 | Reflect 與 Page refresh 目前只支援 `hindsight` 或 `typesafe` provider；其他 provider 只用於 Recall 與 Consolidation |
+| 可觀測性 | 每次 Decision Model 呼叫都記錄在 Bank 的 LLM Requests（第 33.3 節） |
+
+🧪 本手冊未實測 Decision Model（需 GPU 或外部服務）。可在不接模型的環境驗證「設定是否被接受」：
+
+```bash
+curl -s -X PATCH http://localhost:8888/v1/default/banks/proj-order-api/config \
+  -H "Content-Type: application/json" -d '{"updates": {"reflect_use_decision_model": false}}'
+curl -s http://localhost:8888/v1/default/banks/proj-order-api/config   # overrides 中應出現 reflect_use_decision_model
+```
+
+## 12.8 換 Embedding 模型：`hindsight-admin reembed`
+
+**[Official Documentation]**（v1.2.1）不停機就地重新嵌入。只支援 PostgreSQL，可中斷後續跑。
+
+```bash
+export HINDSIGHT_API_DATABASE_URL="REPLACE_ME"          # 換成：由 Secret 注入的連線字串
+export HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL=BAAI/bge-m3 # 新模型（在執行 admin 指令的環境設定）
+hindsight-admin reembed --all-schemas --batch-size 256 --concurrency 4
+# 以新模型重啟所有 API 與 Worker 後，再執行：
+hindsight-admin reembed --all-schemas --finish
+```
+
+| 步驟 | 期間行為 | 怎麼驗證 |
+|------|----------|----------|
+| `reembed` 執行中 | 服務照常，但 Recall 變慢（舊向量索引暫時移除） | 每個 schema 回報 `swapped`；重跑回報 `already swapped` |
+| swap 之後、重啟之前 | 仍用舊模型的伺服器：寫入向量回 **503 + Retry-After**（背景作業會自動等待重試），Recall 回 503 或品質變差 | 盡快進行下一步 |
+| 重啟 API / Worker | 改用新模型，立即恢復正常 | `/version` 與啟動 log 的 embedding 模型 |
+| `--finish` | **解除寫入保護（write guard）**；必須等所有伺服器都改用新模型後才執行 | 指令回報成功；舊模型伺服器不應再存在 |
+
+> 伺服器拒絕以「與既有向量維度不同」的模型啟動，這是保護機制，不是錯誤。Knowledge Bank 換 embedder 用 `hindsight-admin repair-knowledge-bank`。🧪 本手冊未實測 reembed（需外部 PostgreSQL 與新模型）。
+
+## 12.9 v1.x 維運相關新設定
+
+| 設定 | 版本 | 用途 |
+|------|------|------|
+| `HINDSIGHT_API_DATABASE_CONNECT_HOOK=module.path:function` | v1.2.1 | 每次開新 DB 連線時呼叫，配合 Vault / AWS Secrets Manager / RDS IAM 做**憑證輪替**（migration 與 `hindsight-admin` 不經過 hook） |
+| `HINDSIGHT_API_RECALL_PREFER_OBSERVATIONS` / Bank `recall_prefer_observations` | v1.1.0 | `prefer_observations` 的預設值（預設 `false`） |
+| `HINDSIGHT_API_RECENCY_ALPHA` | v1.3.0 | 新舊程度權重，預設 `0.2`，`0` 關閉 |
+| `HINDSIGHT_API_BANK_ALIAS_CACHE_TTL_SECONDS` | v0.10.2 | Alias 快取時間（多副本傳播延遲） |
+| `HINDSIGHT_API_METRICS_INCLUDE_BANK_ID` / `HINDSIGHT_API_METRICS_INCLUDE_TENANT` | — | Metrics 是否帶 `bank_id` / `tenant` label，**預設皆 `false`**（避免高基數） |
+| `HINDSIGHT_API_OPERATION_RETENTION_DAYS` | — | 作業紀錄保留天數，**預設 `0` = 永久保留** |
+| `HINDSIGHT_API_LLM_PROVIDER=none` | — | 不接 LLM（第 11.7 節） |
+
+DB connect hook 骨架（[Engineering Recommendation]；`fetch_current_credentials` 由企業自行實作，**不得硬編碼密碼**）：
+
+```python
+# mycorp_hindsight/db.py  ->  HINDSIGHT_API_DATABASE_CONNECT_HOOK=mycorp_hindsight.db:connect
+from urllib.parse import quote, urlparse
+
+import asyncpg
+
+
+def fetch_current_credentials() -> tuple[str, str]:
+    """從企業密鑰服務取得目前有效的帳密（此處為示意，需自行實作）。"""
+    raise NotImplementedError
+
+
+async def connect(dsn: str, **kwargs) -> asyncpg.Connection:
+    user, password = fetch_current_credentials()
+    u = urlparse(dsn)
+    host = u.netloc.rpartition("@")[2]
+    dsn = u._replace(netloc=f"{quote(user)}:{quote(password)}@{host}").geturl()
+    return await asyncpg.connect(dsn, **kwargs)  # 一定要轉傳 kwargs（連線池設定）
+```
+
+驗證：以 hook 啟動後 `GET /health/ready` 回 200；在 hook 內記錄呼叫次數，確認連線池擴充時有被呼叫。🧪 本手冊未以外部 PostgreSQL 實測 hook。
+
+## 12.10 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | `HINDSIGHT_API_EMBEDDINGS_API_KEY=…` | 官方文件明列為**錯誤寫法**（變數名稱不存在） | 依 Provider 使用對應變數，例如 `HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY` | 用下方腳本比對白名單 |
+| 2 | 「繁中一定要換 Reranker」 | v1.2.0 起預設已支援中文 | 先用黃金問題集驗證 | 12.6.5 |
+| 3 | 換 Embedding 模型後直接重啟 | 新舊向量混用、Recall 品質下降 | `hindsight-admin reembed` | 檢查變更單是否包含 reembed 步驟 |
+| 4 | `hindsight bank mission …` | 寫入 deprecated 欄位 | `bank set-config --reflect-mission` | grep `bank mission` |
+| 5 | `.env` 中 `HINDSIGHT_API_LLM_MODEL=gpt-5-mini` 之類寫死舊模型 | Provider 預設值會變；舊模型可能下架 | 明確填核可模型並記錄版本 | 審查 `.env` 範本 |
+
+**可重跑的檢查**：比對 `.env`／Compose／Helm values 中的 `HINDSIGHT_API_*` 是否為 v1.3.2 認得的變數（白名單從伺服器的設定原始碼產生，見附錄 D.2）。
+
+```python
+# check_env_names.py：列出白名單中不存在的 HINDSIGHT_API_* 變數
+# 用法：python check_env_names.py wl_env.txt .env docker-compose.yaml
+import re
+import sys
+
+allowed = {x.strip() for x in open(sys.argv[1], encoding="utf-8") if x.strip()}
+bad = 0
+for path in sys.argv[2:]:
+    for no, line in enumerate(open(path, encoding="utf-8"), 1):
+        for name in re.findall(r"\bHINDSIGHT_API_[A-Z0-9_]+\b", line):
+            if name not in allowed:
+                bad += 1
+                print(f"{path}:{no}: unknown {name}")
+print("OK" if not bad else f"{bad} unknown name(s)")
+sys.exit(1 if bad else 0)
+```
+
+> 白名單只收「設定原始碼中的常數」，下列由程式**動態組成**的變數會被回報 `unknown`，遇到時請到 `configuration` 文件確認，不要直接刪除：
+>
+> - 擴充類前綴：`HINDSIGHT_API_TENANT_*`、`HINDSIGHT_API_FILE_STORAGE_*`、`HINDSIGHT_API_KB_STORE_*`（原樣轉給 Extension）。
+> - 各作業的 Decision Model：`HINDSIGHT_API_{RECALL,REFLECT,CONSOLIDATION}_DECISION_MODEL_*`（本手冊 12.7 用到的 `..._RECALL_DECISION_MODEL_PROVIDER` 已收錄，其他組合未必）。
+> - LLM 備援鏈與各作業 LLM：`HINDSIGHT_API_LLM_<n>_*`、`HINDSIGHT_API_RETAIN_LLM_*` 等。
+
 ---
 
 # 13. Hindsight API
 
-> 所有路徑前綴：`/v1/default`（`default` 為 tenant 路徑段）。以下以 v0.10.1 OpenAPI 為準（`Version-dependent`）。完整規格：`https://hindsight.vectorize.io/openapi.json` 或 `https://hindsight.vectorize.io/api-reference`。
+> 所有路徑前綴：`/v1/default`（`default` 為 tenant 路徑段）。以下以 **v1.3.2** OpenAPI 為準（`Version-dependent`）。完整規格：自己的伺服器 `GET /openapi.json`（最準確，與部署版本一致），或官方 [API Reference](https://hindsight.ai/oss/api-reference)。
 
 ## 13.1 API 總覽
 
 | 類別 | Method | Path | 用途 |
 |------|--------|------|------|
-| Health | GET | `/health`、`/health/ready`、`/health/live`、`/version`、`/metrics` | 健康、版本、Prometheus |
+| Health | GET | `/health`（＝`/health/ready`，含 DB 檢查）、`/health/live`、`/version`、`/metrics` | 健康、版本與功能旗標、Prometheus |
 | Bank | GET | `/v1/default/banks` | 列出 Bank |
 | Bank | PUT / PATCH / DELETE | `/v1/default/banks/{bank_id}` | 建立或更新 / 部分更新 / 刪除 |
 | Bank | GET / PATCH / DELETE | `/v1/default/banks/{bank_id}/config` | Bank 設定 |
@@ -2047,7 +2751,11 @@ POC 階段請建立一組中文黃金問題（第 44.3 節），並分別在「�
 | Mental Model | GET / POST | `/v1/default/banks/{bank_id}/mental-models` | 列出 / 建立 |
 | Mental Model | GET / PATCH / DELETE | `.../mental-models/{id}` | 取得 / 更新 / 刪除 |
 | Mental Model | POST | `.../mental-models/{id}/refresh`、`/dry-run-refresh`、`/clear` | 重建 / 預覽 / 清空 |
-| Knowledge | GET / POST / PATCH / DELETE | `.../knowledge-base/*` | 見 7.4 |
+| Pages | GET / POST / PATCH / DELETE | `.../pages/*`（舊 `.../knowledge-base/*` deprecated） | 見 7.4 |
+| Alias | GET / POST / PATCH / DELETE | `.../aliases[/{alias}]` | Bank 別名（8.8） |
+| Observation | GET | `.../observations/scopes`、`.../observations/tree` | 範圍清單、Observation Tree（7.8） |
+| Consolidation | POST | `.../consolidation-strategies/preview`、`.../consolidation/recover` | 預覽 strategy、恢復卡住的整併 |
+| Knowledge Bank | GET / POST / PATCH / DELETE | `/v1/default/knowledge-banks[/{bank_id}/…]`（`ingest`、`search`、`documents` 等，共 22 個端點） | 逐字文件庫（8.10） |
 | Directive | GET / POST / PATCH / DELETE | `.../directives[/{id}]` | 硬規則 |
 | Document | GET / PATCH / DELETE | `.../documents[/{id}]`、`/reprocess`、`/chunks` | 文件與來源 |
 | Operation | GET / DELETE / POST | `.../operations[/{id}]`、`/retry` | 非同步作業 |
@@ -2064,7 +2772,7 @@ POC 階段請建立一組中文黃金問題（第 44.3 節），並分別在「�
 | Purpose | 寫入內容並萃取為事實 |
 | Endpoint | `/v1/default/banks/{bank_id}/memories` |
 | HTTP Method | `POST` |
-| Request | `items[]`（必填；每筆：`content`、`context`、`timestamp`、`metadata`、`document_id`、`tags`、`entities`、`observation_scopes`、`strategy`、`update_mode`）、`async`（預設 `false`）、`operation_id`（冪等） |
+| Request | `items[]`（必填；每筆：`content`、`context`、`timestamp`、`metadata`、`document_id`、`tags`、`entities`、`observation_scopes`、`strategy`、`update_mode`）、`async`（預設 `false`）、`operation_id`（冪等；**只在 `async: true` 時有效**，同步模式會被忽略） |
 | Response | `RetainResponse`：`success`、`bank_id`、`items_count`、`async`、`operation_id(s)`、`usage` |
 | Use Case | 保存技術決策、錯誤與解法、逆向工程結論 |
 | Error Handling | `401` 認證失敗；`422` 格式錯誤或 **Memory Defense 全數 block**；`5xx` 多為 LLM Provider 問題 → 改 `async=true` 並追蹤 Operation |
@@ -2167,18 +2875,21 @@ curl -s -X POST http://localhost:8888/v1/default/banks/proj-order-api/reflect \
 | Curate / Invalidate | `PATCH .../memories/{memory_id}` Body：`{"state":"invalidated","reason":"superseded by ADR-0015"}` |
 | Observation 歷史 | `GET .../memories/{memory_id}/history` |
 | 觸發整併 | `POST .../consolidate` |
-| Knowledge 搜尋 | `GET .../knowledge-base/search?q=deploy&limit=5` |
-| 作業狀態 | `GET .../operations/{operation_id}` → `status`（pending / processing / completed / failed / cancelled）、`error_message`、`progress` |
+| Knowledge 搜尋 | `GET .../pages/search?q=deploy&limit=5` |
+| 作業狀態 | `GET .../operations/{operation_id}` → `status`（pending / processing / completed / failed / cancelled / not_found）、`error_message`、`progress`；v1.x 另有 `retry_count`、`next_retry_at`、`child_operations`，查詢參數 `include_payload` |
 
 ## 13.6 Python Client 完整範例
+
+📄 `hindsight_quickstart.py`
 
 ```python
 """
 hindsight_quickstart.py
-示範：建立 Bank → Retain → Recall → Reflect → Mental Model
-需求：pip install hindsight-client
+示範：建立 Bank → Retain → Recall → Reflect → 列出 Mental Models
+需求：pip install "hindsight-client==1.3.2"
 """
 import os
+
 from hindsight_client import Hindsight
 
 BASE_URL = os.getenv("HINDSIGHT_API_URL", "http://localhost:8888")
@@ -2187,12 +2898,12 @@ BANK = "sandbox-quickstart"
 
 client = Hindsight(base_url=BASE_URL, api_key=API_KEY, timeout=60.0)
 
-# 1) 確認伺服器版本與 MCP 功能
+# 1) 確認伺服器版本
 version = client.get_version()
 print("Hindsight API version:", version.api_version)
 
-# 2) 建立 Bank（已存在則沿用）
-client.create_bank(bank_id=BANK, name="Quickstart Sandbox")
+# 2) 建立 Bank（已存在則更新；name 參數已 deprecated，不再使用）
+client.create_bank(bank_id=BANK, reflect_mission="Engineering memory. Cite sources.")
 
 # 3) Retain：同步寫入，方便示範 read-after-write
 client.retain(
@@ -2201,26 +2912,53 @@ client.retain(
     context="Decision recorded by the architect in sprint planning",
     document_id="decision-flyway",
     metadata={"source": "sprint-planning"},
+    tags=["project:order-api"],
     retain_async=False,
 )
 
-# 4) Recall：取回相關記憶
-results = client.recall(bank_id=BANK, query="Which migration tool do we use?", budget="mid")
+# 4) Recall：取回相關記憶（tags_match 用 any_strict，排除未帶 Tag 的記憶）
+results = client.recall(
+    bank_id=BANK,
+    query="Which migration tool do we use?",
+    budget="mid",
+    tags=["project:order-api"],
+    tags_match="any_strict",
+)
 for r in results.results:
     print(f"[{r.type}] {r.text}")
 
-# 5) Reflect：綜合回答
-answer = client.reflect(bank_id=BANK, query="What do we know about database migrations?", budget="low")
-print("Reflect:", answer.text)
+# 5) Reflect：綜合回答（需要 LLM；LLM_PROVIDER=none 的環境會回 400）
+try:
+    answer = client.reflect(bank_id=BANK, query="What do we know about database migrations?", budget="low")
+    print("Reflect:", answer.text)
+except Exception as exc:  # 示範用：正式程式請只捕捉 client 定義的例外
+    print("Reflect failed:", type(exc).__name__, str(exc)[:120])
 
-# 6) 列出 Mental Models（建立請用 REST 或 CLI，見第 6 章）
-print(client.list_mental_models(bank_id=BANK))
+# 6) 列出 Mental Models（v1.3.2 client 也提供 create_mental_model，見第 6 章）
+models = client.list_mental_models(bank_id=BANK)
+print("mental models:", len(models.items))
+
+client.close()  # 釋放連線（少了這行會出現 "Unclosed client session" 警告）
 ```
+
+✅ 以 `hindsight-client==1.3.2` 對 `LLM_PROVIDER=none` 的伺服器實跑（`HINDSIGHT_API_URL=http://127.0.0.1:18888`）：
+
+```text
+Hindsight API version: 1.3.2
+[world] The team decided to use Flyway for database migrations in order-api.
+Reflect failed: BadRequestException (400)
+mental models: 0
+EXIT 0
+```
+
+判讀：Retain／Recall 成功；Reflect 在不接 LLM 時丟出 `BadRequestException (400)`。正式程式請捕捉 client 的例外類別並記錄 `status`，不要吞掉所有例外。
 
 ## 13.7 TypeScript Client 範例
 
+📄 `hindsight-quickstart.ts`
+
 ```typescript
-// hindsight-quickstart.ts — npm install @vectorize-io/hindsight-client
+// hindsight-quickstart.ts — npm install @vectorize-io/hindsight-client@1.3.2
 import { HindsightClient } from '@vectorize-io/hindsight-client';
 
 const client = new HindsightClient({ baseUrl: process.env.HINDSIGHT_API_URL ?? 'http://localhost:8888' });
@@ -2236,11 +2974,11 @@ async function main(): Promise<void> {
 
 main().catch((err) => {
   console.error('Hindsight call failed:', err);
-  process.exit(1);
+  process.exitCode = 1; // 不用 process.exit(1)：Windows 上連線尚未關閉時會觸發 libuv 斷言崩潰
 });
 ```
 
-> 認證參數名稱（如 `apiKey`）請查官方 TypeScript SDK 文件「Client Initialization」段落（`Version-dependent`）。
+> 認證：`new HindsightClient({ baseUrl, apiKey })`，`apiKey` 會轉成 `Authorization: Bearer`（📖 `hindsight-clients/typescript/src/index.ts`）。實測結果見 13.12。
 
 ## 13.8 Java（Spring Boot）以 REST 呼叫範例
 
@@ -2300,13 +3038,13 @@ public class HindsightMemoryClient {
 
 ## 13.9 注意事項
 
-- **`/memories/retain` 不是 v0.10.1 的路徑**：網路上部分文章寫 `POST .../memories/retain`，v0.10.1 OpenAPI 的 Retain 為 `POST .../memories`，Reflect 為 `POST .../banks/{id}/reflect`（不在 `/memories` 下）。
+- **`/memories/retain` 不是正確路徑**：網路上部分文章寫 `POST .../memories/retain`；v1.3.2 OpenAPI 的 Retain 仍為 `POST .../memories`，Reflect 為 `POST .../banks/{id}/reflect`（不在 `/memories` 下）。可用第 7.10 節的 `check_deprecated_paths.py` 抓這類錯誤（回報 `UNKNOWN`）。
 - `GET/PUT .../profile`、`POST .../background` 已移除，改用 `.../config`。
-- Retain 可帶 `operation_id`（Client 產生 UUID）做冪等重送。
+- 非同步 Retain（`async: true`）可帶 `operation_id`（Client 產生 UUID）做冪等重送；✅ 實測同步模式帶 `operation_id` 會被忽略（回應 `operation_id: null`）。同步模式的重送去重要靠穩定的 `document_id`。
 
 ## 13.10 Recall / Reflect 的 `include` 選項與稽核
 
-**[Official]**（v0.10.1 OpenAPI `IncludeOptions` / `ReflectIncludeOptions`）`include` 用來控制回應中要附帶哪些額外資料。規則為：設為 `{}` 表示以預設參數開啟，設為 `null` 表示關閉。
+**[Official]**（v1.3.2 OpenAPI `IncludeOptions` / `ReflectIncludeOptions`，與 v0.10.1 相同）`include` 用來控制回應中要附帶哪些額外資料。規則為：設為 `{}` 表示以預設參數開啟，設為 `null` 表示關閉。
 
 **Recall（`POST .../memories/recall`）**
 
@@ -2360,6 +3098,80 @@ curl -s -X POST http://localhost:8888/v1/default/banks/proj-order-api/reflect \
 | 對外或對客戶的 Reflect 回答 | `facts: {}`，並將 `based_on` 寫入應用程式的稽核日誌 |
 | Reflect 結果異常的除錯 | `tool_calls: {}`，僅限 Staging 環境 |
 
+## 13.11 v0.10.2～v1.3.2 的 API 變更速覽
+
+| 範圍 | 變更 | 版本 |
+|------|------|------|
+| Retain | 新增 `resolve_entities`（預設 true）；`content` 可為 content blocks 陣列（含圖片）；`timestamp` 可為 `"unset"`；request 層 `document_tags` deprecated | v0.10.2～v1.2 |
+| Recall | 新增 `rerank`（`prune`、`dedup`，需 Decision Model）；結果新增 `proof_count`、`attachments`；`source_facts_truncated` | v1.2.0～v1.3.1 |
+| Reflect | 新增 `exclude_mental_model_ids`、`reflect_search_observations_max_tokens` 等；**`context` deprecated**（會併入 query） | v1.1～v1.3 |
+| Documents | `PATCH` 可改 `observation_scopes`、`add_tags`／`remove_tags`；文件搜尋；變更歷史 `…/documents/{id}/history` | v1.1.0～v1.2.1 |
+| Memories | 一次取多筆（`hindsight memory get-many`） | v1.3.2 |
+| Mental Models | 混合搜尋 `…/mental-models/search` | v1.3.2 |
+| Webhooks | 事件 `retain.completed`、`consolidation.completed`、`memory_defense.triggered`、`mental_model.refreshed`；`event_types` 預設 `["consolidation.completed"]`；可設 HMAC `secret` 與 `http_config` | v1.2.2 |
+| Stats | `…/stats/summary`（伺服器端加總一段期間） | v1.3.1 |
+
+> 用 `include_payload` 查作業、或用 `GET /openapi.json` 比對 `deprecated: true` 的路徑，是升級前最快的盤點方式（第 7.10 節的 `check_deprecated_paths.py`）。
+
+## 13.12 實測：Retain／Recall／Reflect 與 Webhook（不接 LLM）
+
+```text
+POST /banks/proj-order-api/memories（同步 Retain）
+  -> {"success": true, "items_count": 1, "async": false, "operation_id": null, "usage": {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0, "cached_tokens": 0, "thoughts_tokens": 0}}
+POST /banks/proj-order-api/memories/recall
+  -> results[0] = {"text": "order-api uses Flyway for database migrations. Decided by the architecture review on 2026-11-02.", "type": "world", "document_id": "decision-flyway", "chunk_id": "proj-order-api_decision-flyway_0", "tags": ["module:db", "project:order-api"], "proof_count": null, "scores": {"final": 0.9349501571443991, "reranker": 0.8499546963891984, "semantic": 0.7129477687446946, "keyword": 0.20000000298023224}}
+POST /banks/proj-order-api/reflect
+  -> HTTP 400 {"detail": "Reflect requires an LLM provider. Current provider is set to 'none'. Set HINDSIGHT_API_LLM_PROVIDER to a real provider (e.g., openai, anthropic, gemini)."}
+```
+
+判讀：
+
+- REST Retain 預設**同步**（`async: false`、`operation_id: null`）；`usage.total_tokens` 為 0，因為 `none` 模式改用 chunks，沒有呼叫 LLM。
+- chunks 模式下 Recall 回來的 `type` 是 `world`，`text` 是原文、帶 `chunk_id`；`proof_count` 只有 Observation 才有值。
+- `scores` 可看出各檢索臂的貢獻（`semantic`、`keyword`、`reranker`），用來診斷 Recall 為何排序如此。
+
+Webhook 的建立與讀回（不需 LLM）：
+
+```bash
+curl -s -X POST http://localhost:8888/v1/default/banks/proj-order-api/webhooks \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://webhook-sink.internal.example.com/hook", "event_types": ["retain.completed"], "http_config": {"timeout_seconds": 10}}'
+# → HTTP 201，回應含 id、event_types、enabled: true、http_config（method 預設 POST）
+```
+
+> 正式環境一定要設定 `secret`（由 Secret Manager 注入，不寫在指令中），接收端以 HMAC-SHA256 驗章並拒絕過期請求（第 30.9 節）。
+
+```text
+$ npx tsc --noEmit --strict --module nodenext --moduleResolution nodenext --target es2022 --types node hindsight-quickstart.ts
+（無輸出，結束碼 0）
+$ node hindsight-quickstart.mts   （第二次執行）
+[world] Frontend uses Vue 3 + Pinia; Options API is not allowed in new components.
+[world] Frontend uses Vue 3 + Pinia; Options API is not allowed in new components.
+[world] The team decided to use Flyway for database migrations in order-api.
+Hindsight call failed: HindsightError: reflect failed: "Reflect requires an LLM provider. Current provider is set to 'none'. Set HINDSIGHT_A…
+  statusCode: 400,
+EXIT 1
+```
+
+✅ TypeScript 範例（13.7）以 `@vectorize-io/hindsight-client@1.3.2` 實測：`tsc --strict --module nodenext` 通過；需以 ES module 執行（副檔名 `.mts` 或 `package.json` 設 `"type": "module"`）。執行結果中，Recall 除了剛寫入的前端規範，也撈到同一個 Bank 裡 Python 範例寫入的 Flyway 記憶——**沒帶 `tags` 的查詢會混入同 Bank 的其他記憶**，這正是 3.5 節 Anti-Pattern #6 的實例。Reflect 在不接 LLM 時丟出 `HindsightError`，帶 `statusCode: 400`。
+
+把同一支 TypeScript 範例**再跑一次**後，Recall 出現兩筆一模一樣的「Frontend uses Vue 3 + Pinia…」：範例的 `retain` 沒有帶 `document_id`，每執行一次就多一筆重複記憶（3.5 節 Anti-Pattern #2）。正式程式務必以穩定的 `document_id`（Ticket、PR、Session ID）寫入，重送時才會 upsert。
+
+另外，原始範例在 `catch` 中呼叫 `process.exit(1)`，在 Windows 上實測會因連線尚未關閉而觸發 Node 的 libuv 斷言崩潰（結束碼 127，而非 1）；13.7 已改為 `process.exitCode = 1`，實測結束碼為 1。
+
+## 13.13 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | `client.create_bank(bank_id=..., name="...")` | `name` 已 deprecated | 用 `reflect_mission` 等設定參數，或 config API | 讀 client 簽章（`inspect.signature`） |
+| 2 | Python 範例沒有 `client.close()` | 結束時出現 `Unclosed client session` 警告，長期執行的服務會洩漏連線 | 結尾 `client.close()` 或用 context manager | 執行範例看 stderr |
+| 3 | Recall 不帶 `tags` 或用預設 `tags_match="any"` | 混入其他專案或未帶 Tag 的記憶 | `tags` + `any_strict` | 13.12 的 TypeScript 實測 |
+| 4 | Reflect 用 `context=...` 傳背景 | 已 deprecated | 把背景寫進 `query` | 比對 OpenAPI `deprecated` |
+| 5 | 「Retain 回 200 就代表事實萃取完成」 | 非同步模式只代表收件；`none` 模式不萃取 | 看 `async`、`operation_id`，非同步時追 `GET …/operations/{id}` | 檢查回應欄位 |
+| 6 | 把 Reflect 的 400／500 當成網路錯誤無限重試 | 400 是設定或請求錯誤，重試無用 | 依 `statusCode` 分類：4xx 不重試、5xx 才退避重試 | 看錯誤處理程式碼 |
+| 7 | Retain 範例沒有 `document_id` | 每次執行都新增一筆重複記憶 | 穩定的 `document_id` | 同一範例跑兩次，Recall 出現重複（13.12 實測） |
+| 8 | Node 腳本在 `catch` 裡 `process.exit(1)` | Windows 上可能崩潰、結束碼錯誤，CI 誤判 | `process.exitCode = 1` | 在 Windows 執行並檢查結束碼 |
+
 ---
 
 # 14. Hindsight CLI
@@ -2369,14 +3181,13 @@ curl -s -X POST http://localhost:8888/v1/default/banks/proj-order-api/reflect \
 **[Official Documentation]**
 
 ```bash
-# 安裝 CLI
-curl -fsSL https://hindsight.vectorize.io/get-cli | bash
+# 安裝 CLI（官方腳本；Windows 請用 14.6 的原生 binary）
+curl -fsSL https://hindsight.ai/get-cli | bash
 
-# 設定 API URL 與 Key
-hindsight configure --api-url http://localhost:8888 --api-key YOUR_HINDSIGHT_API_KEY
-# 或使用環境變數
+# 設定 API URL（Key 建議用環境變數，不要寫進 profile 檔）
+hindsight configure --api-url http://localhost:8888
 export HINDSIGHT_API_URL=http://localhost:8888
-export HINDSIGHT_API_KEY=YOUR_HINDSIGHT_API_KEY
+export HINDSIGHT_API_KEY="REPLACE_ME"   # 換成：由 Secret Manager 取得的 Key
 
 # 多環境 Profile
 hindsight profile list
@@ -2394,15 +3205,18 @@ export HINDSIGHT_PROFILE=prod
 | Retain | `hindsight memory retain <bank> "<text>" [--context ...] [--timestamp 2026-09-26] [--async]` |
 | Retain 檔案 | `hindsight memory retain-files <bank> ./docs/ [--context ...] [--strategy <name>] [--async]` |
 | Recall | `hindsight memory recall <bank> "<query>" [--fact-type world,observation] [--tags a,b] [--query-timestamp ...] [--trace]` |
-| Reflect | `hindsight memory reflect <bank> "<query>" [--budget high] [--context ...]` |
+| Reflect | `hindsight memory reflect <bank> "<query>" [--budget high]`（CLI 仍有 `--context`，但伺服器端 `context` 欄位已 deprecated，請寫進 query；CLI `--budget` 預設 `mid`，REST 預設 `low`） |
 | 記憶歷史 | `hindsight memory history <bank> <memory_id>` |
-| Bank | `hindsight bank list`、`bank create`、`bank stats`、`bank disposition`、`bank set-disposition`、`bank mission`、`bank clear-observations`、`bank consolidation-recover` |
+| Bank | `hindsight bank list`、`bank create`、`bank stats`、`bank disposition`、`bank set-disposition`、`bank clear-observations`、`bank consolidation-recover`、`bank export-template` / `import-template`（`bank mission` 寫入已 deprecated 的欄位，改用 `bank set-config --reflect-mission`） |
 | Document | `hindsight document list/get/update/delete <bank> ...` |
 | Entity | `hindsight entity list/get <bank> ...` |
 | Operation | `hindsight operation list/get/cancel/retry <bank> ...` |
 | Mental Model | `hindsight mental-model list/get/create/update/refresh/dry-run-refresh/history/delete <bank> ...` |
 | Directive | `hindsight directive list/create/update/delete <bank> ...` |
-| Knowledge Base | `hindsight knowledge-base tree/create-folder/create-page/get-page/search/update/export/delete <bank> ...` |
+| Pages（舊名 `knowledge-base` 仍可用） | `hindsight pages tree/create-folder/create-page/get-page/search/update/export/delete <bank> ...` |
+| Knowledge Bank | `hindsight kb list/create/get/delete/config/set-config/ingest/ingest-text/search/list-documents/...`（v1.3.0） |
+| Bank Alias | `hindsight bank alias list/add/primary/remove <bank> ...` |
+| Bank 設定 | `hindsight bank config <bank> [-o json]`、`bank set-config <bank> --reflect-mission "..."`、`bank reset-config` |
 | 檔案投影 | `hindsight fs mount --bank <bank>` |
 | Webhook | `hindsight webhook list/create/update/delete <bank> ...` |
 | Audit | `hindsight audit list <bank> [--action recall] [--transport mcp] [--limit 50]` |
@@ -2416,6 +3230,7 @@ export HINDSIGHT_PROFILE=prod
 ```bash
 docker exec -it hindsight-app hindsight-admin worker-status
 docker exec -it hindsight-app hindsight-admin backup /data/backup-2026-09-27.zip
+# ⚠️ restore 會先刪除目標 schema 的「全部資料」再還原；--yes 會跳過確認。只在隔離環境或經核准的變更窗口執行
 docker exec -it hindsight-app hindsight-admin restore /data/backup-2026-09-27.zip --yes
 docker exec -it hindsight-app hindsight-admin export-bank --bank proj-order-api --output /data/proj-order-api.zip
 docker exec -it hindsight-app hindsight-admin repair-bank --all --dry-run
@@ -2438,98 +3253,165 @@ docker exec -it hindsight-app hindsight-admin decommission-worker hindsight-work
 - 本手冊中 `create-page`、`set-disposition` 等旗標皆取自 2026-09 官方文件，CLI 仍在快速演進，執行前請 `hindsight <cmd> --help` 確認（`Version-dependent`）。
 - CLI Profile 檔可能存有 API Key，請確保家目錄權限與端點管理政策。
 
+## 14.6 v1.3.2 CLI：Windows 原生 binary 與新指令
+
+**[Official]** v1.2.1 起每個 Release 都附 Windows x64 原生 binary（`hindsight-windows-amd64.exe`；不提供 Windows ARM64）。✅ 本手冊的 CLI 實測都使用此 binary。
+
+```powershell
+# 下載後先比對 SHA-256，再放進 PATH（GitHub Release 頁面與 API 都列出每個附件的 digest）
+gh release download v1.3.2 -R hindsightai/hindsight -p hindsight-windows-amd64.exe
+(Get-FileHash .\hindsight-windows-amd64.exe -Algorithm SHA256).Hash
+gh api repos/hindsightai/hindsight/releases/tags/v1.3.2 --jq '.assets[] | select(.name=="hindsight-windows-amd64.exe") | .digest'
+Rename-Item .\hindsight-windows-amd64.exe hindsight.exe
+```
+
+> 本手冊實測時兩者相符（`60e3bf12…667818`）。不要用 `Invoke-WebRequest … latest/download/…` 直接抓「最新版」上線：版本不固定，也無法事先審查。
+
+v1.3.2 共 138 個指令（含群組；由 binary 的 `--help` 遞迴列出）。比 v0.10 多出的常用指令：
+
+| 指令 | 用途 |
+|------|------|
+| `hindsight kb …`（17 個子指令） | Knowledge Banks（8.10） |
+| `hindsight pages …` | Pages（舊名 `knowledge-base` 為 alias） |
+| `hindsight bank alias list/add/primary/remove` | Bank 別名（8.8） |
+| `hindsight bank config / set-config / reset-config` | Bank 設定 |
+| `hindsight memory observation-tree / get-many / clear-observations` | Observation Tree、批次取得 |
+| `hindsight document history` | 文件變更歷史 |
+| `hindsight mental-model search` | Mental Model 搜尋 |
+| `hindsight profile create/list/show/delete` | 多環境連線設定 |
+| `hindsight fs start/stop/status/…` | 背景投影（**Windows 只支援前景 `fs mount`**） |
+
+✅ 實測節錄（`LLM_PROVIDER=none`）：
+
+```text
+$ hindsight version
+
+━━━ API Version ━━━
+
+  Version: 1.3.2
+
+  Features:
+    • MCP Server: enabled
+    • Observations: disabled
+    • Background Worker: enabled
+
+$ hindsight bank alias list proj-order-api
+Aliases that also reach 'proj-order-api':
+  order-api  (shown)
+
+$ hindsight bank set-config proj-order-api --reflect-mission Long-term engineering memory. Cite sources.
+Configuration updated for bank 'proj-order-api'
+
+  …（其餘覆寫值略）
+
+$ hindsight memory reflect proj-order-api What do we use for migrations?
+✗ Request rejected (400)
+
+API URL:
+  http://127.0.0.1:18888
+
+Server response:
+  Reflect requires an LLM provider. Current provider is set to 'none'. Set HINDSIGHT_API_LLM_PROVIDER to a real provider (e.g., openai, anthropic, gemini).
+```
+
+判讀：CLI 的結束碼可直接用在腳本：成功為 0，伺服器拒絕（例如 `none` 模式下 Reflect 回 400）為 1。`bank set-config` 會印出**全部覆寫值**，是確認 Bank 設定最快的方法。
+
+`hindsight-admin`（隨 `hindsight-api` 安裝）v1.3.2 的指令：`backup`、`restore`、`run-db-migration`、`repair-bank`、`rename-bank`、`export-bank`、`import-bank`、`decommission-worker`、`decommission-workers`、`worker-status`、`reembed`、`repair-knowledge-bank`、`chatgpt`、`cloud`（✅ 由 `hindsight-admin --help` 列出）。
+
+## 14.7 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | `hindsight knowledge-base search …` | 舊名 | `hindsight pages search …` | 白名單比對 |
+| 2 | `hindsight kb` 當成 Pages 使用 | 兩個不同功能 | Pages 用 `pages`；文件庫用 `kb` | `hindsight kb --help` |
+| 3 | `hindsight memory recall … --bogus-flag` 之類不存在的旗標 | AI 幻覺旗標，CLI 直接報錯 | 以 `--help` 為準 | 下方腳本 |
+| 4 | 腳本只看輸出文字判斷成功 | 文字格式會變 | 用結束碼與 `-o json` | 14.6 實測：失敗時結束碼為 1 |
+| 5 | `curl … \| bash` 安裝 CLI 到正式環境 | 未審查即執行 | 下載固定版本並核對 SHA-256 | 審查安裝文件 |
+
+**可重跑的檢查**：從 CLI 自己的 `--help` 產生白名單，再比對 AI 產生的腳本（本手冊附錄 D.2 的 `cli_tree.py` 即為此用途；遇到群組指令後面接了不存在的子指令、或旗標不在該指令的 `--help` 中，就回報）。
+
 ---
 
 # 15. Hindsight + Claude Code
+
+> [!IMPORTANT]
+> **【v1.x 重大變更】** v1.0 以前手冊介紹的 Claude Code 專屬 Plugin `hindsight-memory`（`~/.hindsight/claude-code.json`、`/hindsight-memory:create-agent`），以及 Codex、Cursor CLI、Copilot CLI、opencode、Cline、ZCode 的專屬套件，已在 **v1.2.0 移除**（PR #6008），官方文件頁標示為「Retired — use the Coding Agents plugin」。
+> v1.3.2 唯一的官方 Coding Agent 整合是 **`@vectorize-io/hindsight-coding-agents`**（npm，v1.3.2 時為 **0.9.1**；注意它的版本號與 Hindsight 主版本 1.x 不同）。本章依此全面改寫。📖 原始碼查證：`hindsight-integrations/coding-agents/README.md`、`src/core/config.ts`。
 
 ## 15.1 兩種整合方式
 
 | 方式 | 機制 | 優點 | 缺點 | 標籤 |
 |------|------|------|------|------|
-| **官方 Plugin `hindsight-memory`** | Hooks：`SessionStart`（健康檢查）、`UserPromptSubmit`（自動 Recall，`additionalContext` 注入）、`Stop`（非同步自動 Retain）、`SessionEnd`（清理）+ MCP（`agent_knowledge_*`）+ Skill（`/hindsight-memory:create-agent`） | 零操作、每次提問自動帶記憶 | 自動 Retain 可能存入雜訊；注入內容使用者看不到 | [Official] |
-| **MCP only** | `claude mcp add --transport http ...` | 可控、可稽核（工具呼叫可見） | Agent 可能忘記呼叫 | [Official Documentation] |
+| **coding-agents（Hook＋本機 MCP）** | 在 `~/.claude/settings.json` 註冊 `SessionStart`、`UserPromptSubmit`、`Stop` 三個 Hook；以 `claude mcp add`（user scope）註冊本機 stdio MCP Server `hindsight`（8 個 `hindsight_*` 工具）；安裝 2 個 companion skill | 每次 Session／Prompt 自動注入記憶、Stop 時自動寫回；Repository 冷啟動時自動從 git history 播種 | 預設會自動擷取對話與 git 歷史，必須先做資料分級與設定基線（15.10.3） | [Official] |
+| **MCP only（伺服器端 MCP）** | `claude mcp add --transport http … /mcp/{bank_id}/`，直接連 Hindsight API 內建的 MCP Server（第 10 章） | 可控、可稽核（每次工具呼叫都看得到）；不會自動上傳對話 | Agent 可能忘記呼叫；沒有自動注入 | [Official Documentation] |
 
-**[Engineering Recommendation]**：企業專案採「**Plugin（自動 Recall）+ 關閉或降頻自動 Retain + 以 Skill / 指令明確 Retain**」，兼顧便利與記憶品質。
+**[Engineering Recommendation]**：企業專案採「**coding-agents（自動注入）＋ `optInOnly` 白名單 ＋ `gitIngest: "message"` ＋ `autoUpdate: false`**」。資料分級為機密的 Repository 改用「MCP only」，或在 `banks.<id>.disabled` 關閉。
 
 ## 15.2 Claude Code + Hindsight 工作流
 
 ```mermaid
 flowchart TB
-    S["Session Start<br/>SessionStart hook：健康檢查"] --> RP["Read Project<br/>CLAUDE.md / 程式碼"]
-    RP --> RC["Recall Hindsight<br/>UserPromptSubmit hook 自動注入<br/>或 MCP recall"]
+    S["Session Start<br/>SessionStart hook：解析 Bank、冷啟動播種、注入 sessionContext"] --> RP["Read Project<br/>CLAUDE.md / 程式碼"]
+    RP --> RC["第一個 Prompt<br/>UserPromptSubmit hook：autoInject（reflect / pages / recall）"]
     RC --> PL["Plan"]
     PL --> CD["Code"]
     CD --> TS["Test"]
-    TS -->|失敗| RC2["Recall 歷史錯誤"] --> CD
-    TS -->|通過| RF["Reflect<br/>整理本次經驗"]
-    RF --> RT["Retain<br/>Stop hook 自動 或 明確 retain"]
-    RT --> END["下一個 Session 受益"]
+    TS -->|失敗| RC2["Agent 呼叫 hindsight_search_pages / hindsight_reflect"] --> CD
+    TS -->|通過| RT["Stop hook：把本次對話寫回 Bank（retainSessions）"]
+    RT --> CO["伺服器 Consolidation：Observation、Pages 更新"]
+    CO --> END["下一個 Session 受益"]
 ```
 
-## 15.3 安裝官方 Plugin
+## 15.3 安裝 coding-agents（取代舊 Plugin）
 
 ```bash
-# 1) 從官方 marketplace 安裝（官方 README）
-claude plugin marketplace add vectorize-io/hindsight
-claude plugin install hindsight-memory
-# （官方 integrations 索引另列 `npx hindsight-cc` 安裝方式，Version-dependent）
+# 在要啟用記憶的 Repository 根目錄執行（install 一定要指定目標；不帶參數只會列出選項、不改任何設定）
+cd /path/to/your/repo
 
-# 2A) 企業建議：連到公司自架 Hindsight（伺服器端負責萃取，本機不需 LLM Key）
-mkdir -p ~/.hindsight
-cat > ~/.hindsight/claude-code.json <<'JSON'
-{
-  "hindsightApiUrl": "https://hindsight.internal.example.com",
-  "hindsightApiToken": "YOUR_HINDSIGHT_API_KEY",
-  "dynamicBankId": true,
-  "dynamicBankGranularity": ["project"],
-  "bankIdPrefix": "proj",
-  "autoRecall": true,
-  "recallBudget": "mid",
-  "recallMaxTokens": 1024,
-  "recallTypes": ["observation"],
-  "autoRetain": true,
-  "retainEveryNTurns": 10,
-  "retainToolCalls": false,
-  "retainTags": ["source:claude-code", "user:{user_id}"],
-  "enableKnowledgeTools": true
-}
-JSON
+# 企業建議：連公司自架 Hindsight（伺服器端負責萃取，本機不需要 LLM Key）
+npx @vectorize-io/hindsight-coding-agents install claude-code \
+  --server self-hosted --api-url https://hindsight.internal.example.com
 
-# 2B) 個人本機模式：Plugin 以 uvx 自動啟動 hindsight-embed（預設 Port 9077），需 LLM Key
-# export ANTHROPIC_API_KEY=YOUR_API_KEY
+# Token 走環境變數，不寫進任何檔案（由 Secret Manager / MDM 注入）
+export HINDSIGHT_API_TOKEN="REPLACE_ME"   # 換成：公司核發的 Hindsight API Key
 
-# 3) 啟動 Claude Code，Plugin 自動生效
-claude
+# 已經用 15.4 的方式註冊過名為 hindsight 的伺服器端 MCP 時，install 會停下來；改用其他名稱：
+npx @vectorize-io/hindsight-coding-agents install claude-code \
+  --server self-hosted --api-url https://hindsight.internal.example.com --mcp-name hindsight-code
 ```
 
-**關鍵設定**（官方 README，設定檔 `~/.hindsight/claude-code.json`，亦可用環境變數覆寫）：
+三種伺服器模式（`--server`；只在第一次 install 詢問，之後重跑 install 不會再改）：
 
-| 設定 | 環境變數 | 預設 | 企業建議 |
+| 模式 | 執行什麼 | 需要 | 企業建議 |
 |------|----------|------|----------|
-| `hindsightApiUrl` | `HINDSIGHT_API_URL` | 空（本機 Daemon） | 公司自架 URL |
-| `hindsightApiToken` | `HINDSIGHT_API_TOKEN` | — | 以環境變數提供，不寫入共用檔 |
-| `bankId` | `HINDSIGHT_BANK_ID` | `claude_code` | 固定為專案 Bank，或用 dynamic |
-| `dynamicBankId` / `dynamicBankGranularity` | `HINDSIGHT_DYNAMIC_BANK_ID` | `false` / `["agent","project"]` | `true` / `["project"]` |
-| `bankIdPrefix` | — | `""` | `proj` / `prod` / `staging` |
-| `autoRecall` / `recallBudget` / `recallMaxTokens` | `HINDSIGHT_AUTO_RECALL` … | `true` / `mid` / `1024` | 保持 |
-| `recallTypes` | — | `["observation"]` | 保持（避免重複） |
-| `recallTags` / `recallTagsMatch` | `HINDSIGHT_RECALL_TAGS` … | `[]` / `any` | 例如 `["memory_type:rule"]` |
-| `autoRetain` / `retainEveryNTurns` / `retainMode` | `HINDSIGHT_AUTO_RETAIN` … | `true` / `10` / `full-session` | 依資料分級決定是否關閉 |
-| `retainToolCalls` | — | `true` | **建議 `false`**：工具輸出常含檔案內容、環境變數 |
-| `retainTags` | — | `["{session_id}"]` | 加 `user:{user_id}`（`HINDSIGHT_USER_ID`） |
-| `enableKnowledgeTools` | `HINDSIGHT_ENABLE_KNOWLEDGE_TOOLS` | `true` | 保持 |
-| `debug` | `HINDSIGHT_DEBUG` | `false` | 排錯時開 |
+| `self-hosted` | 公司自架 Hindsight | URL（＋Token） | ✅ **企業標準** |
+| `daemon` | 本機 `hindsight-embed`（`127.0.0.1:9077`，**不會自動停止**） | `uv` 與 LLM Key | 僅限個人 POC |
+| `cloud` | Hindsight Cloud（`https://api.hindsight.ai`） | Cloud Token | 需先完成委外／雲端評估 |
 
-> [!CAUTION]
-> 自動 Retain 會把 **整段 Transcript（含工具呼叫結果）** 送到 Hindsight。若 Claude Code 讀過 `.env`、Log、客戶資料，這些內容可能被保存。請務必：(1) 伺服器 Bank 開啟 Memory Defense；(2) `retainToolCalls: false`；(3) 機敏專案關閉 `autoRetain`，改為明確 Retain。
+> [!WARNING]
+> `~/.hindsight/coding-agent.json` 的 `apiUrl` **預設值是 Hindsight Cloud `https://api.hindsight.ai`**（舊網域 `api.hindsight.vectorize.io` 已更換）。以 Cloud URL 且沒有 Token 時記憶功能會保持關閉，不會送出請求；但只要有人設了 Cloud Token，程式碼記憶就會送到公司外部。企業環境一律明確指定 `--server self-hosted --api-url`，並由 MDM 派送設定檔（15.10.2）。
 
-## 15.4 MCP 設定（不使用 Plugin 時）
+**如何驗證安裝正確**（逐項打勾）：
+
+| # | 檢查 | 指令或位置 | 預期 |
+|---|------|------------|------|
+| 1 | Hook 已註冊 | 開啟 `~/.claude/settings.json` | 有 `SessionStart`、`UserPromptSubmit`、`Stop`，指令指向 `~/.hindsight/coding-agents/dist/*.js` |
+| 2 | MCP 已註冊 | `claude mcp list` | 出現 `hindsight`（或 `--mcp-name` 指定的名稱） |
+| 3 | Skill 已安裝 | `~/.claude/skills/` | 有 `hindsight-coding-agent`、`hindsight-coding-agent-setup` |
+| 4 | 連到正確伺服器 | `~/.hindsight/coding-agent.json` | `serverMode` 為 `self-hosted`、`apiUrl` 為公司網址，**檔案內沒有 Token** |
+| 5 | 實際運作 | 送出第一個 Prompt 後看 `~/.hindsight/coding-agents-logs/diag.jsonl` | 出現 `session_start`，以及 `reflect_ok`、`inject_recall` 或 `inject_pages` |
+| 6 | 記憶已可查詢 | 在 Agent 中呼叫 `hindsight_sync_status` | 回應 `"synced": true` |
+
+## 15.4 MCP 設定（不使用 coding-agents 時）
 
 ```bash
+# 直接連伺服器端 MCP（單一 Bank 模式，Bank 放在 URL path）
 claude mcp add --transport http hindsight https://hindsight.internal.example.com/mcp/proj-order-api/ \
   --header "Authorization: Bearer ${HINDSIGHT_API_KEY}"
 claude mcp list
 ```
+
+> 與 coding-agents 同時使用時，兩者預設都叫 `hindsight`，會名稱衝突；其中一個要改名（coding-agents 用 `--mcp-name`，伺服器端 MCP 改 `claude mcp add` 的名稱）。
 
 ## 15.5 CLAUDE.md 配合方式
 
@@ -2537,39 +3419,53 @@ claude mcp list
 <!-- CLAUDE.md（節錄）— Hindsight 記憶使用規範 -->
 ## Long-term Memory（Hindsight）
 
-- Memory bank: `proj-order-api`（由 Hindsight plugin / MCP 提供）
-- 開始任何非瑣碎任務前：先檢視自動注入的 <hindsight_memories>；不足時以 MCP `recall`
-  查詢「架構規範、歷史決策、已知問題」，query 需包含模組名稱。
-- 記憶只是線索：與程式碼或 docs/adr 衝突時，以程式碼與 ADR 為準，並回報衝突。
-- 完成以下事件後，用 `retain` 寫入一筆精簡事實（含 tags：project:order-api、type:<decision|convention|bug|rule>）：
-  - 經人確認的技術決策
-  - 已驗證根因的 Bug 修正
-  - Code Review 指出的規範
+- Memory bank：由 hindsight-coding-agents 依 Repository 自動決定（Session banner 會顯示 Bank ID）。
+- 開始非瑣碎任務前：先閱讀自動注入的記憶；不足時呼叫 `hindsight_search_pages` 或 `hindsight_reflect`，
+  查詢需包含模組名稱。
+- 記憶是「過去的紀錄」，不是現況：與程式碼或 docs/adr 衝突時，以程式碼與 ADR 為準，並回報衝突。
+- 引用記憶時，依工具指引標示「From Hindsight memory」，讓審查者看得到依據。
 - 禁止寫入：密碼、Token、連線字串、客戶資料、未驗證的推測。
 ```
 
 ## 15.6 Skills 配合方式
 
+coding-agents 會自動安裝兩個 companion skill（由 README 產生，**不要手改**）：
+
+| Skill | 用途 |
+|-------|------|
+| `hindsight-coding-agent` | 日常使用：如何查詢、引用、修正記憶 |
+| `hindsight-coding-agent-setup` | 安裝、設定與診斷 |
+
+團隊若要「只寫入已驗證的經驗」，可另寫專案 Skill（[Engineering Recommendation]）：
+
 ```markdown
 ---
 name: hindsight-retain-lesson
-description: 將本次任務中「已驗證」的決策、錯誤根因與解法整理成精簡事實並 Retain 到 Hindsight。在任務完成、測試通過後使用。
+description: 將本次任務中「已驗證」的決策、錯誤根因與解法整理成精簡事實並寫入 Hindsight。在任務完成、測試通過後使用。
 ---
 
 # Retain Lesson
 
 1. 列出本次任務中經過驗證的：技術決策（含理由）、錯誤根因與修正、新發現的專案規範。
-2. 每一項寫成一句可獨立理解的英文或中文事實，包含模組名稱與日期；不含任何機密或個資。
-3. 使用 MCP `retain`，context 設為 "Verified lesson from coding agent task"，
+2. 每一項寫成一句可獨立理解的事實，包含模組名稱與日期；不含任何機密或個資。
+3. 使用 `hindsight_capture_initiative`（coding-agents）或伺服器端 MCP `retain`，
    tags 至少包含 `project:<name>` 與 `type:<decision|bug|convention>`。
 4. 回報寫入了哪些事實，供使用者檢查。
 ```
 
-> 官方 Plugin 另提供 `/hindsight-memory:create-agent` Skill，可建立「具長期記憶的 Subagent」（例如 Code Review Agent），寫入 `~/.claude/agents/` 並建立初始 Knowledge Pages。
+> 舊 Plugin 的 `/hindsight-memory:create-agent` Skill 已不存在。若設定了 `writeTools: false`，`hindsight_capture_initiative` 不會註冊，這個 Skill 要改用伺服器端 MCP `retain`。
 
 ## 15.7 Hooks 配合方式
 
-官方 Plugin 已使用 `SessionStart`、`UserPromptSubmit`、`Stop`、`SessionEnd` Hooks。若不用 Plugin、要自寫 Hook（[Engineering Recommendation]），可參考下列「Session 開始時載入 Mental Model」範例：
+coding-agents 已使用 `SessionStart`（逾時 30 秒）、`UserPromptSubmit`（30 秒）、`Stop`（60 秒）三個 Hook。**Session 開始時讀入 Mental Model 不必再自寫 Hook**，改用設定鍵 `sessionContext`（每項 5 秒逾時、不呼叫 LLM）：
+
+```json
+{
+  "sessionContext": ["mental_model:error-handling-convention", "page:known-pitfalls"]
+}
+```
+
+只用「MCP only」而需要自寫 Hook 時（[Engineering Recommendation]），可參考：
 
 ```json
 {
@@ -2591,7 +3487,7 @@ description: 將本次任務中「已驗證」的決策、錯誤根因與解法�
 
 ```python
 # .claude/hooks/load_mental_models.py
-# SessionStart 時讀取指定 Mental Models（DB 讀取、無 LLM 成本），輸出為額外 Context。
+# SessionStart 時讀取指定 Mental Models（讀資料庫、無 LLM 成本），輸出為額外 Context。
 import json
 import os
 import sys
@@ -2629,7 +3525,7 @@ if sections:
     }))
 ```
 
-> Mental Model 回應的欄位名稱（例如 `content`）請以 `GET .../mental-models/{id}` 實際回傳為準（`Version-dependent`）。
+> `GET …/mental-models/{id}` 回應中的 `name`、`content` 欄位已對照 v1.3.2 OpenAPI 的 `MentalModelResponse`（📖）。
 
 ## 15.8 Project Memory Strategy
 
@@ -2637,77 +3533,78 @@ if sections:
 |----|--------|------|
 | CLAUDE.md（版控） | 穩定、必須遵守的規則；如何使用記憶 | Git |
 | Hindsight Directives | Reflect 時的硬規則（例如不得輸出機密） | API / CLI |
-| Hindsight Mental Models / Pages | 會演進的規範摘要、已知陷阱 | 自動 refresh |
-| Hindsight Facts / Observations | 決策、錯誤、發現 | Retain |
+| Hindsight Mental Models / Pages | 會演進的規範摘要、已知陷阱 | 自動 refresh（`pageTriggerType`） |
+| Hindsight Facts / Observations | 決策、錯誤、發現 | Stop hook 寫回、`hindsight_capture_initiative` |
 | Claude Code auto memory（本機） | 個人偏好 | Claude Code 內建 |
 
 ## 15.9 注意事項
 
-- Plugin Recall Hook 逾時為 12 秒（官方 Troubleshooting）；Hindsight 慢時請用 `recallBudget: "low"`。
-- 官方說明 `claude-code` LLM Provider（用 Claude 訂閱 OAuth 做萃取）**僅限個人 / 本機使用**；企業應使用核可的 API Provider。
-- `dynamicBankGranularity` 包含 `project` 時，Bank ID 由工作目錄衍生，**同名目錄的不同專案可能撞 Bank**，建議搭配 `bankIdPrefix` 或固定 `bankId`。
+- 自動 reflect 逾時 `reflectTimeoutMs` 預設 15 秒，逾時或 5xx 時會退回 page search、再退回 recall；Hindsight 慢時改用 `autoInject: "recall"` 或 `"pages"`，並以 `injectQueryMaxChars` 截短查詢。
+- `claude-code` **LLM Provider**（伺服器用 Claude 訂閱做萃取）仍是官方註明**僅限個人／本機**；v1.x 另支援以 `claude setup-token` 產生的伺服器端 Token。企業仍應使用核可的 API Provider。
+- `{gitProject}` 取主 worktree 的目錄名稱，**不同組織的同名 Repository 會撞 Bank**；請在 `bankIdTemplate` 加組織前綴，或用 `mapPathToBank` 指定。
+- `autoUpdate` 預設 `true`：每天會自動從 npm 下載新版 runtime。企業應設 `false`，改由內部流程審核後統一更新（供應鏈風險）。
 
 ## 15.10 通用安裝器 hindsight-coding-agents 與 Portable Agent Plugin
 
-v0.9.0 起，官方提供兩種「一次設定、多個 Agent 共用」的整合方式，與前面介紹的單一 Agent Plugin 並存。三者比較如下：
+v1.2.0 起，per-agent 套件已併入 coding-agents。v1.3.2 的整合方式比較如下：
 
 | 方式 | 套件 / 目錄 | 支援範圍 | 自動化程度 | 適用情境 |
 |------|-------------|----------|------------|----------|
-| 單一 Agent 原生整合 | `claude-code`、`codex`、`cursor`… | 單一 Agent | Hook 自動 Recall / Retain | 團隊只用一種 Agent，需要細部調校 |
-| **通用安裝器** | `@vectorize-io/hindsight-coding-agents` | 18 種 harness | Hook 自動 + **自動擷取 git history** | 同一人或同一團隊混用多種 CLI Agent |
-| **Portable Agent Plugin** | `agent-plugin`（Agent Plugins spec 1.0.0） | ChatGPT / Codex、Cursor、GitHub Copilot、Kiro、VS Code | 以 MCP 工具為主，沒有「每次 Prompt 前自動 Recall」 | IDE 型 Client、希望共用一份 Plugin |
+| **coding-agents** | `@vectorize-io/hindsight-coding-agents`（0.9.1） | **22 種** CLI harness | Hook 自動注入＋Stop 寫回＋**自動擷取 git history** | 所有 CLI 型 Coding Agent（取代舊 per-agent Plugin） |
+| IDE 專屬整合 | `hindsight-cursor`（0.2.1）、Roo Code、Zed、OpenHands、Aider、Copilot VS Code 等 | 單一 IDE | 依整合而定 | IDE 型 Client（第 18 章） |
+| **Portable Agent Plugin** | `agent-plugin`（Agent Plugins spec 1.0.0） | Cursor、GitHub Copilot、Kiro、VS Code | 以 MCP 工具為主，沒有「每次 Prompt 前自動 Recall」 | IDE 型 Client、希望共用一份 Plugin。**Codex 不適用**（其 loader 會丟掉 `Authorization` header，無法驗證） |
 
 > [!NOTE]
-> 三種方式可以**共用同一個 Bank**：任一方式寫入的記憶，另一方式都能 Recall（官方 `agent-plugin` README）。
+> 各方式可以**共用同一個 Bank**：預設 Bank 名稱 `coding-agent::{gitProject}` 讓同一 Repository 的所有 Agent 共用一組記憶。
 
 ### 15.10.1 hindsight-coding-agents：安裝與模式
 
-**[Official]** 支援的 harness：Claude Code、Codex CLI、DeepAgents Dcode、opencode（v1 / v2）、Kilo CLI、Cursor CLI、GitHub Copilot CLI、Grok Build、Qwen Code、Factory Droid、ZCode、Antigravity CLI、Devin CLI、Cline CLI、pi、Prime Agent、DeepSeek Harness。
+**[Official]** v1.3.2 支援的 22 種 harness（`install` 名稱）：`claude-code`、`codex`、`dcode`、`opencode`、`opencode2`、`kilo`、`cursor-cli`、`copilot-cli`、`grok-build`、`qwen-code`、`kimi-code`、`factory-droid`、`zcode`、`traecode`、`antigravity-cli`（別名 `agy`）、`devin-cli`、`cline-cli`、`pi`、`prime-agent`、`dsh`、`workbuddy`、`codebuddy`。
+
+> [!CAUTION]
+> `dsh`（DeepSeek Harness）依公司政策**禁止使用**，不得安裝；`install all` 會安裝所有偵測到的 harness，企業環境請一律列出明確的 harness 名稱，不要用 `all`。
 
 ```bash
-# 必須明確指定目標；不帶參數執行只會列出可選項目，不會改動任何設定
-npx @vectorize-io/hindsight-coding-agents install claude-code \
-  --server self-hosted --api-url https://hindsight.internal.example.com   # 企業建議
-
-npx @vectorize-io/hindsight-coding-agents install all          # 所有偵測到的 harness
-npx @vectorize-io/hindsight-coding-agents update               # 更新
-npx @vectorize-io/hindsight-coding-agents stats                # 使用統計
-npx @vectorize-io/hindsight-coding-agents uninstall all        # 移除
+npx @vectorize-io/hindsight-coding-agents install claude-code codex \
+  --server self-hosted --api-url https://hindsight.internal.example.com   # 列出明確名稱
+npx @vectorize-io/hindsight-coding-agents update               # 只更新 runtime，不改 Agent 設定
+npx @vectorize-io/hindsight-coding-agents stats                # 各 Agent 使用與引用（credit）比率
+npx @vectorize-io/hindsight-coding-agents uninstall claude-code # 只移除 install 加入的內容
 ```
-
-| 伺服器模式 | 選擇方式 | 需求 | 企業建議 |
-|------------|----------|------|----------|
-| `self-hosted` | `--server self-hosted --api-url <URL>` | 公司自架 Hindsight | ✅ **企業標準** |
-| `daemon` | `--server daemon` | 本機有 `uv`、LLM Key；預設 Port `9077` | 僅限個人 POC |
-| `cloud` | `--server cloud` | Hindsight Cloud Token | 需先完成委外 / 雲端評估 |
-
-> [!WARNING]
-> 設定檔 `~/.hindsight/coding-agent.json` 的 `apiUrl` **預設值是 Hindsight Cloud**（`https://api.hindsight.vectorize.io`）。企業環境安裝時務必明確指定 `--server self-hosted --api-url`，並在安裝後檢查設定檔，避免程式碼記憶被送到公司外部。
 
 ### 15.10.2 設定檔重點（`~/.hindsight/coding-agent.json`）
 
-設定的套用順序為：內建預設 → 環境變數 → 設定檔頂層 → 各 harness 區段 → 各 Repository 的 Bank 區段。
+設定的套用順序：內建預設 → 環境變數 → 設定檔頂層 → `harnesses.<name>` → `paths.<prefix>`（依目錄） → `banks.<id>`。
 
 | 鍵 | 預設值 | 說明 | 企業建議值 |
 |----|--------|------|------------|
-| `apiUrl` | Hindsight Cloud | 伺服器位址 | 公司自架 URL |
-| `bankIdTemplate` | `coding-agent::{gitProject}` | 動態 Bank 命名；`{gitProject}` 會讓同一 Repository 的所有 worktree 共用一個 Bank | 加上組織前綴，例如 `org-a::{gitProject}` |
-| `autoInject` | `reflect` | Session 開始時注入的內容：`reflect` / `pages` / `recall` / `none` | `pages`（已審查的 Knowledge Pages）或 `recall` |
-| `retainSessions` | `true` | Stop 時保存對話紀錄 | 依資料分級決定 |
-| `gitIngest` | `message` | Git 擷取深度：`message`（只取 commit message）/ `full`（含每個 commit 的完整 diff）/ `none` | `message`；**禁止使用 `full`**，除非 Repository 已完成 Secret 掃描 |
-| `optInOnly` + `optInPaths` | `false` | 只在核准的目錄啟用 | ✅ 企業建議開啟 |
-| `disabled` | `false` | 總開關；也可以針對單一 Bank 設定 | 機敏客戶專案設為 `true` |
+| `apiUrl` | `https://api.hindsight.ai`（Cloud） | 伺服器位址 | 公司自架 URL |
+| `bankIdTemplate` | `coding-agent::{gitProject}` | 動態 Bank 命名，同 Repository 的所有 Agent 共用 | 加組織前綴，例如 `org-a::{gitProject}` |
+| `autoInject` | `reflect` | 第一個 Prompt 注入的內容：`reflect` / `pages` / `recall` / `none` | `recall` 或 `pages` |
+| `retainSessions` | `true` | Stop 時寫回對話紀錄 | 依資料分級決定 |
+| `retainContext` | 內建（標明兩位發言者） | 寫回時附的 context；預設要求把 Agent 自稱「已修好」記成 Agent 的聲稱，而不是事實 | 保持預設 |
+| `gitIngest` | `message` | Git 擷取深度：`message` / `full`（含完整 diff）/ `none` | `message`；**禁止 `full`**，除非已完成 Secret 掃描 |
+| `autoSeed` / `seedLimit` | `true` / `300` | 冷啟動從 git 播種；保留最新 150～300 個 commit | 保持 |
+| `optInOnly` + `optInPaths` | `false` / — | 只在核准目錄啟用 | ✅ 開啟 |
+| `writeTools` | `true` | `false` 時不註冊兩個寫入工具 | 依角色決定 |
+| `autoUpdate` | `true` | 每天自動更新 runtime | **`false`** |
+| `disabled` | `false` | 總開關，也可放在 `banks.<id>` | 機敏客戶專案設 `true` |
 
-**企業基線範例**（[Engineering Recommendation]；鍵名以 README 為準，`Version-dependent`）：
+**企業基線範例**（[Engineering Recommendation]；鍵名已對照 `src/core/config.ts` 的 `RawConfig` 📖）：
 
 ```json
 {
+  "serverMode": "self-hosted",
   "apiUrl": "https://hindsight.internal.example.com",
   "bankIdTemplate": "org-a::{gitProject}",
-  "autoInject": "pages",
-  "gitIngest": "message",
   "optInOnly": true,
   "optInPaths": ["~/work/approved-projects"],
+  "autoInject": "recall",
+  "injectQueryMaxChars": 300,
+  "gitIngest": "message",
+  "autoUpdate": false,
+  "retainTags": ["project:{gitProject}", "branch:{branch}"],
+  "recallTags": ["project:{gitProject}"],
   "banks": {
     "org-a::secret-client": { "disabled": true }
   }
@@ -2716,34 +3613,162 @@ npx @vectorize-io/hindsight-coding-agents uninstall all        # 移除
 
 ### 15.10.3 資安評估：自動擷取的範圍
 
-**[Official]** 這個安裝器「不需要執行任何設定指令」就會在背景擷取資料：
+**[Official]** 安裝後「不需要再執行任何指令」就會在背景擷取資料：
 
 | 擷取項目 | 行為 | 風險 | 控制措施 |
 |----------|------|------|----------|
-| Git 歷史 | 冷啟動時預設匯入最近 300 個 commit（`seedLimit`）；`full` 模式包含完整 diff | 歷史 commit 中曾出現的密碼、Token、客戶資料會被寫入記憶 | `gitIngest: "message"`、先跑 gitleaks / trufflehog、Memory Defense（第 30.3 節） |
-| 對話紀錄 | 每次 Stop 附加到對話文件；`--import-conversations` 可匯入本機既有紀錄 | 對話中貼過的機敏內容 | `retainSessions` 依分級設定；Memory Defense |
-| Codebase Survey | 冷啟動的 Repository 會在 SessionStart 以 headless 方式分析結構（費用上限 `surveyBudgetUsd: 2`，僅限 Claude） | 額外 LLM 費用；程式碼結構被送到 LLM | 列入成本監控（第 35 章）；確認使用核可的 LLM |
-| 本機 Log | `~/.hindsight/coding-agents-logs/plugin.log`、`diag.jsonl`、`usage.jsonl` | Log 可能含 Recall 內容 | 納入端點資安政策 |
+| Git 歷史 | 冷啟動時播種最新 150～300 個 commit（`seedLimit`）；`full` 模式含完整 diff | 歷史 commit 曾出現的密碼、Token、客戶資料會被寫入記憶 | `gitIngest: "message"`、先跑 gitleaks / trufflehog、Memory Defense（第 30.3 節） |
+| 對話紀錄 | 每次 Stop 寫回；`--import-conversations` 可匯入本機既有紀錄（會消耗 Token） | 對話中貼過的機敏內容 | `retainSessions` 依分級設定；Memory Defense |
+| 工具輸入 | 預設只記動作摘要；`keepToolInputs` 指定的工具才完整保留 | 指定錯誤時保留了機敏輸入 | 只對「回覆使用者」類工具設定 |
+| Codebase Survey | 冷啟動時在 Claude Code、Codex、Antigravity、opencode v1 以各自 CLI 分析結構；每累積 20 個 commit 重跑（`surveyRefreshCommits`）；花費上限 `surveyBudgetUsd: 2` 只對 Claude 有效 | 額外 LLM 費用；程式碼結構送到 LLM | 列入成本監控（第 35 章）；確認使用核可的 LLM |
+| 本機 Log | `~/.hindsight/coding-agents-logs/`（僅擁有者可讀，每檔 10 MB 輪替） | Log 可能含 Recall 內容 | 納入端點資安政策 |
+| `apiHeaders` | 給 Cloudflare Access 等 Proxy 的額外 Header，**只能寫在檔案且為明文** | 憑證外洩 | 檔案權限 600；優先改用內網或 mTLS |
 
 > [!IMPORTANT]
-> 官方設計上 **Repository 內不能攜帶設定檔**，clone 下來的專案無法自行開啟記憶功能，可避免惡意 Repository 讓你的 Agent 開始上傳資料。但反過來說，**是否擷取完全取決於開發者本機的設定**，所以企業必須用 MDM 或開發環境範本統一派送 `coding-agent.json`。
+> 官方設計上 **Repository 內不能攜帶設定檔**，clone 下來的專案無法自行開啟記憶功能，可避免惡意 Repository 讓你的 Agent 開始上傳資料。反過來說，**是否擷取完全取決於開發者本機的設定**，所以企業必須用 MDM 或開發環境範本統一派送 `coding-agent.json`。
 
 ### 15.10.4 Portable Agent Plugin
 
-**[Official]** `agent-plugin` 是遵循 **Agent Plugins spec 1.0.0** 的可攜式 Plugin，在支援此標準的 Client（ChatGPT / Codex、Cursor、GitHub Copilot、Kiro、VS Code）中，透過 Client 的 Plugin / MCP 介面載入目錄即可使用。
+**[Official]** `agent-plugin` 是遵循 **Agent Plugins spec 1.0.0** 的可攜式 Plugin，在 Cursor、GitHub Copilot、Kiro、VS Code 中，透過 Client 的 Plugin / MCP 介面載入目錄即可使用。
 
 - 它主要提供 MCP 工具（Recall / Retain / Reflect），**不保證**每次 Prompt 前都會自動 Recall。
-- 需要「每次 Prompt 前注入、Session 結束自動保存」的完整自動化時，官方建議改用該 Client 的原生 Hook 整合。
+- **Codex 不要用**：Codex 的 Agent Plugins loader 會丟掉 `Authorization` header，無法通過驗證；官方建議 Codex 改用 coding-agents（第 16 章）。
 
 ### 15.10.5 官方文件 Skill（hindsight-docs）
 
-**[Official]** 開發 Hindsight 整合時，可安裝官方文件 Skill，讓 Coding Agent 直接查閱最新官方文件：
+**[Official]** 開發 Hindsight 整合時，可安裝官方文件 Skill，讓 Coding Agent 直接查閱最新官方文件（GitHub 組織已改為 `hindsightai`）：
 
 ```bash
-npx skills add https://github.com/vectorize-io/hindsight --skill hindsight-docs
+npx skills add https://github.com/hindsightai/hindsight --skill hindsight-docs
 ```
 
-> 這個 Skill 提供的是「Hindsight 文件」，不是「專案記憶」；它和上述整合是互補關係。安裝第三方 Skill 前，請依公司的 Skill 審查流程進行檢查。
+Repository 的 `skills/` 目錄另有 `hindsight-architect`、`hindsight-cloud`、`hindsight-local`、`hindsight-self-hosted` 四個 Skill。官方文件 `skills.md` 另寫了 `get-skill`／`add-skill` 兩種安裝方式，上游文件彼此不一致（⚠️ 需確認目前版本）。
+
+> 這些 Skill 提供的是「Hindsight 文件」，不是「專案記憶」。安裝第三方 Skill 前，請依公司的 Skill 審查流程進行檢查。
+
+## 15.11 coding-agents 0.9.x 進階設定（企業基線）
+
+下列鍵都取自 `src/core/config.ts` 的 `RawConfig`（📖），用途與驗證方法如下：
+
+| 鍵 | 用途 | 怎麼驗證 |
+|----|------|----------|
+| `recallTags` / `recallTagsMatch` | 多個 Repository 共用 Bank 時，只讀回本 Repository 的記憶（自動 recall、reflect、`hindsight_reflect` 都會套用） | `diag.jsonl` 中 recall 請求帶 tags；以 `curl …/memories/recall` 帶相同 tags 比對結果 |
+| `retainTags` 的 `{branch}` | 每筆寫回的記憶加上分支 tag（也會自動寫入 `metadata.branch`） | `GET …/documents` 看文件的 tags |
+| `sessionContext` | Session 開始時把指定 Mental Model / Page 的**內容**放進 Context | 開新 Session，看注入內容；log 有對應事件 |
+| `injectQueryMaxChars` | 截短自動注入的查詢字串，CPU-only reranker 很慢時用 | `injectTimeoutMs` 逾時次數下降 |
+| `defaultBankConfig` | 外掛新建 Bank 時寫入的 Bank 設定基線（只新增、不覆蓋既有值；`retain_strategies`、`entity_labels`、`retain_extraction_mode` 會被拒絕） | `GET …/banks/<id>/config` 的 `overrides` |
+| `paths.<prefix>` | 依目錄切換伺服器或 Tenant | 在不同目錄開 Session，看 banner 的 Bank 與 log 的 URL |
+| `pageScope` / `toolGuideMoments` | 給「不是程式碼 Repository」的 Bank（例如文件庫）調整 Page 問題與工具指引 | 看 Pages 的 `source_query` |
+| `toolGuideExtra` | 在內建工具指引後**追加**團隊規範（不會取代） | 新 Session 的工具指引文字 |
+| `skipOriginators` | 只對 Codex：不寫回由其他 Client（例如 Claude Code）啟動的工作，避免重複保存 | log 出現 `retain_skipped_originator` |
+
+**企業派送範例**（[Engineering Recommendation]；由 MDM 寫入 `~/.hindsight/coding-agent.json`）：
+
+```json
+{
+  "serverMode": "self-hosted",
+  "apiUrl": "https://hindsight.internal.example.com",
+  "bankIdTemplate": "org-a::{gitProject}",
+  "optInOnly": true,
+  "optInPaths": ["~/work/approved"],
+  "autoInject": "recall",
+  "injectQueryMaxChars": 300,
+  "gitIngest": "message",
+  "autoUpdate": false,
+  "retainTags": ["project:{gitProject}", "branch:{branch}"],
+  "recallTags": ["project:{gitProject}"],
+  "recallTagsMatch": "any",
+  "sessionContext": ["mental_model:standing-rules"],
+  "toolGuideExtra": "Memory is a past record, not current state: verify against the code before acting.",
+  "defaultBankConfig": { "enable_auto_consolidation": false, "mental_model_min_refresh_interval_seconds": 21600 },
+  "harnesses": { "codex": { "skipOriginators": ["Claude Code"] } },
+  "paths": { "~/work/client-x": { "apiUrl": "https://hindsight-clientx.internal.example.com" } },
+  "banks": { "org-a::secret-client": { "disabled": true } }
+}
+```
+
+> [!NOTE]
+> 只能寫在檔案、不能用環境變數設定的鍵：`mapPathToBank`、`harnesses`、`paths`、`banks`、`retainMetadata`、`recallOptions`、`keepToolInputs`、`pages`、`customPages`、`defaultBankConfig`、`apiHeaders`。能用環境變數的鍵都以 `HINDSIGHT_` 開頭（例如 `HINDSIGHT_AUTO_INJECT`、`HINDSIGHT_RECALL_TAGS`、`HINDSIGHT_RETAIN_SESSIONS`、`HINDSIGHT_WRITE_TOOLS`），完整對照見 `src/core/config.ts` 的 `ENV_KEYS`。
+
+## 15.12 從舊 Plugin 遷移
+
+| 項目 | 會不會帶過去 | 做法 |
+|------|--------------|------|
+| 伺服器 URL 與 Token | ✅ 自動：`install` 讀取舊 `~/.hindsight/claude-code.json` / `codex.json` 的 `hindsightApiUrl` → `apiUrl`、`hindsightApiToken` → `apiToken` | 安裝後檢查新設定檔，並把 Token 移到環境變數 |
+| 舊對話 | ⚠️ 不搬舊 Bank，改從本機 transcript 重新匯入 | `install claude-code --import-conversations`（會消耗 Token；可重跑，依 document id 去重） |
+| 12 個 `recall*`、7 個 `retain*`、`bankMission`、`dynamicBankGranularity` | ❌ 不轉換 | 依 15.10.2 重新設定 |
+| Bank 命名 | ❌ 改為每個 Repository 一個 Bank（`coding-agent::{gitProject}`），所有 Agent 共用 | 要維持舊的「每個 Agent 一個 Bank」：`{"bankIdTemplate": "{harness}::{gitProject}"}` |
+| 舊環境變數（`HINDSIGHT_AUTO_RECALL`、`HINDSIGHT_ENABLE_KNOWLEDGE_TOOLS` 等） | ❌ 不存在 | 從 shell profile 移除，避免誤解 |
+
+**遷移後驗證**：
+
+```bash
+# 1) 舊 Plugin 的 Hook 不應再存在（避免重複寫入）
+grep -n "hindsight-memory" ~/.claude/settings.json && echo "仍有舊 Plugin Hook，請移除" || echo "OK"
+# 2) 新 Bank 收到對話文件（Bank ID 取自 Session banner）
+curl -s -H "Authorization: Bearer ${HINDSIGHT_API_TOKEN}" \
+  "https://hindsight.internal.example.com/v1/default/banks/org-a::order-api/documents?limit=5"
+```
+
+## 15.13 本章 AI 產出審查
+
+請 AI 幫忙「設定 Hindsight 與 Claude Code 整合」時，常見的錯誤與審查方法：
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法（好例） | 怎麼抓 |
+|---|---------------------|------|------------------|--------|
+| 1 | `claude plugin install hindsight-memory` | 舊 Plugin 已在 v1.2.0 移除 | `npx @vectorize-io/hindsight-coding-agents install claude-code --server self-hosted --api-url …` | 搜尋 `hindsight-memory`、`claude-code.json`、`hindsight-cc` |
+| 2 | `install claude-code`（沒有 `--server`） | 非互動執行時會落到預設 Cloud | 明確 `--server self-hosted --api-url` | 安裝後檢查 `serverMode`、`apiUrl` |
+| 3 | 設定檔寫 `"apiToken": "sk-…"` | Token 明文落地 | 用 `HINDSIGHT_API_TOKEN` 環境變數 | `grep -n apiToken ~/.hindsight/coding-agent.json` 應無結果 |
+| 4 | `"gitIngest": "full"` | 把完整 diff（可能含密鑰）送進記憶 | `"message"`，並先做 Secret 掃描 | grep 設定檔 |
+| 5 | `install all` | 可能安裝禁用的 harness（例如 `dsh`） | 列出明確的 harness 名稱 | 看 `install` 指令參數 |
+| 6 | `"retainToolCalls": false`、`"recallBudget": "low"` | 舊 Plugin 的鍵，新版會被忽略，造成「以為有控制、其實沒有」 | 用 15.10.2 表格中的鍵 | 用下方腳本比對白名單 |
+
+**可重跑的檢查腳本**：把 AI 產生的 `coding-agent.json` 鍵名與官方 `RawConfig` 白名單比對（白名單取自 `src/core/config.ts`，本手冊整理於第 15.10.2、15.11 節）。
+
+```python
+# check_coding_agent_json.py：列出不在 v0.9.x 白名單中的鍵（避免「設了但沒作用」）
+import json
+import sys
+
+ALLOWED = {  # 64 個頂層鍵，取自 src/core/config.ts 的 interface RawConfig（v1.3.2）
+    "apiHeaders", "apiPort", "apiToken", "apiUrl", "autoInject", "autoInjectEveryTurns",
+    "autoReflect", "autoSeed", "autoUpdate", "bankId", "bankIdTemplate", "banks",
+    "codebaseSurvey", "customPages", "daemonIdleTimeout", "daemonProfile", "defaultBankConfig", "disabled",
+    "dynamicBankId", "embedPackagePath", "embedVersion", "gitIngest", "harness", "harnesses",
+    "injectQueryMaxChars", "injectTimeoutMs", "keepToolInputs", "logLevel", "manageBankConfig", "mapPathToBank",
+    "maxParallelRetains", "mcpServerName", "observationScopes", "optInOnly", "optInPaths", "pageRefreshEveryTurns",
+    "pageScope", "pageSearchLimit", "pageTriggerCron", "pageTriggerType", "pages", "paths",
+    "recallOptions", "recallTags", "recallTagsMatch", "reflectBudget", "reflectTimeoutMs", "reflectToolTimeoutMs",
+    "resolveWorktrees", "retainContext", "retainExtractionMode", "retainMetadata", "retainSessions", "retainTags",
+    "seedLimit", "serverMode", "sessionContext", "skipOriginators", "surveyBudgetUsd", "surveyModel",
+    "surveyRefreshCommits", "toolGuideExtra", "toolGuideMoments", "writeTools",
+}
+NESTED = {"harnesses", "paths", "banks"}  # 底下的值也是設定物件
+
+
+def check(obj, where="$"):
+    bad = []
+    for k, v in obj.items():
+        if k not in ALLOWED:
+            bad.append(f"{where}.{k}")
+        elif k in NESTED and isinstance(v, dict):
+            for name, sub in v.items():
+                if isinstance(sub, dict):
+                    bad += check(sub, f"{where}.{k}.{name}")
+    return bad
+
+
+cfg = json.load(open(sys.argv[1], encoding="utf-8"))
+unknown = check(cfg)
+if "apiToken" in json.dumps(cfg):
+    unknown.append("apiToken present in file (use HINDSIGHT_API_TOKEN instead)")
+for u in unknown:
+    print("UNKNOWN-OR-UNSAFE:", u)
+print("OK" if not unknown else f"{len(unknown)} problem(s)")
+sys.exit(1 if unknown else 0)
+```
+
+> 白名單是 v1.3.2 `RawConfig` 的全部 64 個頂層鍵（`autoReflect`、`daemonIdleTimeout` 等已淘汰但仍可讀的鍵也在其中）；升級後請重新擷取。遇到 `UNKNOWN` 時，先到 `src/core/config.ts` 搜尋該鍵名再決定，不要直接刪除。
 
 ---
 
@@ -2751,36 +3776,42 @@ npx skills add https://github.com/vectorize-io/hindsight --skill hindsight-docs
 
 ## 16.1 官方整合：Codex CLI Hooks
 
-**[Official]**（`hindsight-integrations/codex`）需求：**Codex CLI v0.116.0+**（Hooks 支援）、**Python 3.9+**、Hindsight（Cloud 或本機 `hindsight-embed`）。
+> [!IMPORTANT]
+> 舊的 `hindsight-integrations/codex`（`get-codex` 安裝腳本、`~/.hindsight/codex.json`）已在 **v1.2.0 退役**。v1.3.2 的官方做法是 coding-agents 的 `codex` harness（📖 `hindsight-docs/docs-integrations/codex.md`、`coding-agents/src/installer.ts`）。
 
 | Hook | 動作 |
 |------|------|
-| `SessionStart` | 背景喚醒 Hindsight |
-| `UserPromptSubmit` | Recall 並注入 Context |
-| `Stop` | Retain 對話 |
+| `SessionStart` | 解析 Bank、冷啟動時從 git 播種 |
+| `UserPromptSubmit` | 依 `autoInject` 注入記憶 |
+| `Stop` | 把本次對話寫回 Bank |
 
 ```bash
-# 安裝（腳本會寫入 ~/.hindsight/codex/scripts/、~/.codex/hooks.json，並在 ~/.codex/config.toml 加入 codex_hooks = true）
-curl -fsSL https://hindsight.vectorize.io/get-codex | bash
+cd /path/to/your/repo
+# 安裝：寫入 ~/.codex/hooks.json（3 個 Hook）、~/.codex/config.toml 的 [mcp_servers.hindsight]（本機 stdio）
+#       與 [features] hooks = true，並把 companion skill 放到 ~/.agents/skills/
+npx @vectorize-io/hindsight-coding-agents install codex \
+  --server self-hosted --api-url https://hindsight.internal.example.com
 
-# 個人覆寫設定（升級不會被覆蓋）
-cat > ~/.hindsight/codex.json <<'JSON'
-{
-  "hindsightApiUrl": "https://hindsight.internal.example.com",
-  "hindsightApiToken": "YOUR_HINDSIGHT_API_KEY",
-  "dynamicBankId": true,
-  "dynamicBankGranularity": ["agent", "project"],
-  "recallBudget": "mid",
-  "recallMaxTokens": 1024,
-  "retainEveryNTurns": 10
-}
-JSON
+# 從舊版遷移時，可順便從本機 Codex 紀錄重新匯入對話（會消耗 Token）
+npx @vectorize-io/hindsight-coding-agents install codex --import-conversations
 
-# 移除
-curl -fsSL https://hindsight.vectorize.io/get-codex | bash -s -- --uninstall
+# 移除（[features] hooks 旗標會保留）
+npx @vectorize-io/hindsight-coding-agents uninstall codex
 ```
 
-`dynamicBankId: true` 會自動建立 `codex::<project>` 形式的 Bank（官方 README）。
+安裝後 `~/.codex/config.toml` 會出現下列內容（實際路徑為絕對路徑）：
+
+```toml
+[features]
+hooks = true
+
+[mcp_servers.hindsight]
+command = "node"
+args = ["/home/USER/.hindsight/coding-agents/dist/mcp-server.js"]
+env = { HINDSIGHT_MCP_HARNESS = "codex" }
+```
+
+> Codex 專屬設定改寫在 `~/.hindsight/coding-agent.json` 的 `harnesses.codex` 區段；舊 `codex.json` 只有 URL 與 Token 會被搬過去（第 15.12 節）。Bank 預設為 `coding-agent::<project>`，與 Claude Code 等其他 Agent **共用**。
 
 ## 16.2 MCP 整合（Codex 以 MCP 呼叫 Hindsight）
 
@@ -2816,7 +3847,7 @@ sequenceDiagram
 
     Dev->>CX: codex "升級 order-batch 到 Spring Boot 3"
     CX->>HK: UserPromptSubmit
-    HK->>HS: recall(query=prompt, bank=codex::order-batch)
+    HK->>HS: recall(query=prompt, bank=coding-agent::order-batch)
     HS-->>HK: 過去升級的錯誤與解法
     HK-->>CX: 注入 Context
     CX->>Repo: 修改程式、執行測試
@@ -2828,8 +3859,28 @@ sequenceDiagram
 
 ## 16.5 注意事項
 
-- 官方另有 `openai-codex` **LLM Provider**（以 ChatGPT 訂閱 OAuth 做為 Hindsight 的萃取模型），與「Codex CLI 使用 Hindsight 記憶」是兩件事，請勿混淆。
-- Hooks 不觸發時：確認 `~/.codex/config.toml` 的 `[features]` 內有 `codex_hooks = true` 且 Codex 版本 ≥ 0.116.0（官方 Troubleshooting）。
+- 官方另有 `openai-codex` **LLM Provider**（以 ChatGPT 訂閱做為 Hindsight 的萃取模型），與「Codex CLI 使用 Hindsight 記憶」是兩件事，請勿混淆。
+- Hooks 不觸發時：確認 `~/.codex/config.toml` 的 `[features]` 有 `hooks = true`。Codex 0.145 起以 `hooks` 取代舊的 `codex_hooks`；安裝器兩者都接受，新安裝寫 `hooks`（📖 `installer.ts`）。Codex 最低版本官方未標示（⚠️ 需確認目前版本）。
+- 不要用 Portable Agent Plugin 接 Codex：Codex 的 loader 會丟掉 `Authorization` header（第 15.10.4 節）。
+
+## 16.6 Claude Code 委派 Codex 時避免重複保存
+
+Claude Code 把工作交給 Codex 執行時，兩邊的 Stop hook 都會寫回同一段工作。用 `skipOriginators`（只對 Codex 有效）跳過由其他 Client 啟動的 Codex 工作：
+
+```json
+{ "harnesses": { "codex": { "skipOriginators": ["Claude Code"] } } }
+```
+
+驗證：`~/.hindsight/coding-agents-logs/diag.jsonl` 出現 `retain_skipped_originator`；比對 Bank 的 `documents` 數量，委派工作不再出現兩份。比對值是 Codex rollout 的 `session_meta.originator`，**大小寫須完全一致**。
+
+## 16.7 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | `curl -fsSL https://hindsight.vectorize.io/get-codex \| bash` | 已退役，且是「下載後直接執行」 | `npx @vectorize-io/hindsight-coding-agents install codex …` | 搜尋 `get-codex`、`codex.json` |
+| 2 | `codex_hooks = true` | Codex 0.145 起已淘汰 | `[features] hooks = true` | `grep -n codex_hooks ~/.codex/config.toml` |
+| 3 | `bank=codex::<project>` | v1.x 預設已改為共用 Bank | `coding-agent::<project>`，或設 `bankIdTemplate` | 看 Session banner |
+| 4 | `config.toml` 中寫入 `bearer_token = "…"` | Token 明文 | `bearer_token_env_var = "HINDSIGHT_API_KEY"`（Codex 欄位名稱 ⚠️ 需確認目前版本） | `grep -n bearer_token ~/.codex/config.toml` |
 
 ---
 
@@ -2838,9 +3889,20 @@ sequenceDiagram
 ## 17.1 官方支援現況
 
 > [!IMPORTANT]
-> 截至 2026-09-27，官方 `hindsight-integrations/` **沒有 Gemini CLI 專屬整合**。官方有 **Gemini Spark**（Google 雲端 Agent）整合，但它只能透過 MCP 使用 Hindsight。因此 Gemini CLI 的整合方式屬 **[Engineering Recommendation]：透過 Hindsight 內建 MCP Server**。
->
-> **補充**：通用安裝器 `hindsight-coding-agents` 已支援 Google 的 **Antigravity CLI**（第 15.10 節）。若團隊使用的是 Antigravity CLI 而非 Gemini CLI，可改用它取得 Hook 式的自動 Recall / Retain：`npx @vectorize-io/hindsight-coding-agents install <harness>`（harness 名稱以 README 為準，⚠️ 需確認目前版本）。
+> v1.3.2 官方 `hindsight-integrations/` 仍**沒有 Gemini CLI 專屬整合**（📖 已查證）。coding-agents 只支援 Google 的 **Antigravity CLI（`agy`）**，而且明確不偵測舊版 Gemini CLI 的 `~/.gemini` 狀態；上游程式註解寫「Gemini CLI 的公開執行檔已更名為 Antigravity 的 `agy`」，此說法本手冊未獨立驗證。官方另有 **Gemini Spark**（Google 雲端 Agent）整合，只能透過 MCP 使用 Hindsight。
+
+| 你用的工具 | 建議做法 | 標籤 |
+|------------|----------|------|
+| Antigravity CLI（`agy`） | `npx @vectorize-io/hindsight-coding-agents install agy --server self-hosted --api-url …` | [Official] |
+| Gemini CLI | 透過 Hindsight 內建 MCP Server（17.2） | [Engineering Recommendation] |
+
+Antigravity 安裝後的驗證：
+
+- `~/.gemini/config/hooks.json` 有 `PreInvocation` 與 `Stop`。
+- `~/.gemini/config/mcp_config.json` 有 `hindsight`。
+- 狀態列顯示 `Hindsight · <bank>`；v1.3.1 起召回內容以 `systemMessage` 注入。
+
+> 不要把 coding-agents 的 `agy` harness 和 Hindsight 的 **LLM Provider `antigravity`**（伺服器用 Google AI 訂閱驅動 `agy` 做萃取）混淆，兩者無關。
 
 ## 17.2 以 MCP 設定
 
@@ -2874,7 +3936,30 @@ Gemini CLI 在 `~/.gemini/settings.json`（使用者層級）或專案的 `.gemi
 ## 17.4 注意事項
 
 - MCP 模式沒有 Hook 自動 Recall，**必須靠 GEMINI.md 規範 + 使用者提示**讓 Agent 記得呼叫。
-- 建議在 Hindsight 端以 `HINDSIGHT_API_MCP_INSTRUCTIONS` 補充工具使用規則，讓所有 MCP Client 都看得到。
+- 用 Bank 層級的 `mcp_server_instructions`（17.5）補充工具使用規則，所有連到單一 Bank 端點的 MCP Client 都看得到。
+
+## 17.5 每個 Bank 的 MCP Server Instructions
+
+v1.3.0 起可為每個 Bank 設定 MCP `initialize` 回應中的 `instructions`（最多 4000 字元），只在單一 Bank 端點 `/mcp/{bank_id}/` 送出；伺服器預設值可用 `HINDSIGHT_API_MCP_SERVER_INSTRUCTIONS` 設定。
+
+```bash
+curl -s -X PATCH "http://localhost:8888/v1/default/banks/proj-order-api/config" \
+  -H "Content-Type: application/json" \
+  -d '{"updates": {"mcp_server_instructions": "Read page:conventions first. Tag new facts with project:order-api."}}'
+```
+
+驗證方式見第 10.7 節（實測輸出）。
+
+> [!WARNING]
+> 有 `update_bank` 工具權限的 Agent 可以改寫這段文字（等同於改寫其他 Agent 的系統指示）。請在 `mcp_enabled_tools` 中移除 `update_bank`。
+
+## 17.6 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | `"Authorization": "Bearer sk-…"` 直接寫在 `.gemini/settings.json` | Token 明文、可能被提交 | 由啟動腳本從環境變數產生設定檔，`.gemini/` 加入 `.gitignore` | `git grep -n "Bearer " -- .gemini` |
+| 2 | 「Gemini CLI 有官方 Hindsight Plugin」 | 不存在 | 走 MCP，或改用 Antigravity `agy` | 對照 `hindsight-integrations/` 目錄清單 |
+| 3 | `HINDSIGHT_API_LLM_PROVIDER=antigravity` 當作「接 Gemini CLI」 | 這是伺服器萃取用的 LLM Provider | 整合 Client 用 MCP 或 `install agy` | 看設定放在伺服器 `.env` 還是 Client |
 
 ---
 
@@ -2888,7 +3973,13 @@ Gemini CLI 在 `~/.gemini/settings.json`（使用者層級）或專案的 `.gemi
 cd /path/to/your-project
 pip install hindsight-cursor
 # 自架 Hindsight
-hindsight-cursor init --api-url https://hindsight.internal.example.com --api-token YOUR_HINDSIGHT_API_KEY
+# 不要用 --api-token：init 會把 Token 以明文寫進專案的 .cursor/mcp.json（Authorization header）
+# 與 ~/.hindsight/cursor.json，而 .cursor/mcp.json 不會被加入 .gitignore（📖 hindsight_cursor/cli.py）
+hindsight-cursor init --api-url https://hindsight.internal.example.com \
+  --bank-id proj-order-web --no-mcp        # --bank-id 預設為 "cursor"（所有專案共用），請明確指定
+# Token 改由使用者層級環境變數提供（Hook 會讀取 HINDSIGHT_API_TOKEN）；設定後重開 Cursor
+# PowerShell：[Environment]::SetEnvironmentVariable("HINDSIGHT_API_TOKEN", "<由 Secret Manager 取得>", "User")
+# 需要 MCP 時，改在使用者層級 ~/.cursor/mcp.json 設定，不要放在專案目錄
 # 移除
 hindsight-cursor uninstall
 ```
@@ -2909,39 +4000,74 @@ hindsight-cursor uninstall
 | Auto-retain | `stop` 依 `retainEveryNTurns` Retain；`sessionEnd` 做最終 flush，避免短對話遺失 |
 | `.gitignore` | Rules 檔在 Git 工作區會自動加入 `.gitignore` |
 
-> 安裝後需**完全關閉並重開 Cursor**。
+> 安裝後需**完全關閉並重開 Cursor**。`hindsight-cursor` 0.2.1 仍使用自己的設定檔 `~/.hindsight/cursor.json`（鍵名如 `hindsightApiUrl`、`recallBudget`、`retainEveryNTurns`），與 coding-agents 的 `coding-agent.json` 不同，不要混用。
 
 ## 18.2 其他支援 MCP 的 Coding Agent
 
-| Agent | 官方整合 | 安裝 |
-|-------|----------|------|
-| Cursor CLI | Hooks（`beforeSubmitPrompt`、`stop`、`sessionEnd`） | `./scripts/install.sh`（見 `cursor-cli`） |
-| GitHub Copilot CLI | Hooks | `pip install hindsight-copilot-cli && hindsight-copilot-cli install` |
+| Agent | 官方整合（v1.3.2） | 安裝 |
+|-------|--------------------|------|
+| Cursor CLI | coding-agents `cursor-cli`（舊 `cursor-cli` 套件已退役） | `npx @vectorize-io/hindsight-coding-agents install cursor-cli` |
+| GitHub Copilot CLI | coding-agents `copilot-cli`（舊 `hindsight-copilot-cli` 已退役） | `npx @vectorize-io/hindsight-coding-agents install copilot-cli` |
+| OpenCode（v1 / v2） | coding-agents `opencode` / `opencode2`（舊 `opencode-hindsight` 已退役） | `npx @vectorize-io/hindsight-coding-agents install opencode` |
+| Cline CLI | coding-agents `cline-cli`（舊 `cline` 已退役） | `npx @vectorize-io/hindsight-coding-agents install cline-cli` |
 | GitHub Copilot（VS Code） | `.vscode/mcp.json` + recall/retain 規則 | `pip install hindsight-copilot` |
-| OpenCode | TypeScript Plugin | `@vectorize-io/opencode-hindsight` |
 | Continue.dev | Context Provider + MCP | `pip install hindsight-continue` |
 | Devin Desktop（原 Windsurf） | MCP + 規則 | `pip install hindsight-devin-desktop` |
-| Cline、Roo Code、Aider、OpenHands、Zed 等 | 見各整合 README | — |
-| Kiro、VS Code、ChatGPT / Codex 等支援 Agent Plugins 標準的 Client | Portable Agent Plugin（spec 1.0.0） | 透過 Client 的 Plugin / MCP UI 載入 `agent-plugin` 目錄（第 15.10 節） |
-| Kilo CLI、Qwen Code、Factory Droid、Grok Build、DeepAgents、Devin CLI、Cline CLI、pi、Prime Agent、DeepSeek Harness、ZCode 等 | `hindsight-coding-agents` 通用安裝器 | `npx @vectorize-io/hindsight-coding-agents install <harness>`（第 15.10 節） |
+| Roo Code | MCP + 規則 | `pip install hindsight-roo-code && hindsight-roo-code install --api-url …` |
+| Zed | MCP | `npx @vectorize-io/hindsight-zed init` |
+| OpenHands | MCP | `pip install hindsight-openhands && hindsight-openhands init` |
+| Aider | 套件 | `pip install hindsight-aider` |
+| Kiro、VS Code 等支援 Agent Plugins 標準的 Client | Portable Agent Plugin（spec 1.0.0） | 透過 Client 的 Plugin / MCP UI 載入 `agent-plugin` 目錄（第 15.10.4 節） |
+| Kilo CLI、Qwen Code、Kimi Code、Factory Droid、Grok Build、DeepAgents Dcode、Devin CLI、pi、Prime Agent、ZCode、TraeCode、WorkBuddy、CodeBuddy | coding-agents harness | `npx @vectorize-io/hindsight-coding-agents install <harness>`（第 15.10.1 節） |
+
+> [!CAUTION]
+> coding-agents 也支援 DeepSeek Harness（`dsh`），但依公司政策**不得使用**（含其 LLM 端點），本手冊不提供設定範例。
+
+幾個 harness 的特殊處（📖 coding-agents README）：
+
+- **TraeCode**：裝完後要手動到 Settings > Hooks 啟用；安裝器會在 `sandbox.json` 加入 `~/.hindsight` 讀寫規則（建議加 `--enable-workspace-mcp`）。
+- **ZCode、TraeCode**：沒有可讀的對話紀錄，不支援 `--import-conversations`。
+- **Kimi Code**：寫入 `~/.kimi-code/`（有 `$KIMI_CODE_HOME` 時改寫該處）。
+- 安裝器修改各工具設定檔前會留備份 `<file>.hindsight-backup`。
 
 **本 Repository 相關手冊（交叉參考）**：以下 Agent 平台在官方 `hindsight-integrations/` 中都有對應整合，平台本身的用法請見各手冊。
 
-| 平台 | 官方整合目錄 | 本 Repository 手冊 |
-|------|--------------|--------------------|
+| 平台 | 官方整合 | 本 Repository 手冊 |
+|------|----------|--------------------|
 | OpenClaw | `openclaw` | [OpenClaw 生態系教學手冊](<./OpenClaw生態系教學手冊.md>) |
 | Hermes Agent | `hermes` | [Hermes Agent 生態系教學手冊](<./Hermes Agent生態系教學手冊.md>) |
 | Oh My OpenCode（OMO） | `omo` | [oh-my-openagent 教學手冊](<./oh-my-openagent（Oh My OpenCode, OMO）教學手冊.md>) |
-| OpenCode | `opencode` | [opencode 生態系教學手冊](<./opencode 生態系教學手冊.md>) |
+| OpenCode | `coding-agents`（harness `opencode` / `opencode2`） | [opencode 生態系教學手冊](<./opencode 生態系教學手冊.md>) |
 | Paperclip | `paperclip` | [paperclip 教學手冊](<./paperclip 教學手冊.md>) |
 | Eve | `eve` | [eve 教學手冊](<./eve 教學手冊.md>) |
 | Prime Agent | `coding-agents`（harness） | [Prime Agent 教學手冊](<./Prime Agent教學手冊.md>) |
-| DeepSeek Harness | `coding-agents`（harness） | [DeepSeek Harness 教學手冊](<./DeepSeek Harness 教學手冊.md>) |
 
 ## 18.3 注意事項
 
-- Cursor 的 Rules 檔（`hindsight-session.mdc`）含召回的記憶內容，**確認已被 `.gitignore`**，避免提交到 Repository。
+- Cursor 的 Rules 檔（`hindsight-session.mdc`）含召回的記憶內容，**確認已被 `.gitignore`**，避免提交到 Repository（`uninstall` 也會移除 `.gitignore` 中的那一行）。
 - 團隊共用 Repository 時，`.cursor/mcp.json` 不可含 Token；請改用個人環境設定。
+- `--api-token` 寫在指令列會留在 shell history；請用 `"$HINDSIGHT_API_KEY"` 展開，或安裝後手動編輯 `~/.hindsight/cursor.json`。
+
+## 18.4 Cursor 兩條官方路的選擇
+
+| 路線 | 安裝 | 寫入位置 | 適用 |
+|------|------|----------|------|
+| IDE Plugin `hindsight-cursor` | `pip install hindsight-cursor` → `init` | 專案 `.cursor/hooks.json`、`.cursor/mcp.json`、`~/.hindsight/cursor.json` | Cursor IDE、專案層級控制 |
+| coding-agents `cursor-cli` | `npx … install cursor-cli` | 使用者層級 `~/.cursor/hooks.json`、`~/.cursor/mcp.json` | Cursor CLI |
+
+> [!WARNING]
+> **兩者擇一**。官方文件指出 Cursor IDE 也會讀使用者層級的 `~/.cursor/hooks.json`，同時安裝**可能**造成重複 Recall／Retain（推測，官方未明文說明）。另有 `grok-bot` 的 Cursor Plugin 只連 Hindsight Cloud（OAuth），企業自架環境不適用。
+
+驗證：`.cursor/rules/hindsight-session.mdc` 已產生且列在 `.gitignore`；`~/.cursor/hooks.json` 含 `"version": 1`；兩條路只存在一條；`git grep -n "Bearer" -- .cursor` 沒有結果。
+
+## 18.5 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | `pip install hindsight-copilot-cli` / `opencode-hindsight` | 已退役套件 | coding-agents 對應 harness | 對照 18.2 表 |
+| 2 | 同時裝 `hindsight-cursor` 與 `cursor-cli` | 可能重複寫入 | 擇一 | 檢查專案與使用者層 `hooks.json` |
+| 3 | `.cursor/mcp.json` 提交到 Git 且含 Token | 憑證外洩 | 個人設定，不入版控 | `git ls-files .cursor` + `git grep -n Bearer` |
+| 4 | 「用 grok-bot Plugin 連公司 Hindsight」 | 只支援 Cloud | `hindsight-cursor` 或 `cursor-cli` | 看 Plugin README 的 URL |
 
 ---
 
@@ -3009,10 +4135,12 @@ response = hindsight_litellm.completion(
 )
 print(response.choices[0].message.content)
 
-# 5) 背景 retain 失敗檢查（官方提供）
-errors = hindsight_litellm.get_pending_retain_errors()
-if errors:
-    print("Retain errors:", errors)
+# 5) 背景失敗檢查：兩個佇列不同，都要查
+#    get_pending_storage_errors()：enable() 自動儲存對話的失敗
+#    get_pending_retain_errors()：手動呼叫 retain() 的失敗
+for errors in (hindsight_litellm.get_pending_storage_errors(), hindsight_litellm.get_pending_retain_errors()):
+    if errors:
+        print("Hindsight background errors:", errors)
 ```
 
 **只想包裝原生 SDK**（官方 `wrap_openai` / `wrap_anthropic`）：
@@ -3033,7 +4161,7 @@ resp = client.chat.completions.create(
 ```bash
 # Hindsight 端：透過 LiteLLM 使用 Azure OpenAI（模型與參數依官方 models 文件）
 HINDSIGHT_API_LLM_PROVIDER=litellm
-HINDSIGHT_API_LLM_MODEL=azure/<your-deployment-name>
+HINDSIGHT_API_LLM_MODEL="azure/REPLACE_ME"   # 換成：Azure OpenAI 的部署名稱
 # Azure 相關憑證依 LiteLLM 規範提供（例如 AZURE_API_KEY、AZURE_API_BASE、AZURE_API_VERSION）
 ```
 
@@ -3045,11 +4173,11 @@ HINDSIGHT_API_LLM_MODEL=azure/<your-deployment-name>
 
 ## 19.6 Agent Framework 整合總覽
 
-**[Official]** 截至 v0.10.1，官方 `hindsight-integrations/` 共有 57 個整合目錄，README 宣稱 60+ 整合。依用途可分為五類：
+**[Official]** v1.3.2 的官方 `hindsight-integrations/` 共有 **48** 個整合目錄（v0.10.1 時為 57 個；v1.2.0 移除了 `claude-code`、`codex`、`cursor-cli`、`copilot-cli`、`opencode`、`cline`、`zcode` 等 per-agent 套件，改由 `coding-agents` 取代）。依用途可分為五類：
 
 | 類別 | 代表整合（目錄名稱） | 典型整合方式 | 本手冊章節 |
 |------|----------------------|--------------|------------|
-| Coding Agent | `claude-code`、`codex`、`cursor`、`cursor-cli`、`copilot-cli`、`github-copilot`、`opencode`、`cline`、`roo-code`、`aider`、`continue`、`openhands`、`zed`、`devin-desktop`、`coding-agents`、`agent-plugin` | Hooks 自動 Recall / Retain、MCP | 15–18 |
+| Coding Agent | `coding-agents`（22 種 CLI harness）、`cursor`、`github-copilot`、`roo-code`、`aider`、`continue`、`openhands`、`zed`、`devin-desktop`、`agent-plugin` | Hooks 自動 Recall / Retain、MCP | 15–18 |
 | Agent Framework（Python） | `claude-agent-sdk`、`openai-agents`、`langgraph`、`crewai`、`pydantic-ai`、`llamaindex`、`google-adk`、`strands`、`agentcore`、`agno`、`autogen`、`ag2`、`agent-framework`、`smolagents`、`haystack` | Tools、Memory Node、框架原生 Memory / Storage 介面 | 19.7–19.9 |
 | Agent Framework（TypeScript） | `ai-sdk`（Vercel AI SDK）、`eliza` | `createHindsightTools()` | 19.6.2 |
 | Workflow / No-code | `n8n`、`dify`、`flowise`、`zapier`、`composio` | 社群節點 / Marketplace Plugin | 19.10 |
@@ -3089,11 +4217,11 @@ flowchart LR
 
 | 框架 | 安裝 | 主要 API | 模式 |
 |------|------|----------|------|
-| Claude Agent SDK | `pip install hindsight-claude-agent-sdk` | `create_hindsight_server()`（產生 MCP Server） | A + 自動 Recall / Retain |
+| Claude Agent SDK | `pip install hindsight-claude-agent-sdk==0.1.0` | `create_hindsight_server()`（MCP 工具）＋ `create_memory_hooks()`（自動 Recall / Retain） | A + Hook |
 | OpenAI Agents SDK | `pip install hindsight-openai-agents openai-agents` | `create_hindsight_tools()` | A |
-| LangGraph / LangChain | `pip install hindsight-langgraph` | `create_hindsight_tools()`、`create_recall_node()`、`create_retain_node()`、`memory_instructions()` | A / B |
-| CrewAI | `pip install hindsight-crewai` | `configure()`、`HindsightStorage`、`HindsightReflectTool` | C |
-| Pydantic AI | `pip install hindsight-pydantic-ai` | `create_hindsight_tools()`、`memory_instructions()` | A + 預先 Recall |
+| LangGraph / LangChain | `pip install "hindsight-langgraph[langgraph]==0.3.1"`（Memory Nodes 需要 `[langgraph]` extra） | `create_hindsight_tools()`、`create_recall_node()`、`create_retain_node()`、`memory_instructions()` | A / B |
+| CrewAI | `pip install hindsight-crewai==0.4.20`（鎖定 `crewai>=0.86.0,<1.10`：CrewAI 1.10 把 `Storage` 改名為 `StorageBackend`） | `configure()`、`HindsightStorage`、`HindsightReflectTool` | C |
+| Pydantic AI | `pip install hindsight-pydantic-ai==0.5.0`（支援 pydantic-ai-slim 1.71 以上，含 2.x） | `HindsightMemory` capability（v1.3.2）、`create_hindsight_tools()`、`memory_instructions()` | A + 預先 Recall |
 | LlamaIndex | `pip install hindsight-llamaindex` | `HindsightToolSpec`、`HindsightMemory` | A / C |
 | Google ADK | `pip install hindsight-google-adk` | `HindsightMemoryService`、`create_hindsight_tools()` | A / C |
 | AWS Strands | `pip install hindsight-strands` | `create_hindsight_tools()`、`memory_instructions()` | A + 預先 Recall |
@@ -3104,23 +4232,37 @@ flowchart LR
 
 ## 19.7 範例：Claude Agent SDK
 
-**[Official]** `hindsight-claude-agent-sdk` 把 Hindsight 包成 **in-process MCP Server** 交給 Claude Agent SDK 使用，預設開啟 `auto_recall`（Prompt 前注入記憶）與 `auto_retain`（Session 結束後保存）。
+**[Official]** `hindsight-claude-agent-sdk` 提供兩個獨立的元件（✅ 已以 0.1.0 的函式簽章實測）：
+
+| 元件 | 作用 | 主要參數 |
+|------|------|----------|
+| `create_hindsight_server()` | in-process MCP Server，提供 recall／retain／reflect 工具 | `include_retain`、`include_recall`、`include_reflect`、`recall_tags`、`budget`… |
+| `create_memory_hooks()` + `MemoryHookConfig` | Claude Agent SDK Hooks：Prompt 前自動 Recall、結束後自動 Retain | `auto_recall`、`auto_retain`、`recall_max_results`、`retain_tags` |
+
+> [!WARNING]
+> v0.10 時期常見的寫法 `create_hindsight_server(..., auto_recall=True)` 會直接失敗：✅ 實測 `TypeError: create_hindsight_server() got an unexpected keyword argument 'auto_recall'`。自動記憶的參數要放在 `MemoryHookConfig`。
 
 ```python
 """
 claude_agent_with_memory.py — Claude Agent SDK + Hindsight
-pip install hindsight-claude-agent-sdk claude-agent-sdk
+pip install hindsight-claude-agent-sdk==0.1.0 claude-agent-sdk
 """
 import asyncio
 import os
 
 from claude_agent_sdk import ClaudeAgentOptions, query
-from hindsight_claude_agent_sdk import create_hindsight_server
+from hindsight_claude_agent_sdk import MemoryHookConfig, create_hindsight_server, create_memory_hooks
 
-server = create_hindsight_server(
-    bank_id="proj-order-api",
-    hindsight_api_url=os.getenv("HINDSIGHT_API_URL", "http://localhost:8888"),
-    # 其他官方選項：auto_recall、auto_retain、recall_max_results、retain_tags
+URL = os.environ["HINDSIGHT_API_URL"]  # 必填：沒指定時套件預設連 Hindsight Cloud
+BANK = "proj-order-api"
+
+# 工具：企業環境不開放 LLM 自行 retain
+server = create_hindsight_server(bank_id=BANK, hindsight_api_url=URL, include_retain=False)
+# Hooks：自動 Recall，關閉自動 Retain（改由流程在驗證後寫入）
+hooks = create_memory_hooks(
+    bank_id=BANK,
+    hindsight_api_url=URL,
+    hook_config=MemoryHookConfig(auto_recall=True, auto_retain=False, recall_max_results=5),
 )
 
 
@@ -3129,7 +4271,8 @@ async def main() -> None:
         prompt="新增退款 API 前，先告訴我這個專案的錯誤處理慣例。",
         options=ClaudeAgentOptions(
             mcp_servers={"hindsight": server},
-            allowed_tools=["mcp__hindsight__*"],  # 企業環境建議改列具體工具名稱
+            allowed_tools=["mcp__hindsight__hindsight_recall", "mcp__hindsight__hindsight_reflect"],
+            hooks=hooks,
         ),
     ):
         print(msg)
@@ -3138,42 +4281,69 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-> [!TIP]
-> 企業環境建議把 `allowed_tools` 的萬用字元改成只列 `recall` / `reflect`，Retain 改由流程在驗證後呼叫（見 19.6.1）。實際工具名稱以 SDK 回報的工具清單為準（`Version-dependent`）。
+驗證方式：
+
+- ✅ 依上面的設定，`create_memory_hooks()` 只註冊 `UserPromptSubmit` 一個 Hook 事件（`auto_retain=False` 時不註冊寫回）。實測輸出：
+
+```text
+old style: TypeError: create_hindsight_server() got an unexpected keyword argument 'auto_recall'
+new style: server type = dict | hook events = ['UserPromptSubmit']
+hindsight-langgraph 0.3.1 DEFAULT_HINDSIGHT_API_URL = https://api.hindsight.vectorize.io
+hindsight-pydantic-ai 0.5.0 | pydantic-ai-slim 2.80.0
+HindsightMemory constructed: HindsightMemory
+```
+
+- 執行後在 Hindsight 端 `GET …/documents`，不應出現由此 Agent 寫入的新文件。
+- 🧪 本手冊未實際執行 `query()`（需要 Claude API）；`allowed_tools` 的實際工具名稱以 SDK 回報的清單為準。
 
 ## 19.8 範例：LangGraph（Tools 與 Memory Nodes）
 
 **[Official]** `hindsight-langgraph` 同時支援「Tools」與「Memory Nodes」兩種模式。
 
-**模式 A：讓 ReAct Agent 自行呼叫記憶工具**
+**模式 A：讓 ReAct Agent 自行呼叫記憶工具：**
 
 ```python
 """
 langgraph_tools.py — pip install hindsight-langgraph langchain-openai langgraph
 """
+import asyncio
+import os
+
 from hindsight_langgraph import create_hindsight_tools
 from langchain_openai import ChatOpenAI
 from langgraph.prebuilt import create_react_agent
 
-tools = create_hindsight_tools(bank_id="support-agent-shared")
-agent = create_react_agent(ChatOpenAI(model="gpt-4o"), tools=tools)
+# 一定要指定 URL：沒指定時套件預設連 Hindsight Cloud（PyPI 0.3.1 為 https://api.hindsight.vectorize.io）
+tools = create_hindsight_tools(bank_id="support-agent-shared", hindsight_api_url=os.environ["HINDSIGHT_API_URL"])
+agent = create_react_agent(ChatOpenAI(model="gpt-4o"), tools=tools)  # 模型換成公司核可者
 
-result = await agent.ainvoke(
-    {"messages": [{"role": "user", "content": "客戶上次反映的退款問題處理到哪了？"}]}
-)
+
+async def main() -> None:
+    result = await agent.ainvoke(
+        {"messages": [{"role": "user", "content": "客戶上次反映的退款問題處理到哪了？"}]}
+    )
+    print(result["messages"][-1].content)
+
+
+asyncio.run(main())
 ```
 
-**模式 B：以圖節點固定「先 Recall、後 Retain」（企業建議）**
+**模式 B：以圖節點固定「先 Recall、後 Retain」（企業建議）：**
 
 ```python
 """
 langgraph_nodes.py — 固定流程：recall → agent → retain
 """
+import os
+
 from hindsight_langgraph import create_recall_node, create_retain_node
 from langgraph.graph import END, START, MessagesState, StateGraph
 
-recall = create_recall_node(bank_id="support-agent-shared")
-retain = create_retain_node(bank_id="support-agent-shared")
+URL = os.environ["HINDSIGHT_API_URL"]  # 必填，理由同上
+# tags_match 只有在 tags 非空時才會送出（📖 nodes.py）；沒有 tags 等於不過濾、撈整個 Bank
+recall = create_recall_node(bank_id="support-agent-shared", hindsight_api_url=URL,
+                            tags=["project:order-api"], tags_match="any_strict")
+retain = create_retain_node(bank_id="support-agent-shared", hindsight_api_url=URL)
 
 builder = StateGraph(MessagesState)
 builder.add_node("recall", recall)
@@ -3257,10 +4427,82 @@ crew.kickoff()
 ## 19.11 注意事項
 
 - **Bank 與 Tag 規則由 Platform 統一制定**：各框架 README 常用 `bank_id="user-123"` 之類的範例值，正式導入時請改用第 8 章的命名規範，多租戶情境使用 `any_strict` / `all_strict`。
-- **官方範例多直接連 Hindsight Cloud**（`https://api.hindsight.vectorize.io`、`hsk_...` Key）；企業環境請一律改為公司自架 URL，Key 由 Secret Manager 注入。
+- **官方範例多直接連 Hindsight Cloud**（新網域 `https://api.hindsight.ai`，舊網域 `api.hindsight.vectorize.io` 仍可用；`hsk_...` Key）。更危險的是**套件預設值本身就是 Cloud**：✅ 實測 PyPI 上的 `hindsight-langgraph` 0.3.1 預設為 `https://api.hindsight.vectorize.io`；v1.3.2 原始碼中同為 0.3.1 版的 `config.py` 已改為 `https://api.hindsight.ai`（📖），代表 PyPI 版本與 repo 原始碼不完全一致。不論哪個網域都是 Cloud。企業環境請一律明確傳入公司自架 URL，Key 由 Secret Manager 注入。
 - **Tools 模式的 Retain 由 LLM 決定**，品質不穩定，也可能被 Prompt Injection 誘導寫入惡意內容（第 30.5 節）；Production 建議關閉 Retain 工具，改由流程控制。
 - Python 套件多為 async API；在同步框架中使用時，請確認 event loop 的管理方式，避免阻塞。
 - 各整合版本更新頻繁，請在 `requirements.txt` / `package.json` **固定版本**，並納入第 44 章的升級流程。
+
+## 19.12 v1.x 框架與平台的重大變更
+
+| 整合 | 變更 | 版本 | 企業注意事項 |
+|------|------|------|--------------|
+| Pydantic AI | 新增 `HindsightMemory` capability（一行掛上記憶），支援 Pydantic AI 2.x | v1.3.2 | `retain` 預設 `True`，企業請明確設 `False` |
+| OpenClaw | **Breaking**：移除 `agent-sdk` 套件與 `agent_knowledge_*` 工具；改為 OpenClaw 原生 memory provider（`memoryMode`：`hybrid` / `context` / `tools`）；0.6.0 起不讀行程環境變數，改用 SecretRef | v1.0.0 | OpenClaw 2026.11 起安裝**必須加 `npm:` 前綴**，否則會到 ClawHub 找同名套件（供應鏈風險） |
+| Hermes | 2.0.0：`page_tools`、`reflect_budget`、`mirror_builtin_memory`、每個 chat 的設定 | v1.2.3～v1.3.1 | 見本 Repository《Hermes Agent 生態系教學手冊》 |
+| CrewAI | 鎖定 `crewai<1.10` | — | 升級 CrewAI 前先確認整合是否已支援 |
+| LiteLLM | `get_pending_storage_errors()`（自動儲存對話的失敗）與 `get_pending_retain_errors()`（手動 `retain()` 的失敗）是**兩個不同佇列**，只查一個會漏掉另一種失敗；`enable()` 與 `HindsightCallback` **不可同時使用** | — | Proxy 的 `config.yaml` 寫法官方未說明（⚠️ 需確認目前版本） |
+| OpenAI Agents | 新增 `memory_instructions` | — | — |
+
+**Pydantic AI 範例**（✅ `HindsightMemory` 的參數已以 0.5.0 簽章實測；🧪 未實際執行 Agent）：
+
+```python
+import os
+
+from hindsight_client import Hindsight
+from hindsight_pydantic_ai import HindsightMemory
+from pydantic_ai import Agent
+
+client = Hindsight(base_url=os.environ["HINDSIGHT_API_URL"])
+agent = Agent(
+    "openai:gpt-4o",  # 換成公司核可的模型
+    capabilities=[HindsightMemory(
+        client=client,
+        bank_id="support-agent-shared",
+        retain=False,          # 企業：不讓 Agent 自行寫入
+        recall=True,
+        reflect=False,
+        auto_recall=True,
+        recall_tags=["project:order-api"],
+        recall_tags_match="any_strict",
+    )],
+)
+```
+
+**OpenClaw 安裝**（📖 `hindsight-integrations/openclaw/README.md`；🧪 未實測）：
+
+```bash
+openclaw plugins install npm:@vectorize-io/hindsight-openclaw --force   # 必須有 npm: 前綴
+openclaw config set plugins.slots.memory hindsight-openclaw
+openclaw config set plugins.entries.hindsight-openclaw.config.hindsightApiUrl https://hindsight.internal.example.com
+openclaw config set plugins.entries.hindsight-openclaw.config.hindsightApiToken --ref-source env --ref-id HINDSIGHT_API_TOKEN
+openclaw config set plugins.entries.hindsight-openclaw.config.memoryMode context
+openclaw config validate
+```
+
+## 19.13 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | `create_hindsight_server(..., auto_recall=True)` | ✅ 實測 `TypeError` | `create_memory_hooks(hook_config=MemoryHookConfig(...))` | 執行一次；或用下方腳本比對簽章 |
+| 2 | `create_hindsight_tools(bank_id=...)` 沒有 URL | 套件預設連 **Hindsight Cloud**，資料外送 | 明確傳 `hindsight_api_url` 或 `client` | 搜尋所有 `create_*` 呼叫是否帶 URL |
+| 3 | `pip install hindsight-langgraph` 後用 Memory Nodes | 少了 `[langgraph]` extra | `hindsight-langgraph[langgraph]` | `pip show` 檢查相依 |
+| 4 | `openclaw plugins install hindsight-openclaw` | 沒有 `npm:` 前綴，可能裝到第三方同名套件 | `npm:@vectorize-io/hindsight-openclaw` | 審查安裝指令 |
+| 5 | `HindsightMemory(...)` 未指定 `retain` | 預設 `True`，Agent 會自行寫入記憶 | 明確 `retain=False` | 讀程式碼 |
+
+**可重跑的檢查**：用 `inspect.signature` 比對 AI 寫的關鍵字參數是否存在（在安裝了該整合套件的 venv 中執行）。
+
+```python
+# check_kwargs.py：python check_kwargs.py hindsight_claude_agent_sdk create_hindsight_server auto_recall budget
+import importlib
+import inspect
+import sys
+
+mod, func, *kwargs = sys.argv[1:]
+params = inspect.signature(getattr(importlib.import_module(mod), func)).parameters
+missing = [k for k in kwargs if k not in params]
+print("OK" if not missing else f"unknown kwargs for {func}: {missing}")
+sys.exit(1 if missing else 0)
+```
 
 ---
 
@@ -3314,7 +4556,7 @@ flowchart TB
 
 **Step 2：規劃與實作**（Agent 依 Recall 結果規劃；記憶與程式碼衝突時以程式碼為準並回報）。
 
-**Step 3：測試失敗時 Recall**
+**Step 3：測試失敗時 Recall：**
 
 ```bash
 hindsight memory recall proj-order-api \
@@ -3322,7 +4564,7 @@ hindsight memory recall proj-order-api \
   --fact-type world,experience,observation --budget mid
 ```
 
-**Step 4：完成後 Retain（只寫已驗證的內容）**
+**Step 4：完成後 Retain（只寫已驗證的內容）：**
 
 ```bash
 hindsight memory retain proj-order-api \
@@ -3386,7 +4628,7 @@ flowchart TB
 
 ## 22.1 為什麼逆向工程特別需要長期記憶
 
-Legacy 系統分析常橫跨數週、多人、多 Session。沒有記憶時，Agent 每次都要重讀同一支 Stored Procedure、同一個 COBOL Copybook，結論也可能前後不一。Hindsight 讓「已分析過的結論」可被召回，並以 Knowledge Pages 形成可審查的知識庫。
+Legacy 系統分析常橫跨數週、多人、多 Session。沒有記憶時，Agent 每次都要重讀同一支 Stored Procedure、同一個 COBOL Copybook，結論也可能前後不一。Hindsight 讓「已分析過的結論」可被召回，並以 Pages 形成可審查的知識庫。
 
 ## 22.2 Reverse Engineering Workflow
 
@@ -3396,8 +4638,8 @@ flowchart TB
     CA -->|"recall：這支程式分析過嗎？"| HS["Hindsight<br/>proj-core-legacy-re"]
     HS -->|"已分析 → 跳過或增量"| CA
     CA -->|"retain：分析結論（含檔案路徑與版本）"| HS
-    HS --> AK["Architecture Knowledge<br/>Knowledge Page：Architecture/"]
-    HS --> BR["Business Rules<br/>Knowledge Page：BusinessRules/"]
+    HS --> AK["Architecture Knowledge<br/>Page：Architecture/"]
+    HS --> BR["Business Rules<br/>Page：BusinessRules/"]
     HS --> DK["Dependency Knowledge<br/>Entities / Graph"]
     AK --> SP["Specification<br/>SA 審查後寫入正式規格"]
     BR --> SP
@@ -3467,15 +4709,15 @@ def save_analysis(file_path: str, commit: str, conclusions: list[str]) -> None:
     )
 ```
 
-## 22.5 Knowledge Pages 作為逆向工程知識庫
+## 22.5 Pages 作為逆向工程知識庫
 
 ```bash
 BANK=proj-core-legacy-re
-hindsight knowledge-base create-folder $BANK "BusinessRules"
-hindsight knowledge-base create-page $BANK "利息計算規則" \
+hindsight pages create-folder $BANK "BusinessRules"
+hindsight pages create-page $BANK "利息計算規則" \
   "What interest calculation rules exist in the legacy core system, with source file references?" \
   --parent-id "$BR_FOLDER_ID" --tags domain:interest
-hindsight knowledge-base create-page $BANK "批次相依關係" \
+hindsight pages create-page $BANK "批次相依關係" \
   "What are the batch job dependencies and execution order?" \
   --parent-id "$BATCH_FOLDER_ID" --tags re:batch
 ```
@@ -3675,7 +4917,7 @@ hindsight memory recall proj-order-api \
 
 ## 26.3 注意事項
 
-- **絕不保存**：實際資料列、帳號、連線字串（Memory Defense 內建 `db_url_postgres`、`db_url_mysql`、`db_url_mongodb` 樣式，但 **Oracle / DB2 / SQL Server 的 JDBC URL 不在官方 45 個樣式清單中**，需靠流程防護）。
+- **絕不保存**：實際資料列、帳號、連線字串（Memory Defense 內建 `db_url_postgres`、`db_url_mysql`、`db_url_mongodb` 樣式，但 **Oracle / DB2 / SQL Server 的 JDBC URL 不在官方樣式清單中**（官方文件寫 45 個，✅ v1.3.2 實測錯誤訊息列出 46 個 label），需靠流程防護）。
 - 效能數據要附來源報告編號，避免無來源的數字變成「事實」。
 
 ---
@@ -3685,7 +4927,7 @@ hindsight memory recall proj-order-api \
 ## 27.1 Frontend Architecture Memory
 
 ```text
-Knowledge Base（proj-order-web）
+Pages（proj-order-web）
 ├── Architecture/
 │   ├── 技術棧：Vue 3 + TypeScript + Pinia + PrimeVue + Tailwind CSS
 │   └── Micro Frontend 邊界（Module Federation 設定原則）
@@ -3799,7 +5041,7 @@ flowchart LR
 ## 29.4 注意事項
 
 - **只 Retain 被接受的 Finding**：被否決的 AI 建議若被記住，會讓錯誤建議反覆出現。
-- 可使用官方 Plugin 的 `/hindsight-memory:create-agent` 建立「具長期記憶的 Code Review Subagent」。
+- 舊 Plugin 的 `/hindsight-memory:create-agent` 已隨 v1.2.0 退役；改為自寫 Code Review Subagent，並在其提示詞中要求先呼叫 `hindsight_search_pages` / `hindsight_reflect`（coding-agents 工具，第 15 章）取得既有規範。
 
 ---
 
@@ -3828,7 +5070,7 @@ flowchart LR
 | **Should Store** | 技術決策與理由、Coding 規範、已驗證的錯誤根因與解法、升級經驗、測試陷阱、公開技術知識 | Project / Team Bank；一般治理 |
 
 > [!WARNING]
-> **Memory Defense 的 45 個樣式以雲端金鑰、Git Token、支付金鑰、DB URL（Postgres / MySQL / MongoDB）、PEM 私鑰、JWT、信用卡號、美國 SSN 為主**（官方文件 PII 標示為「US defaults」）。**台灣身分證字號、統一編號、手機號碼、Oracle / DB2 / SQL Server JDBC URL、內部帳號格式皆不在清單內**，不可依賴它作為唯一防線。
+> **Memory Defense 的內建樣式（官方文件寫 45 個；✅ v1.3.2 實測為 46 個 label）以雲端金鑰、Git Token、支付金鑰、DB URL（Postgres / MySQL / MongoDB）、PEM 私鑰、JWT、信用卡號、美國 SSN 為主**（官方文件 PII 標示為「US defaults」）。**台灣身分證字號、統一編號、手機號碼、Oracle / DB2 / SQL Server JDBC URL、內部帳號格式皆不在清單內**，不可依賴它作為唯一防線。
 
 ## 30.3 Memory Defense 設定
 
@@ -3928,9 +5170,307 @@ flowchart TB
 
 ## 30.8 注意事項
 
-- `llm_requests` 追蹤表保存完整 Prompt 與回應，**等同一份記憶副本**，資安審查時不可遺漏。
-- Knowledge Base Export、Bank Export 檔案要比照資料本身的分級管理。
+- `llm_requests` 追蹤表保存完整 Prompt 與回應，**等同一份記憶副本**，資安審查時不可遺漏。v1.1.0 起追蹤範圍擴大到 embedding、rerank、Decision Model 呼叫；可用 `HINDSIGHT_API_LLM_TRACE_SCOPES` / `..._EXCLUDE_SCOPES` 調整範圍、`HINDSIGHT_API_LLM_TRACE_DELETE_WITH_DOCUMENT` 讓刪除文件時一併刪除對應紀錄（第 31.6 節）。
+- 文件原文 `original_text` 預設會保存（`HINDSIGHT_API_STORE_DOCUMENT_TEXT=true`）；資料最小化的 Bank 可在 Bank 設定 `store_document_text: false`（第 30.9 節實測）。
+- Pages Export、Bank Export 檔案要比照資料本身的分級管理。
 - 自訂 Embedding 模型時，官方警告 `trust_remote_code` 只能用於可信模型。
+
+## 30.9 v1.x 安全擴充點與實測
+
+v0.10.2～v1.3.2 新增的安全相關機制如下（Extension 類別與方法已用 v1.3.2 套件匯入驗證 📖；標 ✅ 者為本手冊實測）：
+
+| 機制 | 版本 | 用途 | 標記 |
+|------|------|------|------|
+| Memory Defense `exclude` | v1.3.0 | 排除特定樣式（例如長數字訂單號被 `credit_card` 的 Luhn 檢查誤判） | ✅ |
+| `OperationValidatorExtension.filter_retain_facts` | v1.2.1 | 寫入前審查萃取結果（保留／丟棄／改 Tag） | ✅ |
+| `resolve_tag_scope` / `resolve_write_tag_scope` | v0.10.3 | 把呼叫者的讀寫範圍釘在特定 Tag | 📖 |
+| `LLMRequestExtension` | v1.1.0 | 依 Bank / 作業決定 LLM 與憑證（例如機密 Bank 只能走內部 Gateway） | 📖 |
+| `ModelCallExtension` | v1.2.0 | 每次模型呼叫（含完整輸入輸出）外送 SIEM | 📖 |
+| Webhook SSRF 防護、HMAC V2 簽章 | — | 防止 webhook 打內網、防重放 | ✅ |
+| Anthropic Workload Identity Federation | v1.1.0 | 不放長期 API Key，改用平台身分換短效 Token | 📖 |
+| `HINDSIGHT_API_DATABASE_CONNECT_HOOK` | v1.2.1 | DB 憑證輪替（第 12.9 節） | 📖 |
+
+### 30.9.1 Memory Defense 的 `exclude`（✅ 實測）
+
+```text
+PATCH /banks/proj-order-api/config
+  {"updates": {"memory_defense": {"enabled": true, "rules": [{"on": "sensitive_data", "action": "redact", "exclude": ["ssn_us"]}]}}}  -> HTTP 200
+POST /banks/proj-order-api/memories  "Test card 4111 1111 1111 1111 was used in the refund sandbox."  -> HTTP 200
+POST /banks/proj-order-api/memories/recall -> "text": "Test card [REDACTED:credit_card] was used in the refund sandbox."
+PATCH …/config  exclude: ["credit-card-typo"]  -> HTTP 422 unknown exclude pattern(s) ['credit-card-typo']
+```
+
+判讀：Memory Defense 是正規表示式比對，**不需要 LLM**（`none` 模式下照樣遮蔽）；寫錯的 label 會被拒絕（422），錯誤訊息列出全部 46 個合法 label，可直接拿來核對 AI 產生的設定。
+
+### 30.9.2 台灣個資的寫入前審查（`filter_retain_facts`，✅ 實測）
+
+官方 Memory Defense 的內建樣式（46 個 label）以英文世界為主（PII 只有 `credit_card`、`ssn_us`；JDBC URL、台灣身分證字號、統一編號都不在內）。可用 Operation Validator 自行補上，但要注意它**只能丟棄或改 Tag，不能改寫文字**：
+
+📄 `my_ext/tw_dlp.py`
+
+```python
+"""my_ext/tw_dlp.py — 寫入前以台灣常見格式做「萃取後丟棄」（示意；規則需依公司 DLP 標準調整）。
+
+部署（API 與每個 Worker 都要設定同一個值）：
+  HINDSIGHT_API_OPERATION_VALIDATOR_EXTENSION=my_ext.tw_dlp:TwDlp
+限制：filter_retain_facts 只能「保留或丟棄、改 Tag」，不能改寫文字；要遮蔽後保留請用 Memory Defense 或在 Client 端前處理。
+"""
+import re
+
+from hindsight_api.extensions import (
+    MemoryReview,
+    OperationValidatorExtension,
+    RetainFactsContext,
+    ValidationResult,
+)
+
+TW_ID = re.compile(r"\b[A-Z][12]\d{8}\b")                       # 身分證字號格式
+TW_UBN_HINT = re.compile(r"統一編號\s*[:：]?\s*\d{8}")          # 統一編號（需搭配關鍵字以降低誤判）
+JDBC = re.compile(r"jdbc:(oracle|db2|sqlserver)[^\s]*", re.I)   # 不在官方 45 個樣式內
+SECRET_HINT = re.compile(r"(password|passwd|pwd)\s*[=:]", re.I)
+
+
+def _sensitive(text: str) -> bool:
+    return any(p.search(text) for p in (TW_ID, TW_UBN_HINT, JDBC, SECRET_HINT))
+
+
+class TwDlp(OperationValidatorExtension):
+    # 三個必要方法：本 Extension 不限制操作本身，只在寫入前審查萃取結果
+    async def validate_retain(self, ctx):
+        return ValidationResult.accept()
+
+    async def validate_recall(self, ctx):
+        return ValidationResult.accept()
+
+    async def validate_reflect(self, ctx):
+        return ValidationResult.accept()
+
+    async def filter_retain_facts(self, ctx: RetainFactsContext):
+        # 每個萃取出的事實回傳一個 MemoryReview；keep=False 代表丟棄
+        return [MemoryReview(keep=not _sensitive(f.text)) for f in ctx.facts]
+```
+
+✅ 以 `HINDSIGHT_API_OPERATION_VALIDATOR_EXTENSION=my_ext.tw_dlp:TwDlp` 啟動（`PYTHONPATH` 指向 `my_ext` 所在目錄；API 與每個 Worker 都要設定），寫入三筆假資料後：
+
+```text
+$ curl -X POST $API/v1/default/banks/sandbox-dlp/memories --data-binary @dlp_retain.json   （3 筆假資料：身分證、JDBC、乾淨）
+HTTP 200  items_count: 3
+$ curl -X POST $API/v1/default/banks/sandbox-dlp/memories/recall ...
+results 只剩 1 筆：document_id = "dlp-clean"（另外兩筆被 filter_retain_facts 丟棄）
+$ curl $API/v1/default/banks/sandbox-dlp/documents/dlp-jdbc
+"original_text": "測試用假資料：報表服務連線 jdbc:oracle:thin:@db.example.invalid:1521/ORCL。", "memory_unit_count": 0
+$ （新 Bank 先設 store_document_text: false 再寫入相同資料）curl .../sandbox-dlp2/documents/dlp-jdbc
+"original_text": null, "memory_unit_count": 0
+$ （對照：Memory Defense redact 的 Bank）curl .../proj-order-api/documents/pii-test
+"original_text": "Test card [REDACTED:credit_card] was used in the refund sandbox."
+```
+
+判讀：
+
+| 機制 | 記憶單元（Recall 看得到的） | 文件原文 `original_text` |
+|------|-----------------------------|--------------------------|
+| Memory Defense `redact` | 遮蔽 | **遮蔽** |
+| `filter_retain_facts` 丟棄 | 丟棄 | **完整保留**（`GET /documents/{id}` 讀得到） |
+| `filter_retain_facts` ＋ Bank `store_document_text: false` | 丟棄 | `null` |
+
+> [!CAUTION]
+> 只寫 `filter_retain_facts` 會造成「Recall 查不到，就以為資料沒存」的假綠燈。自訂 DLP 一定要同時設定 `store_document_text: false`（或改用 Memory Defense 的 `block`）；接 LLM 時還要記得 LLM Trace 也會保存送出的 Prompt（第 30.8 節）。
+
+> 一個行程只能設定一個 `HINDSIGHT_API_OPERATION_VALIDATOR_EXTENSION`；Bank ACL（30.9.3）與 DLP 要合併在同一個類別。
+
+### 30.9.3 Bank 級授權與讀寫分權（📖，未實測）
+
+有了「能區分個人」的身分（`request_context.api_key_id`；內建的單一共享 Key 做不到，需搭配另行安裝的 `StaticKeysTenantExtension`（`hindsight-extensions/static-keys-tenant`，非內建；內建只有 `DefaultTenantExtension`、`ApiKeyTenantExtension`）或自訂 TenantExtension）之後，可用 Operation Validator 做 Bank ACL 與 Tag 範圍：
+
+```python
+# my_ext/bank_acl.py — 依身分限制 Bank 與 Tag（示意；ALLOWED_BANKS 實務上應讀取 IAM / 設定服務）
+from hindsight_api.engine.search.tags import TagGroupLeaf
+from hindsight_api.extensions import OperationValidatorExtension, TagScopeContext, ValidationResult
+
+ALLOWED_BANKS = {"alice": {"proj-order-api"}, "bob": {"proj-order-api", "team-backend"}}
+
+
+class BankAcl(OperationValidatorExtension):
+    def _user(self, ctx) -> str:
+        return (ctx.request_context.api_key_id or "").lower()
+
+    async def _check(self, ctx) -> ValidationResult:
+        if ctx.bank_id not in ALLOWED_BANKS.get(self._user(ctx), set()):
+            return ValidationResult.reject("bank not allowed", status_code=403)
+        return ValidationResult.accept()
+
+    async def validate_retain(self, ctx):
+        return await self._check(ctx)
+
+    async def validate_recall(self, ctx):
+        return await self._check(ctx)
+
+    async def validate_reflect(self, ctx):
+        return await self._check(ctx)
+
+    async def resolve_tag_scope(self, ctx: TagScopeContext):
+        # 只看得到自己的記憶與團隊規範；一定要用 *_strict（非 strict 會放行未帶 Tag 的資料）
+        return [TagGroupLeaf(tags=[f"user:{self._user(ctx)}", "kind:rule"], match="any_strict")]
+
+    async def resolve_write_tag_scope(self, ctx: TagScopeContext):
+        return [f"user:{self._user(ctx)}"]  # 只能寫自己的 Tag
+```
+
+| 驗證步驟 | 預期 |
+|----------|------|
+| alice 的 Key 對 `team-backend` 做 recall | HTTP 403 |
+| 有 tag scope 的呼叫者做整個 Bank 的操作（export、clone、清空、改 config） | HTTP 403（v1.0.0 起的行為） |
+| `/metrics` | `hindsight_operation_operations_total{success="rejected"}` 增加（被拒不算失敗率） |
+
+### 30.9.4 LLM 出口控管與模型呼叫稽核（📖，未實測）
+
+```python
+# my_ext/llm_route.py — 機密 Bank 只能走內部 Gateway；沒有政策的 Bank 一律拒絕（預設拒絕）
+import os
+
+from hindsight_api.config import LLMMemberConfig
+from hindsight_api.extensions import LLMRequestExtension, LLMRequestOverrides, LLMRequestRefused, LLMRequestTarget
+
+
+class RouteConfidential(LLMRequestExtension):
+    async def resolve(self, target: LLMRequestTarget):
+        if target.bank_id.startswith("conf-"):
+            return LLMRequestOverrides(llm=LLMMemberConfig(
+                provider="openai",
+                model=os.environ["INTERNAL_LLM_MODEL"],
+                base_url=os.environ["INTERNAL_LLM_BASE_URL"],
+                api_key=os.environ["INTERNAL_LLM_KEY"],
+            ))
+        if target.bank_id.startswith(("proj-", "team-")):
+            return None  # 使用伺服器預設 LLM
+        raise LLMRequestRefused(f"no LLM policy for bank {target.bank_id!r}")
+```
+
+```bash
+export HINDSIGHT_API_LLM_REQUEST_EXTENSION=my_ext.llm_route:RouteConfidential
+export HINDSIGHT_API_MODEL_CALL_EXTENSION=my_ext.calls:MyRecorder   # 自行實作；官方文件的 JsonlFileRecorder 只是範例類別
+```
+
+| 限制 | 說明 |
+|------|------|
+| `LLMRequestExtension` 只管 LLM | 不含 embedding 與 rerank；啟用後**不能使用 batch retain**（啟動即失敗） |
+| `ModelCallExtension.record()` 在呼叫路徑上同步執行 | 只能做緩衝，實際外送要非同步 |
+| 外送內容等同完整 Prompt | 目的地必須比照最高分級保管 |
+| 成本分攤 | `record_operation(run)` 可取得每個作業的時間、呼叫次數、tokens，可替代預設關閉的 `bank_id` metrics label |
+
+### 30.9.5 Webhook 安全接收（✅ 實測）
+
+```text
+$ POST …/webhooks {"url": "http://127.0.0.1:19999/hook"}      （未設 HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS）
+HTTP 400 {"detail":"Webhook URL host '127.0.0.1' targets a private/loopback/link-local address, which is not an allowed destination"}
+$ POST …/webhooks {"url": "http://169.254.169.254/latest/meta-data"}
+HTTP 400 {"detail":"Webhook URL host '169.254.169.254' targets a private/loopback/link-local address, which is not an allowed destination"}
+$ （以 HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS=127.0.0.1 重啟，建立帶 secret 的 webhook，分別做一次同步與非同步 retain）
+$ python verify_sink.py   （用 verify_webhook.py 驗證接收端收到的真實簽章）
+000: event=retain.completed document_id=wh-sync2 event_id_header=True v2=True verify=True tampered_rejected=True wrong_secret_rejected=True
+001: event=retain.completed document_id=wh-async2 event_id_header=True v2=True verify=True tampered_rejected=True wrong_secret_rejected=True
+ALL OK
+```
+
+判讀：
+
+- **SSRF 防護預設開啟**：指向私有網段、loopback、link-local（含雲端 metadata `169.254.169.254`）的 webhook 直接回 400。企業內網的 SIEM relay 通常在私有網段，必須以 `HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS` 明確列出主機或 CIDR，**只列需要的那一台**，不要放行整個 `10.0.0.0/8`。
+- **同步 retain 也會觸發 `retain.completed`**（非同步同樣會）。
+- 每個請求都帶 `X-Hindsight-Event-Id`（去重用）、`X-Hindsight-Delivery-Id`、`X-Hindsight-Signature-V2`；建立 webhook 的回應**不會回傳 secret**。
+- `verify_webhook.py` 對真實簽章驗證通過，body 多一個空白或 secret 錯誤都會被拒絕。
+
+接收端驗章函式（✅ 已對 Hindsight 送出的真實簽章驗證）：
+
+📄 `verify_webhook.py`
+
+```python
+"""verify_webhook.py — 驗證 Hindsight Webhook 的 X-Hindsight-Signature-V2（含防重放）。
+
+標頭格式：X-Hindsight-Signature-V2: t=<unix 秒>,v1=<hex>
+簽章內容：HMAC-SHA256(secret, f"{t}." + 原始 body bytes)
+重點：
+  1. 一定要用「原始 body bytes」驗章，不要先 json.loads 再 dumps（空白與鍵順序會變）。
+  2. 時間差超過容忍值（預設 300 秒）一律拒絕，避免重放。
+  3. 用 hmac.compare_digest 做常數時間比較。
+  4. 遞送是 at-least-once：通過驗章後再以 X-Hindsight-Event-Id 去重。
+用法（自我測試）：python verify_webhook.py
+"""
+import hashlib
+import hmac
+import time
+
+TOLERANCE_SECONDS = 300
+
+
+def sign(secret: str, body: bytes, ts: int) -> str:
+    mac = hmac.new(secret.encode(), f"{ts}.".encode() + body, hashlib.sha256).hexdigest()
+    return f"t={ts},v1={mac}"
+
+
+def verify(secret: str, body: bytes, header: str, now: float | None = None) -> bool:
+    try:
+        parts = dict(item.split("=", 1) for item in header.split(","))
+        ts, received = int(parts["t"]), parts["v1"]
+    except (KeyError, ValueError):
+        return False  # 格式錯誤一律拒絕
+    now = time.time() if now is None else now
+    if abs(now - ts) > TOLERANCE_SECONDS:
+        return False  # 過期或時間在未來：視為重放
+    expected = hmac.new(secret.encode(), f"{ts}.".encode() + body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, received)
+
+
+if __name__ == "__main__":
+    secret = "test-secret-not-for-production"
+    body = b'{"event":"retain.completed","bank_id":"proj-order-api"}'
+    now = int(time.time())
+    good = sign(secret, body, now)
+    cases = {
+        "valid": verify(secret, body, good, now) is True,
+        "tampered body": verify(secret, body.replace(b"proj", b"prod"), good, now) is False,
+        "wrong secret": verify("other", body, good, now) is False,
+        "replay after 301s": verify(secret, body, good, now + 301) is False,
+        "malformed header": verify(secret, body, "v1=abc", now) is False,
+    }
+    for name, ok in cases.items():
+        print(("PASS " if ok else "FAIL ") + name)
+    raise SystemExit(0 if all(cases.values()) else 1)
+```
+
+## 30.10 外部安全框架對照
+
+| 框架條目 | 對應本手冊 | 參考 |
+|----------|------------|------|
+| OWASP LLM01:2025 Prompt Injection | 30.5 | <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> |
+| OWASP LLM02:2025 Sensitive Information Disclosure | 30.2、30.8、30.9.2 | <https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/> |
+| OWASP LLM04:2025 Data and Model Poisoning | 30.6 | <https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/> |
+| OWASP LLM08:2025 Vector and Embedding Weaknesses | 30.4（跨 Bank／租戶外洩） | <https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/> |
+| OWASP Top 10 for Agentic Applications 2026：ASI06 Memory & Context Poisoning | 30.5、30.6 | <https://genai.owasp.org/agentic-applications-2026/asi06-memory-context-poisoning/> |
+| MITRE ATLAS AML.T0080 AI Agent Context Poisoning；緩解 AML.M0031 Memory Hardening | 30.6 | <https://github.com/mitre-atlas/atlas-data> |
+| NIST AI 600-1（Generative AI Profile，2024-07-26） | 30.7、31 | <https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf> |
+
+ASI06 緩解措施與 Hindsight 機制的對應（[Engineering Recommendation]，不是 OWASP 原文）：
+
+| ASI06 緩解措施 | Hindsight 對應機制 |
+|----------------|--------------------|
+| 寫入前掃描 | Memory Defense、`filter_retain_facts`（＋`store_document_text: false`） |
+| 依租戶／Session 隔離 | Bank、tag scope（30.9.3） |
+| 來源標記（provenance） | `metadata`、`document_id`、文件變更歷史 |
+| 不把 Agent 自己的輸出自動當成可信記憶 | coding-agents 的 `retainContext`（把 Agent 的「已修好」記成聲稱）、人工審核流程 |
+| 快照與回復 | `export-bank`、`backup` |
+| 未驗證記憶設期限 | `PATCH …/memories/{id}` 的 `invalidated` |
+| 依可信度加權 | Recall 回傳的 `proof_count`（v1.3.1） |
+
+## 30.11 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | 「用 `filter_retain_facts` 擋掉個資就安全了」 | 文件原文仍保存（✅ 實測） | 加 `store_document_text: false` 或用 Memory Defense `block` | `GET /documents/{id}` 看 `original_text` |
+| 2 | Memory Defense `exclude` 寫錯 label | 回 422（✅ 實測） | 以錯誤訊息列出的合法 label 為準 | PATCH 後檢查狀態碼 |
+| 3 | `HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS=10.0.0.0/8` | 等於關掉 SSRF 防護 | 只列 SIEM relay 那一台 | 審查設定值範圍 |
+| 4 | Webhook 接收端先 `json.loads` 再驗章 | 重新序列化後簽章不符，或被迫關閉驗章 | 用原始 bytes 驗 V2 簽章、檢查時間差 | `verify_webhook.py` 的自我測試 |
+| 5 | `resolve_tag_scope` 用 `match="any"` | 放行未帶 Tag 的資料 | `any_strict` / `all_strict` | 讀程式碼 |
+| 6 | `LLMRequestExtension` 沒有政策時回 `None` | 等於預設允許 | 明確 `raise LLMRequestRefused` | 對未知 Bank 做一次 retain，應失敗 |
 
 ---
 
@@ -3943,7 +5483,7 @@ Memory Governance
 ├── Ownership       每個 Bank 有 Owner（Tech Lead / SA），負責審查與授權
 ├── Classification  Public / Internal / Confidential / Restricted
 ├── Retention       各 Bank 保存期限與清理機制
-├── Review          定期審查 Observations、Mental Models、Knowledge Pages
+├── Review          定期審查 Observations、Mental Models、Pages
 ├── Expiration      過期知識 invalidate / 重新驗證
 ├── Correction      錯誤記憶的修正流程（PATCH / invalidate / 重新 retain）
 ├── Deletion        刪除請求處理（含備份與衍生資料）
@@ -3967,7 +5507,7 @@ Memory Governance
 |------|-----------|-----------|----------|----------|------|
 | 建立 Bank / 分級 | A | C | C | R | I |
 | 日常 Retain | I | R | — | — | — |
-| 審查 Knowledge Pages | R/A | C | C | — | I |
+| 審查 Pages | R/A | C | C | — | I |
 | 處理錯誤記憶 | A | R | C | — | I |
 | 刪除請求 | A | — | C | R | I |
 | Audit 審閱 | I | — | R | C | A |
@@ -3986,14 +5526,41 @@ curl -s -X PATCH http://localhost:8888/v1/default/banks/proj-order-api/memories/
   -H "Authorization: Bearer YOUR_HINDSIGHT_API_KEY" -H "Content-Type: application/json" \
   -d '{"state": "invalidated", "reason": "Superseded by ADR-0015 on 2026-09-27"}'
 
-# 快照：匯出 Knowledge Base 到 Git 做審查差異比對
-hindsight knowledge-base export proj-order-api
+# 快照：匯出 Pages 到 Git 做審查差異比對
+hindsight pages export proj-order-api
 ```
 
 ## 31.5 注意事項
 
 - 治理成本要納入導入評估：**沒有 Owner 的 Bank 不要建立**。
 - Audit Log 保存天數預設 `-1`（永久），請依公司政策設定並納入容量規劃。
+
+## 31.6 作業紀錄、LLM Trace 與匯出檔的保存（個資刪除流程必讀）
+
+| 資料 | 預設 | 設定 | 注意 |
+|------|------|------|------|
+| 作業紀錄（operations） | **永久保留**（`HINDSIGHT_API_OPERATION_RETENTION_DAYS=0`） | 設定天數；`OPERATION_CLEANUP_INTERVAL_SECONDS` 只控制多久清一次 | 含 payload 時等同保存原始請求 |
+| LLM Trace（`llm_requests`） | 保存 1 天、每筆截斷 50000 字元 | `LLM_TRACE_SCOPES`、`LLM_TRACE_EXCLUDE_SCOPES`、`LLM_TRACE_MAX_CHARS`、`LLM_TRACE_DELETE_WITH_DOCUMENT` | 刪除 Bank 一定會刪除其 trace；刪除**文件**預設不會，需開 `DELETE_WITH_DOCUMENT` |
+| Audit Log | 永久（`AUDIT_LOG_RETENTION_DAYS=-1`） | 依政策設定 | 列表不含 request/response 內容，`audit get` 才有 |
+| 文件原文 | 保存（`STORE_DOCUMENT_TEXT=true`） | Bank 層 `store_document_text` | 30.9.2 實測 |
+| `export-bank --include-history` | 不含歷史 | 加旗標才會匯出 `audit_log`、`llm_requests` | 匯出檔比照最高分級保管 |
+
+**個資刪除請求的處理順序**（[Engineering Recommendation]）：
+
+1. 以 `document_id` 找出相關文件（`GET …/documents?q=…`）。
+2. 確認 `HINDSIGHT_API_LLM_TRACE_DELETE_WITH_DOCUMENT=true` 後刪除文件（或先手動刪除對應 LLM Trace）。
+3. 檢查衍生資料：Observation、Mental Model、Page 是否仍引用（必要時 refresh 或 `clear`）。
+4. 檢查備份與匯出檔的保存期限，記錄在刪除工單中。
+
+> 🧪 本手冊未實測 LLM Trace 的刪除行為（`none` 模式沒有 LLM 呼叫可追蹤）；上線前請在 Sandbox 以真實 LLM 驗證。
+
+## 31.7 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | 「作業紀錄會自動清除」 | 預設永久保留 | 明確設 `OPERATION_RETENTION_DAYS` | `GET …/config` 或環境變數清單 |
+| 2 | 「刪除文件就刪乾淨了」 | LLM Trace、衍生 Observation、備份仍在 | 31.6 的四步驟 | 對照刪除工單清單 |
+| 3 | `export-bank --include-history` 存到共用磁碟 | 含完整 Prompt | 加密並限制存取 | 審查備份腳本 |
 
 ---
 
@@ -4033,6 +5600,14 @@ stateDiagram-v2
 - `invalidated` 是**軟刪除**，資料仍在資料庫；個資刪除請求需真正刪除（Document / Bank 刪除），並處理備份。
 - 修改事實文字會丟棄其衍生 Observations 與連結並重新整併（官方 `UpdateMemoryRequest` 說明）。
 
+## 32.4 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | 「過期的記憶直接 `DELETE`」 | 失去稽核軌跡，也可能刪錯 | 先 `PATCH …/memories/{id}` 設 `invalidated` 並寫 `reason`（可還原） | 審查清理腳本使用的 HTTP 方法 |
+| 2 | 「記憶會自己過期」 | 沒有自動過期；作業紀錄、Audit 預設還是永久保存 | 由治理流程定期審查（第 31 章），並設定保存天數（第 31.6 節） | 檢查保存相關環境變數 |
+| 3 | 清理後沒有處理衍生資料 | Observation／Page 仍引用舊事實 | 清理後 refresh 或 `hindsight-admin repair-bank` | 清理後讀回相關 Page 與 Observation |
+
 ---
 
 # 33. Hindsight 系統維運
@@ -4043,7 +5618,7 @@ stateDiagram-v2
 |----------|------|-----------------|
 | `GET /health/live` | Liveness（不查 DB） | livenessProbe |
 | `GET /health/ready` | Readiness（檢查 DB） | readinessProbe |
-| `GET /health` | 綜合健康 | 監控 |
+| `GET /health` | `/health/ready` 的相容別名（**會檢查 DB**，不要拿來當 liveness） | 監控 |
 | `GET /version` | API 版本與 Feature Flags | 升級驗證 |
 | `POST .../banks/{id}/health/llm` | 測試該 Bank 的 LLM 連線 | 排錯 |
 
@@ -4053,22 +5628,22 @@ Worker（`hindsight-worker`，預設 metrics port 8889）同樣提供 `/health/l
 
 | 類別 | 指標（官方） | 用途 |
 |------|--------------|------|
-| Operation | `hindsight.operation.duration`、`hindsight.operation.total`（labels：operation、bank_id、budget、success） | Retain / Recall / Reflect 延遲與成功率 |
-| Retain | `hindsight.retain.documents.total` | 萃取結果 |
-| LLM | `hindsight.llm.duration`、`hindsight.llm.calls.total`、`hindsight.llm.tokens.input/output` | 成本與延遲 |
-| Consolidation | `hindsight.consolidation.batch_failures` | 整併失敗 |
-| HTTP | `hindsight.http.duration`、`hindsight.http.requests.total`、`hindsight.http.requests.in_progress` | API SLO |
-| DB Pool | `hindsight.db.pool.size/idle/min/max` | 連線池飽和 |
-| Process | `hindsight.process.cpu.seconds`、`memory.bytes`、`open_fds`、`threads` | 資源 |
+| Operation | `hindsight_operation_duration_seconds`、`hindsight_operation_operations_total`（labels：`operation`、`source`、`budget`、`max_tokens`、`success`；`bank_id`、`tenant`、`memories_backend` 預設**不輸出**） | Retain / Recall / Reflect 延遲與成功率；`success` 另有 `cancelled`（Client 斷線）、`rejected`（Validator 拒絕） |
+| Retain / Recall | `hindsight_retain_documents_total`、`hindsight_retain_phase_duration_seconds`、`hindsight_recall_phase_duration_seconds` | 各階段耗時 |
+| Knowledge Bank | `hindsight_knowledge_ingest_phase_duration_seconds`、`hindsight_knowledge_search_phase_duration_seconds` | v1.3.0 新增 |
+| LLM | `hindsight.llm.*`（呼叫、延遲、tokens；labels：`provider`、`model`、`scope`、`success`） | 成本與延遲；**第一次有 LLM 呼叫後才會出現在 `/metrics`** |
+| Consolidation | `hindsight.consolidation.batch_failures`；backlog gauges 需 `HINDSIGHT_API_METRICS_BACKLOG_ENABLED` | 整併失敗與積壓 |
+| HTTP | `hindsight_http_duration_seconds`、`hindsight_http_requests_total`、`hindsight_http_requests_in_progress_requests` | API SLO |
+| DB Pool | `hindsight_db_pool_size/idle/min/max/waiting`、`hindsight_db_pool_acquire_wait_seconds` | 連線池飽和 |
 
-> Prometheus 匯出時指標名稱中的 `.` 通常轉為 `_`（例如 `hindsight_operation_duration`），實際名稱以 `/metrics` 輸出為準（`Version-dependent`）。Repository `monitoring/grafana` 提供 Dashboard，Helm Chart 支援 ServiceMonitor（v0.10.0）。
+> 上表 `hindsight_*` 名稱取自 v1.3.2 實測的 `/metrics`（✅，見 33.8）；LLM 類指標因本手冊環境不接 LLM 而未出現，名稱依官方 `monitoring.md`（📖）。Repository `monitoring/grafana` 提供 Dashboard，Helm Chart 支援 ServiceMonitor。
 
 **建議告警**（[Engineering Recommendation]）：
 
 | 告警 | 條件（示意） |
 |------|--------------|
 | API 5xx 比例 | 5 分鐘內 > 2% |
-| Recall P95 延遲 | > 3 秒（Coding Agent Hook 逾時約 10–12 秒） |
+| Recall P95 延遲 | > 3 秒（coding-agents 的 `injectTimeoutMs` 預設 5 秒、自動 reflect 15 秒；超過就退回或放棄注入） |
 | LLM 呼叫失敗 | `llm.calls.total{success="false"}` 持續上升 |
 | Consolidation 失敗 | `consolidation.batch_failures` > 0 持續 15 分鐘 |
 | DB Pool 飽和 | idle = 0 持續 5 分鐘 |
@@ -4086,13 +5661,13 @@ Worker（`hindsight-worker`，預設 metrics port 8889）同樣提供 `/health/l
 |------|------|------|
 | 資料庫層 | PostgreSQL PITR / 受管快照 | 主要 DR 手段 |
 | 邏輯備份 | `hindsight-admin backup <file.zip>` / `restore <file.zip> --yes`（可 `--schema`） | 版本升級前必做 |
-| Bank 層 | `hindsight-admin export-bank --bank <id> --output <zip>`；API `transfer/export`、`transfer/import`、`clone` | 單一 Bank 搬遷、複製到測試環境 |
+| Bank 層 | `hindsight-admin export-bank --bank <id> --output <zip>`（不含 embedding，匯入時重算）／`import-bank`（整 Bank 還原，**不是合併**，目標已存在即失敗）；API `transfer/export`、`transfer/import`、`clone` | 單一 Bank 搬遷、複製到測試環境；v1.2.1 起 clone／import／rename 不能占用既有 Alias |
 | 檔案 | S3 / GCS / Azure 版本化 | 使用外部檔案儲存時 |
 
 ```bash
 # 每日邏輯備份（示意：搭配 cron / K8s CronJob）
 docker exec hindsight-app hindsight-admin backup /backups/hindsight-$(date +%F).zip
-# 還原演練（在隔離環境）
+# 還原演練（在隔離環境；restore 會刪除目標 schema 的全部資料，屬高風險操作，需事先核准）
 docker exec hindsight-app-dr hindsight-admin restore /backups/hindsight-2026-09-27.zip --yes
 ```
 
@@ -4103,7 +5678,8 @@ docker exec hindsight-app-dr hindsight-admin restore /backups/hindsight-2026-09-
 | Schema Migration | `hindsight-admin run-db-migration`（升級時） |
 | Bank 修復 | `hindsight-admin repair-bank --all --dry-run` 後再執行 |
 | 卡住的任務 | `hindsight-admin worker-status`、`decommission-worker <id>`；`hindsight bank consolidation-recover <bank>` |
-| 作業紀錄清理 | 背景 sweep（`HINDSIGHT_API_OPERATION_CLEANUP_INTERVAL_SECONDS`，預設 900 秒） |
+| 作業紀錄清理 | 背景 sweep（`HINDSIGHT_API_OPERATION_CLEANUP_INTERVAL_SECONDS`，預設 900 秒）；**真正決定刪不刪的是 `HINDSIGHT_API_OPERATION_RETENTION_DAYS`，預設 `0` = 永久保留** |
+| 孤兒 Observation | v1.2.0 起 `hindsight-admin repair-bank` 會清除「來源事實已不存在」的 Observation；`--attachments` 另清未被引用的附件 |
 | Audit / Trace 清理 | `HINDSIGHT_API_RETENTION_SWEEP_INTERVAL_SECONDS`（預設 3600 秒）依保存天數刪除 |
 | Observation 上限 | `HINDSIGHT_API_MAX_OBSERVATIONS_PER_SCOPE` |
 | Sandbox 清理 | `DELETE .../memories` 或刪除 Bank（破壞性，需審批） |
@@ -4118,19 +5694,92 @@ docker exec hindsight-app-dr hindsight-admin restore /backups/hindsight-2026-09-
 - 縮減 Worker 前務必 `decommission-worker`，否則其佔用的任務會卡住。
 - 多租戶大量 Schema 時，官方建議調高 maintenance 各 interval 並保留 start jitter。
 
+## 33.8 實測：`/metrics` 的預設內容
+
+```text
+$ curl http://127.0.0.1:18888/metrics | grep -c 'bank_id='
+0
+$ curl http://127.0.0.1:18888/metrics | grep -o '^hindsight_[a-z_]*' | sort -u   （節錄）
+hindsight_db_pool_acquire_wait_seconds
+hindsight_db_pool_idle
+hindsight_db_pool_max
+hindsight_db_pool_min
+hindsight_db_pool_size
+hindsight_db_pool_waiting
+hindsight_http_duration_seconds
+hindsight_http_requests_in_progress_requests
+hindsight_http_requests_total
+hindsight_knowledge_ingest_phase_calls_total
+hindsight_knowledge_ingest_phase_duration_seconds
+hindsight_knowledge_search_phase_duration_seconds
+hindsight_operation_duration_seconds
+hindsight_operation_operations_total
+hindsight_recall_phase_duration_seconds
+hindsight_retain_documents_total
+```
+
+判讀：預設**不輸出** `bank_id` label（`HINDSIGHT_API_METRICS_INCLUDE_BANK_ID=false`），以 Bank 分組的 Dashboard 或告警要先開啟此設定，並評估時序資料庫的基數成本。
+
+## 33.9 v1.x 維運工具與 Helm 新設定
+
+| 項目 | 版本 | 用途 |
+|------|------|------|
+| `hindsight-admin reembed` | v1.2.1 | 換 Embedding 模型（第 12.8 節） |
+| `hindsight-admin import-bank` / `rename-bank` | — | 整 Bank 還原 / 就地改 ID（需停機；可先用 Alias 過渡） |
+| `hindsight-admin repair-knowledge-bank` | v1.3.0 | 修復 Knowledge Bank 衍生狀態（停機執行） |
+| Webhook `mental_model.refreshed` | v1.2.2 | Mental Model / Page refresh 完成通知 |
+| Helm `gatewayApi.*`、`extraObjects`、`revisionHistoryLimit` | v1.1.0 | Gateway API HTTPRoute、部署額外物件（例如 SealedSecret） |
+| Helm `api.command`、`startupProbe`、`strategy`、`automountServiceAccountToken` | v1.2.0 | 啟動與更新策略 |
+
+Helm values 範例（[Engineering Recommendation]；鍵名對照 v1.3.2 `helm/hindsight/values.yaml` 📖）：
+
+```yaml
+# values-prod.yaml（示意）
+existingSecret: hindsight-secrets      # Secret 內所有鍵以 envFrom 注入；postgresql.enabled=false 時「必須」含 postgres-password
+                                       # 其餘例如 HINDSIGHT_API_LLM_API_KEY（values.yaml 開頭註解有說明）
+postgresql:
+  enabled: false
+  external:
+    host: postgres.internal
+    port: 5432
+    database: hindsight
+    username: hindsight
+metrics:
+  serviceMonitor:
+    enabled: true
+revisionHistoryLimit: 5
+extraObjects: []                       # 例如放 SealedSecret / NetworkPolicy
+```
+
+```bash
+helm template hindsight oci://images.hindsight.ai/charts/hindsight --version 1.3.2 -f values-prod.yaml > rendered.yaml
+grep -n "secretRef" rendered.yaml       # 應看到 hindsight-secrets；rendered.yaml 不應出現任何金鑰值
+```
+
+> 🧪 本手冊未實際部署 Helm Chart；上述 `helm template` 是上線前最低限度的檢查。
+
+## 33.10 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | livenessProbe 指向 `/health` | 會檢查 DB，DB 短暫異常時整批 Pod 被重啟 | liveness 用 `/health/live` | 審查 Deployment YAML |
+| 2 | Grafana 依 `bank_id` 分組 | 預設沒有這個 label，圖表永遠是空的 | 開 `METRICS_INCLUDE_BANK_ID`（評估基數）或改用 `llm-requests/stats` | 實測 `/metrics \| grep -c bank_id=`（33.8 為 0） |
+| 3 | 告警寫 `hindsight_llm_calls_total` 但上線初期沒有資料 | 指標在第一次 LLM 呼叫後才出現，告警規則看似「正常」 | 搭配 `absent()` 告警 | 在 Prometheus 查 `absent(...)` |
+| 4 | `import-bank` 當成合併工具 | 目標 Bank 已存在會失敗 | 先匯入新 ID，再用 Alias 切換 | 讀 `hindsight-admin import-bank --help` |
+
 ---
 
 # 34. Hindsight Troubleshooting
 
 | 問題 | 可能原因 | 檢查方式 | 解決方式 |
 |------|----------|----------|----------|
-| Agent 找不到 Memory | Bank ID 不同（dynamic bank 依目錄命名）、尚未 Retain、非同步尚未完成 | `hindsight bank list`；Plugin `debug: true`；`hindsight operation list <bank>` | 固定 `bankId`；確認 Operation 完成；Claude Code Plugin 查 `~/.hindsight/profiles/claude-code.log` |
+| Agent 找不到 Memory | Bank ID 不同（dynamic bank 依目錄命名）、尚未 Retain、非同步尚未完成 | `hindsight bank list`；coding-agents 設 `"logLevel": "debug"`，看 `~/.hindsight/coding-agents-logs/plugin.log` 與 Session banner 的 Bank ID；`hindsight operation list <bank>` | 固定 `bankId`；確認 Operation 完成；Claude Code Plugin 查 `~/.hindsight/profiles/claude-code.log` |
 | Recall 結果不相關 | 雜訊記憶多、Tag 未過濾、budget 太低、查詢太長 | `recall --trace -o json` 看各策略分數 | 加 `tags` + `any_strict`；`min_scores.reranker`；改善 `retain_mission`；縮短查詢 |
 | Recall 回空但確定有資料 | `tags_match` 為 strict 且記憶沒 Tag；Mental Model 預設 `all_strict` | 改 `tags_match: any` 測試 | 統一 Tag 規範；Mental Model 明設 `tags_match` |
 | Retain 失敗 | LLM Key 錯、Rate limit、JSON 解析失敗（弱模型）、Memory Defense block（422） | `GET .../operations/{id}` 的 `error_message`；`/llm-requests` | 修正 Key；降低並發；`HINDSIGHT_API_LLM_STRICT_SCHEMA=true`；檢查被 block 內容 |
 | Reflect 沒效果 / 很慢 | 無 Mental Model、Observation 未產生、budget 太低、Provider=`none` 回 400 | `reflect` 加 `include` 查看 `based_on` | 建立 Mental Model；確認 Consolidation 運作；調整 `HINDSIGHT_API_LLM_TIMEOUT` |
 | Observation 沒出現 | `enable_observations=false`、Worker 未啟動、整併失敗 | `hindsight-admin worker-status`；`consolidation.batch_failures` | 啟用 Worker；`bank consolidation-recover` |
-| API 401 | 啟用了 Tenant Extension 但 Client 未帶 Bearer | `curl -H "Authorization: Bearer ..."` 測試 | Client / Plugin 設 `hindsightApiToken`；Control Plane 設 `HINDSIGHT_CP_DATAPLANE_API_KEY` |
+| API 401 | 啟用了 Tenant Extension 但 Client 未帶 Bearer | `curl -H "Authorization: Bearer ..."` 測試 | coding-agents 設環境變數 `HINDSIGHT_API_TOKEN`（Token 不寫入設定檔）；Control Plane 設 `HINDSIGHT_CP_DATAPLANE_API_KEY` |
 | API 404 | Bank 不存在（讀取不會自動建立） | `GET /v1/default/banks` | 先 Retain 或 `PUT` 建立 |
 | MCP 無法連線 | URL 缺尾斜線或 Bank 路徑、Header 不對、Accept 缺 `text/event-stream`、Proxy 阻擋 SSE | 以 `curl` 發 `tools/list` | 使用 `/mcp/{bank_id}/`；檢查 Reverse Proxy 對串流的設定 |
 | MCP 工具呼叫被拒 | Bank 層級 `mcp_enabled_tools` 不含該工具 | `GET .../config` | 調整白名單 |
@@ -4140,9 +5789,13 @@ docker exec hindsight-app-dr hindsight-admin restore /backups/hindsight-2026-09-
 | LLM Provider 問題 | 逾時、4xx、配額 | `HINDSIGHT_API_LLM_DEBUG_DUMP_4XX=true`（診斷用，平時關閉） | 設定 Multi-LLM failover；調整 `HINDSIGHT_API_LLM_TIMEOUT` |
 | Storage 問題 | pgvector 未安裝、連線池耗盡 | `/health/ready`；DB Pool metrics | 使用 `pgvector/pgvector` 映像；調 `DB_POOL_MAX_SIZE` |
 | Performance 問題 | 本機 Reranker 在 CPU 上、Recall budget high、大量 Mental Model refresh | `hindsight.operation.duration`、`llm.duration` | GPU / 外部 Reranker；`budget: low/mid`；`min_refresh_interval_seconds` |
-| Plugin Hook 逾時 | Claude Code Recall Hook 12 秒上限 | Plugin debug log | `recallBudget: low`、降低 `recallMaxTokens`、`requestTimeoutSeconds` |
-| Cursor 沒帶到記憶 | Cursor 3.x `additionalContext` 已知問題 | 檢查 `.cursor/rules/hindsight-session.mdc` | 保持 `useRulesFileFallback: true`；重啟 Cursor |
-| Codex Hook 不觸發 | 未開 `codex_hooks` 或版本過舊 | `~/.codex/config.toml` | `[features] codex_hooks = true`；升級 Codex ≥ 0.116.0 |
+| coding-agents 注入逾時 | 自動 reflect 逾時（`reflectTimeoutMs` 15 秒；Hook 上限 30 秒） | `diag.jsonl` 的 `reflect_*` 事件 | `autoInject: "recall"` 或 `"pages"`、`injectQueryMaxChars`；仍慢則檢查 Reranker 延遲 |
+| Cursor 沒帶到記憶 | Cursor 3.x `additionalContext` 已知問題（3.6.31 仍存在） | 檢查 `.cursor/rules/hindsight-session.mdc` | `hindsight-cursor` 保持 `useRulesFileFallback: true`；重啟 Cursor |
+| Codex Hook 不觸發 | 未開 Hooks 旗標 | `~/.codex/config.toml` | `[features] hooks = true`（Codex 0.145 起取代 `codex_hooks`）；重跑 `npx @vectorize-io/hindsight-coding-agents install codex` |
+| MCP `tools/list` 回 400 `Missing session ID` | 預設 stateful 模式，沒有先 `initialize` | 第 10.7 節 | 先 `initialize` 並帶 `Mcp-Session-Id`；或設 `HINDSIGHT_API_MCP_STATELESS=true` |
+| Webhook 建立回 400（private/loopback） | SSRF 防護擋下私有網段 | 錯誤訊息 | `HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS` 只列需要的主機（第 30.9.5 節） |
+| Windows 上 curl 送中文回 400 `error parsing the body` | 主控台編碼弄壞 UTF-8 | 第 12.6.6 節 | JSON 存成 UTF-8 檔，用 `--data-binary @file` |
+| 建立 Page 回 500 但 tree 多了一頁 | `LLM_PROVIDER=none` 或 LLM 失敗；記錄已建立、內容未產生 | `GET …/pages/tree` | 修好 LLM 後 refresh，或刪除該節點（第 7.9 節） |
 
 ---
 
@@ -4152,7 +5805,7 @@ docker exec hindsight-app-dr hindsight-admin restore /backups/hindsight-2026-09-
 
 | 成本 | 來源 | 影響因素 | 控制手段 |
 |------|------|----------|----------|
-| Storage | PostgreSQL（向量、事實、chunks、history、audit、trace） | 記憶量、Chunk 大小、History 上限、保存天數 | `OBSERVATION_HISTORY_MAX_ENTRIES`、Trace/Audit 保存天數 |
+| Storage | PostgreSQL（向量、事實、chunks、文件原文、history、audit、trace、operations） | 記憶量、Chunk 大小、History 上限、保存天數 | `HINDSIGHT_API_OBSERVATION_HISTORY_MAX_ENTRIES`、Trace/Audit/Operation 保存天數（operation 預設永久）、Bank `store_document_text` |
 | LLM（Retain） | 事實萃取 | Retain 頻率與長度、`extraction_mode` | `retainEveryNTurns`、`retain_mission`、`concise`；Fireworks batch retain（官方稱可省 50%，非同步） |
 | LLM（Consolidation） | 整併 Observations | Retain 量、`CONSOLIDATION_LLM_BATCH_SIZE` | 批次大小、per-scope 限制 |
 | LLM（Mental Model refresh） | 重建常駐答案 | 數量 × 觸發頻率 | `min_refresh_interval_seconds`、cron、`delta` |
@@ -4173,7 +5826,7 @@ docker exec hindsight-app-dr hindsight-admin restore /backups/hindsight-2026-09-
 | Agent Performance | Session 間無連續性 | 官方與論文僅提供**對話記憶基準**（LongMemEval：論文自述 20B 模型 83.6%、擴展後 91.4%；基準網站持續更新）；**Coding Agent 場景無官方基準** | 以 POC A/B 量測 |
 
 > [!NOTE]
-> 官方 Benchmark 網站（benchmarks.hindsight.vectorize.io）提供各模型準確率、延遲與成本；README 說明 Hindsight 分數由 Virginia Tech Sanghani Center 與 The Washington Post 獨立重現，**其他廠商分數為自述**。請勿將這些數字直接換算成企業 Coding 場景的 ROI。
+> 官方 Benchmark 網站（benchmarks.hindsight.ai，舊網域 benchmarks.hindsight.vectorize.io 會轉址；2026-12 時只列排名、不列數值）提供各模型準確率、延遲與成本；README 說明 Hindsight 分數由 Virginia Tech Sanghani Center 與 The Washington Post 獨立重現，**其他廠商分數為自述**。請勿將這些數字直接換算成企業 Coding 場景的 ROI。
 
 ## 35.3 POC 量測方法（[Engineering Recommendation]）
 
@@ -4185,7 +5838,20 @@ docker exec hindsight-app-dr hindsight-admin restore /backups/hindsight-2026-09-
 ## 35.4 注意事項
 
 - 本機 Full image 的 Embedding / Reranker 免 API 費用但佔 CPU/RAM；Production 以 TEI 或雲端服務換取延遲穩定。
-- 同一 Hindsight 實例服務多團隊時，以 `bank_id` label 分攤成本（metrics 皆帶 `bank_id`）。
+- 同一 Hindsight 實例服務多團隊時，**metrics 預設不帶 `bank_id`**（`HINDSIGHT_API_METRICS_INCLUDE_BANK_ID=false`，避免高基數；33.8 實測）。依 Bank 分攤成本的做法：(1) `GET /v1/default/banks/{id}/llm-requests/stats`；(2) `ModelCallExtension.record_operation` 外送每個作業的呼叫數與 tokens（第 30.9.4 節）；(3) Bank 數量少時才開啟該 label。
+
+## 35.5 v1.x 的成本開關
+
+| 開關 | 版本 | 效果 | 注意 |
+|------|------|------|------|
+| Decision Model（自架 `hs-decide-1-flash`） | v1.1.0 | Consolidation 分流（官方 eval 約少 40% LLM 呼叫）、Page refresh 可能完全不呼叫 LLM | 需 GPU；託管版會把資料送出公司（第 12.7 節） |
+| 預設 Reranker `hs-rerank-1` | v1.2.0 | 114M 參數，CPU 可跑、支援中文；首次啟動自 Hugging Face 下載 | 離線環境先快取或固定模型 |
+| 線上請求優先 | v1.1.0 / v1.3.0 | LLM 併發額度滿時，線上請求（reflect、同步 retain）先取得空位；排隊依 tenant → Bank 輪流 | 可再用 `HINDSIGHT_API_RETAIN_LLM_MAX_CONCURRENT`、`..._CONSOLIDATION_LLM_MAX_CONCURRENT` 保留 reflect 餘裕 |
+| Batch retain | — | 支援 `openai`、`groq`、`gemini`、`fireworks`，只能搭配 async retain | 啟用 `LLMRequestExtension` 時不能用 |
+| `prefer_observations` 預設值 | v1.1.0 | 去除被 Observation 覆蓋的原始事實，減少注入 Agent 的 tokens | MCP 等不會自帶旗標的 Client 特別有效 |
+| coding-agents `pageTriggerType` | 0.9.x | 預設 `cron` 每小時錯開，避免每次 consolidation 都 refresh 頁面 | `auto-refresh` 最貴 |
+
+驗證：比較開啟前後一週的 `sum by (scope) (increase(hindsight_llm_calls_total[1d]))`（指標名稱以自己的 `/metrics` 為準，第 33.2 節），以及 Control Plane → LLM Requests 依作業拆分的呼叫數。
 
 ---
 
@@ -4201,10 +5867,24 @@ docker exec hindsight-app-dr hindsight-admin restore /backups/hindsight-2026-09-
 | Retrieval | 四策略平行 + Rerank | 向量（+ 圖） | 圖 + 語意 + 時間 | Agent 自主工具呼叫 | 混合檢索 | 依底層 Store | 相似度 / Hybrid |
 | Reflection | 內建 `reflect` Agentic Loop | 無同名能力（⚠️） | 無同名能力（⚠️） | Agent 自身推理 | 依版本（⚠️） | 背景記憶管理（⚠️） | 無 |
 | Knowledge Evolution | Consolidation、增量 Mental Model | 記憶更新 / 衝突處理 | 時間有效性邊 | Agent 自行編輯記憶 | 動態圖更新 | 背景整理 | 需自建 |
-| Integration | 官方 Plugin：Claude Code、Codex、Cursor、Copilot CLI 等；MCP；多框架 | 多框架、MCP（⚠️） | 多框架（⚠️） | 自有 SDK / ADE | Plugin、MCP | LangGraph | 各框架 |
+| Integration | coding-agents（22 種 CLI Agent）、Cursor 等 IDE 整合；每個 Bank 內建 MCP；多框架 | 多框架、MCP（⚠️） | 多框架；Graphiti MCP Server 官方註明**無認證、無 Prompt Injection 防護** | 自有 SDK；可作為 MCP Client | 官方 MCP 端點、Plugin | LangGraph | 各框架 |
 | Deployment | Docker / Helm / pip / Cloud | 自架 / Cloud | 自架（Graphiti）/ Cloud | 自架 / Cloud | Cloud / Local | 隨應用 | 視產品 |
-| Governance | Memory Defense、Audit、Invalidate、History、Export | ⚠️ | ⚠️ | ⚠️ | ⚠️ | 依應用 | 依產品 |
+| Governance | Memory Defense、Audit、Invalidate、History、Export、Operation Validator | 廠商自述 SOC 2 Type I、HIPAA-ready | Zep 廠商自述 SOC 2 Type II；Graphiti 可自架 | ⚠️ 未證實 | 廠商自述 SOC 2 Type II | 依應用 | 依產品 |
 | Enterprise Suitability（本手冊觀點） | 自架可控、治理功能較完整；認證需補強 | 需評估 | 需評估 | 適合以 Letta 為 Agent 平台者 | 需評估 | 適合已用 LangGraph 者 | 適合文件檢索 |
+
+## 36.1 各專案現況（2026-12-11 查證）
+
+| 專案 | 最新版本（日期） | 授權 | 部署 | 本次需要注意的變化 | 查證 |
+|------|------------------|------|------|--------------------|------|
+| Hindsight | 1.3.2（2026-12-10） | MIT | 自架（PostgreSQL / Oracle）、pip、Docker、Helm、Cloud；Enterprise 另有 Memlake | 1.0 GA；Pages 更名；Knowledge Banks 預設啟用 | 已驗證（本手冊實測） |
+| Mem0 | PyPI `mem0ai` 2.2.1 / npm 3.3.1（2026-09-25） | Apache-2.0 | 函式庫、自架、Cloud | README 改寫為 entity linking 加多訊號檢索、不再提 graph memory；OpenMemory 目錄已移除 | 已驗證（PyPI、GitHub） |
+| Zep / Graphiti | `graphiti-core` 0.32.1、`zep-cloud` 4.2.0（2026-11-24） | Graphiti：Apache-2.0 | Graphiti 自架（Neo4j、FalkorDB、Neptune 等）；Zep 為 Cloud / BYOC | 時序（bi-temporal）知識圖；Graphiti MCP 無認證 | 已驗證（GitHub） |
+| Letta | `letta` 0.34.12（2026-10-12）、`@letta-ai/letta-code` 0.34.98（2026-12-08） | Apache-2.0 | Letta Code CLI、Server、Cloud | 原始碼主力移到 `letta-ai/letta-code` | 已驗證（GitHub、PyPI、npm） |
+| LangMem | 0.0.30（2025-10-27） | MIT | 嵌入式函式庫 | PyPI 超過一年沒有新版 | 已驗證（PyPI） |
+| Cognee | 1.6.12（2026-12-04） | Apache-2.0 | 嵌入式、自架、Cloud | 有官方 MCP；官方文件寫明尚未取得 SOC 2 | 已驗證（GitHub、官方文件） |
+| Supermemory | npm SDK 5.1.3（2026-12-10） | 主 repo MIT；SDK Apache-2.0 | Cloud、本地版、Enterprise | 官方 MCP 端點；本地 binary 據稱不開源（推測，未逐字核對） | 部分驗證 |
+
+> 上表的合規宣稱（SOC 2、HIPAA）都是**廠商自述**，採購時請索取報告正本。Benchmark 方面，Mem0、Supermemory、Hindsight 都宣稱領先但方法不同，本手冊維持不排名。
 
 **選型原則**（[Engineering Recommendation]）：
 
@@ -4238,7 +5918,7 @@ docker exec hindsight-app-dr hindsight-admin restore /backups/hindsight-2026-09-
 ```mermaid
 flowchart TB
     subgraph Agents["AI Coding Agents（開發者端）"]
-        CC["Claude Code<br/>hindsight-memory plugin"]
+        CC["Claude Code<br/>hindsight-coding-agents"]
         CX["Codex CLI<br/>hooks"]
         GM["Gemini CLI<br/>MCP"]
         CU["Cursor<br/>plugin + MCP"]
@@ -4342,7 +6022,7 @@ flowchart TB
     SEC -. "去敏摘要" .-> PB
     OPS <--> PB
     DEV -. "recall" .-> TB
-    PB -->|"Consolidation / Reflect"| EK["Enterprise Knowledge<br/>Knowledge Pages"]
+    PB -->|"Consolidation / Reflect"| EK["Enterprise Knowledge<br/>Pages"]
     EK --> NP["Next Project"]
 ```
 
@@ -4443,7 +6123,7 @@ Tags：project:<name>、type:<decision|bug|convention|pitfall>；
 請分析最近的多個 Observation（tags: project:<name>），
 找出重複出現的 Pattern，形成可供未來 Agent 使用的 Knowledge：
 1) 每個 Pattern 附上支持它的記憶（based_on）
-2) 提出是否應建立 Mental Model 或 Knowledge Page 的建議（名稱 + source_query）
+2) 提出是否應建立 Mental Model 或 Page 的建議（名稱 + source_query）
 3) 標示證據不足或互相矛盾之處
 ```
 
@@ -4556,7 +6236,7 @@ flowchart LR
 | 項目 | 內容 |
 |------|------|
 | 目標 | 部門內推廣 |
-| 工作內容 | Team Bank、跨專案升級經驗、Knowledge Pages |
+| 工作內容 | Team Bank、跨專案升級經驗、Pages |
 | 技術工作 | Helm / K8s、Worker 擴充、Grafana、SIEM 串接 |
 | Governance | RACI、保存期限、刪除流程、稽核抽查 |
 | Training | 新進人員 Onboarding 納入 |
@@ -4593,7 +6273,7 @@ flowchart LR
 | Human Intervention Rate | 需要人工修正 Agent 方向的次數 | 使用者回報 |
 | Memory Quality | 審查中被 Invalidate 的記憶比例（越低越好） | Audit / 治理紀錄 |
 | Memory Staleness | stale Mental Model / Page 數量與持續時間 | Control Plane、`is_stale` 欄位 |
-| Cost per Task | 每任務 Hindsight LLM Token + 基礎設施分攤 | Metrics（`bank_id` label） |
+| Cost per Task | 每任務 Hindsight LLM Token + 基礎設施分攤 | `GET …/llm-requests/stats`、`ModelCallExtension.record_operation`（metrics 預設不帶 `bank_id`） |
 
 ---
 
@@ -4603,7 +6283,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    CV["Current Version<br/>例：0.10.1"] --> RM["Release Monitoring<br/>GitHub Releases / Changelog"]
+    CV["Current Version<br/>例：1.3.2"] --> RM["Release Monitoring<br/>GitHub Releases / Changelog"]
     RM --> CC["Compatibility Check<br/>OpenAPI diff、Deprecated 欄位、Plugin 版本"]
     CC --> BK["Backup<br/>hindsight-admin backup + DB 快照"]
     BK --> UP["Upgrade<br/>Staging 先行；run-db-migration"]
@@ -4617,13 +6297,14 @@ flowchart TB
 
 | 面向 | 做法 |
 |------|------|
-| Version Upgrade | 固定映像 Tag；每次只升一個 minor；先讀 Release Notes |
+| Version Upgrade | 固定映像 Tag；先讀 Release Notes 與 44.5／44.6；Hindsight 約每週到雙週一版，建議每月至少評估一次（`SECURITY.md` 只修補最新版） |
 | API Compatibility | 以前後版本 `openapi.json` 做 diff；注意 `Deprecated` / removed 端點（例如 v0.10.1 已移除 `/profile`、`/background`） |
 | Data Migration | `hindsight-admin run-db-migration`（多租戶可 `--schema`）；遷移前備份 |
 | Memory Compatibility | 升級可能改變萃取 / 整併行為：以固定「黃金問題集」比較 Recall / Reflect 結果 |
 | Backup / Restore | 升級前 `hindsight-admin backup`；定期還原演練 |
 | Rollback | 回前版映像 + 還原備份（DB Schema 若已遷移，**不可只回映像**） |
-| Plugin | Claude Code / Codex / Cursor Plugin 獨立發版；`embedVersion` 可固定 `hindsight-embed` 版本 |
+| Plugin | coding-agents（npm 0.9.x）、`hindsight-cursor` 等整合**獨立發版**，版本號與 Hindsight 主版本不同；coding-agents 的 `autoUpdate` 預設每天自動更新，企業應設 `false` 並由內部流程升級；`embedVersion` 可固定本機 daemon 的 `hindsight-embed` 版本 |
+| 支援政策 | `SECURITY.md` 只對**最新版**提供安全修補；停留在舊版即收不到修補，升級節奏要納入維運計畫 |
 
 ## 44.3 黃金問題集範例
 
@@ -4658,6 +6339,86 @@ for case in cfg["cases"]:
 sys.exit(1 if failed else 0)
 ```
 
+## 44.4 從 v0.10.1 升級到 v1.3.2 的步驟
+
+```mermaid
+flowchart TB
+    A["1. 盤點<br/>/version、env、腳本中的舊名稱"] --> B["2. 備份<br/>DB 快照 + hindsight-admin backup + 重要 Bank export-bank"]
+    B --> C["3. Staging<br/>固定 1.3.2 映像、cosign 驗證、明確指定 LLM / Embedding / Reranker 模型"]
+    C --> D["4. 啟動（自動 migration）<br/>必要時 hindsight-admin run-db-migration"]
+    D --> E["5. 修復<br/>repair-bank --all --dry-run → 正式執行"]
+    E --> F["6. 回歸測試<br/>黃金問題集、MCP tools/list、Webhook 驗章、告警規則"]
+    F --> G["7. Coding Agent 端<br/>移除舊 Plugin → coding-agents 0.9.x"]
+    G --> H["8. 文件與腳本<br/>knowledge-base → pages、網域與 org"]
+    H --> I["9. Production 變更窗口"]
+    I -->|失敗| R["回復：前一版映像 + 還原備份<br/>（schema 已遷移，不能只換映像）"]
+```
+
+| 步驟 | 指令或檢查 | 通過條件 |
+|------|------------|----------|
+| 1 盤點 | `curl $URL/version`；`env \| grep HINDSIGHT_`；`grep -rn "knowledge-base\|vectorize.io\|ghcr.io/vectorize-io" deploy/ scripts/` | 列出所有要改的地方（對照附錄 E） |
+| 2 備份 | `hindsight-admin backup /backups/pre-1.3.2.zip`；`hindsight-admin export-bank --bank <id> --output <zip>` | 備份檔可在隔離環境 `restore` |
+| 3 Staging | `images.hindsight.ai/hindsight:1.3.2`；明確設 `HINDSIGHT_API_LLM_MODEL`、`..._EMBEDDINGS_LOCAL_MODEL`、`..._RERANKER_LOCAL_MODEL` | 新預設模型不會悄悄生效（44.6） |
+| 4 啟動 | 看啟動 log 的 migration 訊息 | `/health/ready` 200、`/version` 為 1.3.2 |
+| 5 修復 | `hindsight-admin repair-bank --all --dry-run` | 報告可接受後再正式執行 |
+| 6 回歸 | 黃金問題集（44.3）；`mcp_tools_audit.py`（10.8）；`verify_webhook.py`（30.9.5） | 結果與升級前一致；工具數與白名單一致 |
+| 7 Agent | `npx @vectorize-io/hindsight-coding-agents install <harness> --server self-hosted --api-url …` | 15.3 驗證表全部通過；舊 Hook 已移除（15.12） |
+| 8 文件 | `check_deprecated_paths.py`（7.10）、`check_env_names.py`（12.10） | 0 個 deprecated／unknown |
+
+> 官方沒有說明必須逐一 minor 升級，每版公告都寫「升級即自動 migration」；能否從 0.10.1 直接跳到 1.3.2，**請在 Staging 實測**（⚠️）。本手冊的 1.3.2 實測都是全新安裝，未實測升級路徑。
+
+## 44.5 Breaking changes（v0.10.2 → v1.3.2）
+
+| 版本 | 變更 | 影響 | 處置 |
+|------|------|------|------|
+| 0.10.3 | 移除 worker CLI 參數 `--max-retries`、`--log-level` | 帶這兩個參數的啟動指令失敗 | 改用 `HINDSIGHT_API_WORKER_MAX_RETRIES`、`HINDSIGHT_API_LOG_LEVEL` |
+| 1.0.0 | 有 tag scope 的呼叫者不能執行整個 Bank 的操作（export、clone、清空、改 config） | 自訂 validator 的使用者被拒（403） | 改用無 scope 的管理身分 |
+| 1.0.0 | OpenClaw 移除 `agent-sdk` 與 `agent_knowledge_*` | 相關整合失效 | 改用 OpenClaw 原生 memory provider（19.12） |
+| 1.1.0 | 新 Bank ID 不可以 `_` 開頭；匯入時檢查 ID | 建立或匯入回 400 | 改 ID 或匯入時指定 `--target-bank` |
+| 1.2.0 | 所有 LLM provider 改用 response schema，不再用原生 tool calling | 不支援 structured output 的 OpenAI 相容伺服器，Reflect 失敗 | 換伺服器；LiteLLM／Bedrock 可設 `HINDSIGHT_API_LLM_STRUCTURED_OUTPUT_IN_PROMPT=true` |
+| 1.2.0 | 移除 `HINDSIGHT_API_LLM_SUPPORTS_MAX_ITEMS`、`..._LLM_STRUCTURED_OUTPUT_FORCED_TOOL`、`..._REFLECT_PROMPT_CACHE_ENABLED` | 設定殘留 | 刪除 |
+| 1.2.0 | 移除 per-agent coding 套件（claude-code、codex、cursor-cli、copilot-cli、opencode、cline、zcode） | 舊 Plugin 不再更新 | 遷移到 coding-agents（15.12） |
+| 1.2.1 | Bank、Alias、Mental Model ID 統一驗證（最多 192 bytes、不可含 `/` 與控制字元） | 少數特殊 ID 被拒 | 先盤點 ID |
+
+## 44.6 預設值改變與 deprecated 名稱
+
+**預設值改變**（不算 breaking，但升級後行為會變）：
+
+| 版本 | 項目 | 舊 → 新 | 建議 |
+|------|------|---------|------|
+| 1.2.0 | 預設 Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` → `hindsight-ai/hs-rerank-1` | 離線環境先快取；要維持舊行為就明確設定 |
+| 1.2.2 / 1.3.2 | 預設 LLM 模型（未設 `LLM_MODEL` 時） | OpenAI：gpt-4o-mini → gpt-5-nano → **gpt-6-luna** | 一律明確設定 `HINDSIGHT_API_LLM_MODEL` |
+| 1.2.2 | `HINDSIGHT_API_LLM_EXTRA_BODY` | 覆蓋 → 合併 | 檢查重複鍵 |
+| 1.3.0 | Knowledge Banks | 無 → **預設開啟**（含 MCP `/mcp/kb/{id}/`） | 不用時設 `HINDSIGHT_API_ENABLE_KB=false`；或以 MCP 白名單控管 |
+| 1.3.0 | Consolidation／Reflect 呈現時間的時區 | UTC → Bank 的 `default_timezone` | 檢查跨月的時間判讀 |
+| 1.3.1 | Recall 日期解析 | dateparser → text2date | 要回舊行為：`HINDSIGHT_API_QUERY_ANALYZER=dateparser` |
+
+**Deprecated 名稱**（舊名仍可用，預計 2.x 移除；完整對照見附錄 E）：
+
+| 類別 | 舊名 | 新名 |
+|------|------|------|
+| REST | `/v1/default/banks/{id}/knowledge-base/...` | `/v1/default/banks/{id}/pages/...` |
+| CLI | `hindsight knowledge-base ...` | `hindsight pages ...` |
+| MCP 工具 | `get_knowledge_page`、`search_knowledge_base` 等 | `get_page`、`search_pages` 等 |
+| 環境變數 | `HINDSIGHT_API_KNOWLEDGE_PAGE_DEFAULT_TRIGGER` | `HINDSIGHT_API_PAGE_DEFAULT_TRIGGER` |
+| Bank 設定 | `knowledge_page_default_trigger` | `page_default_trigger` |
+| API 參數 | mental-model list 的 `exclude_knowledge_pages` | `exclude_pages` |
+| 回應欄位 | `is_knowledge_page` | `is_page` |
+| Reranker provider | `HINDSIGHT_API_RERANKER_PROVIDER=typesafe` | `HINDSIGHT_API_DECISION_MODEL_PROVIDER=typesafe` |
+| 環境變數 | `HINDSIGHT_API_OBSERVATION_SCOPE_LIMITS` | `HINDSIGHT_API_CONSOLIDATION_STRATEGIES`（建議改用 Bank 設定） |
+| Reflect 參數 | `context` | 寫進 `query` |
+| Bank 欄位 | `mission`（`hindsight bank mission`） | `reflect_mission`（`bank set-config --reflect-mission`） |
+| coding-agents | `autoReflect` | `autoInject` |
+
+## 44.7 本章 AI 產出審查
+
+| # | AI 常見產出（壞例） | 問題 | 正確寫法 | 怎麼抓 |
+|---|---------------------|------|----------|--------|
+| 1 | 回滾只寫「換回舊映像」 | Schema 已遷移，舊版無法啟動或資料錯亂 | 舊映像 + 還原升級前備份 | 審查回滾計畫是否含 `restore` |
+| 2 | 升級計畫沒有固定模型 | 預設 LLM／Reranker 在 1.2.x 已改變 | 明確設定三種模型 | `env \| grep MODEL` |
+| 3 | 「1.0 是大改版，API 全部要重寫」 | 1.0 標榜 API 相容（「the API is a promise」）；主要差異是新增與更名 | 依 44.5、44.6 逐項處理 | 對照 OpenAPI diff |
+| 4 | 升級清單漏掉 Coding Agent 端 | 舊 Plugin 仍連舊設定，甚至重複寫入 | 44.4 第 7 步 | 檢查開發機的 `~/.claude/settings.json` |
+
 ---
 
 # 45. Hindsight Production Checklist
@@ -4671,22 +6432,27 @@ sys.exit(1 if failed else 0)
 
 ## 45.2 Deployment
 
-- [ ] Docker 映像固定版本並完成 Cosign 驗證
+- [ ] Docker 映像固定版本（`images.hindsight.ai/hindsight:<版本>`）並完成 Cosign 驗證（regex 同時接受 `vectorize-io` 與 `hindsightai`）
+- [ ] 明確設定 LLM、Embedding、Reranker 模型（不依賴會隨版本改變的預設值）
 - [ ] Environment Variables 經審查（第 12.3 節基線）
-- [ ] Secret Management（Vault / Secret Manager，不使用 `--set apiKey`）
+- [ ] Secret Management（Vault / Secret Manager，不使用 `--set apiKey`；Helm 用 `existingSecret`，外部 DB 時 Secret 須含 `postgres-password`）
+- [ ] Webhook：`HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS` 只列必要主機；接收端驗 V2 簽章並以 `X-Hindsight-Event-Id` 去重
 - [ ] Persistent Storage（外部 PostgreSQL + HA + PITR；不使用 pg0）
 - [ ] TLS、Reverse Proxy、Control Plane 僅內網
 - [ ] 穩定 `HINDSIGHT_API_WORKER_ID` / Worker StatefulSet
 
 ## 45.3 Agent
 
-- [ ] Claude Code Plugin 設定（外部 URL、Token、`retainToolCalls: false`）
-- [ ] Codex Hooks 設定（`codex_hooks = true`、版本 ≥ 0.116.0）
+- [ ] 舊 per-agent Plugin（`hindsight-memory` 等）已移除，改用 coding-agents 0.9.x（第 15.12 節）
+- [ ] coding-agents 由 MDM 派送 `coding-agent.json`：`serverMode: self-hosted`、公司 URL、`optInOnly`、`gitIngest: "message"`、`autoUpdate: false`；Token 走 `HINDSIGHT_API_TOKEN`；用 `check_coding_agent_json.py` 檢查（第 15.13 節）
+- [ ] Codex：`[features] hooks = true`；Claude Code 委派 Codex 時設 `skipOriginators`
 - [ ] Gemini CLI MCP 設定（Token 不入版控）
 - [ ] Cursor Plugin（Rules 檔已 `.gitignore`）
 - [ ] 若使用 `hindsight-coding-agents`：已評估 git history 自動擷取範圍、只連公司伺服器、Repository 已完成 Secret 掃描
 - [ ] Agent Framework 整合（LangGraph / CrewAI / OpenAI Agents SDK 等）的 `bank_id` 與 Tag 規則已與 Platform 對齊
-- [ ] MCP 工具白名單、單一 Bank endpoint
+- [ ] MCP 工具白名單、單一 Bank endpoint；`mcp_tools_audit.py` 結束碼為 0（第 10.8 節）
+- [ ] Knowledge Banks 不使用時 `HINDSIGHT_API_ENABLE_KB=false`；使用時外部 KB embedder 已經過核准
+- [ ] 自訂 DLP（`filter_retain_facts`）已搭配 `store_document_text: false`（第 30.9.2 節）
 - [ ] CLAUDE.md / AGENTS.md / GEMINI.md 記憶規範
 
 ## 45.4 Memory
@@ -4696,7 +6462,7 @@ sys.exit(1 if failed else 0)
 - [ ] Retain：Tag 規範、`document_id` 規範
 - [ ] Recall：預設 `tags_match`、budget、max_tokens
 - [ ] Reflect：Directives（禁止輸出機密）、Disposition
-- [ ] Mental Models / Knowledge Pages 的 `tags_match` 已明確設定
+- [ ] Mental Models / Pages 的 `tags_match` 已明確設定
 - [ ] 多租戶 / 多專案 Bank 的 Recall 使用 `any_strict` 或 `all_strict`
 - [ ] `observation_scopes` 與 `entity_labels` 已依 Bank 用途設定（第 8.7 節）
 - [ ] 繁體中文：Embedding（`bge-m3`）、Reranker（`bge-reranker-v2-m3`）、BM25（`pgroonga`）已以團隊資料驗證（第 12.6 節）
@@ -4817,7 +6583,7 @@ curl -sf "$API/v1/default/banks/$BANK/mental-models/known-pitfalls" "${AUTH[@]}"
 | Reflect repeated patterns | 重複問題 → Mental Model / Directive |
 | Validate Memory | 與程式碼、ADR、測試交叉驗證 |
 | Isolate Banks | 專案 / 客戶 / 機密等級分 Bank，MCP 用單一 Bank endpoint |
-| Review Knowledge | 月度審查 Knowledge Pages、Observations |
+| Review Knowledge | 月度審查 Pages、Observations |
 | Tag consistently | `project:*`、`type:*`、`status:*` |
 | Pin versions | 映像、Plugin、`hindsight-embed` 固定版本 |
 
@@ -4844,9 +6610,9 @@ curl -sf "$API/v1/default/banks/$BANK/mental-models/known-pitfalls" "${AUTH[@]}"
 | 2 | Hindsight 是不是 Vector Database？ | 不是。它**使用** PostgreSQL + 向量擴充作為儲存，但提供事實萃取、實體圖、時間推理、整併、Reflect 等上層能力。 |
 | 3 | Hindsight 是不是 Memory Agent？ | 它是 **Memory System / Server**，供 Agent 使用；`reflect` 內部是 Agentic Loop，但 Hindsight 本身不是執行任務的 Agent。 |
 | 4 | 可以取代 RAG 嗎？ | 不建議。正式文件、法規、規格仍需 RAG 與原文引用。 |
-| 5 | 可以取代 Knowledge Base 嗎？ | 不建議取代正式知識庫；Knowledge Pages 適合作為「AI 衍生、需審查」的活文件。 |
-| 6 | 支援 Claude Code 嗎？ | 是。官方 `hindsight-memory` Plugin（Hooks + MCP + Skill），或內建 MCP Server（第 15 章）。 |
-| 7 | 支援 Codex 嗎？ | 是。官方 Codex CLI Hooks 整合（需 Codex ≥ 0.116.0）；也可走 MCP（第 16 章）。 |
+| 5 | 可以取代 Knowledge Base 嗎？ | 不建議取代正式知識庫；Pages 適合作為「AI 衍生、需審查」的活文件。 |
+| 6 | 支援 Claude Code 嗎？ | 是。v1.2.0 起由 `@vectorize-io/hindsight-coding-agents` 提供（3 個 Hook + 本機 MCP + 2 個 Skill；舊 `hindsight-memory` Plugin 已退役），或直接用伺服器內建 MCP（第 15 章）。 |
+| 7 | 支援 Codex 嗎？ | 是。v1.2.0 起由 coding-agents 的 `codex` harness 提供（`npx @vectorize-io/hindsight-coding-agents install codex`）；也可走 MCP（第 16 章）。 |
 | 8 | 支援 MCP 嗎？ | 是。內建 MCP Server，預設開啟，`/mcp/{bank_id}/`（第 10 章）。 |
 | 9 | 適合企業嗎？ | 自架、Bank 隔離、Memory Defense、Audit、Export 等功能對企業有利；但**內建認證為共享 API Key，需以 Gateway 或自訂 Extension 補強**。 |
 | 10 | 適合金融業嗎？ | 技術上可自架以控制資料位置，但**不會自動符合任何監理要求**；需完成資料分級、委外評估、稽核、個資與 AI 指引對照（第 30.7 節）。 |
@@ -4855,13 +6621,15 @@ curl -sf "$API/v1/default/banks/$BANK/mental-models/known-pitfalls" "${AUTH[@]}"
 | 13 | 如何升級？ | Release Monitoring → OpenAPI diff → 備份 → Staging 升級 → `run-db-migration` → 黃金問題集驗證 → Production（第 44 章）。 |
 | 14 | 如何備份？ | DB 層 PITR + `hindsight-admin backup` + Bank 層 `export-bank` / transfer API（第 33.4 節）。 |
 | 15 | 如何刪除 Memory？ | 單筆退役 `PATCH state=invalidated`（軟刪除）；文件刪除 `DELETE .../documents/{id}`；清空 `DELETE .../memories`；整個 Bank `DELETE .../banks/{id}`；並處理備份與 LLM Trace。 |
-| 16 | 沒有網路 / 不能用外部 LLM 怎麼辦？ | 可接 Ollama / vLLM / LM Studio 等本地模型（`HINDSIGHT_API_LLM_BASE_URL`）；或 Provider `none`（僅 chunk 儲存與語意搜尋，Reflect 不可用、不產生 Observation）。 |
-| 17 | 支援中文嗎？ | 支援，但**預設設定不適合繁體中文**：預設 Embedding（`BAAI/bge-small-en-v1.5`）與 Reranker 只支援英文，預設 BM25（`native`）不支援 CJK。請改用 `bge-m3` + `bge-reranker-v2-m3` + `pgroonga`，並以團隊資料實測（第 12.6 節）。 |
+| 16 | 沒有網路 / 不能用外部 LLM 怎麼辦？ | 可接 Ollama / vLLM / LM Studio 等本地模型（`HINDSIGHT_API_LLM_BASE_URL`）；或 Provider `none`（僅 chunk 儲存與語意搜尋，Reflect 回 400、不產生 Observation；✅ 本手冊的實測環境即為此模式，第 11.7 節）。另注意 Full 映像的本機模型首次啟動會從 Hugging Face 下載，離線環境要事先快取。 |
+| 17 | 支援中文嗎？ | 支援，但**預設設定不適合繁體中文**：預設 Embedding（`BAAI/bge-small-en-v1.5`）只支援英文，預設 BM25（`native`）不支援 CJK；v1.2.0 起預設 Reranker `hs-rerank-1` 已支援中文。請改用 `bge-m3` + `pgroonga`，Reranker 先保留預設，並以團隊資料實測（第 12.6 節，含實測對照）。 |
 | 18 | Observation 是穩定功能嗎？ | 官方設定文件將 Observations 區段標為 **Experimental**，請預期行為可能變動。 |
 | 19 | `hindsight-coding-agents` 會把 git history 送出去嗎？ | 會。它在背景自動把 Repository 的 git history 與對話寫入記憶 Bank，資料會經過 Hindsight 伺服器與其設定的 LLM。企業環境請只連公司自架伺服器、先完成 Secret 掃描，並啟用 Memory Defense（第 15.10 節）。 |
-| 20 | Portable Agent Plugin 與原生 Plugin 該選哪個？ | 要「每次 Prompt 前自動 Recall、Session 結束自動 Retain」→ 選原生 Hook 整合（如 Claude Code Plugin）；要跨多種 Client 共用一份設定 → 選 Portable Agent Plugin。兩者可共用同一 Bank（第 15.10 節）。 |
+| 20 | Portable Agent Plugin 與 coding-agents 該選哪個？ | 要「每次 Prompt 前自動注入、Session 結束自動寫回」→ 選 coding-agents（CLI 型 Agent）；IDE 型 Client 想共用一份 Plugin → 選 Portable Agent Plugin（**Codex 除外**，其 loader 會丟掉 Authorization header）。兩者可共用同一 Bank（第 15.10 節）。 |
 | 21 | 可以用在 LangGraph / CrewAI / OpenAI Agents SDK 嗎？ | 可以。官方提供各框架的 Python 套件，常見模式為「Tools（Agent 自行決定呼叫）」或「Memory Node / Storage（框架自動呼叫）」（第 19.6–19.9 節）。 |
-| 22 | Retain 後馬上 Recall 為什麼查不到？ | Retain 預設為非同步，事實萃取與索引需要時間。應在回合結束時 Retain、下一回合再 Recall；示範或測試時可改用同步模式（第 3.5 節）。 |
+| 22 | Retain 後馬上 Recall 為什麼查不到？ | REST Retain 預設同步（✅ 實測 `async: false`），但 MCP `retain` 工具預設非同步，Observation 更一定由背景整併產生。應在回合結束時 Retain、下一回合再 Recall；需要立即確認時用 REST 同步模式或 MCP `sync_retain`（第 3.5 節）。 |
+| 23 | Knowledge Pages 去哪了？ | v1.2.1 更名為 Pages，舊 API／CLI／MCP 名稱在 2.x 前仍可用（第 7.7 節）；`hindsight kb` 是另一個功能 Knowledge Banks（第 8.10 節）。 |
+| 24 | Vectorize 和 Hindsight AI 是什麼關係？ | 同一家公司（法律實體 Vectorize AI, Inc.），2026-12-01 起品牌改為 Hindsight AI；授權維持 MIT，套件名稱暫不改（第 1.2 節）。 |
 
 ---
 
@@ -4871,7 +6639,7 @@ curl -sf "$API/v1/default/banks/$BANK/mental-models/known-pitfalls" "${AUTH[@]}"
 
 | 面向 | 內容 |
 |------|------|
-| **Benefit** | 跨 Session 經驗累積；減少重複分析與重複犯錯；新人上手；多 Agent 共用專案知識；Knowledge Pages 讓 AI 知識可被審查 |
+| **Benefit** | 跨 Session 經驗累積；減少重複分析與重複犯錯；新人上手；多 Agent 共用專案知識；Pages 讓 AI 知識可被審查 |
 | **Risk** | 記憶污染被放大；敏感資料長期保存；過度信任記憶；產品快速演進造成相容性問題 |
 | **Cost** | 基礎設施（PostgreSQL、Worker、GPU / TEI）；背景 LLM Token（萃取、整併、refresh）；治理人力 |
 | **Governance** | Bank Owner、分級、審查、刪除、稽核；需要持續投入 |
@@ -4911,19 +6679,19 @@ curl -sf "$API/v1/default/banks/$BANK/mental-models/known-pitfalls" "${AUTH[@]}"
 
 - 工程師不信任或過度信任記憶。
 - 自動 Retain 造成雜訊，使用者體驗變差後棄用。
-- 各 Coding Agent 整合成熟度不一（例如 Gemini CLI 無官方整合、Cursor 有已知注入問題）。
+- 各 Coding Agent 整合成熟度不一（例如 Gemini CLI 無官方整合、Cursor 有已知注入問題；v1.2.0 per-agent Plugin 全數退役改為 coding-agents，代表整合層仍在快速重構）。
 
 ## 49.8 Technical Debt
 
 - 自訂 TenantExtension、DLP 前處理、Hook 腳本需長期維護。
-- Tag / Bank 命名一旦普及難以更改（Bank 改名需停機）。
+- Tag / Bank 命名一旦普及難以更改（真正改名需停機；v0.10.2 起可用 Bank Alias 分階段遷移）。
 - 過多 Mental Model 造成成本與維護負擔。
 
 ## 49.9 Long-term Strategy
 
 1. 把 Hindsight 定位為「**AI 工程經驗層**」，與 RAG（文件層）、MCP（工具層）並列，而非萬用知識庫。
 2. 以開放介面（REST / MCP）整合，避免綁定單一 Coding Agent。
-3. 以「可審查」為原則：Knowledge Pages 匯出入 Git、Audit 入 SIEM。
+3. 以「可審查」為原則：Pages 匯出入 Git、Audit 入 SIEM。
 4. 每季重新評估產品成熟度、替代方案與成本。
 
 ---
@@ -4961,7 +6729,7 @@ flowchart TB
     AG --> GIT --> SCM --> CI
     HS --> LLM
     RAG --> KB
-    HS -. "Knowledge Pages export" .-> KB
+    HS -. "Pages export" .-> KB
     CI -. "失敗經驗 retain" .-> HS
     HS --> OBS
     HS --> SEC
@@ -4977,7 +6745,7 @@ flowchart TB
 | 先導入 | 明確 Retain（Skill / Prompt）+ Tag 規範 | 保證記憶品質 |
 | 先導入 | Memory Defense、Audit、MCP 工具白名單 | 風險控制 |
 | 次導入 | Mental Models（規範、已知陷阱） | 需要一段時間累積 Observations |
-| 次導入 | Knowledge Pages + Git 匯出審查 | 需要治理流程成熟 |
+| 次導入 | Pages + Git 匯出審查 | 需要治理流程成熟 |
 | 次導入 | Team Bank（跨專案升級經驗） | 需要去敏流程 |
 | 後導入 | Helm + 獨立 Worker + GPU / TEI | 規模擴大後 |
 | 後導入 | 自訂 TenantExtension（個人身分、Bank 級授權） | 企業級多部門 |
@@ -4991,49 +6759,68 @@ Hindsight 讓 AI Coding Agent 從「每次重新開始」走向「帶著經驗�
 
 # References
 
-> 存取日期皆為 **2026-09-27**（官方 `llms-full.txt` 產生時間 2026-09-25）。
+> v2.0 存取日期皆為 **2026-12-11**；版本相關事實以 v1.3.2 原始碼（tag `v1.3.2`）與本手冊實測為準。
 
 ## Official
 
 | 名稱 | URL | 用途 |
 |------|-----|------|
-| Hindsight GitHub Repository | <https://github.com/vectorize-io/hindsight> | 原始碼、README、Compose / Helm、整合 |
-| Hindsight Releases | <https://github.com/vectorize-io/hindsight/releases> | 版本與變更（v0.9.0–v0.10.1） |
-| Hindsight Documentation | <https://hindsight.vectorize.io> | 官方文件入口 |
-| Hindsight Full Docs（LLM 版） | <https://hindsight.vectorize.io/llms-full.txt> | 本手冊主要查證來源 |
-| Hindsight API Reference | <https://hindsight.vectorize.io/api-reference> | API 文件 |
-| Hindsight OpenAPI Spec | <https://hindsight.vectorize.io/openapi.json> | Endpoint 與 Schema（v0.10.1） |
-| Hindsight Quick Start | <https://hindsight.vectorize.io/developer/api/quickstart> | 快速開始 |
-| Hindsight Python SDK | <https://hindsight.vectorize.io/sdks/python> | Python Client |
-| Hindsight TypeScript SDK | <https://hindsight.vectorize.io/sdks/nodejs> | TypeScript Client |
-| Hindsight MCP Server | <https://hindsight.vectorize.io/sdks/mcp> | MCP 設定 |
-| Hindsight Cookbook：Per-User Memory | <https://hindsight.vectorize.io/cookbook/per-user-memory> | 範例 |
-| Hindsight Cookbook：Support Agent + Shared Knowledge | <https://hindsight.vectorize.io/cookbook/support-agent-with-shared-knowledge> | 範例 |
-| Hindsight RAG vs Memory | <https://hindsight.vectorize.io/developer/rag-vs-hindsight> | 官方比較 |
-| Hindsight Integrations 目錄 | <https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations> | 各整合 README |
-| Claude Code Integration | <https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/claude-code> | Plugin 設定 |
-| Codex Integration | <https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/codex> | Hooks 設定 |
-| Cursor Integration | <https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/cursor> | Plugin 設定 |
-| LiteLLM Integration | <https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/litellm> | `hindsight-litellm` |
-| Gemini Spark Integration | <https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/gemini-spark> | MCP 整合參考 |
-| External PostgreSQL Compose | <https://github.com/vectorize-io/hindsight/tree/main/docker/docker-compose/external-pg> | Compose 範本 |
-| Helm Chart | <https://github.com/vectorize-io/hindsight/tree/main/helm> | Kubernetes 部署 |
-| Hindsight Benchmarks | <https://benchmarks.hindsight.vectorize.io/> | 官方基準結果 |
+| Hindsight GitHub Repository | <https://github.com/hindsightai/hindsight> | 原始碼、README、Compose / Helm、整合（舊網址 `github.com/vectorize-io/hindsight` 會轉址） |
+| Hindsight Releases | <https://github.com/hindsightai/hindsight/releases> | 版本與變更（本手冊基準 v1.3.2） |
+| Hindsight Documentation | <https://hindsight.ai/oss> | 官方文件入口（舊網域 `hindsight.vectorize.io` 會轉址） |
+| Hindsight Full Docs（LLM 版） | <https://hindsight.ai/oss/llms-full.txt> | 查證來源之一 |
+| Hindsight API Reference | <https://hindsight.ai/oss/api-reference> | API 文件 |
+| Hindsight OpenAPI Spec | <https://hindsight.ai/oss/openapi.json> | Endpoint 與 Schema（自架時以自己伺服器的 `/openapi.json` 為準） |
+| Hindsight Changelog | <https://hindsight.ai/oss/changelog> | 各版變更 |
+| Hindsight Quick Start | <https://hindsight.ai/oss/developer/api/quickstart> | 快速開始 |
+| Hindsight Python SDK | <https://hindsight.ai/oss/sdks/python> | Python Client |
+| Hindsight TypeScript SDK | <https://hindsight.ai/oss/sdks/nodejs> | TypeScript Client |
+| Hindsight CLI | <https://hindsight.ai/oss/sdks/cli> | CLI（含 Windows binary） |
+| Hindsight MCP Server | <https://hindsight.ai/oss/developer/mcp-server> | MCP 設定（舊路徑 `/sdks/mcp` 已失效） |
+| Hindsight Pages | <https://hindsight.ai/oss/developer/pages> | Pages（原 Knowledge Pages） |
+| Hindsight Knowledge Banks | <https://hindsight.ai/oss/developer/knowledge-banks> | 逐字文件庫 |
+| Hindsight Decision Models | <https://hindsight.ai/oss/developer/decision-models> | 選配判斷模型 |
+| Hindsight Extensions | <https://hindsight.ai/oss/developer/extensions> | Operation Validator、LLM Request、Model Call 等 |
+| Hindsight Memory Defense | <https://hindsight.ai/oss/developer/memory-defense> | 敏感資料遮蔽 |
+| Hindsight Admin CLI | <https://hindsight.ai/oss/developer/admin-cli> | `hindsight-admin`（reembed、repair-bank 等） |
+| Hindsight Monitoring | <https://hindsight.ai/oss/developer/monitoring> | Health、Metrics |
+| Hindsight Configuration | <https://hindsight.ai/oss/developer/configuration> | 全部環境變數 |
+| Hindsight Cookbook：Per-User Memory | <https://hindsight.ai/oss/cookbook/recipes/per-user-memory> | 範例 |
+| Hindsight Cookbook：Support Agent + Shared Knowledge | <https://hindsight.ai/oss/cookbook/recipes/support-agent-shared-knowledge> | 範例 |
+| Hindsight RAG vs Memory | <https://hindsight.ai/oss/developer/rag-vs-hindsight> | 官方比較 |
+| Hindsight Integrations 目錄 | <https://github.com/hindsightai/hindsight/tree/main/hindsight-integrations> | 各整合 README（v1.3.2 共 48 個） |
+| Coding Agents（取代 claude-code、codex 等 per-agent 套件） | <https://github.com/hindsightai/hindsight/tree/main/hindsight-integrations/coding-agents> | `@vectorize-io/hindsight-coding-agents` |
+| Cursor Integration | <https://github.com/hindsightai/hindsight/tree/main/hindsight-integrations/cursor> | `hindsight-cursor` |
+| LiteLLM Integration | <https://github.com/hindsightai/hindsight/tree/main/hindsight-integrations/litellm> | `hindsight-litellm` |
+| Gemini Spark Integration | <https://github.com/hindsightai/hindsight/tree/main/hindsight-integrations/gemini-spark> | MCP 整合參考 |
+| External PostgreSQL Compose | <https://github.com/hindsightai/hindsight/tree/main/docker/docker-compose/external-pg> | Compose 範本 |
+| Helm Chart | <https://github.com/hindsightai/hindsight/tree/main/helm> | Kubernetes 部署（OCI：`oci://images.hindsight.ai/charts/hindsight`） |
+| Hindsight Benchmarks | <https://benchmarks.hindsight.ai/> | 官方基準結果 |
 | Hindsight 論文 | <https://arxiv.org/abs/2512.12818> | 架構與 LongMemEval 結果 |
-| Hindsight Cloud | <https://ui.hindsight.vectorize.io/signup> | 託管服務 |
-| Vectorize：OWASP ASI06 文章 | <https://vectorize.io/articles/owasp-asi06> | 廠商觀點的 Memory Poisoning 說明 |
-| Hindsight Best Practices | <https://hindsight.vectorize.io/best-practices> | Mission、Tag、Anti-Pattern、Observation Scopes（v1.1 新增） |
-| Hindsight Multilingual Support | <https://hindsight.vectorize.io/developer/multilingual> | CJK Embedding / Reranker / BM25 設定（v1.1 新增） |
-| Coding Agents 通用安裝器 | <https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/coding-agents> | `hindsight-coding-agents`（v1.1 新增） |
-| Portable Agent Plugin | <https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/agent-plugin> | Agent Plugins spec 1.0.0（v1.1 新增） |
-| Claude Agent SDK Integration | <https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/claude-agent-sdk> | `hindsight-claude-agent-sdk`（v1.1 新增） |
-| LangGraph Integration | <https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/langgraph> | `hindsight-langgraph`（v1.1 新增） |
-| OpenAI Agents SDK Integration | <https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/openai-agents> | `hindsight-openai-agents`（v1.1 新增） |
-| CrewAI / Pydantic AI / LlamaIndex / Google ADK / Strands / AgentCore / AI SDK | <https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations> | 各框架 README（v1.1 新增） |
-| n8n / Dify / Obsidian Integration | <https://github.com/vectorize-io/hindsight/tree/main/hindsight-integrations/n8n> | Workflow / No-code 整合（v1.1 新增） |
-| Issue #3776（LLM_OUTPUT_LANGUAGE 對 Retain 無效） | <https://github.com/vectorize-io/hindsight/issues/3776> | 多語言輸出限制的背景（已由 PR #3777 關閉） |
-| Agent Memory Benchmark：Hindsight vs Alternatives | <https://hindsight.vectorize.io/guides/2026/04/21/comparison-agent-memory-benchmark-hindsight-vs-alternatives> | 廠商自述比較（僅供參考） |
-| Knowledge Graphs vs. Vector Search for Agent Memory | <https://hindsight.vectorize.io/blog/2026/08/24/knowledge-graphs-vs-vector-search-agent-memory> | 檢索策略背景 |
+| Hindsight Cloud | <https://ui.hindsight.ai/signup> | 託管服務 |
+| 更名公告：Vectorize is now Hindsight AI | <https://hindsight.ai/blog/vectorize-is-now-hindsight-ai> | 2026-12-01 品牌、網域、映像、GitHub 組織變更 |
+| Hindsight 1.0 公告（Memlake） | <https://hindsight.ai/oss/blog/2026/10/13/memlake> | 1.0 GA 與 Enterprise Memlake |
+| OWASP ASI06 Memory & Context Poisoning | <https://genai.owasp.org/agentic-applications-2026/asi06-memory-context-poisoning/> | Memory Poisoning 原文（取代原引用的廠商文章，其新位置未證實） |
+| Hindsight Best Practices | <https://hindsight.ai/oss/best-practices> | Mission、Tag、Anti-Pattern、Observation Scopes |
+| Hindsight Multilingual Support | <https://hindsight.ai/oss/developer/multilingual> | CJK Embedding / Reranker / BM25 設定 |
+| Portable Agent Plugin | <https://github.com/hindsightai/hindsight/tree/main/hindsight-integrations/agent-plugin> | Agent Plugins spec 1.0.0 |
+| Claude Agent SDK Integration | <https://github.com/hindsightai/hindsight/tree/main/hindsight-integrations/claude-agent-sdk> | `hindsight-claude-agent-sdk` |
+| LangGraph Integration | <https://github.com/hindsightai/hindsight/tree/main/hindsight-integrations/langgraph> | `hindsight-langgraph` |
+| OpenAI Agents SDK Integration | <https://github.com/hindsightai/hindsight/tree/main/hindsight-integrations/openai-agents> | `hindsight-openai-agents` |
+| Pydantic AI Integration | <https://github.com/hindsightai/hindsight/tree/main/hindsight-integrations/pydantic-ai> | `hindsight-pydantic-ai`（`HindsightMemory`） |
+| n8n / Dify / Obsidian Integration | <https://github.com/hindsightai/hindsight/tree/main/hindsight-integrations/n8n> | Workflow / No-code 整合 |
+| Issue #3776（LLM_OUTPUT_LANGUAGE 對 Retain 無效） | <https://github.com/hindsightai/hindsight/issues/3776> | 多語言輸出限制的背景（已關閉） |
+| Agent Memory Benchmark：Hindsight vs Alternatives | <https://hindsight.ai/oss/guides/2026/04/21/comparison-agent-memory-benchmark-hindsight-vs-alternatives> | 廠商自述比較（僅供參考） |
+| Knowledge Graphs vs. Vector Search for Agent Memory | <https://hindsight.ai/oss/blog/2026/08/24/knowledge-graphs-vs-vector-search-agent-memory> | 檢索策略背景 |
+
+### 安全框架
+
+| 名稱 | URL | 用途 |
+|------|-----|------|
+| OWASP Top 10 for LLM Applications 2025 | <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> | LLM01／02／04／08 對照（第 30.10 節） |
+| OWASP Top 10 for Agentic Applications 2026 | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> | ASI03、ASI06 |
+| MITRE ATLAS data | <https://github.com/mitre-atlas/atlas-data> | AML.T0080 AI Agent Context Poisoning |
+| NIST AI 600-1 | <https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf> | Generative AI Profile |
 
 ## Related
 
@@ -5071,11 +6858,11 @@ Hindsight 讓 AI Coding Agent 從「每次重新開始」走向「帶著經驗�
 
 ## A.2 環境設定
 
-- [ ] 安裝 CLI：`curl -fsSL https://hindsight.vectorize.io/get-cli | bash`（或內部套件）
+- [ ] 安裝 CLI：從公司內部套件來源安裝固定版本；或下載官方 Release 的 binary 並核對 SHA-256（Windows：`hindsight-windows-amd64.exe`，第 14.6 節）。官方 `curl -fsSL https://hindsight.ai/get-cli | bash` 只適合個人 Sandbox
 - [ ] `hindsight configure --api-url <公司 URL> --api-key <你的 Key>`
 - [ ] `hindsight bank list` 可看到專案 Bank
 - [ ] 安裝 Coding Agent 整合（Claude Code Plugin / Codex Hooks / Cursor Plugin / MCP）
-- [ ] 確認 `retainToolCalls: false`（Claude Code）與 Token 未寫入版控
+- [ ] 確認 `~/.hindsight/coding-agent.json` 由公司派送（`serverMode: self-hosted`、公司 URL），Token 只在環境變數 `HINDSIGHT_API_TOKEN`、未寫入任何檔案或版控
 
 ## A.3 日常使用
 
@@ -5095,29 +6882,53 @@ Hindsight 讓 AI Coding Agent 從「每次重新開始」走向「帶著經驗�
 # 附錄 B：常用指令速查
 
 ```bash
+# 先設定變數（不要把 Key 寫進腳本）
+BANK="REPLACE_ME"        # 換成：Bank ID，例如 proj-order-api
+KB_BANK="REPLACE_ME"     # 換成：Knowledge Bank ID
+export HINDSIGHT_API_URL="https://hindsight.internal.example.com"
+# export HINDSIGHT_API_KEY=...   # 由 Secret Manager 注入
+
 # 連線
-hindsight configure --api-url https://hindsight.internal.example.com --api-key YOUR_HINDSIGHT_API_KEY
+hindsight configure --api-url "$HINDSIGHT_API_URL"
+hindsight profile create prod                       # 多環境連線設定
+hindsight health
 
 # 記憶
-hindsight memory retain <bank> "<fact>" --context "<who/why>"
-hindsight memory recall <bank> "<query>" --fact-type world,observation --tags project:x
-hindsight memory reflect <bank> "<question>" --budget mid
+hindsight memory retain "$BANK" "Fact to remember" --context "who/why" --doc-id "ticket-123"
+hindsight memory recall "$BANK" "query text" --fact-type world,observation --tags project:x --tags-match any_strict
+hindsight memory reflect "$BANK" "question" --budget mid
 
 # Coding Agent 通用安裝器 / 官方文件 Skill
-npx @vectorize-io/hindsight-coding-agents install <harness>   # 或 install all
-npx skills add https://github.com/vectorize-io/hindsight --skill hindsight-docs
+npx @vectorize-io/hindsight-coding-agents install claude-code --server self-hosted --api-url "$HINDSIGHT_API_URL"
+npx @vectorize-io/hindsight-coding-agents stats
+npx skills add https://github.com/hindsightai/hindsight --skill hindsight-docs
 
-# 知識
-hindsight mental-model list <bank>
-hindsight knowledge-base tree <bank>
-hindsight knowledge-base search <bank> "<keyword>"
-hindsight fs mount --bank <bank>
+# 知識（Pages；舊名 knowledge-base 仍可用，2.x 移除）
+hindsight mental-model list "$BANK"
+hindsight pages tree "$BANK"
+hindsight pages search "$BANK" "keyword"
+hindsight fs mount --bank "$BANK"                   # Windows 只支援前景模式
+
+# Knowledge Banks（v1.3.0；不是 knowledge-base 的縮寫）
+hindsight kb create "$KB_BANK"
+hindsight kb search "$KB_BANK" "query text"
+
+# Bank 設定與別名
+hindsight bank config "$BANK" -o json
+hindsight bank set-config "$BANK" --reflect-mission "Engineering memory. Cite sources."
+hindsight bank alias add "$BANK" "new-alias"
 
 # 維運
-curl -s $HINDSIGHT_API_URL/health/ready
-hindsight operation list <bank>
-hindsight audit list <bank> --action recall
-docker exec -it hindsight-app hindsight-admin backup /backups/hs-$(date +%F).zip
+curl -s "$HINDSIGHT_API_URL/health/ready"
+hindsight operation list "$BANK"
+hindsight audit list "$BANK" --action recall
+docker exec -it hindsight-app hindsight-admin backup "/backups/hs-$(date +%F).zip"
+docker exec -it hindsight-app hindsight-admin repair-bank --all --dry-run
+
+# 審查 AI 產出（附錄 D）
+python check_deprecated_paths.py openapi.json scripts/deploy.sh
+python check_env_names.py wl_env.txt .env docker-compose.yaml
+python mcp_tools_audit.py "$HINDSIGHT_API_URL/mcp/$BANK/"
 ```
 
 ---
@@ -5129,7 +6940,7 @@ docker exec -it hindsight-app hindsight-admin backup /backups/hs-$(date +%F).zip
 | 1 | 只產生一份 Markdown 文件 | ✅ | 本檔 |
 | 2 | Hindsight 架構 | ✅ | 4、37 |
 | 3 | Retain / Recall / Reflect | ✅ | 3、13 |
-| 4 | Observation / Mental Model / Knowledge Page | ✅ | 5、6、7 |
+| 4 | Observation / Mental Model / Page | ✅ | 5、6、7 |
 | 5 | Memory Bank | ✅ | 8 |
 | 6 | MCP | ✅ | 10 |
 | 7 | Claude Code / Codex / Gemini CLI / Cursor | ✅ | 15–18 |
@@ -5156,7 +6967,11 @@ docker exec -it hindsight-app hindsight-admin backup /backups/hs-$(date +%F).zip
 | 28 | 繁體中文 / 多語言設定（Embedding、Reranker、BM25） | ✅ | 12.6 |
 | 29 | Agent Framework / Workflow 平台整合 | ✅ | 19.6–19.11 |
 | 30 | 官方 Anti-Pattern 與 Best Practices | ✅ | 3.5、8.7、13.10 |
-| 31 | 通用安裝器 `hindsight-coding-agents` 與 Portable Agent Plugin | ✅ | 15.10 |
+| 31 | 通用安裝器 `hindsight-coding-agents` 與 Portable Agent Plugin | ✅ | 15.10–15.12 |
+| 32 | 版本基準 v1.3.2、Pages 更名、Knowledge Banks、Decision Models（v2.0 新增） | ✅ | 7、8.10、12.7 |
+| 33 | 每個技術章的「本章 AI 產出審查」與可重跑檢查腳本（v2.0 新增） | ✅ | 各章末、附錄 D |
+| 34 | 實測標記（✅ / 📖 / 🧪）與實測輸出節錄（v2.0 新增） | ✅ | 0.1、11.7 起 |
+| 35 | v0.10.1 → v1.3.2 升級與對照（v2.0 新增） | ✅ | 44.4–44.6、附錄 E |
 
 **必要 Mermaid 圖對照**：
 
@@ -5182,15 +6997,223 @@ docker exec -it hindsight-app hindsight-admin backup /backups/hs-$(date +%F).zip
 
 **仍待確認事項（⚠️）**：
 
-1. 授權：README 為 MIT，OpenAPI metadata 為 Apache 2.0，請以 `LICENSE` 檔確認。
-2. Helm Chart 引用既有 Kubernetes Secret 的參數名稱。
-3. Codex CLI 與 Gemini CLI 的 MCP Streamable HTTP 設定欄位（隨 Client 版本變動）。
+1. ~~授權~~：**已確認**（v2.0）——`LICENSE` 為 MIT；OpenAPI metadata 的 Apache 2.0 屬上游不一致。
+2. ~~Helm Chart 引用既有 Secret 的參數名稱~~：**已確認**（v2.0）——頂層 `existingSecret`（第 11.5 節）。
+3. Codex CLI 與 Gemini CLI 的 MCP Streamable HTTP 設定欄位（隨 Client 版本變動）；Codex 最低版本官方未標示。
 4. LiteLLM Proxy Server callback 的設定方式。
 5. Hindsight 應用層欄位加密能力。
-6. Vectorize 公司商務資訊（支援合約、資安認證、資料所在地）。
+6. 供應商商務資訊（Vectorize AI, Inc.，2026-12-01 起品牌為 Hindsight AI；支援合約、資安認證、資料所在地）。
 7. 其他 Memory Framework 比較表中標示 ⚠️ 的項目。
 8. `hindsight-coding-agents` 自動擷取 git history 的範圍控制參數（是否可排除路徑 / 分支），請以其 README 最新版確認。
 9. PGroonga 對繁體中文斷詞的實際召回品質（官方以 TokenBigram 處理 CJK，需以團隊資料實測）。
+10. `hs-rerank-1` 對繁體中文的實際品質（官方只寫支援 Chinese；12.6.6 只是煙霧測試）。
+11. 從 v0.10.1 直接升級到 v1.3.2 的可行性（本手冊只實測全新安裝，第 44.4 節）。
+12. 需要 LLM、GPU 或外部服務而標示 🧪 的項目：Reflect、Mental Model／Page refresh、Decision Model、reembed、DB connect hook、Bank ACL／LLM 出口控管 Extension、Helm 部署、各 Agent Framework 的實際執行。
+13. Enterprise 版 Memory Defense（prompt injection 阻擋）與 Bank Governance 的功能細節（官方 2026-12-09、12-10 部落格，本手冊未讀內文）。
 
 > 本手冊應隨 Hindsight 版本演進**每季複核一次**，更新開頭的 Documentation Status 與上列待確認事項。
 
+# 附錄 D：AI 產出審查總表
+
+本手冊的核心主張之一是「AI 可以幫忙寫設定與程式，但人必須有能力審查」。本附錄把各章的審查重點與可重跑的檢查工具集中在一起，適合放進 Code Review Checklist 或 CI。
+
+## D.1 各章審查重點索引
+
+| 主題 | 最常見的 AI 錯誤 | 一句話判斷 | 章節 |
+|------|------------------|------------|------|
+| 概念說明 | 「Recall 會呼叫 LLM」「Retain 一定非同步」 | 能不能用一個 API 呼叫證明？ | 3.6 |
+| Pages | 用舊名 `knowledge-base`；把 `kb` 當成 Pages | 指令與路徑是否在 v1.3.2 白名單且非 deprecated | 7.10 |
+| Bank 與 Knowledge Bank | 合約原文 Retain 進記憶；`default_observation_scopes: []` | 要引用原文的放 Knowledge Bank | 8.11 |
+| MCP | 白名單用舊工具名；連多 Bank 端點；忘了 initialize | `tools/list` 的數量等於白名單數量 | 10.8 |
+| 安裝與部署 | 未固定版本、少 `stop_grace_period`、舊映像與 Chart 位置 | `images.hindsight.ai/...:<版本>`、`existingSecret` | 11.8 |
+| 設定 | 不存在的環境變數、寫死舊模型名、換模型不 reembed | 變數名在白名單中、三種模型明確設定 | 12.10 |
+| API Client | 已 deprecated 的參數、沒有 `document_id`、沒有 `close()` | 範例跑兩次不會產生重複記憶 | 13.13 |
+| CLI | 幻覺旗標、`curl \| bash` 上正式環境 | 旗標出現在該指令的 `--help` | 14.7 |
+| Claude Code | 已退役 Plugin、未指定 `--server`、Token 寫入檔案 | `coding-agent.json` 鍵名在 64 鍵白名單中 | 15.13 |
+| Codex / Gemini / Cursor | `get-codex`、`codex_hooks`、重複安裝兩條 Cursor 路線 | 對照 16.7、17.6、18.5 的表 | 16–18 |
+| Agent Framework | 參數放錯函式（TypeError）、沒指定 URL 而連到 Cloud | 每個 `create_*` 呼叫都帶公司 URL | 19.13 |
+| 安全 | 只用 `filter_retain_facts` 就以為擋住個資 | `GET /documents/{id}` 看 `original_text` | 30.11 |
+| 治理 | 「刪文件就刪乾淨了」 | LLM Trace、衍生資料、備份也要處理 | 31.7 |
+| 維運 | liveness 指向 `/health`；依 `bank_id` 畫圖 | 對照 33.8 的實測 | 33.10 |
+| 升級 | 回滾只換映像；沒有固定模型 | 回滾計畫含 `restore` | 44.7 |
+
+## D.2 可重跑的檢查工具
+
+| 工具 | 檢查什麼 | 輸入 | 結束碼 | 章節 |
+|------|----------|------|--------|------|
+| `check_coding_agent_json.py` | `coding-agent.json` 鍵名是否存在、檔案內有無 Token | 設定檔 | 有問題為 1 | 15.13 |
+| `check_deprecated_paths.py` | 腳本中的 REST 路徑是否 deprecated 或不存在 | `openapi.json`、腳本 | 有問題為 1 | 7.10 |
+| `mcp_tools_audit.py` | MCP 端點實際暴露的工具與 destructive 工具 | MCP URL | 有 destructive 為 1 | 10.8 |
+| `check_env_names.py` | `HINDSIGHT_API_*` 是否為伺服器認得的變數 | 白名單、`.env` 等 | 有 unknown 為 1 | 12.10 |
+| `check_kwargs.py` | 整合套件函式是否接受某個關鍵字參數 | 模組、函式、參數名 | 有 unknown 為 1 | 19.13 |
+| `verify_webhook.py` | Webhook V2 簽章與防重放（含自我測試） | secret、body、標頭 | 驗證失敗為 1 | 30.9.5 |
+| `cli_tree.py` | 由 CLI 自己的 `--help` 產生指令與旗標白名單 | `hindsight` 執行檔 | — | 本節 |
+
+**白名單從哪裡來**（升級後要重新產生，不要沿用舊版）：
+
+| 白名單 | 產生方式 | v1.3.2 數量 |
+|--------|----------|-------------|
+| CLI 指令與旗標 | `cli_tree.py`（遞迴執行 `--help`） | 138 個指令 |
+| REST 路徑 | 伺服器 `GET /openapi.json` 的 `paths` | 136 個（method＋path） |
+| 環境變數 | 伺服器 `hindsight_api/config.py` 的 `ENV_*` 常數＋Extension 的 `{前綴}_EXTENSION` | 約 660 個 |
+| MCP 工具 | 實際對端點送 `tools/list`（`mcp_tools_audit.py`） | 37 / 50 / 8 |
+| coding-agents 設定鍵 | `src/core/config.ts` 的 `interface RawConfig` | 64 個頂層鍵 |
+
+📄 `cli_tree.py`
+
+```python
+"""遞迴執行 hindsight CLI 的 --help，輸出指令樹白名單與每個指令的旗標。
+用法：python tools/cli_tree.py <hindsight.exe> <輸出目錄>
+輸出：wl_cli_bin.txt（每行完整指令＋空白分隔的旗標）、cli_help/*.txt（原始 help）
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
+EXE, OUT = sys.argv[1], Path(sys.argv[2])
+(OUT / "cli_help").mkdir(parents=True, exist_ok=True)
+
+
+def help_of(path):
+    r = subprocess.run([EXE, *path, "--help"], capture_output=True, text=True, encoding="utf-8")
+    return r.stdout + r.stderr
+
+
+rows = []
+
+
+def walk(path):
+    txt = help_of(path)
+    (OUT / "cli_help" / ("_".join(path) or "root")).with_suffix(".txt").write_text(txt, encoding="utf-8")
+    flags = sorted(set(re.findall(r"^\s+(?:-\w, )?(--[a-z0-9-]+)", txt, re.M)))
+    rows.append(" ".join(["hindsight", *path]) + "\t" + " ".join(flags))
+    m = re.search(r"^Commands:\n(.*?)(?:\n\n|\Z)", txt, re.S | re.M)
+    if not m:
+        return
+    for line in m.group(1).splitlines():
+        sm = re.match(r"^\s{2}([a-z][a-z0-9-]*)\s", line)
+        if sm and sm.group(1) != "help":
+            walk([*path, sm.group(1)])
+
+
+walk([])
+(OUT / "wl_cli_bin.txt").write_text("\n".join(rows) + "\n", encoding="utf-8")
+print(len(rows), "commands")
+```
+
+```bash
+# 產生白名單後，用 grep 找出 AI 腳本中不存在的子指令（示意）
+python cli_tree.py ./hindsight.exe ./wl
+cut -f1 wl/wl_cli_bin.txt > wl/commands.txt
+grep -oE 'hindsight [a-z-]+( [a-z-]+)?' scripts/*.sh | sort -u | while read -r c; do
+  grep -qx "$c" wl/commands.txt || echo "UNKNOWN: $c"
+done
+```
+
+> 上面的 grep 只能抓「子指令不存在」；旗標是否存在要比對 `wl_cli_bin.txt` 該行的第二欄。
+
+## D.3 審查時的三個原則
+
+1. **以執行結果為準**：AI 說「這個參數存在」不算數，用 `--help`、`inspect.signature`、`openapi.json` 或一次實際呼叫證明（本手冊抓到的 `TypeError`、MCP 400、DLP 假綠燈都是這樣發現的）。
+2. **好例也要跑**：檢查工具本身可能誤判，交付前要同時用好例（應為 0）與壞例（應全部抓到）測過。
+3. **版本要寫明**：每份 AI 產出的設定或腳本，都要註明對應的 Hindsight 與整合套件版本，升級時才知道要重審哪些。
+
+# 附錄 E：v0.10.1 → v1.3.2 對照與實測紀錄
+
+## E.1 名稱與位置變更總表
+
+| 類別 | v0.10.1（本手冊 v1.1） | v1.3.2（本手冊 v2.0） | 舊的還能用嗎 |
+|------|------------------------|------------------------|--------------|
+| 公司／品牌 | Vectorize | Hindsight AI（法律實體仍為 Vectorize AI, Inc.） | — |
+| GitHub | `github.com/vectorize-io/hindsight` | `github.com/hindsightai/hindsight` | 轉址 |
+| 文件網域 | `hindsight.vectorize.io` | `hindsight.ai/oss` | 轉址（部分路徑已改，見 References） |
+| Cloud API | `api.hindsight.vectorize.io` | `api.hindsight.ai` | 仍處理請求 |
+| 容器映像 | `ghcr.io/vectorize-io/hindsight` | `images.hindsight.ai/hindsight` | 同一 digest |
+| Helm Chart | `oci://ghcr.io/vectorize-io/charts/hindsight` | `oci://images.hindsight.ai/charts/hindsight` | — |
+| CLI 安裝 | `hindsight.vectorize.io/get-cli` | `hindsight.ai/get-cli`；另有 Windows x64 binary | — |
+| 功能名稱 | Knowledge Pages | Pages | 舊 API／CLI／MCP 名到 2.x |
+| Claude Code 整合 | Plugin `hindsight-memory`、`~/.hindsight/claude-code.json` | coding-agents 0.9.x、`~/.hindsight/coding-agent.json` | 已退役 |
+| Codex 整合 | `get-codex`、`~/.hindsight/codex.json` | coding-agents `codex` harness | 已退役 |
+| Cursor CLI／Copilot CLI／opencode／Cline | 各自套件 | coding-agents harness | 已退役 |
+| 預設 Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` | `hindsight-ai/hs-rerank-1`（多語言含中文） | 可明確指定舊模型 |
+| 預設 LLM（OpenAI） | gpt-4o-mini | gpt-6-luna | 請明確指定 |
+| MCP 工具數 | 27（單一 Bank）／30（多 Bank） | 37／50（＋KB 端點 8） | — |
+| 整合目錄數 | 57 | 48 | — |
+
+## E.2 新增功能總表
+
+| 功能 | 版本 | 本手冊章節 |
+|------|------|------------|
+| Bank Aliases | 0.10.2 | 8.8 |
+| `consolidation_strategies`、tag glob、`default_observation_scopes` | 0.10.2 / 1.1.0 | 8.9 |
+| Operation Validator（含 tag scope、寫入前審查） | 0.10.2～1.2.1 | 30.9 |
+| Decision Models | 1.1.0 | 12.7 |
+| LLM Request／Model Call Extension | 1.1.0 / 1.2.0 | 30.9.4 |
+| `hindsight-admin reembed`、DB connect hook | 1.2.1 | 12.8、12.9 |
+| Knowledge Banks、Observation Tree | 1.2.2 / 1.3.0 | 8.10、7.8 |
+| 每 Bank MCP instructions、MCP KB 端點 | 1.3.0 | 10.7、17.5 |
+| Memory Defense `exclude` | 1.3.0 | 30.9.1 |
+| Recall `proof_count`、text2date | 1.3.1 | 3.2 |
+| Pydantic AI `HindsightMemory`、Mental Model 搜尋 | 1.3.2 | 19.12、13.11 |
+
+## E.3 本手冊 v2.0 的實測環境與方法
+
+| 項目 | 內容 |
+|------|------|
+| 伺服器（主要） | Windows 11、Python 3.12、`hindsight-api==1.3.2`（PyPI），內建 pg0，`HINDSIGHT_API_LLM_PROVIDER=none` |
+| 伺服器（交叉驗證） | Podman 容器 `ghcr.io/vectorize-io/hindsight:1.3.2`（digest `sha256:ca6b4698…`），同樣 `none` 模式 |
+| CLI | `hindsight-windows-amd64.exe` 1.3.2（SHA-256 與 GitHub Release digest 相符） |
+| Client | `hindsight-client==1.3.2`（Python）、`@vectorize-io/hindsight-client@1.3.2`（TypeScript，`tsc --strict` 通過） |
+| 整合套件 | `hindsight-claude-agent-sdk` 0.1.0、`hindsight-langgraph` 0.3.1、`hindsight-pydantic-ai` 0.5.0、`hindsight-openai-agents` 0.1.2（只做簽章與建構檢查，未執行 Agent） |
+| 主套件 | 56 個步驟（REST、MCP、CLI），兩種伺服器的 HTTP 狀態碼與結束碼完全一致 |
+| 補充實測 | MCP 白名單與舊工具名轉換、Python／TypeScript 範例、整合套件簽章、DLP Extension、Webhook SSRF 與真實簽章驗證 |
+| 輸出節錄方式 | 由腳本從 log 擷取並斷言預期值（HTTP 碼、工具數、遮蔽結果等），斷言失敗即不產生手冊內容；並以竄改過的 log 反測斷言確實會失敗 |
+| 未實測（🧪） | 見附錄 C「仍待確認事項」第 12 項 |
+
+## E.4 實測中發現、官方文件沒有寫清楚的行為
+
+| # | 行為 | 影響 | 章節 |
+|---|------|------|------|
+| 1 | 內建 pg0 的資料固定在 `~/.pg0/instances/<名稱>/data`，不受 `HOME`／`USERPROFILE` 影響；API 停止後 postgres 行程仍在 | 開發機殘留資料與占用 5432 埠 | 11.7 |
+| 2 | `LLM_PROVIDER=none` 時建立 Page 回 500，但頁面記錄已建立 | 自動化腳本誤判「沒寫入」 | 7.9 |
+| 3 | MCP 預設 stateful，未 `initialize` 直接 `tools/list` 回 400 | 自寫測試與稽核腳本失敗 | 10.7 |
+| 4 | `filter_retain_facts` 丟棄的內容仍留在文件 `original_text` | DLP 假綠燈 | 30.9.2 |
+| 5 | Webhook 預設擋私有網段（SSRF 防護） | 內網 SIEM relay 要明確放行 | 30.9.5 |
+| 6 | 同步 retain 也會觸發 `retain.completed` | 事件量估算 | 30.9.5 |
+| 7 | Windows 上 curl 以 `-d` 帶中文 JSON 會被弄壞 | 中文 Retain 失敗 | 12.6.6 |
+| 8 | PyPI `hindsight-langgraph` 0.3.1 預設 URL 仍是舊網域的 Cloud | 未指定 URL 即資料外送 | 19.8 |
+| 9 | `create_hindsight_server(auto_recall=...)` 回 `TypeError` | 舊範例照抄即失敗 | 19.7 |
+| 10 | Node 在 Windows 上 `process.exit(1)` 可能觸發 libuv 斷言（結束碼 127） | CI 誤判 | 13.12 |
+| 11 | coding-agents `RawConfig` 頂層為 64 個鍵（研究過程中曾有「66 個」的錯誤說法） | 白名單要從原始碼產生 | 15.13 |
+
+## E.5 v2.0 獨立審查紀錄
+
+完稿後交由**全新的 subagent**（不帶撰寫者的推論，只給手冊與 v1.3.2 原始碼路徑）獨立審查：抽查約 100 個原子宣稱，確認正確約 100 個；回報 21 個問題（BLOCKER 2、MAJOR 8、MINOR 11）。依「審查者的推論也要查證」原則，每一項都以原始碼或實測核對後才修正，**21 項全部成立並已修正**：
+
+| # | 等級 | 問題 | 查證方式 | 處理 |
+|---|------|------|----------|------|
+| B1 | BLOCKER | `hindsight-cursor init --api-token` 會把 Token 明文寫進專案 `.cursor/mcp.json`（且不會被 `.gitignore`） | 📖 `hindsight_cursor/cli.py` | 18.1 改為不帶 Token、`--no-mcp`、Token 走 `HINDSIGHT_API_TOKEN`；18.4 加 `git grep Bearer` 驗證 |
+| B2 | BLOCKER | `/mcp` 加 `X-Bank-Id` 其實是多 Bank 模式 | ✅ 實測 50 個工具，含 `delete_bank` | 10.2、10.5 改寫並標示禁止給 Coding Agent 使用 |
+| M1 | MAJOR | LiteLLM 只查 `get_pending_retain_errors()` 會漏掉自動儲存對話的失敗 | 📖 兩個函式分屬不同佇列 | 19.3 兩個都查；19.12 改寫 |
+| M2 | MAJOR | pg0 資料目錄前後矛盾 | ✅ 實測 `~/.pg0/instances/...` | 11.4 統一並註明官方文件不符 |
+| M3 | MAJOR | `reembed --finish` 是解除寫入保護，不是清理舊向量 | 📖 `admin-cli.md`、`admin/cli.py` | 12.8 表格改寫，503 時間點修正 |
+| M4 | MAJOR | Bank 層級 MCP 白名單無法用 `tools/list` 驗證 | 📖 官方設定文件 | 10.8 註明稽核腳本適用範圍，改用 `tools/call` 驗證 |
+| M5 | MAJOR | 11.5 Helm 主範例就是 11.8 列出的壞例 | 📖 Chart templates | 主範例改 `existingSecret`＋values；**另發現官方 `--set api.llm.*` 在 Chart 中不會生效** |
+| M6 | MAJOR | 7.10 驗證用的 `last_refreshed_at` 不在 Page 回應中 | ✅ 實測回應欄位 | 改看 `body` 是否為空 |
+| M7 | MAJOR | `operation_id` 冪等只對非同步 retain 有效 | ✅ 實測同步模式回 `operation_id: null` | 13.2、13.9 補條件 |
+| M8 | MAJOR | LangGraph recall node 沒帶 `tags`，`tags_match` 不會生效 | 📖 `nodes.py` | 19.8 補 `tags` |
+| 1 | MINOR | 14.2 Reflect `--context` 與 13.13 矛盾 | 📖 CLI 與 OpenAPI | 加註 deprecated |
+| 2 | MINOR | `check_env_names.py` 會把動態組成的變數判為 unknown | 📖 `config.py` | 12.10 註明動態前綴 |
+| 3 | MINOR | Memory Defense 樣式數 45／46 不一致 | ✅ 實測 46 個 label | 統一並註明官方文件寫 45 |
+| 4 | MINOR | 實測環境的說法前後不一 | — | 文件開頭改為「Windows pip 為主、Podman 交叉驗證」 |
+| 5 | MINOR | 告警說明的 Hook 逾時與第 15 章不符 | 📖 `config.ts` | 33.2 改寫 |
+| 6 | MINOR | `hindsight-langgraph` 預設 URL：PyPI 與 repo 原始碼不同 | ✅ PyPI 版實測、📖 原始碼 | 19.11 並列兩者 |
+| 7 | MINOR | 7.4 `FOLDER_ID` 沒有賦值 | — | 改用 `jq` 取值並檢查空值 |
+| 8 | MINOR | `restore --yes` 沒有警告會刪除全部資料 | 📖 `admin-cli.md` | 14.3、33.4 加警告 |
+| 9 | MINOR | 6.3 CLI 範例的 Mental Model ID 對不上 | 📖 CLI `--help` 有 `--id` | 加 `--id` |
+| 10 | MINOR | 幾處 ✅ 沒有附實測輸出 | — | 13.12、19.7 加上實測輸出節錄 |
+| 11 | MINOR | `StaticKeysTenantExtension` 不是內建 | 📖 `hindsight-extensions/` | 30.9.3 註明需另行安裝 |
+
+審查也確認：手冊沒有列出任何 DeepSeek 端點或範例（`dsh` 只標示禁止），範例中沒有真實金鑰或個資。
