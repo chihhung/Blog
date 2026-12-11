@@ -10,10 +10,10 @@ categories = ['教學']
 
 | 項目 | 內容 |
 | --- | --- |
-| **手冊版本** | v3.0（2026-11-10） |
-| **產品基準** | Multica v0.8.2（2026-11-10，commit `b7f8efcaa`，`go.mod` Go 1.26.9）；前一版手冊 v2.0 基準為 v0.6.1 |
+| **手冊版本** | v4.0（2026-12-11） |
+| **產品基準** | Multica v0.14.3（2026-12-09，commit `5258ad93a`，`go.mod` Go 1.26.9、建置映像 Go 1.27.4）；前一版手冊 v3.0 基準為 v0.8.2 |
 | **適用對象** | 資深工程師、架構師、DevOps／平台工程師、資安與技術主管 |
-| **技術棧** | Go 後端（Chi + sqlc + gorilla/websocket）、Next.js 16 Web、Electron 44 Desktop、Expo iOS、PostgreSQL 17（`pgcrypto` + `pg_trgm`）、Redis（選用）、本機 Agent Daemon、Qoder Cloud Agents 橋接 |
+| **技術棧** | Go 後端（Chi + sqlc + gorilla/websocket）、Next.js 16 Web、Electron 44 Desktop、Expo iOS、PostgreSQL 17（`pgcrypto` + `pg_trgm`）、Redis（選用）、本機 Agent Daemon、Qoder Cloud Agents 橋接、選用 collab 服務（Docs 即時共編） |
 | **授權** | Multica License（Apache License 2.0 全文，加上託管／嵌入、品牌、署名三類附加條件） |
 | **文件等級** | 企業標準技術白皮書 |
 
@@ -26,7 +26,7 @@ categories = ['教學']
 | 📘 建議實務 | 本手冊依企業導入經驗補充的治理／流程建議，**非** Multica 官方功能或規範 |
 | `v0.x.y+` | 該功能自此版本起提供（依官方 changelog） |
 
-本手冊所有 CLI 指令與旗標均已對照 v0.8.2 原始碼中的 cobra 指令定義；所有環境變數均已對照 v0.8.2 原始碼與官方文件；官方文件與原始碼不一致時以原始碼為準並列入更正表。驗證方法與待確認事項見[附錄 F](#附錄-f驗證紀錄)，v3.0 的變更見[附錄 E](#附錄-e版本歷程與更正紀錄)。
+本手冊所有 CLI 指令與旗標均已對照 v0.14.3 原始碼中的 cobra 指令定義；所有環境變數均已對照 v0.14.3 原始碼與官方文件；官方文件與原始碼不一致時以原始碼為準並列入更正表。驗證方法與待確認事項見[附錄 F](#附錄-f驗證紀錄)，v4.0 的變更見[附錄 E](#附錄-e版本歷程與更正紀錄)。
 
 ---
 
@@ -42,7 +42,7 @@ categories = ['教學']
   - [1.5 適用場景與導入邊界](#15-適用場景與導入邊界)
   - [1.6 專案基本資訊](#16-專案基本資訊)
   - [1.7 授權模式：Multica License](#17-授權模式multica-license)
-  - [1.8 v0.6.1 → v0.8.2 重大變化速覽](#18-v061--v082-重大變化速覽)
+  - [1.8 v0.8.2 → v0.14.3 重大變化速覽](#18-v082--v0143-重大變化速覽)
 - [第 2 章：核心概念與運作原理](#第-2-章核心概念與運作原理)
   - [2.1 核心物件總覽](#21-核心物件總覽)
   - [2.2 物件關係](#22-物件關係)
@@ -89,6 +89,7 @@ categories = ['教學']
   - [6.10 可觀測性與分析](#610-可觀測性與分析)
   - [6.11 Daemon 端環境變數](#611-daemon-端環境變數)
   - [6.12 Daemon 設定檔與優先序](#612-daemon-設定檔與優先序)
+  - [6.13 v0.9.0–v0.14.3 新增與變更的環境變數](#613-v090v0143-新增與變更的環境變數)
 - [第 7 章：認證、Token 與註冊管控](#第-7-章認證token-與註冊管控)
   - [7.1 登入方式總覽](#71-登入方式總覽)
   - [7.2 Email 驗證碼](#72-email-驗證碼)
@@ -98,6 +99,7 @@ categories = ['教學']
   - [7.6 Session 存活期](#76-session-存活期)
   - [7.7 Token 類型](#77-token-類型)
   - [7.8 Token 治理建議](#78-token-治理建議)
+  - [7.9 登入白名單、帳號刪除與登入強化（v0.14.0–v0.14.1）](#79-登入白名單帳號刪除與登入強化v0140v0141)
 - [第 8 章：Workspace 與成員角色](#第-8-章workspace-與成員角色)
   - [8.1 Workspace 的定位](#81-workspace-的定位)
   - [8.2 建立 Workspace](#82-建立-workspace)
@@ -107,6 +109,7 @@ categories = ['教學']
   - [8.6 變更角色與移除成員](#86-變更角色與移除成員)
   - [8.7 CLI 管理](#87-cli-管理)
   - [8.8 企業團隊隔離策略](#88-企業團隊隔離策略)
+  - [8.9 Guest（訪客）角色（v0.12.0+）](#89-guest訪客角色v0120)
 - [第 9 章：Issues 與 Projects](#第-9-章issues-與-projects)
   - [9.1 Issue 的組成](#91-issue-的組成)
   - [9.2 Assignee 與執行](#92-assignee-與執行)
@@ -119,7 +122,11 @@ categories = ['教學']
   - [9.9 Project Resources](#99-project-resources)
   - [9.10 Workflows（工作流程與步驟交接）](#910-workflows工作流程與步驟交接)
   - [9.11 Views（儲存檢視）與 Unread](#911-views儲存檢視與-unread)
-  - [9.12 Private Project（私有專案，v0.8.2+）](#912-private-project私有專案v082)
+  - [9.12 Private Project（私有專案，v0.8.2+；v0.10.0 規則改變）](#912-private-project私有專案v082v0100-規則改變)
+  - [9.13 Issue 相依關係：Blocked by、Blocking 與 Duplicate（v0.13.0+）](#913-issue-相依關係blocked-byblocking-與-duplicatev0130)
+  - [9.14 Project 頁面、進度預測、資料夾與封存（v0.10.0–v0.14.2）](#914-project-頁面進度預測資料夾與封存v0100v0142)
+  - [9.15 區塊編輯器、置頂與復原（v0.14.0–v0.14.3）](#915-區塊編輯器置頂與復原v0140v0143)
+  - [9.16 Workspace Docs（知識庫文件，v0.14.0+）](#916-workspace-docs知識庫文件v0140)
 - [第 10 章：Agents 建立與設定](#第-10-章agents-建立與設定)
   - [10.1 Agent 的本質](#101-agent-的本質)
   - [10.2 設定項目](#102-設定項目)
@@ -132,6 +139,7 @@ categories = ['教學']
   - [10.9 複製、封存與還原](#109-複製封存與還原)
   - [10.10 狀態顯示](#1010-狀態顯示)
   - [10.11 企業 Agent 規範](#1011-企業-agent-規範)
+  - [10.12 v0.9.0–v0.14.3 的 Agent 設定變更](#1012-v090v0143-的-agent-設定變更)
 - [第 11 章：Skills（技能）機制](#第-11-章skills技能機制)
   - [11.1 Skill 的定位](#111-skill-的定位)
   - [11.2 建立或匯入 Skill](#112-建立或匯入-skill)
@@ -152,6 +160,7 @@ categories = ['教學']
   - [12.8 封存](#128-封存)
   - [12.9 CLI](#129-cli)
   - [12.10 企業編組範例](#1210-企業編組範例)
+  - [12.11 協作模式與成員簡報（v0.13.0+）](#1211-協作模式與成員簡報v0130)
 - [第 13 章：日常協作](#第-13-章日常協作)
   - [13.1 選擇觸發方式](#131-選擇觸發方式)
   - [13.2 指派 Issue](#132-指派-issue)
@@ -179,6 +188,7 @@ categories = ['教學']
   - [14.13 Runtime 共用並行上限與指定成員分享](#1413-runtime-共用並行上限與指定成員分享)
   - [14.14 Qoder Cloud Agents（遠端雲端 Runtime，v0.7.0+）](#1414-qoder-cloud-agents遠端雲端-runtimev070)
   - [14.15 Issue 開發環境（Environments，v0.8.2+）](#1415-issue-開發環境environmentsv082)
+  - [14.16 v0.9.0–v0.14.3 的 Runtime 與 Run 變更](#1416-v090v0143-的-runtime-與-run-變更)
 - [第 15 章：Autopilots（自動化排程與事件觸發）](#第-15-章autopilots自動化排程與事件觸發)
   - [15.1 Autopilot 的組成](#151-autopilot-的組成)
   - [15.2 執行模式](#152-執行模式)
@@ -188,6 +198,7 @@ categories = ['教學']
   - [15.6 權限](#156-權限)
   - [15.7 CLI](#157-cli)
   - [15.8 企業應用範例](#158-企業應用範例)
+  - [15.9 Webhook 事件與 payload 篩選、投遞紀錄（v0.10.0–v0.14.2）](#159-webhook-事件與-payload-篩選投遞紀錄v0100v0142)
 - [第 16 章：通訊整合（Channels）](#第-16-章通訊整合channels)
   - [16.1 平台比較](#161-平台比較)
   - [16.2 訊息處理流程](#162-訊息處理流程)
@@ -199,6 +210,7 @@ categories = ['教學']
   - [16.8 Telegram（社群維護）](#168-telegram社群維護)
   - [16.9 自架設定](#169-自架設定)
   - [16.10 社群維護的支援邊界](#1610-社群維護的支援邊界)
+  - [16.11 微信（WeChat）Bot 與 v0.9–v0.14 通道更新](#1611-微信wechatbot-與-v09v014-通道更新)
 - [第 17 章：GitHub、自架 Git 與 CI/CD 整合](#第-17-章github自架-git-與-cicd-整合)
   - [17.1 整合能力範圍](#171-整合能力範圍)
   - [17.2 連接 GitHub 與功能開關](#172-連接-github-與功能開關)
@@ -208,15 +220,18 @@ categories = ['教學']
   - [17.6 自架 Git：Forgejo、Gitea、GitLab](#176-自架-gitforgejogiteagitlab)
   - [17.7 Agent 如何開 PR](#177-agent-如何開-pr)
   - [17.8 CI/CD 整合模式](#178-cicd-整合模式)
+  - [17.9 v0.9.0–v0.14.3 的 GitHub 與 GitLab 變更](#179-v090v0143-的-github-與-gitlab-變更)
 - [第 18 章：Desktop 與 Mobile App](#第-18-章desktop-與-mobile-app)
   - [18.1 Desktop 與 Web](#181-desktop-與-web)
   - [18.2 安裝](#182-安裝)
   - [18.3 分頁與操作](#183-分頁與操作)
   - [18.4 內建 Daemon](#184-內建-daemon)
   - [18.5 更新](#185-更新)
-  - [18.6 連接自架實例：`desktop.json`](#186-連接自架實例desktopjson)
+  - [18.6 連接自架實例：desktop.json](#186-連接自架實例desktopjson)
   - [18.7 Windows Defender 誤判](#187-windows-defender-誤判)
   - [18.8 iOS App（iPhone／iPad）](#188-ios-appiphoneipad)
+  - [18.9 Desktop 新功能：選單列、系統匣、語音輸入與分頁（v0.9.0–v0.14.3）](#189-desktop-新功能選單列系統匣語音輸入與分頁v090v0143)
+  - [18.10 外觀與主題商店（v0.8.2 主題、v0.9.0 社群主題）](#1810-外觀與主題商店v082-主題v090-社群主題)
 - [第 19 章：CLI 完整參考](#第-19-章cli-完整參考)
   - [19.1 安裝與更新](#191-安裝與更新)
   - [19.2 首次連線與登入](#192-首次連線與登入)
@@ -227,6 +242,7 @@ categories = ['教學']
   - [19.7 常用工作流程範例](#197-常用工作流程範例)
   - [19.8 Agent Task 內的 CLI](#198-agent-task-內的-cli)
   - [19.9 從其他編碼 Agent 驅動 Multica](#199-從其他編碼-agent-驅動-multica)
+  - [19.10 v0.8.2 → v0.14.3 CLI 差異](#1910-v082--v0143-cli-差異)
 - [第 20 章：安全模型與治理](#第-20-章安全模型與治理)
   - [20.1 安全邊界就是 Daemon 使用者](#201-安全邊界就是-daemon-使用者)
   - [20.2 建議的隔離部署](#202-建議的隔離部署)
@@ -238,6 +254,7 @@ categories = ['教學']
   - [20.8 稽核與可追溯性](#208-稽核與可追溯性)
   - [20.9 SSDLC 整合](#209-ssdlc-整合)
   - [20.10 v0.6.2–v0.8.2 安全相關變更與審查要點](#2010-v062v082-安全相關變更與審查要點)
+  - [20.11 v0.9.0–v0.14.3 安全相關變更與審查要點](#2011-v090v0143-安全相關變更與審查要點)
 - [第 21 章：系統維運](#第-21-章系統維運)
   - [21.1 健康檢查](#211-健康檢查)
   - [21.2 日誌](#212-日誌)
@@ -256,6 +273,7 @@ categories = ['教學']
   - [22.5 後端水平擴展](#225-後端水平擴展)
   - [22.6 執行層擴展](#226-執行層擴展)
   - [22.7 高可用參考架構](#227-高可用參考架構)
+  - [22.8 v0.8.2 → v0.14.3 升級檢查表](#228-v082--v0143-升級檢查表)
 - [第 23 章：企業導入與最佳實務](#第-23-章企業導入與最佳實務)
   - [23.1 分階段導入路線圖](#231-分階段導入路線圖)
   - [23.2 角色分工（RACI）](#232-角色分工raci)
@@ -300,7 +318,7 @@ categories = ['教學']
   - [D.3 AI 編碼工具官方安裝文件](#d3-ai-編碼工具官方安裝文件)
   - [D.4 舊版手冊連結稽核](#d4-舊版手冊連結稽核)
 - [附錄 E：版本歷程與更正紀錄](#附錄-e版本歷程與更正紀錄)
-  - [E.1 v0.6.1 → v0.8.2 逐版摘要](#e1-v061--v082-逐版摘要)
+  - [E.1 v0.8.2 → v0.14.3 逐版摘要](#e1-v082--v0143-逐版摘要)
   - [E.2 手冊版本與章節對照](#e2-手冊版本與章節對照)
   - [E.3 更正表](#e3-更正表)
 - [附錄 F：驗證紀錄](#附錄-f驗證紀錄)
@@ -315,7 +333,7 @@ categories = ['教學']
 
 ## 第 1 章：Multica 概述與版本基準
 
-> **本章重點：** Multica 的定位、設計哲學、核心價值、與既有工具的差異、適用邊界、v0.8.2 專案現況、Multica License 授權條件，以及 v0.6.1 → v0.8.2 的重大變化（v0.3.33 → v0.6.1 的歷史見附錄 E.1）。
+> **本章重點：** Multica 的定位、設計哲學、核心價值、與既有工具的差異、適用邊界、v0.14.3 專案現況、Multica License 與 `ee/` 授權條件，以及 v0.8.2 → v0.14.3 的重大變化（更早的歷史見附錄 E.1.1、E.1.2）。
 
 ### 1.1 什麼是 Multica
 
@@ -333,7 +351,7 @@ Multica 的做法是把 Agent 與人類放進同一個工作區：Agent 被指�
 >
 > **"Agents that show up on the board."** —— README 副標
 
-Multica 本身**不提供模型**，也不內建 Agent。它驅動的是你已經安裝並登入的 Agent CLI（v0.8.2 官方對照表共 29 種，見附錄 C），以及雲端執行服務 **Qoder Cloud Agents**（v0.7.0+，見 14.14）。因此「換供應商」只是一個下拉選單，而不是一次遷移。
+Multica 本身**不提供模型**，也不內建 Agent。它驅動的是你已經安裝並登入的 Agent CLI（v0.14.3 官方對照表共 31 種，見附錄 C），以及雲端執行服務 **Qoder Cloud Agents**（v0.7.0+，見 14.14）。因此「換供應商」只是一個下拉選單，而不是一次遷移。
 
 ### 1.2 名稱由來與設計哲學
 
@@ -361,7 +379,7 @@ Multica 認為同樣的轉折正在重演：數十年來軟體團隊一直是「
 
 | 價值主張 | 主要能力 | 對應章節 |
 | --- | --- | --- |
-| **組建團隊（Build the team）** | 29 種 Agent CLI + Qoder Cloud Agents、Agent 即隊友、Squads、Skills、自有 Runtime | 第 10、11、12、14 章 |
+| **組建團隊（Build the team）** | 31 種 Agent CLI + Qoder Cloud Agents、Agent 即隊友、Squads、Skills、自有 Runtime | 第 10、11、12、14 章 |
 | **交付工作（Hand off the work）** | 指派 Issue、Workflows（步驟交接）、Quick Actions、Autopilots、Issue Wakeups、Chat、Projects 與資源 | 第 9、13、15 章 |
 | **保持掌握（Stay in the loop）** | 執行紀錄（Transcript）、引導執行中的 Agent（Steer）、Analytics 用量與錯誤分析、審查關卡、Inbox、重試與逾時 | 第 13、14、21 章 |
 | **為我所用（Make it yours）** | Self-host、自架 Git、Workspace、角色與 Access、安全模型、通訊整合、Web／Desktop／Mobile、CLI 與 API | 第 5–8、16–20 章 |
@@ -381,7 +399,7 @@ Multica 不是這些工具的替代品，而是它們的**協調層**。
 | 方法沉澱 | 散落在個人提示詞 | Workspace Skills，可綁定多個 Agent 並集中更新 |
 | 排程與事件觸發 | 自行寫 cron／腳本 | Autopilots（Cron／Webhook／手動）與 Issue Wakeup |
 | 多階段交接 | 人工轉貼結果給下一個工具 | Workflow 每個狀態可指定接手的 Agent／成員／Squad 與指示 |
-| 供應商綁定 | 綁定單一工具 | 29 種 CLI 可隨時切換 |
+| 供應商綁定 | 綁定單一工具 | 31 種 CLI 可隨時切換 |
 
 #### 與任務管理工具（Jira／Linear）
 
@@ -392,7 +410,7 @@ Multica 不是這些工具的替代品，而是它們的**協調層**。
 | 程式碼產出 | 無 | Agent 在 Runtime 上改碼、推分支、開 PR |
 | 執行環境 | 無 | Runtime 管理（本機 Daemon、自訂 Runtime Profile） |
 | 自訂欄位／狀態 | 完整 | 自訂屬性（含文字／連結清單，單／多選最多 200 個選項）、Workspace 狀態目錄 + Workflow、儲存檢視（Views） |
-| 存取控制 | 專案層級權限 | Workspace 角色、Agent Access、Runtime 分享對象、Private Project（v0.8.2+） |
+| 存取控制 | 專案層級權限 | Workspace 角色、Agent Access、Runtime 分享對象、Private Project（v0.8.2+）、guest 角色（v0.12.0+）、登入白名單（v0.14.0+） |
 | 成熟度 | 成熟的企業級產品 | 仍為 0.x、平日幾乎每天發版 |
 
 > 💡 **實務建議：** Multica 的 Issue 模型足以支撐「Agent 可執行的工作」，但若組織已有成熟的 Jira／Linear 流程，較穩健的做法是讓 Multica 專注於 Agent 執行層，正式需求管理仍保留在既有系統，並以 Webhook Autopilot 串接（見第 15 章）。
@@ -422,11 +440,11 @@ Multica 不是這些工具的替代品，而是它們的**協調層**。
 | 需要受監管的正式核准紀錄（例如金融、醫療的變更核准） | `in_review` 與 Workflow 的審查步驟是協作慣例，不是電子簽核；正式核准請保留在 GitHub 分支保護、必要審查者或既有變更管理系統（第三方評測亦指出此點） |
 | 直接採用第三方一鍵部署範本（Railway、Hostinger、各類 K8s App 目錄） | 非官方維護，版本、預設值與安全設定未必跟上；企業部署請以官方 Compose／Helm（第 5 章）為準 |
 
-#### 外部評測的疑慮與 v0.8.2 現況
+#### 外部評測的疑慮與 v0.14.3 現況
 
-2026 年 4–5 月的第三方評測（基於 v0.2.16–v0.2.27）曾提出若干疑慮。下表整理這些疑慮在 v0.8.2 的狀態，協助評估時避免引用過時資訊：
+2026 年 4–5 月的第三方評測（基於 v0.2.16–v0.2.27）曾提出若干疑慮。下表整理這些疑慮在 v0.14.3 的狀態，協助評估時避免引用過時資訊：
 
-| 早期評測疑慮 | v0.8.2 現況 |
+| 早期評測疑慮 | v0.14.3 現況 |
 | --- | --- |
 | 缺少自訂欄位、細緻權限 | 已提供自訂屬性、Workspace 狀態目錄、Agent Access、owner／admin／member 角色、Runtime 指定成員分享（v0.7.0）、Private Project（v0.8.2） |
 | 缺少多階段流程 | v0.7.0 起 Workflows 對所有 Workspace 開放（v0.7.1 起 self-host 也預設開啟），每個狀態可設定交接對象 |
@@ -437,20 +455,22 @@ Multica 不是這些工具的替代品，而是它們的**協調層**。
 | Skill 匯入二進位附件失敗（Issue #1705） | **仍未解決**（2026-11-10 確認為 open），Skill 附件請以文字檔為主 |
 | 任務憑證跨 Workspace 風險 | v0.7.0 修正：任務憑證無法存取其他 Workspace，也無法換成長效 Token；Daemon 只能認領自己擁有者可控 Runtime 的任務 |
 | 附件以公開 URL 提供 | v0.8.2 起附件不再經公開 `/uploads/*` 提供，一律需登入下載 |
-| 僅支援 11 種 Agent | 已擴增至 29 種 CLI + Qoder Cloud Agents |
+| 僅支援 11 種 Agent | 已擴增至 31 種 CLI + Qoder Cloud Agents |
+| 第三方鏡像頁（如 SourceForge）標示 MIT 授權、支援 26 種 Agent（2026-12 查詢） | **兩者皆不正確**：授權為 Multica License（Apache 2.0 + 附加條件，`ee/` 另有條款，見 1.7）；v0.14.3 支援 31 種 CLI。引用第三方介紹前，請以官方 Repo 的 `LICENSE` 與 Providers 文件為準 |
+| 部落格評測稱「沒有工作流程範本」 | v0.7.0 起 Workflows 對所有成員開放，並提供 Delivery 等範本（9.10）；v0.13.0 起另有 Squad 直接交接（12.11） |
 
 ### 1.6 專案基本資訊
 
-| 項目 | 資訊（2026-11-10 查詢） |
+| 項目 | 資訊（2026-12-11 查詢） |
 | --- | --- |
 | GitHub | [multica-ai/multica](https://github.com/multica-ai/multica) |
 | 開發商 | Index Labs (Hong Kong) Limited |
-| 基準版本 | v0.8.2（2026-11-10，commit `b7f8efcaa`） |
-| 發版節奏 | v0.6.1 之後改為每週約 2 個帶「官方 changelog」的版本；v0.6.2 → v0.8.2 共 10 個 Release（2026-10-13 至 11-10），共約 570 個 commit |
-| Stars／Forks | 約 55,500／7,330 |
+| 基準版本 | v0.14.3（2026-12-09，commit `5258ad93a`） |
+| 發版節奏 | v0.6.1 之後每週約 2 個帶「官方 changelog」的版本；v0.9.0 → v0.14.3 共 13 個版本（2026-11-13 至 12-09；v0.12.2 只有 Tag），v0.8.2 → v0.14.3 共 1,071 個 commit |
+| Stars／Forks | 約 60,100／7,900 |
 | 主要語言 | Go、TypeScript、MDX、PLpgSQL |
 | 官網／文件 | [multica.ai](https://multica.ai)・[multica.ai/docs](https://multica.ai/docs)（英、簡中、繁中、日、韓、法；v0.8.2 官網首頁另有 `/zh`、`/ja`、`/ko` 路徑） |
-| 介面語系 | 英、簡中、繁中（v0.7.1）、日、韓、法、西班牙文（v0.8.1）、俄文（v0.8.2） |
+| 介面語系 | 英、簡中、繁中（v0.7.1）、日、韓、法、西班牙文（v0.8.1）、俄文（v0.8.2）、葡萄牙文（巴西，v0.14.0） |
 | 下載 | [multica.ai/download](https://multica.ai/download)（Desktop：macOS／Windows／Linux） |
 | 容器映像 | `ghcr.io/multica-ai/multica-backend`、`ghcr.io/multica-ai/multica-web` |
 | Helm Chart | `oci://ghcr.io/multica-ai/charts/multica`（版本號＝Git Tag 去掉 `v`） |
@@ -460,7 +480,7 @@ Multica 不是這些工具的替代品，而是它們的**協調層**。
 
 ### 1.7 授權模式：Multica License
 
-v0.8.2 的授權為 **Multica License**（`LICENSE` 檔與 v0.6.1 逐字相同）：由 **Part I 附加條件** 與 **Part II Apache License 2.0 全文** 共同構成，兩者衝突時以 Part I 為準。舊版手冊所稱「Multica Source Available License」已不再是正式名稱。
+v0.14.3 的授權為 **Multica License**（條文與 v0.6.1 相同，只新增 `ee/` 目錄排除段落，見本節末）：由 **Part I 附加條件** 與 **Part II Apache License 2.0 全文** 共同構成，兩者衝突時以 Part I 為準。舊版手冊所稱「Multica Source Available License」已不再是正式名稱。
 
 | 條件 | 內容摘要 | 企業影響 |
 | --- | --- | --- |
@@ -484,30 +504,44 @@ v0.8.2 的授權為 **Multica License**（`LICENSE` 檔與 v0.6.1 逐字相同�
 
 > ⚠️ **注意：** 以上為技術人員的條文摘要，不構成法律意見。導入前請由法務審閱完整 [LICENSE](https://github.com/multica-ai/multica/blob/main/LICENSE) 與 [NOTICE](https://github.com/multica-ai/multica/blob/main/NOTICE)。商業授權與品牌豁免申請窗口為 <https://www.multica.ai/contact-sales>。
 
-### 1.8 v0.6.1 → v0.8.2 重大變化速覽
+**`ee/` 目錄的授權（v0.14.2 起）：** v0.14.3 的根目錄 `LICENSE` 唯一變動是新增一段：**Multica License 不適用於 `server/ee/` 與 `packages/ee/`**，這兩個目錄改用各自的 `LICENSE`（「Multica EE License — Interim Terms」）。目前內容（例如 Project 資料夾，9.14）：
 
-手冊 v2.0 以 v0.6.1（2026-10-01）為基準。之後 10 個 Release 的重點如下（逐版摘要見[附錄 E.1](#e1-v061--v082-逐版摘要)；v0.3.33 → v0.6.1 的里程碑表移至 [E.1.1](#e11-v0333--v061-里程碑)）：
+| 條款 | 內容摘要 | 企業影響 |
+| --- | --- | --- |
+| 1. 授權 | 全球、非專屬、免權利金地使用、複製、修改、散布與執行 EE 檔案（含官方映像與 Desktop），**不需授權金鑰或費用** | 目前內部使用免費 |
+| 2. 託管與嵌入 | Multica License Part I（1a–1d）視同適用；對第三方託管或嵌入商業產品需商業授權；單一組織內部使用不需要 | 與主程式條件一致 |
+| 3. 再散布 | 須附上未修改的 EE `LICENSE` 並保留版權聲明 | 內部映像倉庫轉存時一併保留 |
+| 4. 未來版本 | 原廠可對**之後**的版本改用需金鑰或付費的條款；已取得的版本維持原條款 | 升級前需檢查 `server/ee/LICENSE` 是否變更 |
+
+> 📘 **建議實務：** 把 `server/ee/LICENSE` 與 `packages/ee/LICENSE` 的雜湊值納入升級檢查（22.8），條款變更時由法務重新審閱。
+
+### 1.8 v0.8.2 → v0.14.3 重大變化速覽
+
+手冊 v3.0 以 v0.8.2（2026-11-10）為基準。之後到 v0.14.3（2026-12-09）共 **13 個版本**（12 個 GitHub Release，加上只有 Tag 與官方 changelog 條目、沒有 Release 頁面的 v0.12.2），約 **1,071 個 commit**。重點如下（逐版摘要見[附錄 E.1](#e1-v082--v0143-逐版摘要)；v0.6.1 → v0.8.2 移至 [E.1.1](#e11-v061--v082-逐版摘要)）：
 
 | 版本 | 日期 | 重大變化 | 本手冊章節 |
 | --- | --- | --- | --- |
-| v0.6.2 | 10-13 | 文字／連結清單屬性、⌘K 切換 Workspace、`multica daemon autostart` 開機自啟（預設關閉） | 9、14、19 |
-| v0.6.3 | 10-16 | 每次 Run 的成本長條與 Token／時間明細；離開 Workspace 的成員立即停止接收通知 | 21 |
-| v0.6.4 | 10-20 | 互動式 Markdown 表格、Muse Code Runtime、Cursor 執行中 Steer、Quick Actions 可不指定 Agent | 13、附錄 C |
-| v0.6.5 | 10-21 | 不屬於 Project 的 Issue 只列 Default workflow 狀態；私有 CA 用於 Repo 同步；自架 Git PR 可喚醒 Agent | 9、17 |
-| v0.7.0 | 10-23 | **Workflows 對所有成員開放**、**Qoder Cloud Agents**、Runtime 可分享給指定成員、`--until-pr conflicts`、限制可建立 Workspace 的 Email、任務憑證隔離強化 | 9、14、20 |
-| v0.7.1 | 10-27 | 統一 Agent 工作規則（做到下一個交接點）、文件大改版、**Devin CLI**、繁體中文介面、self-host 可選用 GA4 | 9、附錄 C |
-| v0.7.2 | 10-30 | **⌘K 指令列**、Agent 之間可在執行中互相 Steer（`--steer`）、`issue rerun-task`、屬性選項上限 200 | 13、19 |
-| v0.8.0 | 11-03 | 新 Workspace 版面（Work／Team／Chat／Inbox／Auto）、Views 重建、Desktop 每個 Workspace 一個視窗、**ZCode**、Runtime 並行上限、CLI `workflow` 指令 | 9、14、18 |
-| v0.8.1 | 11-06 | Skill 版本歷程、Unread 檢視、`view list/issues`、Daemon watchdog 旗標、`MULTICA_MAX_PREVIEW_SIZE`、Issue 刪除權限統一 | 6、9、11 |
-| v0.8.2 | 11-10 | **Private Project**、**Issue 開發環境**（`multica env`）、Workflow 步驟可交給 Squad、`issue-status` 狀態目錄指令、`--pr-auto-complete`、外觀主題、附件一律需登入下載 | 9、14、17、20 |
+| v0.9.0 | 11-13 | 社群主題、Issue 側欄 Environments 控制、Run 可看收到的指令／Skills／MCP、**Factory Droid 與 Amp**、Quick chat 底部列、訂閱整個 Project；自架 Daemon 的 `MULTICA_GC_COMPLETED_TASK_TTL` 預設改為 **14 天** | 14、18 |
+| v0.10.0 | 11-16 | Desktop 語音輸入、Inbox 移入 Work 面板與 **Snooze**、Project 看板與封存、**Private Project 不再對 owner／admin 自動可見**、批次編輯、CLI 管理檢視與 PR 連結；CLI 內文的反斜線**照原樣保留** | 9.12、9.14、13.6、18.9、19 |
+| v0.11.0 | 11-18 | **微信 Bot**、Chat 回報追蹤、執行中追加訊息、**Project 資料夾**、Webhook payload 篩選、GitLab System Hooks、狀態變更通知預設關閉 | 13.5、15.9、16.11、17.9 |
+| v0.11.1 | 11-19 | Bot `/help`、CLI 管理 Inbox、Inbox 上限 2,000 則 | 13.6、16.11 |
+| v0.12.0 | 11-23 | 統一 Inbox 頁面、**Project Overview 與進度預測**、Codex／Claude Code warm session、Runtime 佇列更新、新進度公式；**guest 角色**（依原始碼） | 8.9、9.14、14.16 |
+| v0.12.1 | 11-24 | Inbox `J`／`K`／`U`、`multica quick-action` | 13.6、13.9 |
+| v0.12.2 | 11-24 | Create with agent 快速切換、Analytics 依 Squad、Include squad handoffs 設定 | 12.11、21.9 |
+| v0.13.0 | 11-25 | **Issue 相依關係（Blocked by，Blocker 結束自動開工）**、**Squad 成員直接交接**、Hermes Steer | 9.13、12.11 |
+| v0.14.0 | 12-02 | **Workspace Docs**、鍵盤操作（`G`、`J`／`K`、`S`／`A`／`P`／`L`、`?`）、葡萄牙文（巴西）、**自架登入白名單與機密加密**、Restrict tool details、Cloud Node 退役 | 7.9、9.16、10.12、13.10 |
+| v0.14.1 | 12-04 | **刪除自己的帳號**、無評論 Run 摺疊、任務重新投遞、**65,536 字元上限**（collab 須先升級） | 7.9、9.15、22.8 |
+| v0.14.2 | 12-08 | **置頂評論**、Chat 並排預覽 Issue、巢狀 Project 資料夾、**批次設定 Agent 環境變數**、Switch agent、`MULTICA_CA_BUNDLE`、`ee/` 程式碼免費使用 | 10.12、13.4、14.16 |
+| v0.14.3 | 12-09 | **區塊編輯器**、`Z` 復原、Desktop 選單列與系統匣、Agent 報告於工作結束時才送 Inbox | 9.15、13.10、18.9 |
 
-> ⚠️ **注意：** v0.6.1 → v0.8.2 期間有三項**行為改變**會影響既有流程：(1) v0.7.1 起 Agent 會「做到下一個交接點」，並保留 Workflow 指定的 Assignee；(2) v0.8.0 起 Agent 預設**一個 Issue 一個 PR**，子 Issue 的 Run 會讀取父 Issue；(3) v0.8.2 起附件改為需登入下載，舊版 Desktop 需升級才能保留本機草稿與舊連結。升級前請依附錄 A.4 驗收。
+> ⚠️ **注意：** v0.8.2 → v0.14.3 有五項**行為改變**會影響既有流程與權限：(1) v0.10.0 起 **Private Project 對不在名單上的 owner／admin 也不可見**；(2) v0.9.0 起自架 Daemon 會在任務完成 **14 天後刪除工作目錄**，要保留須在升級 Daemon 前設 `MULTICA_GC_COMPLETED_TASK_TTL=0`；(3) v0.10.0 起 CLI 不再解譯內文中的 `\n` 等跳脫字元，腳本要改傳真正的換行或用檔案／stdin；(4) v0.11.0 起狀態變更通知預設關閉；(5) v0.14.1 起描述、評論與 Autopilot Prompt 上限 65,536 字元，自架 collab 須先於 API 升級。升級前請依 22.8 與附錄 A.4 驗收。
 
-**如何驗證本表：** 官方逐版 changelog 位於原始碼 `apps/web/features/landing/i18n/en.ts` 的 `entries` 陣列（GitHub Release 內文只是 commit 清單）。可用以下指令列出每版標題自行比對：
+**如何驗證本表：** 官方逐版 changelog 位於原始碼 `apps/web/features/landing/i18n/en.ts` 的 `entries` 陣列（GitHub Release 內文只是 commit 清單）：
 
 ```bash
-gh api repos/multica-ai/multica/contents/apps/web/features/landing/i18n/en.ts?ref=v0.8.2 \
-  --jq '.content' | base64 -d | grep -A3 'version: "0\.[678]\.'
+gh api "repos/multica-ai/multica/contents/apps/web/features/landing/i18n/en.ts?ref=v0.14.3" \
+  --jq '.content' | base64 -d | grep -A2 'version: "0\.1[0-4]\.\|version: "0\.9\.'
+gh api repos/multica-ai/multica/compare/v0.8.2...v0.14.3 --jq '.total_commits'   # 1071
 ```
 ---
 
@@ -693,7 +727,7 @@ flowchart TB
 | 資料庫 | PostgreSQL 17 | 必要擴充：`pgcrypto`、`pg_trgm`；選用：`pg_bigm`（CJK 搜尋品質）、`pg_cron`（相容用） |
 | 快取／協調 | Redis（選用） | 跨副本即時事件、共享速率限制、通訊 Bot 連線租約、Token 快取 |
 | 附件 | 本機磁碟或 S3 相容儲存 | 支援 CloudFront 簽章、Presign、Proxy 等下載模式 |
-| Agent 執行 | 本機 Daemon；伺服器端 `qoder-runtime` 橋接 | Daemon 偵測並驅動 29 種 Agent CLI；Qoder Cloud Agents 由 Server 監管的橋接行程以遠端 Session 執行（不需使用者自行運行 Daemon） |
+| Agent 執行 | 本機 Daemon；伺服器端 `qoder-runtime` 橋接 | Daemon 偵測並驅動 31 種 Agent CLI；Qoder Cloud Agents 由 Server 監管的橋接行程以遠端 Session 執行（不需使用者自行運行 Daemon） |
 | 文件站 | Next.js + Fumadocs | 六種語言（英、簡中、繁中、日、韓、法），含 32 個互動式 Demo（v0.7.1 改版） |
 
 > ⚠️ **更正：** 舊版手冊將資料庫寫為「PostgreSQL 17 + pgvector」。依官方 `SELF_HOSTING_ADVANCED.md`（v0.8.2 再次確認），**Multica 不使用 pgvector**——沒有任何 Migration 宣告 `vector` 欄位或執行 `CREATE EXTENSION vector`。內建映像名稱 `pgvector/pgvector:pg17` 僅為歷史因素，一般 PostgreSQL 17 即可。
@@ -1381,7 +1415,7 @@ curl -H "Host: api.multica.dev.lan" http://<ingress-ip>/healthz
 # {"status":"ok","checks":{"db":"ok","migrations":"ok"}}
 ```
 
-已發布的 Chart 版本為 Git Tag 去掉 `v`（例如 `v0.8.2` → `0.8.2`；GHCR 上已發布 `0.7.0`–`0.8.2`），且預設映像 Tag 即為對應 Release。從原始碼開發時可用 `helm install multica deploy/helm/multica -n multica`。冷啟動時後端可能維持 `Running` 但未 `Ready` 數分鐘（等待 PostgreSQL 與 Migration），由 startupProbe 吸收，不會重啟。
+已發布的 Chart 版本為 Git Tag 去掉 `v`（例如 `v0.8.2` → `0.8.2`；GHCR 上已發布 `0.7.0`–`0.14.3`，其中沒有 `0.12.2`），且預設映像 Tag 即為對應 Release。從原始碼開發時可用 `helm install multica deploy/helm/multica -n multica`。冷啟動時後端可能維持 `Running` 但未 `Ready` 數分鐘（等待 PostgreSQL 與 Migration），由 startupProbe 吸收，不會重啟。
 
 #### 常用 values
 
@@ -1591,7 +1625,7 @@ MULTICA_PUBLIC_URL=https://api.multica.example.com
 | `MULTICA_PUBLIC_URL` | 空 | 公開 API 網址；用於 Webhook URL 與 Runtime 連線指示 |
 | `MULTICA_DAEMON_SERVER_URL` | 依序退回 `MULTICA_PUBLIC_URL`、`MULTICA_APP_URL`／`FRONTEND_ORIGIN` | 插入 `multica setup self-host` 的伺服器網址；Daemon 走的網址與公開 Webhook 網址不同時才需設定（**公開值，不可放機密**） |
 | `CORS_ALLOWED_ORIGINS` | 空（＝`FRONTEND_ORIGIN`） | 額外允許的 HTTP 來源，逗號分隔；同時影響 WebSocket 來源檢查 |
-| `ALLOWED_ORIGINS` | 退回 CORS／前端來源 | WebSocket 來源白名單 |
+| ~~`ALLOWED_ORIGINS`~~ | — | **v0.14.3 已移除**；WebSocket 來源檢查依序使用 `CORS_ALLOWED_ORIGINS`、`FRONTEND_ORIGIN`（E.3 #53） |
 | `COOKIE_DOMAIN` | 空 | 前後端不同主機且瀏覽器直接呼叫 API 網域時必填；單一網域保持空白（見 5.6） |
 
 ### 6.4 Email、登入與註冊
@@ -1770,7 +1804,7 @@ Daemon 會定期掃描 `MULTICA_WORKSPACES_ROOT` 回收磁碟：
 | `MULTICA_GC_ENABLED` | `true` | 總開關 |
 | `MULTICA_GC_INTERVAL` | `2h` | 掃描間隔 |
 | `MULTICA_GC_TTL` | `24h` | Issue 為 `done`／`cancelled` 且閒置超過此時間，刪除整個 Task 目錄 |
-| `MULTICA_GC_COMPLETED_TASK_TTL` | Cloud `14d`／自架 `0`（停用） | 即使 Issue 仍開啟，完成超過此時間的 Task 目錄也整個移除（未推送的工作會一併消失） |
+| `MULTICA_GC_COMPLETED_TASK_TTL` | `14d`（v0.9.0 起自架與 Cloud 相同；v0.8.2 自架為 `0`，E.3 #54） | 即使 Issue 仍開啟，完成超過此時間的 Task 目錄也整個移除（未推送的工作會一併消失） |
 | `MULTICA_GC_ORPHAN_TTL` | `72h` | 沒有 `.gc_meta.json` 的孤兒目錄 |
 | `MULTICA_GC_ARTIFACT_TTL` | `12h` | Run 結束後多久清除可重建產物；套用於開啟中的 Issue，以及（v0.8.2+）Multica 管理工作目錄的未封存 Chat；同一時長也用於 Daemon 管理的 Codex 快取；`0` 保留 |
 | `MULTICA_GC_ARTIFACT_PATTERNS` | `node_modules,.next,.turbo` | 產物目錄名稱（僅 basename）。設定值會**取代**預設清單，擴充時請連同預設值一起寫，例如 `node_modules,.next,.turbo,target,__pycache__`；含 `/` 或 `\` 的項目會被忽略 |
@@ -1806,6 +1840,8 @@ multica daemon logs | grep -i gc
 | DeepSeek Harness | `MULTICA_DSH_PATH`、`MULTICA_DSH_MODEL`、`MULTICA_DSH_PROFILE_BUNDLE`、`MULTICA_DSH_PLUGIN_PATH` | 模型 ID 為 `provider/model` 形式；Profile Bundle 會安裝到所有 Daemon 主機，屬供應鏈決策 |
 | Dim | `MULTICA_DIM_PATH`、`MULTICA_DIM_MODEL` | |
 | ZeroClaw | `MULTICA_ZEROCLAW_PATH` | 無模型變數，由 Agent Profile 決定 |
+| Amp（v0.9.0+） | `MULTICA_AMP_PATH`、`MULTICA_AMP_MODEL`、`MULTICA_AMP_ARGS` | 模型變數選的是 Amp mode；**另需 `AMP_API_KEY`**（Daemon 或 Agent 環境變數） |
+| Factory Droid（v0.9.0+） | `MULTICA_DROID_PATH`、`MULTICA_DROID_MODEL`、`MULTICA_DROID_ARGS` | 1.8.0+ |
 | Muse app（`museapp` 後端，v0.8.2+） | `MULTICA_MUSEAPP_ENDPOINT`、`MULTICA_MUSEAPP_TOKEN`、`MULTICA_MUSEAPP_MODEL` | 不啟動本機 CLI，而是以 HTTP 呼叫遠端 receptionist；**只在設定 `ENDPOINT` 時**才註冊此 Runtime。Token 以 Bearer 明文傳送，`ENDPOINT` 請維持在 loopback（例如 `http://127.0.0.1:8765`）。這三個變數只讀 Daemon 行程環境，刻意忽略 Agent 的 `custom_env`，避免能編輯 Agent 的成員把 Daemon 導向任意 URL |
 | OpenClaw | `MULTICA_OPENCLAW_CLI_TIMEOUT` | 每次 `openclaw config` 呼叫的期限（預設 30s） |
 
@@ -1842,6 +1878,50 @@ multica config show
 **審查重點：** 審查 AI 產生的 Daemon 設定時，逐一確認：(1) 沒有同時把 `agent_timeout` 與兩個 watchdog 都設為 `0s`（這會讓卡住的 Run 永遠不結束）；(2) `max_concurrent_tasks` 不超過主機 CPU／記憶體可承受的量；(3) 沒有出現本章未列的鍵（`multica config set` 遇到未知鍵會直接拒絕，可用來驗證）。
 
 > ⚠️ **注意：** CLI 設定檔內含可代表你存取 Multica 的 Token，不可提交到 Repo、上傳到日誌或分享他人。
+
+### 6.13 v0.9.0–v0.14.3 新增與變更的環境變數
+
+下表以 v0.8.2 與 v0.14.3 原始碼（Go `os.Getenv`／`LookupEnv`、compose、`.env.example`）逐一比對後，排除測試用變數整理而成；預設值與說明取自 v0.14.3 `environment-variables.mdx` 與 `SELF_HOSTING_ADVANCED.md`。
+
+**後端（API Server）：**
+
+| 變數 | 預設 | 說明 |
+| --- | --- | --- |
+| `ACCESS_ALLOWED_EMAILS` | 空 | **可登入與呼叫 API 的帳號白名單**，逗號分隔：完整地址（`alice@example.com`）或整個網域（`*@example.com`）。設定後其他人一律 403，**包含既有帳號與已受邀者**；格式錯誤時後端拒絕啟動（v0.14.0，見 7.9） |
+| `MULTICA_DATA_KEY_KMS_KEY_ID` | 空（明文） | 設定 AWS KMS 金鑰 ARN 後，以 AES-256-GCM 對 Agent `custom_env`、`custom_args`、`mcp_config`、Workspace MCP 設定與每次 Run 的 MCP overlay **靜態加密**；未設定時以明文儲存並在啟動時警告，若資料庫已有加密值則拒絕啟動（v0.14.0，見 10.12） |
+| `MULTICA_VERIFICATION_CODE_SECRET` | 空（由 `JWT_SECRET` 以 HKDF-SHA256 衍生） | Email 驗證碼 HMAC 摘要的專用密鑰 |
+| `ALLOW_PRIVATE_CLI_CALLBACK` | `false` | 自架內網時設 `true`，允許 RFC 1918 IPv4（`10/8`、`172.16/12`、`192.168/16`）作為瀏覽器 CLI 登入的 callback 主機；重啟後端即生效，不需重建 Web |
+| `DATABASE_MAX_CONNS`／`DATABASE_MIN_CONNS` | `25`／`5` | 每個 API 行程的 pgxpool 連線上下限；`Pod 數 × MAX` 應遠低於 PostgreSQL `max_connections`（前面有 PgBouncer／RDS Proxy 時可提高） |
+| `COLLAB_SECRET` | 空 | collab 服務與後端互相驗證、簽發編輯票證的共用密鑰（`openssl rand -hex 32`）；compose 中設定後後端指向 `http://collab:8095`（9.16） |
+| `COLLAB_INTERNAL_URL` | 空（compose 由 `COLLAB_SECRET` 推導） | 後端連到 collab 的位址；與 `COLLAB_SECRET` 任一為空時即時共編關閉 |
+| `MULTICA_WEIXIN_SECRET_KEY` | 空 | 微信 Bot 憑證與 QR 狀態的加密金鑰（Base64 32 位元組，`openssl rand -base64 32`）；未設定時無法連接微信（16.11） |
+| `MULTICA_THEME_REGISTRY_URL` | 官方 registry | 改用其他主題 registry 的 `index.json`（例如官方的 fork，18.10） |
+| `GITHUB_APP_CLIENT_ID`／`GITHUB_APP_CLIENT_SECRET` | 空 | 新的 GitHub 連線需要 GitHub App 的使用者授權（OAuth）；與既有四個 GitHub 變數**六個都要設定**才能 Connect（17.9） |
+| `FF_<FLAG_KEY>` | 依旗標 | 功能旗標：`true`／`false`（或 `on`／`off`）、百分比如 `25%`、或變體名稱；v0.12.0 起 compose 與 Helm 都能傳入。已記載：`FF_LOCAL_SEARCH_INDEX`（預設 `on`，Web／Desktop 在本機建搜尋索引）、`FF_DASHBOARD_HISTORY_365D`（預設 `on`，資料庫查詢太慢時設 `off`） |
+
+**CLI 與 Daemon：**
+
+| 變數 | 預設 | 說明 |
+| --- | --- | --- |
+| `MULTICA_CA_BUNDLE` | 空 | CLI 與 Daemon 連 API 時額外信任的 CA（PEM）；Windows 與 macOS 也信任 `SSL_CERT_FILE` 指定的 CA；**這是唯一會傳入 Run 的 Daemon `MULTICA_*` 變數**（v0.14.2，TLS 檢查代理環境必備） |
+| `MULTICA_GC_COMPLETED_TASK_TTL` | **`14d`（v0.9.0 起自架與 Cloud 相同）** | 完成多久後移除受管 Issue Run 目錄（本機目錄 Run 只移除 `codex-home`）；`0` 停用。**要保留既有目錄，須在升級 Daemon 前設為 `0`** |
+| `MULTICA_AMP_PATH`／`_MODEL`／`_ARGS` | — | Amp（v0.9.0）；另需 `AMP_API_KEY`（只有互動式登入不夠） |
+| `MULTICA_DROID_PATH`／`_MODEL`／`_ARGS` | — | Factory Droid（v0.9.0）；認證依 Droid 自身設定（原始碼另讀 `FACTORY_API_KEY`） |
+| `CURSOR_MCP_AUTH_SOURCE` | 空 | 設在 Agent 環境變數中，指向自己的 `mcp-auth.json` 或 Cursor 專案目錄，取代 Daemon 保存的每 Agent MCP 登入檔（14.16） |
+| `QODER_CONFIG_DIR` | `~/.qoder` | Qoder CLI 設定目錄；Run 換 worktree 時用於搬移 Session 記錄（`custom_args` 的 `--config-dir` 優先） |
+
+**已移除或失效：**
+
+| 變數 | 狀態 |
+| --- | --- |
+| `ALLOWED_ORIGINS` | v0.14.3 原始碼已不讀取；WebSocket 來源檢查依序使用 `CORS_ALLOWED_ORIGINS`、`FRONTEND_ORIGIN`（`server/internal/realtime/hub.go`） |
+| `NEXT_PUBLIC_ENABLE_CLOUD_RUNTIME` | 已移除；Cloud Node 設定與 Cloud Node Token 登入於 v0.14.0 退役（Cloud 計費不受影響） |
+| `MULTICA_DAEMON_CONFIG`、`MULTICA_CODEX_WORKDIR` | 原始碼已不再讀取 |
+| `MULTICA_THEME_STORE` | 仍存在但**不再能關閉主題商店**（v0.10.0 起商店永遠開啟） |
+
+> 💡 **實務建議：** 升級到 v0.14.x 的自架環境，至少新增三件事：(1) 在密鑰管理系統建立 `MULTICA_DATA_KEY_KMS_KEY_ID` 並規劃 KMS 權限（v0.14.3 原始碼 `server/internal/datakey` 只實作 **AWS KMS**，以 `aws-sdk-go-v2` 預設認證鏈取得權限，需要 `kms:Decrypt`；地端或其他雲目前無對應實作）；(2) 若要限制登入對象，設定 `ACCESS_ALLOWED_EMAILS`；(3) 企業 TLS 檢查代理後方的執行電腦設定 `MULTICA_CA_BUNDLE`。
+
+**如何驗證：** `docker compose exec backend env | grep -E 'ACCESS_ALLOWED|DATA_KEY|COLLAB'` 確認變數已傳入；後端啟動日誌搜尋 `datakey`，確認沒有「未加密」警告或 KMS 錯誤（`datakey: KMS Decrypt of data key … failed` 代表 IAM 權限不足）；以白名單外的帳號登入，預期 403。
 
 ---
 
@@ -2062,6 +2142,60 @@ Daemon 把 `mat_` 臨時 Token 注入 AI 工具（環境變數 `MULTICA_TOKEN`�
 | 離職流程 | 移除成員前先撤銷其 PAT；移除成員會停用其 Runtime、封存綁定的 Agent 並取消未完成 Run |
 | 外洩應變 | 撤銷 Token → 檢查 Run 與時間軸中的異常動作 → 輪替該帳號可存取的下游憑證 |
 
+### 7.9 登入白名單、帳號刪除與登入強化（v0.14.0–v0.14.1）
+
+#### 自架登入白名單：`ACCESS_ALLOWED_EMAILS`（v0.14.0+）
+
+7.4 的註冊限制只管「誰能建立帳號」；`ACCESS_ALLOWED_EMAILS` 管的是「**誰能登入並呼叫 API**」，對既有帳號同樣生效。
+
+| 設定 | 效果 |
+| --- | --- |
+| 未設定（預設） | 不限制 |
+| `alice@company.com,bob@company.com` | 只有這兩個地址 |
+| `*@company.com,*@subsidiary.com.tw` | 整個網域 |
+| 格式錯誤 | **後端拒絕啟動**（避免以為已限制、實際沒有） |
+
+不在名單上的人一律 403，**包含已建立的帳號與待接受的邀請**。Helm 對應 `backend.config.accessAllowedEmails`；修改後重啟後端即生效。
+
+```bash
+# .env（Docker Compose）
+ACCESS_ALLOWED_EMAILS=*@company.com,contractor-a@partner.example
+ALLOW_SIGNUP=true          # 白名單內的人可自行註冊
+```
+
+| 變數 | 管什麼 | 範圍 |
+| --- | --- | --- |
+| `ALLOW_SIGNUP`／`ALLOWED_EMAILS`／`ALLOWED_EMAIL_DOMAINS`（7.4） | 建立新帳號 | 新帳號 |
+| `WORKSPACE_CREATION_ALLOWED_EMAILS`（7.5） | 建立 Workspace | 已登入者 |
+| **`ACCESS_ALLOWED_EMAILS`** | **登入與所有 API 呼叫** | **所有帳號** |
+
+> ⚠️ **注意：** 設定白名單前，確認所有 Daemon 的擁有者、服務帳號與 Bot 綁定使用者都在名單內；否則他們的 CLI、Daemon 與 PAT 會立即收到 403，Runtime 轉為離線。
+
+#### 帳號刪除（v0.14.1+）
+
+使用者可在 Web 與 Desktop 的 **Settings → Profile → Danger zone → Delete account** 刪除**自己的**帳號；確認後立即生效，**沒有冷卻期，本人與官方支援都無法復原**。owner／admin 只能把人移出 Workspace，不能刪除他人帳號。
+
+| 對象 | 結果 |
+| --- | --- |
+| 你是唯一成員的 Workspace | 連同其中所有內容一併刪除（刪除畫面列出名稱） |
+| 其他 Workspace | 你離開；你寫的 Issue、評論、Docs 保留，但不再顯示你是作者 |
+| 個人資料 | 個人檔案、私人 Chat、Connected Apps 個人授權、PAT、CLI 與 Runtime 憑證全部刪除 |
+| 裝置 | 全部登出 |
+
+**必須先排除的阻擋條件**（未排除時 **Continue** 不可按）：你是某個仍有其他成員的 Workspace 的**唯一 owner**（先指定其他 owner 或刪除該 Workspace）；你付費的 Workspace 訂閱仍會續約（先取消）；會被一併刪除的 Workspace 仍有續約中的訂閱；無法確認訂閱狀態（取消後按 **Check again**）。確認步驟需輸入帳號 Email 並填入寄到該信箱的 6 位數驗證碼（每分鐘可重新寄送一次）。連接 Multica Cloud 的自架伺服器，需 Cloud 的刪除前檢查可用時才能刪除。同一 Email 可重新註冊，但得到的是全新的空帳號。
+
+📘 **建議實務：** 帳號刪除會讓作者資訊匿名化，若公司有「保留作者以供稽核」的要求，請在離職流程中改用「移出 Workspace」而非刪除帳號，並在內部規範中說明；需要時以 `ACCESS_ALLOWED_EMAILS` 移除其登入權。
+
+#### 登入與 Token 強化（v0.9.0–v0.14.1）
+
+- 只有登入 Session 會被續期；Daemon Token 不再能以使用者身分行事（v0.9.0）。
+- 已結束任務的 Token 立即失效（v0.13.0）；Agent Token 不能刪除 Workspace，也看不到你的其他 Workspace（v0.12.0）；Agent 任務 Token 不能管理 Plugin（v0.10.0）。
+- 登入驗證碼、CLI 與 Desktop 登入流程強化；驗證碼摘要改用 HMAC-SHA256，可用 `MULTICA_VERIFICATION_CODE_SECRET` 指定專用密鑰（v0.14.0）。
+- 短暫的伺服器錯誤不再讓 CLI 或執行中的 Agent 誤判 Token 失效（v0.14.1）；`multica auth status` 顯示伺服器版本（v0.14.2）。
+- 自架內網的 CLI 瀏覽器登入 callback 預設只接受 loopback，需要內網 IP 時設 `ALLOW_PRIVATE_CLI_CALLBACK=true`（6.13）。
+
+**如何驗證：** 設定 `ACCESS_ALLOWED_EMAILS=*@company.com` 並重啟後端，以白名單外的既有帳號執行 `multica auth status`，預期 403；以名單內帳號確認正常。於測試環境建立「唯一 owner + 另一成員」的 Workspace，嘗試刪除該 owner 帳號，預期刪除畫面列出阻擋條件且無法繼續。
+
 ---
 
 ## 第 8 章：Workspace 與成員角色
@@ -2109,7 +2243,7 @@ multica workspace switch support-team
 
 ### 8.4 角色與權限矩陣
 
-每位成員只有一個角色：`owner`、`admin` 或 `member`。角色只控制 **Workspace 設定與團隊管理**；日常協作（建立 Issue、留言）對所有成員開放。
+每位成員只有一個角色：`owner`、`admin`、`member`，或 v0.12.0 起的 **`guest`**（只能存取被分享的 Project，見 8.9；下表不列 guest）。前三種角色只控制 **Workspace 設定與團隊管理**；日常協作（建立 Issue、留言）對它們全部開放。角色**不給予 Private Project 可見性**（v0.10.0+，見 9.12）。
 
 | 動作 | owner | admin | member |
 | --- | :---: | :---: | :---: |
@@ -2119,13 +2253,13 @@ multica workspace switch support-team
 | 變更或移除 `admin`／`member` | ✓ | ✓ | — |
 | 授予、撤銷或移除 `owner` | ✓ | — | — |
 | 刪除 Workspace | ✓ | — | — |
-| 刪除 Project | ✓ | ✓ | 自己建立的 Project（v0.8.1+） |
+| 刪除 Project | ✓ | ✓ | 自己或自己目前擁有的 Agent 建立的 Project（v0.8.1+；E.3 #61）；Private Project 須在名單上 |
 | 刪除 Issue（單筆與批次） | 任何 Issue | 任何 Issue | 自己或自己的 Agent 建立的 Issue（v0.8.1+；Agent 只能刪自己建立的） |
 | 建立／複製 Workflow | ✓ | ✓ | ✓（v0.7.0+） |
 | 編輯／刪除 Workflow、設定交接 | ✓ | ✓ | 自己建立的 Workflow；**Default** workflow 只限 owner／admin |
 | 切換 Project 使用的 Workflow | ✓ | ✓ | 該 Project 的 Lead（Lead 為成員時） |
 | 建立／改名／封存 Workspace 狀態（`issue-status`） | ✓ | ✓ | — |
-| 管理 Private Project 成員 | ✓ | ✓ | 該 Private Project 的成員 Lead（v0.8.2+） |
+| 管理 Private Project 成員 | 在名單上時 | 在名單上時 | 推導出的存取管理者：Lead → 建立者 → 在名單上最久的成員（v0.10.0+；E.3 #60） |
 | 建立／管理 Team Quick Action | ✓ | ✓ | —（只能建 Just me） |
 | 設定 Wakeup 預設（Settings → Wakeups） | ✓ | ✓ | — |
 | 解鎖並修改 Agent 環境變數 | ✓ | ✓ | 自己擁有的 Agent（依原始碼；官方文件未列） |
@@ -2152,7 +2286,7 @@ multica workflow delete probe-by-member                            # 清除測�
 
 | 規則 | 說明 |
 | --- | --- |
-| 可授予的角色 | 只能邀請為 `admin` 或 `member`；`owner` 必須先加入再由既有 `owner` 升級 |
+| 可授予的角色 | 可邀請為 `admin`、`member` 或 `guest`（v0.12.0+，需勾選可存取的 Project）；`owner` 必須先加入再由既有 `owner` 升級 |
 | 接受方式 | 受邀者以該 Email 登入即可，不需事先註冊 |
 | 效期 | 7 天，過期後重寄 |
 | 邀請連結 | 只出現在 Email 中，產品內無法檢視或複製；寄送失敗時撤銷後重寄 |
@@ -2175,6 +2309,8 @@ multica workspace member list --output json
 - 被移除的成員立即失去 Workspace 存取權；其建立的 Issue、留言等協作紀錄保留在 Workspace 中。
 
 > ⚠️ **注意：** 移除成員也會**停用其擁有的 Runtime、封存綁定的 Agent、取消未完成的 Run**，並清除該成員在 Agent Access 中獲得的授權；即使日後重新加入，這些授權也不會自動恢復。移除擁有共用 Runtime 的成員前，應先把其 Agent 遷移到其他 Runtime（`multica agent copy <agent-id> --runtime-id <新-runtime> --model <model>`）。
+
+> 📝 **v0.14.0 起的補充：** 移除成員時，其擁有但放在**他人 Runtime** 上的 Agent 也會封存、他在任何 Agent 上啟動的 Run 會取消、他的 Autopilot 會暫停、Wakeup 會停止；他擁有的內建 Agent（例如 Mika）轉給一位 Workspace admin。成員離開也會一併離開所有 Private Project（9.12）。
 
 ### 8.7 CLI 管理
 
@@ -2203,6 +2339,33 @@ multica workspace member invite <email> --role member
 | 獨立 Profile | 同一台執行電腦以 `--profile` 連接不同實例（例如 staging 與正式） | 平台團隊測試新版本 |
 
 設計時留意兩個限制：Workspace 間完全隔離，**Skills 無法跨 Workspace 共用**（需各自匯入，見第 11 章）；同一 GitHub App 安裝可接多個 Workspace，但若前綴相同造成同一編號同時命中，系統不會自動連結。
+
+### 8.9 Guest（訪客）角色（v0.12.0+）
+
+v0.12.0 起新增第四種角色 **guest**，用於外部協力廠商、客戶窗口或稽核人員：只能看到**分享給他的 Project**，並在其中閱讀、留言、按 Reaction 與訂閱 Issue。官方 changelog 沒有單獨條目，版本由原始碼判定（`server/internal/projectaccess` 自 v0.12.0 起出現 guest 規則，migration `699_member_guest_role`）。
+
+| 能力 | guest | member 以上 |
+| --- | :---: | :---: |
+| 閱讀被分享 Project 的 Issue、評論、附件 | ✓ | ✓ |
+| 留言、Reaction、訂閱 | ✓ | ✓ |
+| 建立或編輯 Issue | — | ✓ |
+| 執行或 @提及 Agent | — | ✓（依 Agent Access） |
+| 看到其他 Project、Agent、Autopilot、Runtime | — | ✓ |
+| 不屬於任何 Project 的 Issue | — | ✓ |
+| 搜尋 Workspace Docs（9.16） | — | ✓ |
+| 置頂評論（13.4） | 只能看 | ✓ |
+| 快捷鍵 `R`、`⇧L`、`⌘.`（13.10） | ✓ | ✓ |
+
+**管理方式：**
+
+- `owner`／`admin` 在邀請對話框選 **Guest**，並勾選可存取的 Project。
+- 從成員的動作選單可把 member 降為 guest（**同時收回其 Agent、Autopilot 與 Runtime 存取**）、把 guest 升為 member，或以 **Manage accessible projects** 調整 guest 的 Project 清單。
+- guest 對 Private Project 的存取，只有**名單上的人**看得到並能變更；你不在某個 Private Project 名單上時，調整 guest 的 Project 清單不會動到他在該 Private Project 的存取。
+- Multica Cloud 有 guest 名額上限時，Members 與邀請頁面會顯示用量並在額滿時提示（v0.14.0）。
+
+> 💡 **實務建議：** 以 guest 取代「為外部人員建一個 member 帳號再靠紀律限制」的做法。guest 無法執行 Agent，因此即使誤把 Agent 的 Access 設為整個 Workspace，guest 也觸發不了 Run。
+
+**如何驗證：** 以 guest 測試帳號登入後執行 `multica project list`，預期只列出被分享的 Project；執行 `multica issue create --title probe --project <被分享的 project-id>` 預期被拒絕（403）；`multica agent list` 預期為空。
 
 ---
 
@@ -2401,10 +2564,10 @@ Project 組織需要多個 Issue 才能完成的工作——產品上線、遷�
 | 優先序 | `urgent`、`high`、`medium`、`low`、`none` |
 | Lead | 成員或 Agent，僅標示協調者，不是權限設定、也不會自動指派或執行 |
 | 起訖日期 | 計畫時程（v0.4.0+） |
-| Issues 與進度 | 進度 =（`done` + `cancelled`）÷ 全部 Issue |
+| Issues 與進度 | 進度 = done 類別 ÷（全部 − closed 類別）；v0.12.0 起 cancelled 不計入分母（9.14，E.3 #48） |
 | Resources | GitHub Repo 或特定電腦上的本機目錄 |
 
-一個 Issue 最多屬於一個 Project。Project 狀態與 Issue 狀態互相獨立：Issue 全部完成不會自動把 Project 設為 `completed`。任何成員可建立與編輯 Project；`owner`／`admin` 與 **Project 建立者**（v0.8.1+）可刪除，刪除需確認且在伺服器確認後才關閉對話框；刪除 Project **不會刪除其 Issue**（會脫離並留在 Workspace）。Project 另可選擇 Workflow（9.10）並設為 Private（9.12），v0.8.2 起也可從列表選單直接改名。
+一個 Issue 最多屬於一個 Project。Project 狀態與 Issue 狀態互相獨立：Issue 全部完成不會自動把 Project 設為 `completed`。任何成員可建立與編輯 Project；`owner`／`admin`、**Project 建立者**（v0.8.1+）與擁有建立它之 Agent 的成員可刪除（9.14），刪除需確認且在伺服器確認後才關閉對話框；刪除 Project **不會刪除其 Issue**（會脫離並留在 Workspace）。Project 另可選擇 Workflow（9.10）並設為 Private（9.12），v0.8.2 起也可從列表選單直接改名。
 
 ```bash
 multica project create --title "核心系統現代化" --lead "Backend Agent" \
@@ -2605,21 +2768,30 @@ multica view issues "Due this week" --today 2026-11-10   # 相對到期日篩選
 
 `view issues` 回傳 `next_cursor` 時，以 `--cursor <next_cursor>` 取下一頁。`issue list` 也新增 `--updated-since`／`--updated-until`（RFC3339，必須成對，分頁時兩個界限保持不變）以抓取時間區間內更新的 Issue。
 
-### 9.12 Private Project（私有專案，v0.8.2+）
+### 9.12 Private Project（私有專案，v0.8.2+；v0.10.0 規則改變）
 
-建立 Project 時（或之後在其屬性中）把 **Access** 設為 **Project members only**，該 Project 的 Issue、評論、附件、搜尋結果、通知與 Run 就只有專案成員與 Workspace owner／admin 看得到。新 Project 預設仍對整個 Workspace 可見。
+建立 Project 時（或之後在其屬性中）把 **Access** 設為 **Project members only**，該 Project 的 Issue、評論、附件、搜尋結果、通知與 Run 就只有**名單上的人**看得到；對其他人而言，它不出現在清單與搜尋中，連結開啟時顯示找不到。新 Project 預設仍對整個 Workspace 可見。
 
-v0.8.2 原始碼 `server/internal/projectaccess` 是可見性規則的唯一來源：
+> ⚠️ **行為改變（v0.10.0）：** v0.8.2 時 Workspace owner／admin「永遠看得到」Private Project；**v0.10.0 起角色不再給予可見性**，owner／admin 不在名單上就看不到。只有 Workspace `owner` 可在 **Settings → General → Private projects** 看到所有 Private Project 的名稱與成員，並以 **Join** 加入（admin 沒有這個入口）。升級後若有主管反映「專案不見了」，先確認他是否在名單上（E.3 #47）。
+
+v0.14.3 原始碼 `server/internal/projectaccess/projectaccess.go` 是可見性規則的唯一來源（套件註解：「A workspace role grants no visibility」）：
 
 | 觀看者 | 能否看到 Private Project |
 | --- | --- |
-| Workspace owner／admin | 永遠可以 |
-| `project_member` 中的成員 | 可以 |
+| 名單上的成員（含 owner／admin） | 可以 |
+| 不在名單上的 owner／admin | **看不到**；owner 可從 Settings → General 加入 |
 | 其他成員 | 看不到（Issue 的可見性等於其 Project 的可見性） |
-| Agent Run | 有兩個身分：**觸發 Run 的人**與 **Agent 擁有者**，兩者都看得到時才看得到 |
+| guest（8.9） | 只看得到被加入的 Project，不論其 visibility；看不到任何不屬於 Project 的 Issue |
+| Agent Run | 有兩個身分：**觸發 Run 的人**與 **Agent 擁有者**，兩者都在名單上時才看得到；Private Project 的 Issue 只能指派給擁有者在名單上的 Agent |
 | 沒有人類身分的觀看者 | 看不到任何 Private Project |
 
-**誰能管理成員：** Workspace owner／admin，以及 Lead 為成員（非 Agent）時的該 Project Lead。
+**誰能管理名單（新增／移除成員、變更 Lead、改回整個 Workspace 可見）：**
+
+- 名單上的 `owner`／`admin`。
+- Project 指定的一位**存取管理者**（Access 對話框標示 **Manages access**）：Lead 是名單上的人時為 Lead；否則為名單上的建立者；再否則為在名單上最久的成員。存取管理者不儲存，每次依 Lead、建立者與名單推導，所以 Lead 變更或有人離開時會跟著改變。
+- 指定某人為 Lead 會自動把他加入名單；要把目前的 Lead 移出名單，須先換 Lead。Agent 無法變更任何 Project 的存取設定。
+- 把整個 Workspace 可見的 Project 改為私有需要 `owner`／`admin`；執行者與身為人的 Lead 會被加入名單。改回 **Entire workspace** 時 App 會先確認，`multica project update --visibility workspace` 則**立即生效**。
+- 成員離開 Workspace 會一併離開其中所有 Private Project；所有成員都離開的 Project，由 owner 以同一入口加入後再管理或刪除。
 
 ```bash
 # 建立私有 Project，同時加入成員（自己一定會被加入）
@@ -2634,9 +2806,203 @@ multica project member add <project-id> dave@company.com erin@company.com
 multica project member remove <project-id> dave@company.com
 ```
 
-> ⚠️ **注意：** Private Project 是**資料可見性**控制，不是執行隔離。Agent 在 Runtime 上仍以 Daemon 使用者的權限執行（見第 20 章）；若共用 Agent 的擁有者不是專案成員，該 Agent 的 Run 將看不到這個 Project 的 Issue。導入前請確認負責此 Project 的 Agent 由專案成員擁有，或改用專屬 Agent。
+v0.9.0–v0.12.0 另修補了多處 Private Project 的旁路可見性：經由 Run、參照、Autopilot、Wakeup 清單、子 Issue 計數（v0.9.0），以及重複標記（Duplicate）的即時更新與 Project 活動（v0.12.0、v0.12.1）都不再洩漏名稱；只有看得到私有 Blocker 的人才能把它從 Issue 移除（v0.13.0）。
 
-**如何驗證：** 以「非專案成員」的 `member` 帳號執行 `multica issue list --project <project-id>`，預期回傳 0 筆或 403／404；以 `multica issue search <關鍵字>` 也不應出現該 Project 的 Issue。再以專案成員帳號執行同樣指令確認可見。
+> ⚠️ **注意：** Private Project 是**資料可見性**控制，不是執行隔離。Agent 在 Runtime 上仍以 Daemon 使用者的權限執行（見第 20 章）；若共用 Agent 的擁有者不在名單上，該 Agent 的 Run 將看不到這個 Project 的 Issue。導入前請確認負責此 Project 的 Agent 由名單上的成員擁有，或改用專屬 Agent。
+
+**如何驗證：** (1) 以「不在名單上」的 `member` 帳號執行 `multica issue list --project <project-id>`，預期回傳 0 筆或 404；`multica issue search <關鍵字>` 不應出現該 Project 的 Issue。(2) 以**不在名單上的 admin** 重做一次，v0.10.0 以後同樣看不到。(3) 以名單上的帳號確認可見。
+
+### 9.13 Issue 相依關係：Blocked by、Blocking 與 Duplicate（v0.13.0+）
+
+v0.13.0 起 Issue 側欄有 **Relations** 區段，集中顯示三種關係（沒有關係時隱藏，可從 **+**、側欄底部的 Add 列或 Issue 動作選單 **Relations** 新增）：
+
+| 關係 | 意義 | 新增方式 |
+| --- | --- | --- |
+| **Blocked by** | 尚未結束、必須先完成的 Issue（Blocker） | **Wait for another task**；CLI `--blocked-by` |
+| **Blocking** | 尚未結束、正在等待本 Issue 的 Issue | **Block another task** |
+| **Duplicates** | 被標為本 Issue 重複的 Issue | 在重複的 Issue 上 **Mark as duplicate** |
+
+#### Blocker 的規則（已對照原始碼）
+
+| 規則 | 說明 | 依據 |
+| --- | --- | --- |
+| 不改變狀態 | 加入 Blocker **不會**把 Issue 設為 `blocked`；缺資訊或外部條件卡住時仍要手動設 `blocked` | `issues.mdx` |
+| 擋住自動開工 | 仍有未結束的 Blocker 時，指派 Agent／Squad 或把 Issue 移出 `backlog` **不會**啟動 Run；但直接 @提及與評論回覆仍會執行 | `issues.mdx` |
+| 自動開工 | 所有 Blocker 進入 `done` 或 `closed` 類別（含 `cancelled`）或被移除時：Assignee 是 Agent／Squad 就**自動啟動**，是成員則收到 **Waiting tasks ended** 通知；Issue 仍在 `backlog` 時不會啟動 | 系統 Wakeup 規則 `blockers_done`（`server/internal/service/issue_blocker.go`） |
+| 不能自我阻擋 | 回 400 `an issue cannot block itself` | `service/issue_blocker.go` |
+| 不能形成循環（含 Stage） | 資料庫觸發器拒絕：`Blockers cannot form a cycle (including stages)` | migration `746_issue_blocker_rules` |
+| 父子不能互相阻擋 | `Parent and child issues cannot block each other` | 同上 |
+| 單次上限 | 每個請求最多 100 個 Blocker | `handler/issue_blocker.go` |
+| Stage Blocker | 後面 Stage 的子 Issue 會把前面 Stage 未完成的兄弟 Issue 列為 Blocker；它跟隨父 Issue 的 Stage，沒有移除鈕，改用 **Change stage** | `issues.mdx`、9.6 |
+| 可見性 | Private Project 或 guest 看不到的 Blocker 只計為「受限的前置條件」，不顯示標題；只有看得到私有 Blocker 的人才能移除它 | `issues.mdx`、changelog v0.13.0 |
+
+清單、看板與表格中，有未結束 Blocker 的 Issue 顯示**紅旗**與數量，滑過可看是誰在擋、以及 Assignee 會自動開工還是被通知。以 **Relationships → Blocked** 篩選或 CLI 找出等待中的 Issue：
+
+```bash
+# 建立時就宣告前置條件（可重複）
+multica issue create --title "部署 API 到 staging" --blocked-by MUL-101 --blocked-by MUL-102 \
+  --assignee "DevOps Agent"
+
+# 之後追加或移除（--remove-blocked-by 只能移除手動 Blocker；Stage 等待跟隨 stage/parent）
+multica issue update MUL-103 --blocked-by MUL-104
+multica issue update MUL-103 --remove-blocked-by MUL-102
+
+# 只列仍在等待未完成 Blocker 的 Issue（已完成者排除）
+multica issue list --blocked --output json
+```
+
+> ⚠️ **注意：** CLI 會先確認伺服器支援 Blocker；連到舊版伺服器時回報 `this server does not support issue blockers; update the server before using --blocked-by or --remove-blocked-by`。升級時請先升 Server 再升 CLI。
+
+#### 標記為重複（Duplicate）
+
+在多建的那個 Issue 上，從狀態選單、Issue 動作選單或側欄 **Relations** 選 **Mark as duplicate** 並挑選原始 Issue（選擇器會建議標題相近與最近看過的 Issue）。結果：
+
+- 該 Issue 移到 `cancelled` 並記住原始 Issue；標題上方出現 **Duplicate of** 橫幅連到原始 Issue 並顯示其目前狀態，清單中以箭頭加編號標示。
+- 原始 Issue 的 **Relations → Duplicates** 列出所有重複者。
+- 誤標時按橫幅上的 **Not a duplicate**，Issue 回到 `todo`；把狀態改成 `cancelled` 以外的任何狀態也會移除標記。
+- CLI：`multica issue update MUL-9 --duplicate-of MUL-3`。
+- 關係只有一層：本身是重複者的 Issue 不能當原始 Issue，已有重複者的 Issue 也不能被標為重複。Project 的 Workflow 沒有 `cancelled` 時選單不提供此動作。
+
+#### 與 Stage、Wakeup、Workflow 的選擇
+
+| 需求 | 建議機制 |
+| --- | --- |
+| 同一父 Issue 下依序交付的子工作 | Stage（9.6）；系統自動在 Stage 結束時推進 |
+| 跨父 Issue、跨 Project 的前置條件 | **Blocked by** |
+| 等外部事件（PR 合併、Checks、時間） | Wakeup（13.8） |
+| 狀態到某一步自動交給下一位 | Workflow（9.10） |
+
+📘 **建議實務：** 以「Blocked by + 指派 Agent」取代「人工盯著前置工作完成再指派」。在 Issue 描述中寫清楚「Blocker 完成後要做什麼」，因為 Agent 自動開工時只會讀到 Issue 本身與 Blocker 的結果。
+
+**審查與驗證清單：**
+
+- [ ] 建立 A、B 兩個 Issue，`multica issue update B --blocked-by A`，再嘗試 `multica issue update A --blocked-by B`，預期 400（循環）。
+- [ ] 把 B 指派給 Agent，確認**沒有**立即產生 Run；把 A 設為 `done` 後，B 自動產生 Run。
+- [ ] 把 B 改指派給成員，重做一次，確認該成員收到 **Waiting tasks ended**。
+- [ ] `multica issue list --blocked` 在 A 完成前列出 B，完成後不再列出。
+
+### 9.14 Project 頁面、進度預測、資料夾與封存（v0.10.0–v0.14.2）
+
+v0.10.0 到 v0.14.2 把 Project 從「Issue 的分組標籤」擴充為可規劃、可追蹤的工作單位。
+
+**All projects 頁面（v0.10.0+）：** 顯示方式可選 **Table** 或 **Board**，皆支援搜尋與依狀態、優先序、Lead 篩選；可依狀態、優先序、Lead 或資料夾分組，Board 上拖曳卡片即變更該欄位。Table 可顯示起訖日期、進度與最後活動並據以排序。版面、分組、排序、欄位與篩選依「使用者 × Workspace」跨裝置保存，搜尋文字不保存。
+
+**Project 頁面（v0.12.0+）** 分三個分頁，右側欄在各分頁都可用：
+
+| 區塊 | 內容 |
+| --- | --- |
+| **Overview** | 名稱、圖示、可收合的描述（**作為 Agent 的上下文**）與 Resources；v0.13.0 起 Resources 合併為一份清單與單一 Add 選單；v0.14.3 起描述以區塊編輯（9.15） |
+| **Issues** | List、Board、Table、Gantt、Swimlane 版面 |
+| **Activity** | 依時間倒序列出 Issue 建立，以及狀態、Assignee、優先序、日期、標題與重複標記的變更 |
+| 右側欄 **Progress** | 完成數／範圍內總數、完成與進行中分段長條、每週進度圖；歷史足夠時以**最近 4 週速度**預測完成日 |
+| 右側欄 **Breakdown** | 依 Assignee 或 Label 切分，點選一列即開啟已篩選的 Issues 分頁 |
+
+每個 Project 記住你上次開啟的分頁（此裝置）；尚無 Issue 的 Project 預設開 Overview。
+
+**進度公式（v0.12.0 改變）：**
+
+```text
+progress = done 類別的 Issue 數 ÷（Project 內全部 Issue − closed 類別的 Issue 數）
+```
+
+內建狀態中 `done` 算完成、`cancelled` 屬 closed。closed 的 Issue 已離開範圍，**既不算完成也不計入分母**，Project 會在進度旁顯示取消數；自訂狀態依其類別計算。百分比無條件捨去，100% 代表範圍內每個 Issue 都完成；範圍內沒有 Issue 時顯示 0%。v0.14.0 起「今天完成」的 Issue 與先前日期算法一致。CLI 也可查詢進度與預測（指令見 19.6）。
+
+**資料夾（v0.11.0+，v0.14.2 起可無限巢狀）：**
+
+- owner、admin、member 共用同一套資料夾，可建立、改名、刪除並移入移出 Project；一個 Project 至多在一個資料夾。**資料夾只做整理，不改變可見性。**
+- 建立：側欄 Projects 區段的 **+** → **New folder**，或 Project 選單 **Move to folder → New folder…**；在資料夾列按 **+** 或右鍵 → **New subfolder** 建子資料夾。
+- 刪除資料夾會把其中的 Project 與子資料夾上移一層，不刪除任何 Project。
+- 資料夾的展開狀態與排序是個人設定。All projects 可依 **Folder** 分組，子資料夾以完整路徑命名。
+
+> 💡 資料夾功能的程式碼位於 `server/ee`／`packages/ee`。v0.14.2 起官方說明 `ee/` 目錄的程式碼以與 Multica 相同的條件免費使用（見 1.7）；未來版本可能改為需授權金鑰，但只適用於該版本之後。
+
+**封存與還原（v0.10.0+）：** 能編輯 Project 的人都可以在 Project 選單選 **Archive project**。封存後該 Project 從一般清單與選擇器隱藏，**不能再建立或移入 Issue**；既有 Issue、歷史與設定保留，仍可閱讀與編輯，Project 狀態不變。在該 Project 建立 Issue 的啟用中 Autopilot 會被**暫停**；還原（清單標題選單切到 **Archived projects** → **Restore**）**不會**自動恢復這些 Autopilot，需逐一重新啟用。
+
+**刪除權限（v0.14.3 文件）：** owner、admin、member 可建立與編輯 Project；member 可刪除自己建立或**自己目前擁有的 Agent** 建立的 Project；Agent 只能刪除自己建立的；人類 owner／admin 可刪除任何 Project（含建立者不明的舊 Project）。Private Project 只有名單上的人能編輯或刪除，owner／admin 也要先在名單上。
+
+**其他：** v0.9.0 起可訂閱整個 Project 的所有 Issue（新 Issue 會通知訂閱者，見 13.6）；v0.11.0 起任何編輯器都能 @ 提及 Project；v0.11.1 起變更 Project 的 Repo 不再沿用舊 Repo 的分支。
+
+**如何驗證：** 建立一個含 4 個 Issue 的測試 Project，把 2 個設為 `done`、1 個設為 `cancelled`，預期進度顯示 66%（2 ÷ 3，捨去）而不是 v3.0 舊公式的 75%。封存後以 `multica issue create --project <id>` 建立 Issue，預期被拒絕。
+
+### 9.15 區塊編輯器、置頂與復原（v0.14.0–v0.14.3）
+
+**區塊編輯（v0.14.3）：** Issue 描述、Project Overview、Docs 與評論共用同一套區塊編輯器：
+
+| 操作 | 方式 |
+| --- | --- |
+| 插入區塊 | 輸入 `/`：標題、清單、核取清單、引言、**Callout**（Note／Tip／Important／Warning／Caution）、**Toggle**（可收合）、程式碼、Mermaid、表格、分隔線、圖片、檔案 |
+| 移動區塊 | 拖曳區塊左側把手，或 `⌥↑`／`⌥↓`（`Alt+↑`／`Alt+↓`） |
+| 連結 Issue | 輸入 `#` 搜尋；輸入有效 Issue key 自動轉為連結 |
+| 連結 Doc／Project | 輸入 `@`；連結 Doc 不通知、不觸發 Agent |
+| 程式碼區塊 | 可搜尋的語言選單（`mermaid`、`html` 會預覽）；HTML 與 Mermaid 區塊在編輯時即渲染並有可改名的標題列（v0.12.0） |
+| 圖片 | 拖曳邊緣調整大小、加圖說；顯示上限 640×400（v0.14.3） |
+| 表格 | 直接在表格中插入或刪除列與欄（v0.14.2）；表頭列不能刪除 |
+
+**長度上限（v0.14.1）：** Issue 描述、評論與 Autopilot Prompt 最多 **65,536 字元**（各語言同一算法）；Docs 亦同（v0.14.2）。既有超長內容仍可編輯與縮短，但不能再加長。較長的文字（log、JSON 匯出）請改為附件。
+
+> ⚠️ **升級注意：** 自架且有執行 collab service 時，v0.14.1 起須**先升級 collab，再升級 API**（官方 changelog v0.14.1）。
+
+**描述的精準修改（CLI）：** 讓 Agent 修改描述時，優先使用只替換引用文字的指令，避免覆蓋他人同時的修改：
+
+```bash
+multica issue edit-description MUL-42 --old "負責人：待定" --new "負責人：Dana"
+# 整段取代時帶上版本，避免覆寫他人修改
+multica issue update MUL-42 --description-file ./desc.md --description-base-revision <rev>
+```
+
+**復原（Undo，v0.14.3）：** 在任何頁面，**8 秒內**按 `Z`、`⌘Z`（`Ctrl+Z`）或 **Undo** 按鈕，可復原最近一次的狀態、Assignee、優先序、Project 變更、拖放或批次編輯，且**不會啟動 Agent Run**。輸入框與對話框中不作用。
+
+**批次編輯（v0.10.0）：** 可一次修改標籤、Project、日期、父 Issue 與自訂屬性，並只重試被略過的 Issue；CLI 為 `multica issue batch update`（19.6）。
+
+**時間軸整理（v0.14.1–v0.14.2）：** 連續沒有留下評論的 Run 摺疊為一行；可把時間軸篩選為只看評論或只看活動，較舊的活動與無評論的 Run 摺疊為一則摘要。
+
+**如何驗證：** 在測試 Issue 把狀態從 `todo` 改為 `in_progress` 後 8 秒內按 `Z`，預期狀態回到 `todo` 且時間軸**沒有**新增 Run；在描述中貼入超過 65,536 字元的文字，預期無法儲存並提示改用附件。
+
+### 9.16 Workspace Docs（知識庫文件，v0.14.0+）
+
+v0.14.0 起每個 Workspace 都有 **Docs**（App rail），用來存放團隊會反覆查閱的內容：新人上手清單、架構決策、Runbook。成員與 Agent 都能讀寫，並可留言、還原舊版本。
+
+> ⚠️ **治理重點：** Docs 與資料夾**屬於整個 Workspace**，每位成員都能開啟與編輯每一份 Doc；**從 Private Project 連結某份 Doc、或以 Project 名稱命名資料夾，都不會限制誰看得到它**。guest 完全不能開啟 Docs。機敏內容請放在 Private Project 的 Issue 或附件中，不要放在 Docs。
+
+| 項目 | 規則 |
+| --- | --- |
+| 建立與整理 | Docs 側欄 **+** → New doc／New folder；拖曳設定共用的 **Team order (manual)**，或用本機排序（名稱、最近更新、建立日期）；資料夾可巢狀（v0.14.2 起拖曳排序對整個團隊生效） |
+| 分享與搜尋 | **Copy link**；在 Issue、評論、Chat 輸入 `@` 連結 Doc（顯示最新標題、不通知、不觸發 Agent）；`⌘K` 的 Docs 群組 |
+| 共同編輯 | 有 collab service 時即時共編（顯示 **Live** 與游標）；沒有時暫停輸入後自動儲存，他人先儲存時停止儲存並保留你的草稿，按 **Reload latest** 載入對方版本 |
+| 長度上限 | 65,536 字元；超過上限的舊 Doc 可縮短不可加長，且在低於上限前不能即時共編 |
+| 討論 | 選取文字 → **Comment**；@ 成員會通知，@ Agent 會啟動 Run 並可能編輯 Doc；**Squad 不能在 Doc 討論中被 @**；只有人能開始、解決或刪除討論 |
+| 版本 | **History** 顯示每個版本的儲存者與時間；同一人約 30 分鐘內的修改合併為一版；帶摘要（CLI `--message`）的修改一定獨立成版；**Restore this version** 會另存新版，不會遺失被取代的內容 |
+| 刪除 | owner／admin 可刪除任何 Doc 或資料夾；其他成員可刪除自己或自己 Agent 建立的；只能刪空資料夾；**Agent 與 CLI 不能刪除**；刪除 Doc 連同歷史一併刪除且無法復原 |
+| Agent 行為 | v0.14.2 起 Agent 只在被要求時才建立 Doc，任務結果（即使是長報告）仍留在評論中 |
+
+**自架即時共編：** 需另起 collab 服務。Docker Compose 在 `.env` 設定 `COLLAB_SECRET`（`openssl rand -hex 32`）與 `COMPOSE_PROFILES=collab` 後重新 `make selfhost`；`COLLAB_SECRET` 或 `COLLAB_INTERNAL_URL` 任一為空時即時共編關閉（見 6.13）。
+
+**CLI（Agent 也使用這組指令）：**
+
+```bash
+multica doc search "onboarding"
+multica doc get <doc-id> --output json            # 取得內容與目前 revision
+multica doc edit <doc-id> --old "Owner: TBD" --new "Owner: Dana"      # 只替換引用文字，不需 revision
+multica doc update <doc-id> --base-revision <revision> --content-file ./doc.md --message "更新 RTO"
+multica doc history <doc-id>
+multica doc restore <doc-id> --version <version> --base-revision <revision>
+multica doc comment list <doc-id>
+multica doc comment add <doc-id> --parent <comment-id> --content "已更新"
+multica doc folder create --title "Runbooks"
+multica doc move <doc-id> --folder root
+```
+
+- `doc edit` 只替換你引用的文字，多人同時編輯時也安全，小改動優先使用。
+- `doc update` 取代整份 Doc，必須帶 `doc get` 取得的 `--base-revision`。有即時共編時，之後的修改除非改到同一段落否則會合併；沒有即時共編時，只要有較新的儲存就拒絕。被拒絕時重新 `doc get` 再做一次。
+
+📘 **建議實務：** 把「Agent 會反覆用到的團隊知識」（編碼規範摘要、環境清單、發布流程）放 Docs，在 Issue 中以 `@` 連結；把「Agent 執行方式」放 Skill（第 11 章）。Docs 是給人與 Agent 一起讀的參考資料，Skill 是 Agent 的工作程序。
+
+**審查與驗證清單：**
+
+- [ ] 以一般成員建立 Doc，在一個你**不在名單上**的 Private Project 的 Issue 中 @ 連結它，確認該 Doc 仍對全體成員可見（預期行為，用以提醒團隊）。
+- [ ] 以 guest 帳號確認看不到 Docs 入口。
+- [ ] 以舊 revision 執行 `multica doc update`（沒有 collab 時），預期被拒絕。
+- [ ] 在 Doc 討論中 @ Agent，確認 History 中該版本標示 **From comment:**。
 
 ---
 
@@ -2795,7 +3161,7 @@ CLI 對應旗標：`--permission-mode private|public_to`，搭配 `--public-to-w
 
 設定變更**不影響執行中的 Run**，之後的 Run 使用 Runtime 領取當下所儲存的設定。
 
-> ⚠️ **環境變數安全：** `custom_env` 以**明文**儲存於 Multica Server 資料庫，不是「只留在本機」的資料。Agent 列表與詳情 API 不再回傳任何值（只回傳數量）；依 v0.8.2 原始碼 `canManageAgentEnv`，Workspace `owner`／`admin` **與該 Agent 的人類擁有者**可解鎖並修改（官方文件只寫 owner／admin，見 E.3 #46）；每次讀取都在 `activity_log` 寫入 `agent_env_revealed`（只記鍵名、不記值），且稽核**失敗即拒絕**（寫不進稽核紀錄就不回傳明文）；執行中的 Agent 無法呼叫管理端點讀取其他 Agent 的變數。`PATH`、`HOME`、`MULTICA_*` 等關鍵變數無法在此覆寫。**不要放生產資料庫管理密碼等高價值長期憑證**，只放唯讀 API Key 或單一範圍 Token。
+> ⚠️ **環境變數安全：** `custom_env` 預設以**明文**儲存於 Multica Server 資料庫（v0.14.0 起自架可設 `MULTICA_DATA_KEY_KMS_KEY_ID` 以 AWS KMS 加密，見 10.12、E.3 #56），不是「只留在本機」的資料。Agent 列表與詳情 API 不再回傳任何值（只回傳數量）；依 v0.8.2 原始碼 `canManageAgentEnv`，Workspace `owner`／`admin` **與該 Agent 的人類擁有者**可解鎖並修改（官方文件只寫 owner／admin，見 E.3 #46）；每次讀取都在 `activity_log` 寫入 `agent_env_revealed`（只記鍵名、不記值），且稽核**失敗即拒絕**（寫不進稽核紀錄就不回傳明文）；執行中的 Agent 無法呼叫管理端點讀取其他 Agent 的變數。`PATH`、`HOME`、`MULTICA_*` 等關鍵變數無法在此覆寫。**不要放生產資料庫管理密碼等高價值長期憑證**，只放唯讀 API Key 或單一範圍 Token。
 
 自訂參數同樣有洩漏風險：
 
@@ -2914,6 +3280,33 @@ multica agent tasks <agent-id> --limit 200          # 最新一頁 Run；更多�
 | 版本化 Instructions | 把 Instructions 原文存在 Git（例如 `agents/*.md`），變更走 PR，再同步到 Multica |
 | 成本控管 | 定期檢視 Analytics 與 `multica issue usage`，找出重試頻繁或高成本的 Agent |
 | 定期盤點 | 每季封存閒置 Agent，檢視 Access 名單與環境變數 |
+
+### 10.12 v0.9.0–v0.14.3 的 Agent 設定變更
+
+| 功能 | 版本 | 說明 |
+| --- | --- | --- |
+| 機密靜態加密 | v0.14.0 | 自架設定 `MULTICA_DATA_KEY_KMS_KEY_ID`（AWS KMS）後，`custom_env`、`custom_args`、`mcp_config`、Workspace MCP 與每次 Run 的 MCP overlay 以 AES-256-GCM 加密儲存（6.13）；未設定時仍為明文 |
+| CLI 預設遮蔽環境變數 | v0.14.0 | `multica agent env get`／`set` 預設遮蔽值，需明確加 `--show-values` 才顯示 |
+| 批次設定環境變數 | v0.14.2 | 在 Agents 清單勾選多個 Agent，一次設定或移除相同的環境變數（伺服器端 `agent_env_batch.go`，權限與單一 Agent 相同） |
+| **Restrict tool details** | v0.14.0 | Agent **Settings → Access → Run logs**：開啟後只有 Agent 擁有者與 Workspace owner／admin 看得到工具的輸入與輸出（執行紀錄與評論中的 **View activity**）；共用 Agent 時避免指令參數與檔案內容外露 |
+| 封存 | v0.14.0 | 可從 Agent 設定頁直接封存 |
+| Run 可見收到的內容 | v0.9.0 | 開啟 Run 可看它收到的指令、Skills 與 MCP 伺服器；v0.11.0 起 Skill 明細同時顯示完整套件大小與實際送給 Agent 的大小 |
+| `--settings` 自訂參數 | v0.14.x 文件 | Agent 的 custom args 可含 `--settings`（inline JSON 或檔案路徑），**只在**所選指令的 `--help` 有列出 `--settings` 時轉送；Daemon 層級的額外參數仍不能注入 settings |
+| 移除成員的連帶效果 | v0.14.0 | 見 8.6：該成員在他人 Runtime 上的 Agent 也封存，他啟動的 Run 取消、Autopilot 暫停、Wakeup 停止；內建 Agent（如 Mika）轉給 admin |
+
+> ⚠️ **更正與補充：** 10.7 所述「`custom_env` 以明文儲存」在 v0.14.0 以後**取決於部署**：Multica Cloud 由官方處理；自架未設定 `MULTICA_DATA_KEY_KMS_KEY_ID` 時仍為明文。環境變數權限方面，v0.14.3 官方 `team-agent-pool.mdx` 仍寫「只有 owner／admin 能解鎖」，但原始碼 `server/internal/handler/agent_env.go` 的 `canManageAgentEnv` **仍允許 Agent 的人類擁有者**（E.3 #55）。
+
+```bash
+multica agent env get "Backend Agent"                 # 值被遮蔽
+multica agent env get "Backend Agent" --show-values    # 顯示明文（寫入 agent_env_revealed 稽核）
+```
+
+**審查與驗證清單：**
+
+- [ ] 共用給整個 Workspace 的 Agent，已開啟 **Restrict tool details**。
+- [ ] 自架環境已決定是否啟用 KMS 加密，並把決策寫入架構文件。
+- [ ] 以第二個成員帳號開啟共用 Agent 的 Run，確認工具輸入／輸出被隱藏（顯示 **Tool details visible to…**）。
+- [ ] `multica agent env get` 不加 `--show-values` 時沒有輸出明文。
 
 ---
 
@@ -3198,15 +3591,22 @@ Issue 在 **Backlog** 時不觸發 Leader。
 
 ### 12.5 Leader 重新觸發規則
 
-| 事件 | 是否觸發 Leader |
-| --- | --- |
-| 非成員（人類回報者、外部 Agent）發表評論 | **是** |
-| Squad 成員發表不含 @ 的進度更新 | **是**，Leader 重新評估是否需要下一步 |
-| 任何人發表明確 @ 其他 Agent／成員／Squad／`@all` 的評論 | **否**，明確的 @ 就是路由訊號 |
-| Leader 自己的評論 | **否**，防止迴圈 |
-| 只含 Issue 交叉引用（`[MUL-123](mention://issue/...)`）的評論 | **是**，Issue 引用不算路由 |
+v0.14.3 的規則（官方 `squads.mdx`；v0.11.0–v0.13.0 逐步調整）：
 
-若 Leader 在此 Issue 已有 `queued` 或 `dispatched` 的 Run，新觸發不會重複排入。例外：Agent 發表的結果中 @ 了另一個 Agent 時，Leader 仍會被喚醒以協調該串討論。
+| 事件 | 是否觸發 Leader | 說明 |
+| --- | --- | --- |
+| 非成員（人類回報者、外部 Agent）發表評論 | **是** | |
+| Squad 成員發表不含 @ 的進度更新 | **是** | Leader 重新評估是否需要下一步（**Members hand off directly** 模式例外，見 12.11） |
+| 成員或 Worker 明確以 Agent 身分 @ 被指派 Squad 的 Leader | **是** | 以 Squad Leader 身分執行，可用 `multica squad activity` 記錄決策 |
+| **人類**成員只 @ 其他成員或 `@all` | **否** | 只通知人；隱含的 Agent 路由被抑制 |
+| **非 Leader 的 Agent** 只 @ 成員或 `@all` | **是** | Worker 的結果仍回到 Leader；人照常收到通知。Members hand off directly 模式下，@ 人的成員不會喚醒 Leader |
+| 任何人明確 @ Agent 或 Squad | **只喚醒被點名者** | 只有被點名的 Agent 或 Squad Leader 執行，沒有額外的 Leader 後備 |
+| Leader 自己的評論 | **否** | 防止迴圈 |
+| 只含 Issue 交叉引用（`[MUL-123](mention://issue/...)`）的評論 | **是** | Issue 引用不算路由 |
+
+若 Leader 在此 Issue 已有 `queued` 或 `dispatched` 的 Run，新觸發不會重複排入。
+
+> 📝 **與 v3.0 的差異：** v3.0 寫「任何人明確 @ 其他 Agent／成員／Squad／`@all` 時**不**觸發 Leader」。v0.14.3 改為區分發言者：人類的 `@member`／`@all` 只通知人；Worker Agent 結果中的相同提及**仍回到** Leader（或其委派串中的 guest squad leader）；明確的 `@agent`／`@squad` 則只路由到被點名者（E.3 #50）。v0.11.0 起 `@squad` 不再通知每位成員；v0.13.0 起關閉「Include squad handoffs」通知時，`@squad` 交接也一併靜音，但 Squad 的最終報告仍會送達。
 
 ### 12.6 指派與 @提及 Squad
 
@@ -3257,6 +3657,49 @@ multica squad delete <squad-id>          # 實際為封存
 | 文件與發版 | `docs-lead` | `release-notes`、`api-doc-writer` | 依合併的 PR 產出版本說明與 API 文件差異 |
 
 > 💡 **實務建議：** Agent 之間互相 @ 時，系統會合併同一時刻的重複 Run，但**不會判斷協作何時該結束**——停止條件要寫進 Squad Instructions 與各 Agent 的 Instructions（例如「完成自己的部分後只回報結果，不再 @ 其他 Agent」）。
+
+### 12.11 協作模式與成員簡報（v0.13.0+）
+
+**Squad Member Brief（成員簡報）：** 成員 Agent 在被指派給其 Squad 的 Issue 上領取 Run 時，系統會在其指令後附加 **Squad Member Brief**：它的角色、其他成員與確切 mention 語法、**Squad Instructions**，以及在目前協作模式下如何交接。
+
+> 📝 **行為改變：** v3.0（v0.8.2）時 Squad Instructions **只提供給 Leader**；v0.14.3 起提供給 Leader **以及每一位在該 Squad Issue 上工作的成員 Agent**（E.3 #49）。若 Squad Instructions 中有只想讓 Leader 知道的資訊（例如升級政策細節），請改寫在 Leader Agent 自己的 Instructions。可管理該 Squad 的人能在 Squad 詳情頁 **What members receive** 預覽每位 Agent 收到的內容，或用 CLI：
+
+```bash
+multica squad briefs <squad-id> --agent <agent-name-or-id>
+```
+
+**Collaboration（協作模式）：** Squad 詳情頁的 **Collaboration** 設定決定成員完成後由誰挑下一步，只有能管理該 Squad 的人可以變更。
+
+| 模式 | 行為 |
+| --- | --- |
+| **Leader assigns**（預設） | 每位成員的回覆都回到 Leader，由 Leader 挑下一步；既有 Squad 維持此模式 |
+| **Members hand off directly** | Leader 指派第一步並處理例外；成員 @ 下一位成員，該成員直接執行，**不喚醒 Leader**；成員 @ 人時等待那個人，而不是 Leader |
+
+```bash
+multica squad update <squad-id> --handoff-mode direct
+```
+
+**Members hand off directly 模式下，Issue 在以下情況回到 Leader（上限固定，不可調整；原始碼 `server/internal/service/squad_handoff.go` 的 `SquadHandoffRoundLimit = 3`、`SquadHandoffDailyLimit = 20`）：**
+
+| 條件 | 門檻 |
+| --- | --- |
+| 同兩位成員來回傳遞 | 已達 **3 回合** |
+| 24 小時內成員交接次數 | 已達 **20 次** |
+| 成員的 Run 失敗 | 立即 |
+| 成員回覆沒有指定下一位，或提及的 Agent／Squad 都無法啟動（例如打錯 mention） | 立即 |
+
+每次交接都會寫入 Issue 時間軸，含回合數；回到 Leader 時附上原因。v0.13.0 起 Squad 交接也會顯示工作去了哪裡與原因；達上限、Run 失敗或 Squad 已封存時回到 Leader。v0.14.2 修正：成員交接只提及被拒絕的 Agent 或 Squad 時，Issue 回到 Leader；Squad 建立後改指派給單一 Agent 的子 Issue 不再顯示 Squad 在工作。
+
+**其他 v0.12–v0.14 變更：**
+
+- 處理 Issue 中的 Squad 在標題列、側欄與 **Working now** 顯示為單一 Squad 頭像（v0.12.2）。
+- Analytics 可依 Squad 篩選用量，並依 Squad 分組排行與錯誤（21.9，v0.12.2）。
+- Autopilot 可指派給 Squad（v0.11.0）；Squad 描述可多行（v0.14.0）。
+- 封存 Squad 時，指派給它的 Issue、Automation **與 Workflow 步驟**都轉給前任 Leader Agent。
+
+📘 **建議實務：** 固定流程（例如「實作 → 審查 → 文件」）適合 **Members hand off directly**，可省下每一步的 Leader 回合與成本；需求不明確、常需重新拆解的工作維持 **Leader assigns**。改用直接交接前，在每位成員的 Instructions 寫明「完成後 @ 誰」，否則成員回覆沒有指定下一位時會一直回到 Leader。
+
+**如何驗證：** 建立一個 3 人 Squad 並設為 direct 模式，指派測試 Issue 後觀察時間軸：第一步由 Leader 委派，之後每次交接出現「handoff round N」紀錄，Leader 沒有新的 Run；故意讓某成員回覆不含 @，預期 Issue 回到 Leader 並記錄原因。
 
 ---
 
@@ -3360,6 +3803,10 @@ multica issue assign MUL-42 --unassign
 | 編輯與刪除 | 作者可編輯或刪除自己的評論；`owner`／`admin` 可編輯刪除任何人的評論；Agent 的評論在 UI 只能刪除 |
 | 編輯後重算觸發 | 編輯時新增的 @ 也會建立 Run；Agent 會依評論的**最新版本**工作（v0.7.1）；程式碼區塊中的 @ 不觸發（v0.7.1） |
 | 引用中的 @ | 標註引用的他人文字中的 @ 不通知、不觸發；你自己寫的 @ 照常 |
+| 置頂（v0.14.2） | 每個 Issue 最多置頂 **3 則**評論（頂層或回覆），顯示在 Activity 標題下；置頂不產生活動、不通知、不觸發 Wakeup；編輯保留置頂、刪除則清除；guest 只能看。CLI `multica issue comment pin/unpin <comment-id>`，`multica issue get` 回傳 `pinned_comments` 讓 Agent 先看到結論 |
+| 閱讀模式（v0.14.2） | 長評論可開 **Reading mode**（三個以上標題時有大綱、可 `⌘F`、複製 Markdown）；**Auto-fold long comments**（Preferences，預設關）摺疊較舊的長評論 |
+| 長度與送出（v0.14.1／v0.14.3） | 每則最多 **65,536 字元**，更長的內容改為附件；送出後立即顯示，失敗時可 **Retry**、編輯或捨棄而不遺失文字；`--idempotency-key` 避免 CLI 重送造成重複 |
+| 指定 Skill（v0.11.0） | 輸入 `/` 加名稱選擇被提及 Agent 已啟用的 Skill，插入連結後送出 |
 
 @ 對象的效果：
 
@@ -3367,11 +3814,12 @@ multica issue assign MUL-42 --unassign
 | --- | --- |
 | 成員 | Inbox 收到提及通知（評論中的 @ 不會建立訂閱） |
 | Agent | 為該 Agent 建立 Run（Agent 沒有 Inbox） |
-| Squad | 通知 Squad 成員並觸發 Leader |
+| Squad | 只觸發 Leader，**不通知**成員（v0.11.0；E.3 #59） |
+| Project | 插入 Project 連結，不通知、不觸發（v0.11.0 起任何編輯器皆可） |
 | Issue | 插入另一個 Issue 的連結，不通知、不觸發 |
 | `@all` | 通知所有成員，不觸發任何 Agent |
 
-純文字 `@name` 不會建立提及，必須從編輯器建議清單選取；輸入有效的 Issue key 會自動轉為連結（v0.3.43+）。
+純文字 `@name` 不會建立提及，必須從編輯器建議清單選取（v0.14.2 起 CLI 會對這種寫法發出警告）；輸入有效的 Issue key 會自動轉為連結（v0.3.43+），v0.14.3 起也可輸入 `#` 搜尋並連結 Issue。
 
 > ⚠️ **注意：** 刪除評論無法復原。只會刪除該則評論；若有回覆，回覆保留在討論串中。例外是串的第一則評論，會留下「This comment was deleted」佔位。內容有誤時請改用編輯。
 
@@ -3406,7 +3854,7 @@ Chat 是你與**一個 Agent** 之間的一對一對話，脫離 Issue 看板：
 
 操作重點：
 
-- 每則訊息建立一個 Run；Agent 回覆時可繼續輸入，送出鍵變成 **Queue message**，訊息排在輸入框上方依序處理。排隊訊息的 **Steer** 會把它移到最前並**停止目前回覆**（目前回覆尚未真正開始、或你已失去執行權時無法使用）；另可移除、**Edit queued message** 或 **Clear all**；
+- 每則訊息建立一個 Run；Agent 回覆時可繼續輸入：v0.11.0 起 Runtime 支援 Steer 時，**Send** 會把訊息**併入目前回覆**（見本節末表）；否則訊息進入輸入框上方的佇列依序處理。排隊訊息的 **Send now (stops current reply)** 會把它移到最前並**停止目前回覆**（目前回覆尚未真正開始、或你已失去執行權時無法使用）；另可移除、**Edit queued message** 或 **Clear all**（E.3 #62）；
 - 停止鍵在輸入框為空時顯示；Agent 尚未產生任何內容就被停止時，剛送出的訊息（含附件）會退回輸入框供修改重送；
 - **浮動 Chat：** 任何 Workspace 頁面右下角的圓形按鈕（提示文字「Ask Multica」）或 `⌘J`／`Ctrl+J` 開啟，與 Chat 頁共用對話；可在 **Settings → Preferences → Comments & chat** 關閉（只影響此裝置）；
 - 對話會嘗試延續 AI 工具的原始 Session；Session 不存在時改用新 Session，但訊息歷史保留；
@@ -3416,33 +3864,127 @@ Chat 是你與**一個 Agent** 之間的一對一對話，脫離 Issue 看板：
 
 > ⚠️ **注意：** 刪除對話無法復原，並會停止其中未完成的 Run。團隊需要共同知道的結論，請寫進 Issue、Project 描述或 Skill。
 
+#### v0.9.0–v0.14.3 新增的 Chat 能力
+
+| 功能 | 版本 | 說明 |
+| --- | --- | --- |
+| 執行中追加訊息 | v0.11.0 | Runtime 支援 Steer 時，Agent 回覆中按 **Send** 會把訊息（含附件，v0.14.3）**併入目前回覆**而不中斷；輸入框上方顯示 **Add to current run**。含 Skill 連結、回覆尚未開始、或 Runtime 不支援 Steer 時顯示 **Start after this run** 並進入佇列；未及時送達的引導會自動轉為排隊訊息，不必重送。需升級 Daemon |
+| Send now | v0.11.0 | 排隊訊息的 **Send now (stops current reply)** 取代舊版的 Steer 按鈕：移到最前並停止目前回覆 |
+| 回報追蹤（Follow up later） | v0.11.0 | 請 Agent「Issue 可審查時告訴我」或「兩小時後提醒我」，Agent 會建立 Wakeup，在條件成立時於**同一對話**開新 Run 回報；條件可為 Issue 狀態、子 Issue 完成、PR 合併／關閉、Checks 完成、Run 結束或成員留言。條件與週期檢查預設等待 24 小時、最多 7 天，期限先到時 Agent 有最後一回合報告現況；一次性提醒最多 30 天後；每個對話最多 10 個啟用中的 Wakeup；封存對話會取消其 Wakeup。Agent 在 Chat 中請他人回答、決策或審查時**預設**會回報 |
+| Wakeups 面板 | v0.11.0／v0.13.0 | 輸入框上方的長條與標題列時鐘按鈕列出等待中與過去 7 天結束的 Wakeup，可 **Cancel wakeup** 或對失敗的回報 Run **Retry**；v0.13.0 起可直接修改 Wakeup 時間。CLI 見 `multica chat wakeup`（19.6） |
+| 狀態列 Quick chat | v0.9.0 | 寬視窗時 Quick chat 位於底部狀態列右端：**Ask Multica** 開新對話；執行中、有未讀回覆或已在浮動視窗開啟的對話顯示 Chip（轉圈＝回覆中、彩色點＝未讀）；最後一個按鈕是 **Chat history**。窄視窗改為右下圓形按鈕。`⇧⌘J` 開新對話、`⌘J` 重開上次的對話；在 Chat 頁本身兩者都不作用 |
+| 選取標註 | v0.9.0 | 選取 Agent 回覆中的文字加註，隨下一則訊息送出 |
+| 系統通知 | v0.9.0 | 可選擇 Chat 回覆是否發系統通知；Desktop 背景通知與 Dock 未讀數恢復運作 |
+| 回覆時間與追問 | v0.12.0／v0.14.0 | 回覆顯示 Agent 回覆時間；滑過追問建議可讀全文、**Edit** 放進輸入框或 **Send**（`Shift`+點擊直接編輯） |
+| 並排預覽 Issue | v0.14.2 | 對話中提及的 Issue 可在懸停卡選 **Preview** 或 `Shift+Click`，在對話旁開啟 |
+| `/` 技能清單 | v0.11.0／v0.14.3 | 輸入 `/` 選該對話 Agent 自己的 Skill；選取的 Skill 會真的被使用（v0.11.0 修正） |
+| 未讀徽章 | — | App rail 的 **Chat** 顯示所有對話未讀回覆數；Desktop 右鍵 Chat 可 **Mark all as read** |
+| `multica://open/chat` | v0.13.0 | 連結在 Desktop 開啟對話，已開啟時重用分頁 |
+
+> ⚠️ **注意：** 上表的「執行中追加」只適用於直接 Chat Session 與已更新的 Web、Desktop、Mobile 用戶端；舊版用戶端與 Slack、Lark 通道對話維持原本的佇列行為。Mobile 上排隊訊息顯示在對話最後，要在 Web 或 Desktop 移除或編輯。
+
 ### 13.6 Inbox 與訂閱
 
-Inbox 彙整與你有關的工作活動，不是完整的活動紀錄。
+Inbox 彙整與你有關的工作活動，並標出需要你注意的變化；它不是完整的活動紀錄，完整脈絡仍在對應的 Issue 上。v0.10.0–v0.14.3 把 Inbox 重建為「Work 面板中的一個區段 + 獨立的 Inbox 頁面」。
+
+**位置與分頁（v0.10.0／v0.12.0+）：** Inbox 是 **Work** 面板中的區段，位於 Pinned 之下、Views 與 Projects 之上（沒有釘選項目時排第一）。區段標題有 **Inbox**、**Snoozed**、**Archived** 三個分頁；每列一個 Issue，顯示狀態、標題、時間與 Agent 活動，圓點表示未讀。**所有通知都在 Inbox 頁面開啟**（含沒有 Issue 的 Autopilot 暫停、quick-create 結果），並定位到相關評論。手機版在抽屜中的 Work 面板，以 **All notifications** 開啟 Inbox 頁面。
 
 **會進 Inbox 的通知：**
 
 - Issue 指派給你或從你身上移走；
-- 你訂閱的 Issue 有新評論，或 Assignee、狀態、優先序、日期變更；
+- 你訂閱的 Issue 有新評論，或 Assignee、優先序、日期變更（他人的 Issue 預設只收**關鍵更新**，見下文）；
+- 你訂閱的 Issue 狀態變更——**v0.11.0 起預設關閉**，需在 Settings → Notifications 開啟 **Status changes**（E.3 #57）；
 - 有人在 Issue 描述或評論中 @ 你；
-- 你建立的 Issue 或評論收到 Reaction；
+- 你建立的 Issue 或評論收到 Reaction（可靜音，v0.10.0）；
 - 你訂閱的 Issue 上 Agent Run 失敗；
-- 透過 Agent 建立 Issue（quick-create）完成或失敗；
+- 你訂閱的 Project 建立了新 Issue（v0.9.0）；
+- 指派給你的 Issue 的所有 Blocker 都結束（**Waiting tasks ended**，v0.13.0，見 9.13）；
+- Agent 為你建立的 Issue（v0.10.0）、透過 Agent 建立 Issue（quick-create）完成或失敗；
 - 你訂閱的 Autopilot 建立了新 Issue，或因連續失敗被暫停。
 
-自己的動作不會通知自己；同一 Issue 的多則通知合併為一筆。
+自己的動作不會通知自己；同一 Issue 的多則通知合併為一列。
 
-**自動訂閱來源：** Issue 建立者、新 Assignee、任何留言者、在 Issue 描述中新被 @ 的人、Autopilot 預設的訂閱者。變更 Assignee 不會移除既有訂閱；子 Issue 狀態變更也會通知父 Issue 的訂閱者。
+**自動訂閱來源：** Issue 建立者、新 Assignee、任何留言者、在 Issue 描述中新被 @ 的人、Autopilot 預設的訂閱者。變更 Assignee 不會移除既有訂閱；取消訂閱後一般更新不再送達，但直接 @ 你仍會通知。開啟 Status changes 時，子 Issue 的狀態變更也會通知父 Issue 的訂閱者（評論、優先序與日期不會向上傳遞）。
 
-**處理通知：** 選取即標為已讀；v0.8.1 起從任何地方開啟 Issue 都會把它的 Inbox 通知全部標為已讀，需要處理的通知排在較新的更新之前。右鍵可 **Mark as unread**（「我看過但還沒處理完」：回到未讀並增加未讀數，開啟中也保持未讀）／Archive；封存的通知保留已讀狀態，可從 Issue 頁或側邊預覽 **Restore to inbox**（v0.7.2+，v0.8.1 移到 Issue 的更多動作選單）。v0.6.4 起可只顯示沒有 Agent 在處理的 Issue；v0.8.2 起 Inbox 與封存可用與 Issues 相同的篩選（通知類型、接收時間、Project、Assignee、標籤、到期日等，含排除條件與篩選標籤）。Inbox 選單可全部已讀、全部封存、封存已讀、封存已 `done`／`cancelled` 的 Issue 通知。Issue 進入把工作交回人類的狀態（`in_review`、`started` 類別的自訂狀態、`done`／`closed` 類別）時，其 Run 失敗通知會自動封存；`blocked` 例外。可依發起者、未讀、Issue 狀態與優先序篩選（v0.4.33+）；按 `E` 封存開啟中的通知。
+**他人的 Issue：只收關鍵更新（v0.10.0+）：** 指派給別人或別人的 Agent 的 Issue，若你是因為建立、留言或被提及而訂閱，預設只收 @提及、你參與過的討論串回覆，以及（開啟 Status changes 時）需要人處理的狀態（`in_review`、`blocked`、`done` 等）。Issue 頁會標示 **Key updates only**，選單的 **Get all activity** 會改為明確訂閱且**無法改回**，只能取消訂閱；**Change the default** 開啟 Settings → Notifications 調整全域預設。
 
-**通知類型設定：** **Settings → Notifications** 可分別開關六組：指派、狀態變更、評論、提及、優先序與日期、Agent 活動。Reactions、quick-create 結果、Autopilot 暫停等少數類型永遠送達。
+**Agent 與 Inbox：** 通知屬於 Workspace 成員。只有伺服器確認 Runtime 擁有者就是觸發該 Run 的上游人類（沿 Agent 委派鏈追溯）時，Agent 才能讀取與變更擁有者的通知；由他人觸發或沒有人類來源的 Run 不能碰任何人的 Inbox。@提及 Agent、指派給 Agent 或觸發 Autopilot 會直接建立 Run，不會留通知給 Agent；`@all` 只通知成員。
+
+#### 處理通知
+
+開啟的通知上方有一組浮動動作列（v0.12.0+），先列 Issue 本身的動作，再列通知的動作：
+
+| 動作 | 快捷鍵 | 說明 |
+| --- | --- | --- |
+| Status／Assignee／Quick actions | `S`／`A`／`Q` | 直接改 Issue，不必開 Issue 頁 |
+| Snooze | `H` | 暫時移出 Inbox 並開啟下一則 |
+| Archive | `E` | 封存通知並開啟下一則；**不修改也不刪除 Issue** |
+| Mark as unread／read | `U` | 就地切換已讀狀態 |
+| Unsubscribe & archive | `⇧E` | 只出現在不是你或你 Agent 的 Issue；有子 Issue 時可選「只此 Issue」或「含所有子 Issue」 |
+| 下一則／上一則 | `J`／`K` | 不封存，只移動（v0.12.1） |
+| 復原 | `Z` | 復原封存、Snooze 或取消訂閱 |
+
+v0.14.1 起可在 **Settings → Preferences → Inbox** 關閉動作列（此裝置），關閉後狀態與 Assignee 移到標題列，快捷鍵仍可用。區段的 ⋯ 選單提供 **Filter**（通知類型、接收時間、發起者、Issue 狀態與優先序）以及批次動作：**Mark all as read**、**Archive all read**、**Archive completed**（`done`／`closed` 類別）、**Archive all**（v0.12.1 起先確認，且不動 Snoozed）。Archived 分頁的篩選套用到整個封存庫（含尚未載入者），**Move back to Inbox**（或 `E`）會原樣還原。Work 面板中可右鍵通知標為未讀、封存或刪除（v0.12.1）；刪除需確認，不影響 Issue 與其他人的通知（v0.9.0）。
+
+#### Snooze（v0.10.0+）
+
+Snooze 讓 Issue 離開 Inbox 直到指定時間（1 小時、3 小時、1 天、3 天、1 週，或一年內任意時間），屆時回到最上方且為未讀。Snooze 期間：
+
+- 新通知與它一起等待、不計入未讀數；回來時標示 **Snooze ended** 與期間累積的更新數。
+- 有人以名字 @ 你、Issue 指派給你、Run 失敗、所有子 Issue 完成或所有 Blocker 結束時**提前回來**；`@all` 不會喚醒。
+- Mark all as read 與 Archive all 不會動它；封存它、或在預設設定下自己完成該 Issue，都會結束 Snooze。
+- Snooze 只影響你自己的 Inbox。
+
+#### 通知何時離開 Inbox
+
+讀取不會移除通知。一列只有在下列情況離開：
+
+1. 你封存它（任何入口或批次動作）；
+2. 你 Snooze 它（暫時）；
+3. 你自己處理了該 Issue——**Settings → Notifications → Leaving the Inbox** 的 **Archive issues you handle** 可選 Never／When you complete it／**When you complete it or trigger an agent**（預設，v0.12.0）／Custom；「觸發 Agent」包含留言、執行 Quick Action、Steer 執行中的 Run、把非 `backlog` 的 Issue 指派給 Agent 或 Squad 等；
+4. **Run failed** 通知在 Issue 進入把工作交回人的狀態（`in_review`、`started` 類別的自訂狀態、`done`／`closed` 類別）時，**所有人**的該類通知都被封存，不受上一項設定影響；`blocked` 例外；
+5. **你在該 Workspace 的 Inbox 超過 2,000 則**（v0.11.1）：保留最新 2,000 則，稍後把較舊的（不論已讀未讀）自動封存；Snooze 中的 Issue 不計入也不受影響。
+
+自動離開時，開啟中的那一列保持原位並提供 **Undo archive**（`Z`）；全部清空時顯示 **Inbox cleared**（Inbox Zero）畫面與 Undo。
+
+#### 通知類型與顯示設定
+
+**Settings → Notifications** 依送達方式分組；區段標題的滑桿按鈕也有相同開關，另含每列筆數（5／10／20）、Compact rows（新裝置預設開）、未讀數與 Work 徽章（此裝置）：
+
+| 群組 | 類型 | 預設 |
+| --- | --- | --- |
+| About you | Assignments、Mentions、Reactions | 開 |
+| Issues you subscribe to | **Status changes**、Comments（含子選項 **Include squad handoffs**）、Priority & Due date | Status changes 與 Include squad handoffs **關**，其餘開 |
+| Projects you subscribe to | New issues | 開 |
+| Agents | Agent activity（Run 失敗） | 開 |
+
+關閉的類型不會產生通知，重新開啟也不會補回錯過的通知；quick-create 結果與 Autopilot 暫停等少數類型永遠送達。**Include squad handoffs**（v0.12.2）控制 Agent 與 Squad 的中間交接評論是否即時進 Inbox；v0.14.3 起 Agent 或 Squad 的報告**在其工作結束時**才送達，而不是每次交接都送。
+
+#### CLI（v0.11.0／v0.11.1+）
+
+沿用 CLI 登入；列出通知**不會**標為已讀：
+
+```bash
+multica inbox count
+multica inbox list --unread --since 1d --output json
+multica inbox list --issue MUL-123
+multica inbox list --archived          # 或 --snoozed
+multica inbox read <id>...             # unread <id>... 反向
+multica inbox read --issue MUL-123     # 一個 Issue 的所有通知
+multica inbox archive <id>...          # unarchive <id>... 還原
+multica inbox snooze <id>... --until tomorrow   # RFC 3339、30m、3h、1d、1w；unsnooze 結束
+multica inbox archive --completed --yes          # 批次：--all、--read、--completed 需 --yes
+```
+
+與 App 一致：讀取、封存或 Snooze 一則通知會套用到整個 Issue，標為未讀只改那一則；某個 ID 失敗不會中止其他 ID，指令回報失敗清單並以非零結束碼退出。Agent Run 以任務憑證執行這些指令，**不會**退回使用個人登入。
 
 ```bash
 multica issue subscriber add MUL-42 --user "Alice"
 multica issue subscriber list MUL-42
 multica issue subscriber remove MUL-42 --user-id <uuid>
 ```
+
+> 💡 **實務建議：** 升級到 v0.11.0 以後，狀態變更通知預設關閉，習慣用 Inbox 追 `in_review` 的審查者需要自行開啟 Status changes。團隊導入時把「Archive issues you handle」與「Include squad handoffs」的建議值寫進新人訓練。
 
 ### 13.7 引導執行中的 Agent（Steer）
 
@@ -3646,46 +4188,75 @@ Quick Action 把常用請求存成 Issue 上的按鈕：一次存好「問誰、
 
 #### ⌘K 指令列（v0.7.2+）
 
-按 `⌘K`（Windows／Linux 為 `Ctrl+K`）或點側欄頂端 **Search...**。未輸入時提供 **New Issue** 與最近開啟的 Issue；輸入後結果分組：
+按 `⌘K`（Windows／Linux 為 `Ctrl+K`）或點 App rail 的 **Search...**。未輸入時提供 **New Issue** 與最近開啟的項目（Issue、Project、Agent、Autopilot、Docs、Chat、儲存檢視；v0.14.3 起含 Docs、Chat 與檢視）。輸入後（v0.14.3 起接受 `chg st` 這類鬆散縮寫，並把常用指令排在前面）結果分組：
 
 | 群組 | 內容 |
 | --- | --- |
-| Pages | Inbox、Chat、Issues、Projects、Agents、Settings 等頁面 |
-| Commands | New Issue、New Project、切換主題；在 Issue 頁另有 Copy Issue Link、Copy Identifier、Fold／Unfold All Comments；可對選取的 Issue 批次編輯 |
-| Members／Workspaces | 依名稱或 Email 找成員；選擇其他 Workspace 即切換（v0.6.2） |
-| Projects／Issues | 比對標題、描述與評論，顯示命中片段，包含已完成的 Issue；已取消者分組在最後 |
+| Pages | Inbox、Chat、Issues、Projects、Docs、Agents、Settings 等頁面 |
+| Views | 內建與你可存取的儲存檢視（v0.10.0） |
+| Commands | New Issue、New Project、切換亮／暗／系統主題；在 Issue 頁另有 Copy Issue Link、Copy Identifier、Fold／Unfold All Comments |
+| Members／Workspaces | 依名稱或 Email 找成員；選擇其他 Workspace 即切換 |
+| Projects／Issues | 比對標題、描述與評論並顯示命中片段，包含已完成的 Issue；**完整識別碼（如 `MUL-123`）只回傳該 Issue**（v0.14.1） |
+| Docs | Workspace Docs 標題與內容（v0.14.0；guest 不能搜尋，見 9.16） |
+| Cancelled | 已取消的 Project 與 Issue 分組在最後 |
+| Hand to agent | 輸入時永遠是最後一列，以輸入內容開啟 **Create with agent**（帶入目前 Project 與開啟中的 Issue 為父 Issue），確認前不會建立 |
 
-v0.7.2 起也能從指令列建立 Issue 並直接交給 Agent；`Shift+Enter` 切回純搜尋。按住 `⌘`（`Ctrl`）點擊或 Enter 會在新分頁開啟。
+按住 `⌘`（`Ctrl`）點擊或 Enter 會在新分頁開啟。v0.14.3 起子選單中 `Esc` 先清除篩選、再回到根清單、最後才關閉，關閉後焦點回到原處。
 
-#### 預設快捷鍵
+#### 快捷鍵總覽（`?`，v0.14.0+）
+
+在輸入框以外按 `?` 顯示所有快捷鍵，目前頁面的群組排在最前並標示 **current page**。常用全域快捷鍵：
 
 | 動作 | macOS | Windows／Linux | 說明 |
 | --- | --- | --- | --- |
+| 顯示快捷鍵 | `?` | `?` | v0.14.0 |
 | 開啟搜尋 | `⌘K` | `Ctrl+K` | |
-| 建立 Issue | `C` | `C` | 在 Project 頁會預填該 Project |
-| 切換左側欄 | `⌘B` | `Ctrl+B` | |
-| 切換右側欄 | `⌘/` | `Ctrl+/` | 只在有右側欄的頁面 |
-| 切換浮動 Chat | `⌘J` | `Ctrl+J` | 開啟時游標在輸入框 |
-| Issue 內搜尋 | `⌘F` | `Ctrl+F` | 搜尋整條時間軸（標題、描述、所有評論），不只畫面上已渲染的部分 |
-| 封存通知 | `E` | `E` | 在封存檢視中則為還原 |
-| 送出 | `⌘↵` | `Ctrl+Enter` | 評論、Chat 與新 Issue |
+| 建立 Issue | `C` | `C` | 依偏好的建立流程；在 Project 頁會預填該 Project |
+| 切換左／右側欄 | `⌘B`／`⌘/` | `Ctrl+B`／`Ctrl+/` | 右側欄只在有右側欄的頁面 |
+| 切換浮動 Chat | `⌘J` | `Ctrl+J` | |
+| Ask Multica（新 Chat） | `⇧⌘J` | `Ctrl+Shift+J` | v0.9.0 |
+| Issue 內搜尋 | `⌘F` | `Ctrl+F` | 搜尋整條時間軸 |
+| 復原最近一次 Issue 變更 | `⌘Z` 或 `Z` | `Ctrl+Z` 或 `Z` | **8 秒內**復原狀態、Assignee、優先序、Project、拖放或批次變更，**不會啟動 Agent Run**（v0.14.3） |
+| 送出 | `⌘↵` | `Ctrl+Enter` | |
+| 語音輸入 | 未指派 | 未指派 | 僅 Desktop，需先在 Settings → Voice input 開啟（18.9） |
 | 上一頁／下一頁 | `⌘[`／`⌘]` | `Ctrl+[`／`Ctrl+]` | |
 
-單鍵快捷鍵（`C`、`E`）與上一頁／下一頁在輸入框中不會觸發。Desktop 另有不可變更的系統快捷鍵：`⌘,` 設定、`⌘W` 關閉分頁、`⌘1`–`⌘8` 切換分頁、`⌘9` 最後一個分頁、縮放。
+Inbox 專用的 `E`、`⇧E`、`H`、`U`、`J`、`K`、`Z` 見 13.6。單鍵快捷鍵與上一頁／下一頁在輸入框中不會觸發。
 
-**自訂快捷鍵：** **Settings → Shortcuts** 可搜尋動作、錄製新組合、重設或停用；**只存在目前裝置**（換電腦或在瀏覽器與 Desktop 之間切換都要重設）。已被其他動作、瀏覽器、Desktop 視窗或作業系統占用的組合會被拒絕；在輸入框中也能用的動作（開啟搜尋、切換 Chat、Issue 內搜尋）必須含 `⌘`／`Ctrl`；**Send** 只能是 `↵` 或 `⌘↵`，若設為 `↵`，換行請用 `Shift+Enter`。
+**跳頁（`G` + 第二鍵，1.5 秒內）：** `G I` Inbox、`G M` My Issues、`G T` Issues、`G P` Projects、`G C` Chat、`G A` Agents。Settings 的 **Navigation** 群組另有 Autopilot、Squads、Usage、Runtimes、Skills、Settings，預設無按鍵，可自行綁定。等待第二鍵時右下角顯示 `G …`。
+
+**對 Issue 動作（v0.14.0+）：** 作用在開啟中的 Issue、側邊預覽、清單中選取的 Issue 或游標所在列。
+
+| 動作 | 按鍵 | 動作 | 按鍵 |
+| --- | --- | --- | --- |
+| 變更狀態 | `S` | 設定到期日 | `⇧D` |
+| 指派 | `A` | 移到 Project | `⇧P` |
+| 設定優先序 | `P` | 執行 Quick Action | `Q` |
+| 編輯標籤 | `L` | 回覆（游標移到評論框） | `R` |
+| 複製 Issue 連結 | `⇧L`（v0.14.3） | 複製 Issue ID | `⌘.`（v0.14.3） |
+
+guest 可使用 `R`、`⇧L`、`⌘.`。
+
+**清單與看板游標（不可重新綁定）：** `J`／`K` 或 `↓`／`↑` 上下移動、看板用 `←`／`→` 換欄、`↵` 開啟、`Space` 或 `⇧`+點擊開關側邊預覽、`X` 選取、`⇧↓`／`⇧↑` 擴大選取、`⌘A` 全選、`Esc` 清除選取（第二次隱藏游標）。v0.14.3 起滑鼠移到列上也可直接就地設定優先序、狀態、Project、日期或 Assignee。
+
+**區塊編輯（v0.14.3+）：** 在 Docs、Issue 描述、Project 描述與評論的編輯器中，`⌥↑`／`⌥↓`（`Alt+↑`／`Alt+↓`）移動區塊或清單項目；表格中 `⌥F10` 聚焦該列的按鈕以插入或刪除列與欄（9.15）。
+
+**Desktop 固定系統快捷鍵（不可變更）：** `⌘,` 設定、`⌘T` 新分頁、`⇧⌘T` 重開關閉的分頁（v0.14.3）、`⇧⌘N` 新 Workspace 視窗、`⌘W` 關閉分頁、`⇧⌘W` 關閉視窗、`⌘1`–`⌘8` 切換分頁、`⌘9` 最後一個分頁、`⌘+`／`⌘−`／`⌘0` 縮放；`Esc` 關閉對話框或選單在瀏覽器中也有效。
+
+**自訂快捷鍵：** **Settings → Shortcuts** 可搜尋動作、錄製新組合、重設或停用；**Navigation** 動作可錄製兩鍵序列（如 `G` 再 `U`，v0.14.0）。設定**只存在目前裝置**。會被拒絕的組合：已被其他動作占用或保留給清單鍵（`J`、`K`、`X`、`Space`、`/`）的；單鍵與以它開頭的序列衝突（`G I` 存在時不能單獨用 `G`）；瀏覽器、Desktop 視窗或作業系統占用的（`⌘T`、`⌘W`、`⌘R`、`⌘Q`、`⌘,`、複製貼上、`⌘0`–`⌘9`、縮放；瀏覽器中另含 `⌘P`、`⌘L`、`⌘N`、`⌘D`、`⌘U`）；在輸入框中也能用的動作必須含 `⌘`／`Ctrl`；**Send** 只能是 `↵` 或 `⌘↵`（設為 `↵` 時換行用 `Shift+Enter`）。
 
 #### 個人偏好（Settings → Preferences）
 
 | 群組 | 設定 | 儲存位置 |
 | --- | --- | --- |
-| Language & region | 介面語言；時區（Analytics 與所有日期圖表依此切日） | 帳號（跨裝置同步） |
-| Appearance（v0.8.2 起獨立為 Settings → Appearance） | 五種內建主題（Default、Pop、GitHub、Blueprint、Notion）、介面與內容的拉丁／CJK 字型與大小、密度、行高、程式碼字型、Reduce motion、Increase contrast | 此裝置 |
-| Comments & chat | 評論框固定在底部；回覆執行中 Agent 的預設送達方式；浮動 Chat 按鈕開關 | 此裝置 |
+| Language & region | 介面語言（英、簡中、繁中、韓、日、法、西、俄、**葡萄牙文（巴西），v0.14.0**）；時區（所有 Workspace 的日期與圖表，v0.14.0 起儲存檢視的 Created／Updated 日期篩選也依此解讀） | 帳號（跨裝置同步） |
+| Appearance（獨立頁面 Settings → Appearance） | 模式（Light／Dark／System）、主題、字型與版面；v0.9.0 起可製作、匯入或安裝社群主題（18.10） | 此裝置 |
+| Comments & chat | 評論框固定在底部；回覆執行中 Agent 的預設送達方式（Add to current run／Start after this run）；浮動 Chat 視窗開關；**Auto-fold long comments**（v0.14.2，預設關） | 此裝置 |
 | Opening issues | 點卡片開完整頁或側邊預覽（`Shift+Click` 開另一種） | 此裝置 |
-| Fields shown when creating issues | 建立 Issue 時常駐工具列的欄位 | 此裝置、目前 Workspace |
+| Inbox | **Action bar**（v0.14.1，預設開） | 此裝置 |
+| Fields shown when creating issues | Create with agent 與 Manual create 工具列常駐欄位 | 此裝置、目前 Workspace |
 
-> 💡 **實務建議：** 導入訓練時，請新成員先完成三件事：把時區設為 `Asia/Taipei`（否則 Analytics 的「今天」與 cron Wakeup 的預期會錯位）、決定「回覆執行中 Agent」的預設值、熟悉 `⌘K` 與 `⌘F`。快捷鍵與外觀只存在本機，換裝置時要重設。
+> 💡 **實務建議：** 導入訓練時，請新成員先完成四件事：把時區設為 `Asia/Taipei`（否則 Analytics 的「今天」、cron Wakeup 與日期篩選會錯位）、決定「回覆執行中 Agent」的預設值、按 `?` 熟悉快捷鍵、練習 `Z` 復原。快捷鍵與外觀只存在本機，換裝置時要重設。
 
 ---
 
@@ -3739,23 +4310,23 @@ multica daemon start
 
 ### 14.3 支援的 AI 編碼工具
 
-v0.8.2 官方 Providers 對照表共 29 種 CLI（v0.6.1 為 26 種；新增 Muse Code、Devin CLI、ZCode），另有不需本機 Daemon 的雲端服務 Qoder Cloud Agents（14.14）。最低版本取自原始碼 `server/pkg/agent/version.go` 的 `MinVersions` 與各 Provider 常數：
+v0.8.2 官方 Providers 對照表共 29 種 CLI（v0.6.1 為 26 種；新增 Muse Code、Devin CLI、ZCode）；v0.9.0 再新增 **Amp** 與 **Factory Droid**，v0.14.3 共 **31 種**（見 14.16，E.3 #58），另有不需本機 Daemon 的雲端服務 Qoder Cloud Agents（14.14）。最低版本取自原始碼 `server/pkg/agent/version.go` 的 `MinVersions` 與各 Provider 常數：
 
 | 工具 | 偵測指令 | Session 續接 | Multica 管理 MCP | 最低版本／備註 |
 | --- | --- | :---: | :---: | --- |
-| Claude Code | `claude` | ✓ | ✓ | 2.0.0+；支援 Steer |
+| Claude Code | `claude` | ✓ | ✓ | 2.0.0+；**Steer 需 2.1.110+**（14.16） |
 | OpenAI Codex | `codex` | ✓ | ✓ | 0.100.0+；支援 Steer；原生記憶與子 Agent 預設關閉（6.11） |
 | Cursor Agent | `cursor-agent` | ✓ | ✓ | 2026.10.14+ 在 macOS／Linux 支援 Steer（本機目錄除外） |
 | GitHub Copilot CLI | `copilot` | ✓ | — | 1.0.0+；目前不回報 Token，Analytics 顯示 `≥` |
-| Antigravity | `agy` | ✓ | — | 1.1.10+ |
+| Antigravity | `agy` | ✓ | — | 1.1.10+；Steer 需 1.4.8+（v0.12.0） |
 | OpenCode | `opencode` | ✓ | ✓ | 1.1.54+；2.x 的 MCP 伺服器可用（v0.7.2） |
 | OpenClaw | `openclaw` | ✓ | ✓ | 2026.5.5+；v0.7.1 起可另設模型而保留身分與記憶 |
-| Hermes | `hermes` | ✓ | ✓ | 執行中可看到 Token 與成本（v0.8.0）；v0.8.2 起 Windows 上在受限 Job Object 中執行 |
-| Pi | `pi` | ✓ | ✓ | Multica 管理 MCP 需 0.99.0+；v0.8.0 起支援 Steer、載入 Multica 安裝的 Skills |
+| Hermes | `hermes` | ✓ | ✓ | Steer 需 0.22.3+（v0.13.0）；執行中可看到 Token 與成本（v0.8.0）；v0.8.2 起 Windows 上在受限 Job Object 中執行 |
+| Pi | `pi` | ✓ | ✓ | Multica 管理 MCP 需 0.99.0+；v0.8.0 起支援 Steer（**需 1.4.0+**）、載入 Multica 安裝的 Skills |
 | Oh-My-Pi | `omp` | ✓ | ✓ | 只從所選 Profile 列出／匯入 Skills（v0.7.2） |
 | Kimi CLI | `kimi` | ✓ | ✓ | Thinking effort 需 0.29.0+ |
 | Kiro CLI | `kiro-cli` | ✓ | ✓ | 2.33.0+ 支援 Steer；Thinking 選單依模型提供（v0.8.1） |
-| Grok Build | `grok` | ✓ | ✓ | 0.2.89+；支援 Steer；自行回報成本 |
+| Grok Build | `grok` | ✓ | ✓ | 0.2.89+；**Steer 需 1.0.14+**；自行回報成本 |
 | Qwen Code | `qwen` | ✓ | ✓ | 0.20.0+ |
 | QwenPaw | `qwenpaw` | ✓ | ✓ | 模型由 QwenPaw 自身設定 |
 | Qoder CLI | `qodercli` | ✓ | ✓ | |
@@ -3765,13 +4336,13 @@ v0.8.2 官方 Providers 對照表共 29 種 CLI（v0.6.1 為 26 種；新增 Mus
 | Huawei Cloud CodeArts | `codearts` | ✓ | ✓ | 以 `codearts run` 驗證非互動路徑 |
 | DevEco Code | `deveco` | ✓ | — | HarmonyOS 編碼 Agent |
 | DeepSeek Harness | `dsh` | ✓ | ✓ | 需 `multica` Runtime Profile；v0.7.2 起必須使用第一方 `@multica-ai/dsh-runtime`，舊 bridge 設定會被拒絕並提示遷移步驟 |
-| MiniMax Code | `mcode` | — | ✓ | 0.1.2+；Node.js `>=22.19 <23` 或 `>=24 <27` |
+| MiniMax Code | `mcode` | — | ✓ | 0.1.2+；v0.14.2 起可選模型與 Thinking，Steer 需 0.7.4+；Node.js `>=22.19 <23` 或 `>=24 <27` |
 | Muse Code（v0.6.4+） | `muse` | ✓ | — | 1.4.10+，需已登入；模型經 MSP 探索。另有 v0.8.2 的 `museapp` 後端（Muse app，見 6.11），兩者不同 |
 | Devin CLI（v0.7.1+） | `devin` | ✓ | ✓（stdio） | 3000.3.22+；讀 `WINDSURF_API_KEY` 或 `devin auth login`；保留 Devin 的 Session 模式，預設 `plan` 時須先改成可編輯模式 |
 | Reasonix | `reasonix` | ✓ | ✓ | 需先 `reasonix setup` |
 | Dim | `dim` | ✓ | ✓ | 0.3.10+ |
 | ZeroClaw | `zeroclaw` | ✓ | — | 0.8.0+（持久 ACP Session 與 session/resume）；模型由 Agent Profile 決定 |
-| ZCode（v0.8.0+） | `zcode`／ZCode Desktop | ✓ | ✓ | 0.16.0+（原生 NDJSON app-server）；以 yolo 模式執行、無互動式工具核准；macOS 可探索 ZCode Desktop 內建的 Node 入口（需已安裝 Node.js） |
+| ZCode（v0.8.0+） | `zcode`／ZCode Desktop | ✓ | ✓ | 0.16.0+（原生 NDJSON app-server）；以 yolo 模式執行、無互動式工具核准；macOS 可探索 ZCode Desktop 內建的 CLI（需已安裝 Node.js）；Linux 亦可探索並以無視窗方式執行（v0.9.0） |
 
 > 💡 「支援」代表 Multica 能呼叫該 CLI，**不代表** Multica 提供該工具的帳號、訂閱或模型額度。低於最低版本時，Daemon 不會註冊該 Runtime。各工具的 Skill 注入路徑與環境變數見[附錄 C](#附錄-c支援的-agent-cli-對照)。
 
@@ -4117,7 +4688,7 @@ start = "pnpm dev --port $MULTICA_PORT"
 # url 預設為 http://localhost:$MULTICA_PORT；沒有網址時設 url = ""
 ready = "http://localhost:$MULTICA_PORT/health"   # 預設等於 url
 # stop = "docker compose down"                    # 在送出行程群組訊號前執行
-ttl = "24h"                                       # 1m 到 7d，預設 24h
+ttl = "24h"                                       # 1m 到 168h（只接受 s／m／h），預設 24h
 
 [environments.api]
 label = "Spring Boot API"
@@ -4149,6 +4720,99 @@ multica env stop web             # 先執行 stop 指令，再停止剩餘行程
 - [ ] `ttl` 依用途設定（展示用 `24h` 以內、長期服務不應用此機制）。
 - [ ] 不在 `start` 中寫入憑證；需要的機密由服務自身設定檔讀取。
 - [ ] 在 Run 中執行 `multica env start web` 後再執行 `multica env list --output json`，確認狀態為運行中、URL 正確；Run 結束後側欄仍顯示該環境與剩餘時間。
+
+**v0.9.0–v0.14.3 的變更：**
+
+| 項目 | 說明 |
+| --- | --- |
+| 側欄控制（v0.9.0） | Declared 環境可從 Issue 側欄 **啟動、停止、重新啟動、查看日誌**；Detected 服務只能開啟、複製 URL、停止（Daemon 不知道它如何啟動，沒有日誌也不能重啟） |
+| 桌面 App（v0.9.0） | 偵測到的 Electron 等桌面 App 列為一個 App 而不是一串埠；在同一台機器的 Multica Desktop 可 **Switch to window** 叫到前景 |
+| 從側欄啟動時的 `PATH` | 沿用最後一次由 Agent 對該環境執行 `multica env start` 時的 `PATH` |
+| 可用變數 | `start`／`stop` 另可讀 `MULTICA_ENVIRONMENT`（環境名稱）；`url` 與 `ready` 只替換 `$MULTICA_PORT`，第二個埠請在 shell 中計算（`API_PORT=$((MULTICA_PORT + 1))`） |
+| 名稱規則 | 小寫英數、`-`、`_`，最多 40 字元，以字母或數字開頭 |
+| 檔案位置 | 只在 checkout 根目錄或往下一層尋找 `.multica/environments.toml`；有錯誤的檔案被略過，`multica env start` 會說明錯誤 |
+| 前景執行 | `start` 是新行程群組的 leader，環境存活期間等於群組中任一行程存活；**不要**用 `docker compose up -d`、系統服務或 `setsid` 把工作移出群組，否則環境立即顯示 **Exited**，停止時也碰不到那些工作——改為前景執行並加上 `stop` |
+
+> ⚠️ **更正：** v3.0 寫 `ttl`「1m 到 7d」。上限確實是 7 天，但 `ttl` 以 Go `time.ParseDuration` 解析，**只接受 `s`／`m`／`h`，`"7d"` 會解析失敗**；最大值請寫 `"168h"`（`server/internal/daemon/localenv/config.go` 的 `MaxTTL = 7 * 24 * time.Hour`，E.3 #52）。
+
+```toml
+# 使用 docker compose 時：前景執行 + stop 清理
+[environments.stack]
+label = "API + DB"
+start = "docker compose -p mul-$MULTICA_PORT up --abort-on-container-exit"
+stop = "docker compose -p mul-$MULTICA_PORT down"
+url = "http://localhost:$MULTICA_PORT"
+ttl = "168h"
+```
+
+### 14.16 v0.9.0–v0.14.3 的 Runtime 與 Run 變更
+
+#### 新增的 AI 編碼工具（v0.9.0）
+
+| 工具 | 偵測指令 | Session 續接 | Multica 管理 MCP | 最低版本／備註 |
+| --- | --- | :---: | :---: | --- |
+| Amp | `amp` | ✓ | — | 模型欄位選的是 Amp **mode**（如 `high`），留空用預設；**必須**在 Daemon 或 Agent 環境變數設 `AMP_API_KEY`，只有互動式登入不夠（`server/pkg/agent/amp.go`） |
+| Factory Droid | `droid` | ✓ | — | 1.8.0+（原生 `exec` stream-json） |
+
+加上這兩種，官方 Providers 對照表共 **31 種**（v3.0 為 29 種）。官方文件另明載 **Gemini CLI 不支援**（已從內建工具移除），列出 Gemini 的頁面是過時資訊。
+
+#### Steer（執行中追加指示）的最低版本
+
+Steer 需要工具本身支援，且版本不低於下表（`server/pkg/agent/version.go` 的 Steer 檢查；與 14.3「一般最低版本」不同）：
+
+| 工具 | Steer 最低版本 | 工具 | Steer 最低版本 |
+| --- | --- | --- | --- |
+| Antigravity | 1.4.8（v0.12.0+） | Hermes | 0.22.3（v0.13.0+） |
+| Claude Code | **2.1.110** | Kiro CLI | 2.33.0 |
+| Codex | 0.100.0 | MiniMax Code | 0.7.4（v0.14.2+） |
+| Cursor Agent | 2026.10.14 | Pi | **1.4.0** |
+| Grok | **1.0.14** | | |
+
+Antigravity 與 Cursor Agent 透過 Multica 在 Run 工作目錄放置的 hooks 檔（`.agents/hooks.json`／`.cursor/hooks.json`，Run 結束時移除）實現 Steer，因此需要**非 Windows** Runtime，且工作目錄是 Daemon 管理的目錄或 `worktree` 模式的本機目錄；`in_place` 模式、指向 Repo 子目錄的本機目錄、或工作目錄已有自己的 hooks 檔時不可用。不支援時不會出現 **Add to current run**，回覆改在目前 Run 結束後的新 Run 處理。
+
+> ⚠️ **更正：** v3.0 的 14.3 表把 Claude Code 寫成「2.0.0+；支援 Steer」、Grok 寫成「0.2.89+；支援 Steer」、Pi 寫成「Multica 管理 MCP 需 0.99.0+；v0.8.0 起支援 Steer」，容易誤解為達一般最低版本即可 Steer。實際上 Steer 另有門檻（上表），且 v0.8.2 原始碼即已如此（E.3 #51）。
+
+#### 執行與派工
+
+| 功能 | 版本 | 說明 |
+| --- | --- | --- |
+| **Switch agent** | v0.14.2 | `queued` 的 Issue Run 可直接改交給另一個合格 Agent（分組為 Available now／Busy／Offline），不必取消後重新 @ |
+| Add to current run 帶附件 | v0.14.3 | 評論、Chat、CLI 的追加指示都能附檔 |
+| Warm session | v0.12.0 | 內建 Codex 與 Claude Code 在回合之間保留暖行程，追問更快；暖池期間每回合變動的 `MULTICA_TOKEN`、`MULTICA_TASK_ID` 等經私有管道提供給 `multica` CLI。`MULTICA_WARM_POOL=0` 或自訂 Runtime Profile 時這些值直接在行程環境中，**子行程預設會繼承 `MULTICA_TOKEN`** |
+| 任務重新投遞 | v0.14.1 | 送往 Daemon 途中遺失的任務會重新投遞（首次派送後 10 分鐘內）；超過 5 分鐘未啟動且無 Daemon 在準備時 Run 失敗。需升級 Daemon 才能立即重送 |
+| `waiting_local_directory` | v0.11.0 | 等待本機目錄的任務**不占用**執行槽，不再阻擋其他任務 |
+| 新失敗原因 | v0.12.0–v0.14.1 | `local_directory_missing`、`api_invalid_request`（下一個 Run 自動開新 Session）、`provider_quota_limit`、`provider_capacity_or_rate_limit`、`provider_content_filter`（**不自動重試**） |
+| 重試換 Runtime | v0.11.0 | 重試在 Agent **目前的** Runtime 上執行，換 Runtime 後不再續接舊 Session |
+| Plan Limits | v0.11.0 | Claude Code 與 Codex 的 Runtime 頁顯示方案 5 小時與每週視窗的用量與重置時間（以最近一次 Run 回報為準） |
+| `multica daemon status` | v0.12.0 | 列出被略過的 Agent 與原因；`daemon disk-usage` 標示 in-place Run |
+| 佇列更新 | v0.12.0 | 機器忙碌時按 Runtimes 頁的 **Update**，CLI 更新會排隊到閒置才安裝（每台機器一個，24 小時內未閒置即過期，安裝前可取消） |
+| 刪除 Runtime | v0.14.0 | 從機器選單刪除內建本機 Runtime；仍有綁定的 Agent 時需確認解綁（指令、Chat 與 Run 歷史保留） |
+| 自訂 Runtime 固定參數 | v0.14.2 | `multica runtime profile create/update --fixed-args`；v0.11.0 起自訂 Runtime 只屬於建立時選定的那台機器（`--daemon-id`） |
+| 自動清理 | — | 離線超過 7 天、沒有使用中 Agent 與未完成任務的 Runtime 自動清除（封存的 Agent 與任務歷史保留） |
+
+#### Daemon 部署與網路
+
+- **Linux 容器中執行 Daemon**（官方文件新增）：以非 root 使用者執行；`MULTICA_SERVER_URL` 設為容器內可達的 API；PAT 以 secret 掛載並從 stdin 登入；`~/.multica` 與工作根目錄放在持久儲存。
+
+  ```bash
+  multica --profile container login --token < /run/secrets/multica-pat
+  multica --profile container workspace switch my-workspace
+  exec multica --profile container daemon start --foreground --no-auto-update
+  ```
+
+  以 `--profile container` 時預設工作根目錄為 `~/multica_workspaces_container`；升級 CLI 以更換映像處理，前景 Daemon 由容器 supervisor 重啟。
+- **TLS 檢查代理**：設 `MULTICA_CA_BUNDLE`（v0.14.2）；`daemon start` 會說明 TLS handshake 逾時（v0.14.3）。
+- **Windows 自動啟動**：Daemon 繼承登入使用者的環境，要把 Agent CLI 目錄加到 Windows **使用者** `PATH`（v0.14.1）。
+- **Secrets manager 包裝**：以 `doppler run -- claude` 等方式啟動時，若 secrets 專案也有 `MULTICA_TOKEN`，會**蓋掉任務 Token**；Doppler 用 `--preserve-env=MULTICA_TOKEN`，其他工具使用「既有變數優先」選項，或從 secrets 專案移除 `MULTICA_` 變數；`~/.zshrc` 中 export 的 `MULTICA_TOKEN` 同理（v0.12.0 起 CLI 會提示 Token 被 secrets manager 替換）。
+- **Cursor MCP 登入**：Daemon 為每個 Cursor Agent 保存 `cursor-mcp-auth/<agent-id>/mcp-auth.json` 並複製給每個 Run（v0.11.0），缺少登入時 Run 紀錄會給出在執行電腦上執行的登入指令；可用 Agent 環境變數 `CURSOR_MCP_AUTH_SOURCE` 改用自己的登入檔。
+- **工作目錄 GC**：v0.9.0 起自架 Daemon 預設在任務完成 14 天後刪除工作目錄（6.13）；Repo 快取目錄名改為「Repo 名前 16 個 ASCII 字元 + 12 字元雜湊」，避免 Windows 長路徑問題（v0.10.0 起 Windows checkout 不再因長路徑失敗）。
+
+**審查與驗證清單：**
+
+- [ ] `claude --version`、`grok --version`、`pi --version` 達 Steer 門檻，再於 Issue 上測試 **Add to current run**。
+- [ ] 使用 Amp 的機器已設 `AMP_API_KEY`（`multica daemon status` 不應列出 Amp 被略過）。
+- [ ] 以 secrets manager 啟動 Agent 時，在 Run 中執行 `multica auth status`，確認身分是任務 Agent 而不是個人帳號。
+- [ ] 升級 Daemon 前已決定 `MULTICA_GC_COMPLETED_TASK_TTL`。
 
 ---
 
@@ -4325,6 +4989,57 @@ multica autopilot delete <autopilot-id>           # 實際為封存
 | 夜間文件同步 | Run only | `0 2 * * *` | 依當日合併的 API 變更更新文件 Repo 並開 PR |
 
 > 💡 **實務建議：** Webhook 發送端務必帶穩定的 `Idempotency-Key`（例如 CI 的 run ID 加嘗試次數）；Runbook 要明確寫出「不可以做的事」（例如不可重啟正式服務、不可合併 PR），並把處理結果限制在留言與 PR。
+
+### 15.9 Webhook 事件與 payload 篩選、投遞紀錄（v0.10.0–v0.14.2）
+
+一個來源會送多種事件時，在 Webhook Trigger 上加 **規則（rule）**：每條規則一個事件名稱加上可選的 action 清單；**任一規則符合即觸發**，沒有規則的 Trigger 接受所有事件。v0.11.0 起每條規則還可加 **conditions**（payload 欄位條件），且可在 Trigger 列直接編輯規則與開關。
+
+| 項目 | 規則 |
+| --- | --- |
+| `path` | 以 `.` 走訪 payload；數字為陣列索引，`*` 表示任一元素（如 `pull_request.labels.*.name`）；最多 256 字元 |
+| `op` | `equals`、`not_equals`、`contains`、`in`、`exists`；`ignore_case` 適用文字 |
+| `*` 的語意 | `equals`／`contains`／`in`／`exists` 有任一元素符合即成立；`not_equals` 要全部不符合；空陣列展開時 `not_equals` 成立，**路徑不存在則失敗** |
+| 上限 | 每條規則 20 個條件、`in` 清單 100 個值；超過時建立／更新回 400 |
+| 被篩掉的事件 | 事件或 action 不符記為 `event_filtered`；條件不成立記為 `payload_filtered`；兩者都回 **HTTP 200** 但不建立 Run 或 Issue |
+| GitLab | 事件名稱用 `X-Gitlab-Event` 標頭原文（`Merge Request Hook`、`Issue Hook`、`Note Hook`，含空白與大小寫）；action 同時比對 `object_attributes.action` 與 `object_attributes.state`，請寫動作字（`open`、`update`、`merge`、`close`）而不是狀態字；只在失敗時執行：`Pipeline Hook` 或 `Job Hook` 搭配 action `failed` |
+
+範例：只接受「非草稿、標了 `needs-review`、目標為 `main` 或 `release`、不是 Bot 送出」的 PR 事件。
+
+```json
+[
+  {
+    "event": "pull_request",
+    "actions": ["opened", "synchronize"],
+    "conditions": [
+      { "path": "pull_request.draft", "op": "equals", "value": false },
+      { "path": "pull_request.labels.*.name", "op": "equals", "value": "needs-review" },
+      { "path": "pull_request.base.ref", "op": "in", "values": ["main", "release"] },
+      { "path": "sender.type", "op": "not_equals", "value": "Bot" }
+    ]
+  }
+]
+```
+
+```bash
+multica autopilot trigger-add <autopilot-id> --kind webhook --event-filters-file filters.json
+multica autopilot trigger-update <autopilot-id> <trigger-id> --event-filters-file filters.json  # 整份取代
+multica autopilot trigger-update <autopilot-id> <trigger-id> --clear-event-filters           # 移除所有篩選
+multica autopilot deliveries <autopilot-id> --limit 20 --output json                         # v0.14.0：含未建立 Run 的投遞
+```
+
+- 更新時兩個篩選選項都不給，就**保留**既有篩選；`--clear-event-filters` 與 `--event-filters-file` 不能同時使用；頂層 `null`、空陣列、未知欄位、空白事件名稱都會被拒絕。
+- `deliveries` 列出每次投遞與被忽略的原因、第一個不成立的欄位，用來排查「Webhook 有送到但沒有 Run」。
+- 不同次投遞不再合併成同一個 Issue（v0.11.0）。
+
+**其他 v0.9–v0.14 變更：** Autopilot 可指派給 Squad（`--squad`／`--squad-id`，v0.11.0）；Runbook 上限 65,536 字元；所屬 Project 封存時 Autopilot 被暫停、還原時不自動恢復（9.14）；Prompt 可清空、暫停中的 Autopilot 不顯示下次執行時間、無效排程被拒絕（v0.13.0–v0.14.0）；移除成員會暫停其 Autopilot（v0.14.0）。
+
+> ⚠️ **安全（v0.14.2）：** Autopilot Webhook 帶進來的內容會被**標記為不受信任的資料**，Agent 不會把它當作指令（`server/internal/service/autopilot.go`）。這降低了「在 PR 描述中埋指令」的 Prompt Injection 風險，但不是保證；Runbook 仍應明寫「payload 只是資料」，並以 payload 條件先過濾來源（例如排除外部 fork 的 PR）。
+
+**審查與驗證清單：**
+
+- [ ] 篩選規則以 JSON 檔納入版本控制，變更走 PR 審查。
+- [ ] 以 `curl` 送一筆不符條件的測試 payload，`multica autopilot deliveries` 顯示 `payload_filtered` 與第一個不成立的欄位。
+- [ ] 送一筆符合的 payload，確認產生 Run，且 Run 中引用的 payload 被標為不受信任資料。
 
 ---
 
@@ -4586,6 +5301,50 @@ openssl rand -base64 32
 
 > 📘 **建議實務：** 對 SLA 有要求的企業流程，優先選擇核心團隊維護的 Slack 或飛書；使用社群維護平台時，在內部建立回退方案（例如通知改走 Email／Inbox），並在升級前於測試環境驗證 Bot 行為。
 
+### 16.11 微信（WeChat）Bot 與 v0.9–v0.14 通道更新
+
+#### 微信 Bot（v0.11.0+，社群維護）
+
+Multica 依騰訊 OpenClaw Weixin 外掛實作的協定，直接連到微信的 **iLink Bot** 服務（Go 原生實作，參考 `@tencent-weixin/openclaw-weixin` 2.4.10）。這是與企業微信（16.7）**不同**的通道，不需要安裝 OpenClaw 或桌面版微信自動化工具。
+
+| 項目 | 規則 |
+| --- | --- |
+| 連接 | 開啟你擁有的 Agent（owner／admin 可開任何 Agent）→ **Messaging** → **Add messaging channel** → **WeChat**，以**你自己的**微信掃 QR Code 並在手機確認（可能要求輸入數字驗證碼） |
+| 身分 | 掃碼的微信帳號綁定到開啟對話框的 Multica 使用者，訊息以**該使用者的 Workspace 權限**執行；**不要分享 QR Code 或請他人掃碼** |
+| 範圍 | **只接受該帳號的私訊**；不支援群組、聯絡人存取、主動通知、轉發訊息展開與引用訊息歷史 |
+| QR 有效期 | 最多 5 分鐘（微信可能更早失效）；關閉對話框即取消；已連到其他 Agent 或 Workspace 的 Bot 要先在那邊中斷 |
+| 指令 | `/help`（列出指令，不啟動 Run）、`/new [訊息]`、`/clear [訊息]`、`/issue <標題>`（建立指派給此 Agent 的 Issue） |
+| 回覆 | 最終答案以純文字回傳，長文分段；**沒有串流編輯**；工作期間每 5 秒更新「輸入中」 |
+| 附件 | 設定物件儲存後，收到的圖片、檔案、影片與未轉文字的語音會附加到 Chat；Agent 最終答案的附件回傳微信，圖片與 MP4 用原生訊息、其他（含音訊）用檔案訊息，**每次傳送上限 20 MiB** |
+| 投遞語意 | API 成功只代表平台接受，不代表已送達或已讀；送出回應遺失時記為未知結果且**不自動重送**；高負載時可能略過回覆通知，答案仍在 Multica Chat |
+| 中斷 | **Manage WeChat → Disconnect**；iLink 回應授權過期時自動停用並提示重新掃碼 |
+
+**自架設定：**
+
+```bash
+openssl rand -base64 32          # 產生後存為 MULTICA_WEIXIN_SECRET_KEY，所有副本使用同一把
+```
+
+- API Server 需可對外 HTTPS 連到 `ilinkai.weixin.qq.com`、微信回傳的 `*.weixin.qq.com` 區域主機與 `novac2c.cdn.weixin.qq.com`；**不需要**公開 Webhook 或入站通道。
+- Bot 憑證與回覆上下文在伺服器端加密保存；瀏覽器只收到 QR 顯示內容與狀態。
+- 金鑰遺失或直接替換會使既有憑證無法解密，所有微信連線需重新掃碼。
+- 待送出的事件存在記憶體中：伺服器重啟可能中斷正在送的回覆。
+
+> ⚠️ **注意：** 微信 Bot 以個人微信帳號與 Agent 對話，且以掃碼者的 Workspace 權限執行。企業導入前請確認公司是否允許以個人通訊軟體處理工作資料；多數受監管產業應只開放企業微信（16.7）或 Slack／Lark。
+
+#### 其他通道更新
+
+| 平台 | 版本 | 變更 |
+| --- | --- | --- |
+| 全部 | v0.11.1 | 對 Bot 送 `/help` 列出指令（微信、Lark、Slack、釘釘、企業微信、Telegram） |
+| 全部 | v0.9.0 | 通道屬於 Agent，可一鍵連接（Agent 的 **Messaging** 區段） |
+| Telegram | v0.9.0／v0.14.0 | 回覆顯示 Agent 正在做什麼（私訊比群組詳細）；`/new`、`/clear` 可不帶參數；動畫保持動畫；遵守速率限制 |
+| Slack | v0.14.0／v0.14.3 | Agent 回覆保留 Markdown 格式、長訊息分段；連結在 CJK 字元或全形標點旁仍可點擊 |
+| Lark／飛書 | v0.9.0–v0.14.2 | 任務附帶訊息、討論串與發送者 ID；重試中不再送失敗卡片；Agent 看得到引用或轉發卡片的文字與 Bot 卡片中的圖片；群組中 @Bot 時會告知已把綁定卡片送到私訊 |
+| 釘釘 | v0.14.2 | 傳給 Agent 的內容含檔案、語音訊息與轉錄、影片、轉發的聊天與分享的文件卡片 |
+
+**如何驗證（微信）：** 在測試 Workspace 設好 `MULTICA_WEIXIN_SECRET_KEY` 並重啟，Agent 的 Messaging 出現 WeChat；以測試微信帳號掃碼後私訊 `/help`，預期列出指令且沒有建立 Run；從另一個微信帳號或群組傳訊，預期不被接受。
+
 ---
 
 ## 第 17 章：GitHub、自架 Git 與 CI/CD 整合
@@ -4819,6 +5578,40 @@ jobs:
 
 > 📘 **建議實務：分支策略。** Agent 適合「短命分支 + PR」：建議採 Trunk-Based Development，Agent 從 `main` 開分支並以 PR 合回；若團隊使用 Git Flow，請在 Project 描述或 Agent Instructions 中明確寫「從 `develop` 建立 feature 分支、PR 目標為 `develop`」，並以 Project Resource 的 `ref` 指定起始分支（v0.5.1+）。
 
+### 17.9 v0.9.0–v0.14.3 的 GitHub 與 GitLab 變更
+
+**多個 GitHub 連線（v0.11.0）：** **Settings → Code** 的 GitHub 列或 **Add repository** 選單中的 **Add account or organization** 可新增另一個安裝，不必中斷既有連線；每個連線列出帳號與連接者，Repo 選擇器可切換帳號。**Pause GitHub features** 套用到全部連線；**Disconnect** 只移除該安裝與目前 Workspace 的連線，GitHub 上的 App 仍保留，既有 PR 紀錄與連結也保留。
+
+**連線控制權驗證（v0.10.0）：** 新連線必須證明你控制該安裝——個人安裝須屬於授權的 GitHub 使用者；**組織安裝要求你對其涵蓋的每個 Repo 都有 admin 權限**，唯讀或部分權限不足；組織安裝須至少選一個 Repo。GitHub 沒有回傳使用者授權時無法驗證新連線。
+
+**自架 GitHub App 的新要求：**
+
+| 設定 | 值 |
+| --- | --- |
+| Callback URL（第一個） | `https://<api-host>/api/github/setup` |
+| Request user authorization (OAuth) during installation | 啟用 |
+| 環境變數 | 既有 `GITHUB_APP_ID`、`GITHUB_APP_PRIVATE_KEY`、`GITHUB_WEBHOOK_SECRET` 等，再加 `GITHUB_APP_CLIENT_ID`、`GITHUB_APP_CLIENT_SECRET`；**六個都要設定**才能 Connect，Webhook 接收只需 `GITHUB_WEBHOOK_SECRET`；既有綁定不受影響 |
+
+```bash
+GITHUB_APP_CLIENT_ID=<Client ID>
+GITHUB_APP_CLIENT_SECRET=<Client secret>
+```
+
+> 💡 **排查：** Connect 按鈕無法按時，依序檢查六個 GitHub 變數、第一個 Callback URL、以及 **Request user authorization (OAuth) during installation** 是否啟用。
+
+**PR 顯示與連結：**
+
+- PR 列顯示增刪行數（如 `#19 · +48 −12`，滑過顯示變更檔案數），列表下方一行說明接下來會發生什麼（例如 *Moves to Done when #19 merges*）；單一 PR 等待合併時顯示 *On merge → Done*（v0.12.2–v0.13.0）。GitLab MR 也顯示增刪行數（v0.14.3）。
+- 看板、Swimlane、清單、表格可顯示連結的 PR 與狀態（v0.9.0）。
+- 個別 Issue 可在 **Pull requests → ⋯ → Keep status when PRs merge** 關閉合併後自動改狀態；自動改狀態寫入時間軸並通知開啟了狀態變更通知的訂閱者。
+- CLI：`multica issue pull-requests link|unlink`（v0.10.0）；PR 無法連結到 Issue 時 `issue pull-requests` 會說明原因（v0.14.3）。
+
+**GitLab System Hooks（v0.11.0）：** GitLab 的 System Hooks 可像 Project Webhook 一樣把 MR 同步到 Issue；Webhook 的 action 篩選可比對 MR、Pipeline 與 Job 事件（見 15.9）。
+
+**Wakeup 與 PR：** Wakeup 會察覺新的 PR push 與 Checks 變更，且設定它的評論被刪除後仍有效（v0.14.0）；同一 commit 有更多 Checks 完成時也會觸發（v0.14.2）。
+
+**如何驗證：** 以只有某組織部分 Repo admin 權限的帳號嘗試連接該組織安裝，預期被拒絕；自架環境移除 `GITHUB_APP_CLIENT_SECRET` 後 Connect 按鈕應停用，既有綁定仍持續接收 PR 事件。
+
 ---
 
 ## 第 18 章：Desktop 與 Mobile App
@@ -5004,6 +5797,45 @@ EXPO_PUBLIC_WEB_URL=https://app.example.com
 > 📘 **建議實務：** 企業若需要內部發行 iOS App，應以 Apple Developer Enterprise／Business 帳號統一簽章並透過 MDM 發佈，同時留意授權條件 1(b)：不得移除或修改 UI 上的 Multica 品牌與版權資訊。
 
 此外，Web 版可「加入主畫面」以類 App 方式開啟（v0.4.27+），可作為暫時的行動端替代方案（包括 Android 使用者）。
+
+### 18.9 Desktop 新功能：選單列、系統匣、語音輸入與分頁（v0.9.0–v0.14.3）
+
+**選單列／系統匣圖示（v0.14.3）：** macOS 選單列與 Windows／Linux 系統匣顯示本機 Daemon 圖示（有 Run 時旁邊顯示進行中的本機 Run 數）。選單可查看並跳到進行中的本機 Run、開啟 **Local Daemon Monitor**，以及啟動、重新啟動或停止本機 Daemon（外部管理的 Daemon，例如 WSL2 中的，除外）。
+
+**原生選單與分頁：** v0.14.3 起有原生選單，`⌘T` 開新分頁、`⇧⌘T` 重開關閉的分頁；分頁可重新排序、**釘選**（釘選分頁沒有關閉鈕，從它開啟其他頁面會開新分頁）與關閉，每個分頁有自己的前進／後退歷史與捲動位置（v0.11.1 起所有頁面都保留捲動位置）。同一資源在目前 Workspace 只會開一次。v0.9.0 起全 App 共用同一個右鍵選單，含 Issue 的 Quick Actions。
+
+**語音輸入（v0.10.0，僅 Desktop）：**
+
+1. **Settings → Voice input** 開啟（**預設關閉**，Web 沒有此功能）。
+2. 下載所用語言的語音模型（需網路）；之後**在本機轉錄**，音訊不會上傳轉錄。
+3. 允許麥克風存取，可在同頁選擇與測試麥克風。
+
+預設 **Tap or hold**：點麥克風開始、點勾勾插入；或按住說話、放開插入。插入的文字留在編輯器供檢查；在 Chat 與評論中，錄音列的送出鈕或 `Enter` 會轉錄並送出。語音快捷鍵**預設未指派**。錄音與逐字稿預設**本機保留 30 天**（可設為不保留、1 天、7 天、30 天或永久），在 **History** 可播放、複製、重試、刪除或清空；關閉語音輸入不會刪除已存的錄音。
+
+> 📘 **建議實務：** 語音內容雖在本機轉錄，錄音檔仍保存在使用者電腦上。有個資或錄音管理規範的組織，應把 **Keep history** 設為不保留或 1 天，並納入端點管理基準。
+
+**更新（v0.11.0／v0.14.3）：** 穩定版更新只在所有平台的建置都就緒後才推送；失敗的更新可復原；Windows arm64 不再被降級；已下載的更新改為 App 列上的按鈕，不再蓋住通知與 Chat；手動檢查或下載失敗時顯示 **Retry**。
+
+**其他：** `multica://open/chat` 連結（v0.13.0）；從 Web 在 Desktop 開啟 Issue；連接 App 時在瀏覽器核准後回到 Desktop（v0.14.3）；Desktop 依其 Proxy 設定啟動 Daemon（v0.12.0）；深色模式啟動不再閃白，標題列適配全螢幕、Windows 與 Linux（v0.14.3）。
+
+### 18.10 外觀與主題商店（v0.8.2 主題、v0.9.0 社群主題）
+
+**Settings → Appearance** 控制此裝置的外觀，變更即時生效（主題與商店目前為 **beta**）。
+
+| 項目 | 說明 |
+| --- | --- |
+| Mode | Light、Dark、System；`⌘K` 輸入 "theme" 也可切換 |
+| Theme | 內建 Default、Pop、GitHub、Blueprint、Notion；部分主題有 **Theme options**（強調色、頁寬等） |
+| 文字與版面（與主題無關） | Interface text（字型、大小）、Content text（字型、大小、行高、程式碼字型；預設跟隨介面大小）、Layout and accessibility（密度、Reduce motion、Increase contrast） |
+| 主題商店 | **Manage** 開啟已安裝主題與社群商店；未安裝者依下載數排序；v0.10.0 起商店**永遠開啟**，`MULTICA_THEME_STORE` 不再能關閉 |
+| 安裝 | 下載、檢查、存在此裝置並套用；**只在你要求時才更新**（**Check for updates**／**Update all**） |
+| 匯入 | **Make your own → Import theme**：`.zip` 或資料夾；安裝前顯示名稱、作者、版本；同 id 會取代 |
+| 讓 Agent 製作 | 在 Chat、Issue 或評論描述想要的主題；Agent 熟悉主題格式且須通過主題檢查才交付 |
+| 自架 | `MULTICA_THEME_REGISTRY_URL` 指向其他 registry 的 `index.json`（例如官方 registry 的 fork） |
+
+**安全邊界：** 商店主題在上架前自動檢查，**不能執行程式碼、不能從網路載入任何東西、不能使用主題以外的檔案**；但主題仍可重新設計每個頁面，**包含對話框與警告訊息**的外觀。
+
+> ⚠️ **注意：** 匯入的主題不經商店審查，只應安裝可信任來源的主題。高安全需求的環境，建議自架並把 `MULTICA_THEME_REGISTRY_URL` 指向內部審核過的 registry，並在使用規範中禁止匯入外部主題檔。主題異常時切回 **Default** 即可。
 
 ---
 
@@ -5232,6 +6064,59 @@ CLI 在 Daemon 管理的 Agent Task 中執行時：
 
 > 💡 **實務建議：** 這是「讓外部 AI 工具操作 Multica」的官方途徑（取代舊版手冊中無法佐證的「MCP Provider」描述）。在本機 Claude Code 中安裝此 Skill 後，可以直接說「把這個 Bug 開成 Issue 指派給 be-impl」，由它呼叫 `multica issue create`。
 
+### 19.10 v0.8.2 → v0.14.3 CLI 差異
+
+以靜態解析腳本（見 F.1）解析兩版 `server/cmd/multica/*.go` 的 cobra 定義：指令路徑 **230 → 285**（新增 55、**沒有移除**），旗標名稱 349 → 461。
+
+| 群組 | 新增指令 | 用途 | 章節 |
+| --- | --- | --- | --- |
+| `doc` | `list`、`get`、`search`、`create`、`update`、`edit`、`move`、`history`、`restore`、`folder create/list/move/update`、`comment list/add` | Workspace Docs；**沒有 delete**（只能在 App 刪除） | 9.16 |
+| `inbox` | `list`、`count`、`read`、`unread`、`archive`、`unarchive`、`snooze`、`unsnooze` | 管理自己的通知 | 13.6 |
+| `quick-action` | `list`、`get`、`create`、`update`、`archive`、`restore`、`delete`、`run` | 管理並在 Issue 上執行 Quick Action（`run --dry-run` 預覽） | 13.9 |
+| `issue` | `batch update`、`delete`、`edit-description`、`comment pin/unpin`、`pull-requests link/unlink` | 批次、刪除、精準改描述、置頂評論、PR 連結 | 9.15、13.4、17.9 |
+| `project` | `overview`、`activity`、`progress`、`archive`、`restore` | Project 頁面資訊、進度預測、封存 | 9.14 |
+| `view` | `create`、`update`、`duplicate`、`delete` | 儲存檢視（v0.8.1 起已有 `list`／`issues`） | 9.11 |
+| `squad` | `briefs` | 預覽成員收到的 Squad 簡報 | 12.11 |
+| `autopilot` | `deliveries` | Webhook 投遞紀錄 | 15.9 |
+
+**既有指令的新旗標：**
+
+| 指令 | 新旗標 |
+| --- | --- |
+| `issue create` | `--blocked-by` |
+| `issue update` | `--blocked-by`、`--remove-blocked-by`、`--description-base-revision`（另有 `--duplicate-of`） |
+| `issue list` | `--blocked`、`--include-closed` |
+| `issue comment add` | `--idempotency-key` |
+| `squad update` | `--handoff-mode`（`leader`／`direct`） |
+| `autopilot create/update` | `--squad`、`--squad-id` |
+| `autopilot trigger-add` | `--event-filters-file` |
+| `autopilot trigger-update` | `--event-filters-file`、`--clear-event-filters` |
+| `agent env get/set` | `--show-values` |
+| `runtime profile create/update` | `--fixed-args`、`--daemon-id` |
+| `skill update`、`skill files upsert/delete` | `--base-revision` |
+| `view issues` | `--timezone` |
+
+**行為改變（升級腳本前必讀）：**
+
+| 指令 | 變更 | 版本 |
+| --- | --- | --- |
+| 所有接受內文的旗標 | **反斜線照原樣保留**：Windows 路徑、正規表示式、LaTeX 不再被改寫；依賴 `\n` 等跳脫字元的腳本要改傳真正的字元，或用 `--*-file`／`--*-stdin` | v0.10.0 |
+| `issue list` | 預設**隱藏 cancelled 與 closed 類別**，`done` 照常列出；要包含時加 `--include-closed` 或以 `--status` 指名 | v0.14.2 |
+| `issue search` | 預設排除 `done` 與 `cancelled`；`--include-closed` 時 cancelled 排在後面 | — |
+| `agent env get/set` | 預設**遮蔽值** | v0.14.0 |
+| `issue comment add` | 評論中的 `@name` 是純文字或被拒絕的提及時發出警告（不會通知任何人） | v0.14.2 |
+| `auth status` | 顯示伺服器版本 | v0.14.2 |
+| `daemon start` | 只在 Daemon 健康後才回報成功；說明 TLS handshake 逾時 | v0.8.2／v0.14.3 |
+| CLI 與 Daemon | 信任 `MULTICA_CA_BUNDLE`／`SSL_CERT_FILE` 的 CA | v0.14.2 |
+| Daemon 設定 | 每個 Profile 可保存 Daemon 日誌層級與日誌輪替 | v0.12.0 |
+
+```bash
+# 升級前掃描既有腳本中可能依賴跳脫字元的寫法（示例）
+grep -rnE 'multica .*--(content|description|prompt|instructions) "[^"]*\\n' scripts/ || echo "no escaped newlines found"
+```
+
+**如何驗證：** 升級後執行 `multica --help` 與 `multica doc --help`、`multica inbox --help`，確認新指令群組存在；以 `multica issue list --output json | jq 'map(.status) | unique'` 確認預設不含 `cancelled`。
+
 ---
 
 ## 第 20 章：安全模型與治理
@@ -5367,7 +6252,7 @@ Run 的 `CODEX_HOME` 下 `config.toml` 中 `# BEGIN multica-managed` 與 `# END 
 | --- | --- |
 | 埠暴露 | Compose 預設只綁 `127.0.0.1:3000`／`:8080`；不要改成 `0.0.0.0` 對外，改用反向代理 |
 | TLS | 反向代理終結 TLS；HTTPS 頁面必須用 `wss://`；`FRONTEND_ORIGIN` 為 HTTPS 時 Session Cookie 自動加上 `Secure` |
-| CORS／WebSocket 來源 | `CORS_ALLOWED_ORIGINS`／`ALLOWED_ORIGINS` 只列實際來源 |
+| CORS／WebSocket 來源 | `CORS_ALLOWED_ORIGINS` 只列實際來源 |
 | Cookie 範圍 | 優先同源佈局；必須分離網域時 `COOKIE_DOMAIN` 用最窄上層網域（第 5.6 節） |
 | 代理信任 | `RATE_LIMIT_TRUSTED_PROXIES`、`MULTICA_TRUSTED_PROXIES` 只列真實代理 CIDR，避免偽造 `X-Forwarded-For` |
 | 速率限制 | 設定 `REDIS_URL` 以啟用驗證碼速率限制 |
@@ -5449,6 +6334,44 @@ flowchart LR
 | ZCode（v0.8.0） | 以 yolo 模式執行，無互動式工具核准 | 只在專用 Runner 上使用（14.3） |
 
 **審查重點：** 年度安全稽核時，以本表為基準逐列取證（截圖、指令輸出、設定檔），把結果附在稽核紀錄中；任何「驗證方式」無法執行的項目，列為待改善事項追蹤。
+
+### 20.11 v0.9.0–v0.14.3 安全相關變更與審查要點
+
+升級到 v0.14.3 的企業，應逐列確認是否需要調整既有控制措施：
+
+| 版本 | 變更 | 對治理的影響 | 驗證方式 |
+| --- | --- | --- | --- |
+| v0.9.0 | 只續期登入 Session；Daemon Token 不能以使用者身分行事；建置改用 Go 1.27.4 修補安全問題 | 縮小 Token 誤用面 | 以 Daemon Token 呼叫使用者 API，預期 401／403 |
+| v0.9.0 | Private Project 的 Issue 不再經由 Run、參照、Autopilot、Wakeup 清單、子 Issue 計數洩漏 | 補齊旁路可見性 | 9.12 驗證步驟 |
+| v0.10.0 | **Private Project 角色不再給予可見性**（owner／admin 也要在名單上） | 機敏專案真正「需知原則」；Workspace owner 需以 Settings → General 加入 | 9.12 驗證步驟 (2) |
+| v0.10.0 | 綁定 GitHub 安裝須證明控制權；Agent 任務 Token 不能管理 Plugin | 防止綁到他人安裝、Agent 擴權 | 17.9 驗證步驟 |
+| v0.12.0 | Agent 輸出隱藏 Multica Token；**Agent Token 不能刪除 Workspace、看不到你的其他 Workspace**；Duplicate 標記不再洩漏私有 Issue | 降低 Agent 被注入後的破壞半徑 | 在 Run 中以 `MULTICA_TOKEN` 呼叫 Workspace 刪除 API，預期 403 |
+| v0.12.0 | 自架安裝先檢查 Docker Compose 與埠；日誌提示 secret key 已設定但無效 | 部署錯誤提早暴露 | 安裝日誌 |
+| v0.13.0 | **已結束任務的 Token 立即失效**；Workspace 永遠保有 owner；被移除的成員失去 Autopilot 存取；只有看得到私有 Blocker 的人能移除它 | 縮短任務憑證有效期 | Run 結束後重用其 Token 呼叫 API，預期 401 |
+| v0.14.0 | **`ACCESS_ALLOWED_EMAILS` 登入白名單**；**AWS KMS 機密靜態加密**；Base64 形式的機密在 Run 日誌中遮蔽；登入驗證碼、CLI／Desktop 登入與 Run 權限強化；移除成員會停止其 Runtime、Autopilot、Agent；admin 可清除已完成 Run 的日誌；**Restrict tool details**；CLI 預設遮蔽 Agent 環境變數 | 自架可達成「僅公司帳號」與「機密不落明文」 | 7.9、6.13、10.12 驗證步驟 |
+| v0.14.1 | Plugin 請求路徑含糊時拒絕，使權限檢查與實際處理的路由一致；刪除 Workspace 一併移除附件 | 修補路由不一致造成的授權繞過面 | — |
+| v0.14.2 | **Autopilot Webhook 內容標為不受信任資料**；CLI 警告無效的 @ 提及；`ee/` 程式碼明定免費使用 | 降低 Prompt Injection 風險 | 15.9 驗證步驟 |
+
+**新增的資料外流面（導入前須評估）：**
+
+| 項目 | 外流內容 | 控制建議 |
+| --- | --- | --- |
+| 微信 Bot（v0.11.0） | 對話與附件經騰訊 iLink 服務；以掃碼者權限執行 | 資安／法遵審查；受監管產業不開放（16.11） |
+| Amp、Factory Droid（v0.9.0） | 依各服務條款 | 納入模型／工具白名單審查 |
+| 社群主題（v0.9.0） | 主題不能執行程式或連網，但可改變所有頁面外觀（含警告） | 自架指向內部 registry；禁止匯入外部主題（18.10） |
+| Workspace Docs（v0.14.0） | **全 Workspace 成員可讀寫**，不受 Private Project 限制 | 機敏內容不放 Docs（9.16） |
+| Desktop 語音輸入（v0.10.0） | 本機轉錄，錄音預設保留 30 天在使用者電腦 | 調整保留期並納入端點管理（18.9） |
+| Plan Limits（v0.11.0） | Claude Code／Codex 方案用量回報到 Multica | 一般無機敏性；告知使用者 |
+
+**審查重點：** 年度安全稽核時，以 20.10 與本表為基準逐列取證（截圖、指令輸出、設定檔）；任何「驗證方式」無法執行的項目，列為待改善事項追蹤。
+
+**審查與驗證清單（v0.14.3 最低要求）：**
+
+- [ ] 自架已設定 `ACCESS_ALLOWED_EMAILS`，或書面說明為何不需要。
+- [ ] 自架已評估 `MULTICA_DATA_KEY_KMS_KEY_ID`；未啟用時，資料庫備份視同含機密，加密並限制存取。
+- [ ] 共用 Agent 開啟 Restrict tool details。
+- [ ] 抽查一個 Private Project，確認不在名單上的 admin 看不到。
+- [ ] 抽查一個已結束 Run 的 Token 已失效。
 
 ---
 
@@ -5817,10 +6740,10 @@ multica runtime usage <runtime-id> --days 30 --output json
 
 | 事實 | 說明 |
 | --- | --- |
-| 發版節奏 | v0.6.1 之前幾乎每個平日發版（2026-07-01 至 10-01 共 61 個 Release）；v0.6.2 起改為每週約兩個附官方 changelog 的版本（10-13 至 11-10 共 10 個） |
+| 發版節奏 | v0.6.1 之前幾乎每個平日發版（2026-07-01 至 10-01 共 61 個 Release）；v0.6.2 起改為每週約兩個附官方 changelog 的版本（10-13 至 11-10 共 10 個；11-13 至 12-09 共 13 個，其中 v0.12.2 只有 Tag） |
 | 版本號 | 仍為 `0.x`，沒有 LTS；次版本（`0.6` → `0.7` → `0.8`）也可能包含行為變更 |
-| 映像標籤 | GHCR `multica-backend`／`multica-web` 提供 `latest` 與各 Release Tag（如 `v0.8.2`） |
-| Helm Chart | Chart 版本＝Git Tag 去掉 `v`（Release workflow 以 `sed` 改寫 `Chart.yaml` 後推送到 `oci://ghcr.io/multica-ai/charts`；2026-11-10 已確認 `0.8.2` 存在），預設映像 Tag 為對應 Release |
+| 映像標籤 | GHCR `multica-backend`／`multica-web` 提供 `latest` 與各 Release Tag（如 `v0.14.3`） |
+| Helm Chart | Chart 版本＝Git Tag 去掉 `v`（Release workflow 以 `sed` 改寫 `Chart.yaml` 後推送到 `oci://ghcr.io/multica-ai/charts`；2026-12-11 已確認 `0.9.0`–`0.14.3` 存在，沒有 `0.12.2`），預設映像 Tag 為對應 Release |
 | Migration | 只能前進，在後端啟動時自動執行且冪等 |
 | 用戶端相容 | Desktop 可能比 Server 新或舊；API 回應在用戶端以 zod 解析以容忍差異；v0.4.40 起本機 App 與 Server 版本不同時仍可開始 Task |
 
@@ -5834,6 +6757,8 @@ multica runtime usage <runtime-id> --days 30 --output json
 | 變更通知 | 訂閱 GitHub Releases 與官網 [Changelog](https://multica.ai/changelog)，留意標示 Self-host、Migration 的項目 |
 
 #### 從 v0.6.1 升級到 v0.8.2 的檢查表
+
+> 📝 從 v0.8.2 升級到 v0.14.3 請見 [22.8 節](#228-v082--v0143-升級檢查表)；跨越兩段時兩份檢查表都要執行。
 
 | 類別 | 變更 | 升級前／後要做的事 |
 | --- | --- | --- |
@@ -5930,9 +6855,9 @@ helm -n multica rollback multica <revision>
 ```yaml
 images:
   backend:
-    tag: v0.8.2
+    tag: v0.14.3
   frontend:
-    tag: v0.8.2
+    tag: v0.14.3
 ```
 
 > ⚠️ **陷阱 2：`rollout restart` 不是升級。** Chart 預設 `pullPolicy: IfNotPresent`，節點已有該 Tag 快取時會沿用舊映像，重啟後什麼都沒變。要追蹤浮動 Tag，先把 `images.backend.pullPolicy`／`images.frontend.pullPolicy` 設為 `Always`；可靠的做法是修改 Tag 後 `helm upgrade`，讓 Pod Spec 改變而觸發滾動更新。
@@ -6005,6 +6930,37 @@ flowchart LR
 | 執行層 | 至少 2 台 Runner 主機，Agent 分散 | 單一 Runner 故障時另一台的 Agent 仍可工作（Run 不會跨機遷移） |
 
 > ⚠️ **注意：** Run 綁定在領取它的 Runtime 上，不會自動移到其他機器。Runner 主機故障時，進行中的 Run 會在重連寬限期（`MULTICA_RUNTIME_RECONNECT_GRACE`，預設 3h）後失敗，可自動重試的原因會重試一次；高可用的關鍵是讓同一職責有多個 Agent 分散在不同 Runtime。
+
+### 22.8 v0.8.2 → v0.14.3 升級檢查表
+
+**升級順序：** Server（含 collab）→ Daemon／CLI → Desktop。v0.14.1 起若有執行 collab service，**collab 必須先於 API 升級**（65,536 字元上限需要雙方一致）。
+
+| # | 項目 | 動作 | 影響範圍 |
+| --- | --- | --- | --- |
+| 1 | 備份 | 依 21.8 備份資料庫與附件儲存；v0.8.2 → v0.14.3 新增 152 個 migration（`637_issue_environment_kind` 到 `788_issue_notify_cursor_workspace_idx`，含 `685_docs`、`699_member_guest_role`、`743`–`746` issue blocker 系列） | 全部 |
+| 2 | 工作目錄 GC | 要保留 Daemon 工作目錄者，**在升級 Daemon 前**設 `MULTICA_GC_COMPLETED_TASK_TTL=0`；否則完成超過 14 天的目錄會被刪除 | 自架執行電腦 |
+| 3 | CLI 腳本 | 搜尋依賴 `\n` 等跳脫字元的腳本並改寫（19.10） | 自動化腳本、CI |
+| 4 | `issue list` | 預設不再列出 cancelled；依賴完整清單的報表加 `--include-closed` | 報表腳本 |
+| 5 | Private Project | 盤點 owner／admin 原本依賴「角色可見」的 Private Project，加入名單或由 owner 從 Settings → General 加入 | 主管、稽核人員 |
+| 6 | 通知 | 告知團隊：狀態變更通知預設關閉、Agent 報告改為工作結束時送達、Inbox 上限 2,000 則 | 全體成員 |
+| 7 | 環境變數 | 移除 `ALLOWED_ORIGINS`（改用 `CORS_ALLOWED_ORIGINS`）；評估新增 `ACCESS_ALLOWED_EMAILS`、`MULTICA_DATA_KEY_KMS_KEY_ID`、`COLLAB_SECRET`、`MULTICA_CA_BUNDLE`、`GITHUB_APP_CLIENT_ID/SECRET`（6.13） | 部署設定 |
+| 8 | GitHub App | 自架：啟用 OAuth 使用者授權並設 Callback URL，否則**新**連線無法建立（17.9） | 平台組 |
+| 9 | Helm | 新增 `collab`（預設 `enabled: false`）、`securityContext`、`automountServiceAccountToken: false`、`resources`、`affinity`、`tolerations` 等 values；比對自訂 values 後再升級 | Kubernetes 部署 |
+| 10 | 映像 | 後端執行映像改為 `alpine:3.24`、建置用 Go 1.27.4；有自訂 Dockerfile 衍生映像者重新建置 | 自建映像 |
+| 11 | Cloud Node | Cloud Node 設定與 Cloud Node Token 登入已退役（v0.14.0），移除相關設定 | 使用過 Cloud Node 者 |
+| 12 | Desktop | 升級 Desktop，否則新的分頁、語音輸入與 Daemon 系統匣不可用 | 終端使用者 |
+
+```bash
+# 升級後快速驗證
+multica version
+multica auth status                          # v0.14.2+ 顯示伺服器版本
+multica daemon status                        # 列出被略過的 Agent 與原因
+multica doc --help >/dev/null && echo "doc commands OK"
+multica issue list --blocked --output json | head -c 200
+curl -fsS "$MULTICA_SERVER_URL/health"
+```
+
+**回退：** migration 為前進式；回退需還原第 1 步的資料庫備份，並把 Server、Daemon 版本一起退回。建議先在 Staging 以正式資料複本演練。
 
 ---
 
@@ -6495,7 +7451,7 @@ multica autopilot trigger-add <autopilot-id> --kind schedule --cron "0 9 * * 1-5
 - [ ] `FRONTEND_ORIGIN`、`MULTICA_APP_URL`、`MULTICA_PUBLIC_URL` 為正式網址；`/api/config` 的 `daemon_server_url` 不是 localhost
 - [ ] 採同源部署；或分離網域時已設定最窄的 `COOKIE_DOMAIN`
 - [ ] 反向代理已啟用 TLS，`/ws`、`/api/daemon/ws`、`/health` 導向後端並支援長連線
-- [ ] `CORS_ALLOWED_ORIGINS`／`ALLOWED_ORIGINS` 只列實際來源
+- [ ] `CORS_ALLOWED_ORIGINS` 只列實際來源（`ALLOWED_ORIGINS` 已移除，見 6.13）
 - [ ] 註冊管控：`ALLOW_SIGNUP=false`、`ALLOWED_EMAIL_DOMAINS`、建立共用 Workspace 後設 `DISABLE_WORKSPACE_CREATION=true`
 - [ ] 已設定 `REDIS_URL`（驗證碼速率限制、多副本）
 - [ ] `RATE_LIMIT_TRUSTED_PROXIES`、`MULTICA_TRUSTED_PROXIES` 只列真實代理 CIDR
@@ -6544,6 +7500,9 @@ multica autopilot trigger-add <autopilot-id> --kind schedule --cron "0 9 * * 1-5
 - [ ] 跨越 v0.7.x／v0.8.x 時，已依第 22.1 節「從 v0.6.1 升級到 v0.8.2 的檢查表」逐項處理（行為變更、`issue rerun` 改 `rerun-task`、附件改需登入）
 - [ ] 使用 Workflow 的 Project：PR 合併後的目標狀態存在於各 Workflow 中
 - [ ] 新 CLI 指令可用：`multica workflow list`、`multica issue-status list`、`multica view list`
+- [ ] 跨越 v0.9.x–v0.14.x 時，已依第 22.8 節逐項處理（GC TTL、CLI 反斜線、`issue list` 預設、Private Project 名單、collab 先升級、GitHub OAuth）
+- [ ] 新 CLI 指令可用：`multica doc --help`、`multica inbox count`、`multica quick-action list`、`multica issue list --blocked`
+- [ ] 不在名單上的 admin 已確認看不到 Private Project，且需要的人已加入名單
 
 ### A.5 安全檢查清單
 
@@ -6776,7 +7735,7 @@ multica autopilot get <autopilot-id> --show-secrets
 
 ## 附錄 C：支援的 Agent CLI 對照
 
-依 v0.8.2 `apps/docs/content/docs/providers.mdx`、`environment-variables.mdx`（Variable prefix for each tool）、`install-agent-runtime.mdx` 與 `server/pkg/agent/version.go` 整理。「—」表示不支援或不提供。每個工具的路徑變數為 `<前綴>_PATH`、模型變數為 `<前綴>_MODEL`。
+依 v0.14.3 `apps/docs/content/docs/providers.mdx`、`environment-variables.mdx`（Variable prefix for each tool）、`install-agent-runtime.mdx` 與 `server/pkg/agent/version.go` 整理。「—」表示不支援或不提供。每個工具的路徑變數為 `<前綴>_PATH`、模型變數為 `<前綴>_MODEL`。
 
 | 工具 | 偵測指令 | Skill 注入路徑 | Session 續接 | Multica 管理 MCP | Multica 選模型 | 變數前綴 | 全機預設參數 |
 | --- | --- | --- | :---: | :---: | :---: | --- | --- |
@@ -6809,6 +7768,8 @@ multica autopilot get <autopilot-id> --show-secrets
 | Trae CLI | `traecli` | `.traecli/skills/` | ✓ | ✓ | ✓ | `MULTICA_TRAECLI` | — |
 | ZeroClaw | `zeroclaw` | — | ✓ | — | —（Agent Profile 決定） | `MULTICA_ZEROCLAW`（無模型變數） | — |
 | ZCode（v0.8.0+） | `zcode`／ZCode Desktop | `.zcode/skills/` | ✓ | ✓ | ✓ | `MULTICA_ZCODE` | — |
+| Amp（v0.9.0+） | `amp` | `.agents/skills/` | ✓ | — | Mode（如 `high`） | `MULTICA_AMP` | `MULTICA_AMP_ARGS` |
+| Factory Droid（v0.9.0+） | `droid` | `.factory/skills/` | ✓ | — | ✓ | `MULTICA_DROID` | `MULTICA_DROID_ARGS` |
 
 > 💡 官方 `environment-variables.mdx` 的前綴對照表（v0.8.2）尚未列出 Devin、ZCode；`MULTICA_DEVIN_PATH`／`_MODEL` 與 `MULTICA_ZCODE_PATH`／`_MODEL` 取自 v0.8.2 原始碼 `server/` 的實際讀取點。
 
@@ -6881,6 +7842,14 @@ multica autopilot get <autopilot-id> --show-secrets
 | 第 20 章 | [Security model](https://multica.ai/docs/security-model) |
 | 第 21 章 | [Troubleshooting](https://multica.ai/docs/troubleshooting)・[Analytics](https://multica.ai/docs/analytics) |
 | 第 23.7 節 | [Contributing](https://multica.ai/docs/developers/contributing)・[Architecture](https://multica.ai/docs/developers/architecture) |
+| 第 7.9 節 | [Delete your account](https://multica.ai/docs/delete-account) |
+| 第 8.9、23 章 | [Share an agent pool across a team](https://multica.ai/docs/team-agent-pool) |
+| 第 9.13–9.16 節 | [Issues](https://multica.ai/docs/issues)・[Projects](https://multica.ai/docs/projects)・[Workspace docs](https://multica.ai/docs/workspace-docs) |
+| 第 13.6、13.10 節 | [Inbox](https://multica.ai/docs/inbox)・[Search, shortcuts, and preferences](https://multica.ai/docs/shortcuts) |
+| 第 14.15–14.16 節 | [Environments](https://multica.ai/docs/environments)・[Supported AI coding tools](https://multica.ai/docs/providers) |
+| 第 16.11 節 | [WeChat Bot](https://multica.ai/docs/weixin-bot-integration) |
+| 第 18.10 節 | [Themes and appearance](https://multica.ai/docs/themes) |
+| 第 5.11 節 | [Self-hosting setup for AI agents](https://multica.ai/docs/self-hosting-ai) |
 
 ### D.3 AI 編碼工具官方安裝文件
 
@@ -6919,7 +7888,26 @@ multica autopilot get <autopilot-id> --show-secrets
 
 ## 附錄 E：版本歷程與更正紀錄
 
-### E.1 v0.6.1 → v0.8.2 逐版摘要
+### E.1 v0.8.2 → v0.14.3 逐版摘要
+
+依官方 curated changelog（`apps/web/features/landing/i18n/en.ts`，v0.9.0–v0.14.3，2026-11-13 至 12-09，共 13 個版本、約 1,071 個 commit）整理；「手冊」欄為本手冊對應位置。v0.12.2 有 Git Tag 與 changelog 條目，但沒有 GitHub Release 頁面。
+
+| 版本 | 日期 | 官方標題（摘譯） | 主要新功能 | 手冊 |
+| --- | --- | --- | --- | --- |
+| v0.9.0 | 11-13 | 社群主題、Issue 側欄環境控制、Desktop 統一右鍵選單 | 主題匯入／安裝；Environments 啟停與日誌；Run 顯示收到的指令／Skills／MCP；**Factory Droid、Amp**；Quick chat 底部列與 `⇧⌘J`；Chat 選取標註；Telegram 進度；訂閱 Project；PR 顯示於看板；CLI 永久刪除 Issue；自架 GC 預設 14 天；Go 1.27.4 | 14.15、14.16、18.10、20.11 |
+| v0.10.0 | 11-16 | Desktop 語音輸入、Work 面板 Inbox 與 Snooze、Project 看板與封存 | 語音輸入；Snooze；他人 Issue 只收關鍵更新；Project 看板／封存；**Private Project 角色不給可見性**；批次編輯；主題可加背景與玻璃效果；CLI 管理檢視、PR 連結、批次更新、封存 Project；**CLI 保留反斜線** | 9.12、9.14、13.6、18.9、19.10 |
+| v0.11.0 | 11-18 | 微信 Agent、Chat 回報、執行中追加、Project 資料夾 | **微信 Bot**；Chat Follow up later；追加訊息不中斷；Project 資料夾；Webhook payload 篩選；GitLab System Hooks；評論 `/` 選 Skill；文字 Workspace 圖示；Plan Limits；狀態變更通知預設關；多 GitHub 連線 | 13.5、15.9、16.11、17.9 |
+| v0.11.1 | 11-19 | Bot `/help`、CLI 管理 Inbox、長 Issue 更快 | `/help`；`multica inbox`；Inbox 上限 2,000 則；附件於 App 內預覽 | 13.6、16.11 |
+| v0.12.0 | 11-23 | 統一 Inbox、Project Overview 與進度預測、Codex／Claude Code 更快 | Inbox 頁面與動作列；處理即封存；Project Overview／Activity／預測；新進度公式；HTML／Mermaid 編輯中渲染；Antigravity Steer；佇列 CLI 更新；warm session；compose／Helm 功能旗標；Agent Token 限縮；guest 角色（原始碼） | 8.9、9.14、13.6、14.16 |
+| v0.12.1 | 11-24 | Inbox 以 `J`／`K`／`U` 分流、就地追蹤 Agent | Inbox 鍵盤操作；Work 面板右鍵；`multica quick-action`；Archive all 先確認 | 13.6、13.9 |
+| v0.12.2 | 11-24 | Create with agent 快速切換、依 Squad 看用量、Inbox 排除 Squad 交接 | 常用 Agent／Squad `Alt+1–3`；Include squad handoffs；Analytics 依 Squad；Squad 顯示為單一頭像 | 12.11、21.9 |
+| v0.13.0 | 11-25 | Issue 相依關係自動開工、Squad 成員直接交接、Hermes Steer | **Blocked by／Blocking／Duplicate**；Blocked 篩選；**Members hand off directly**；Hermes 0.22.3 Steer；Chat Wakeup 改時間；`multica://open/chat`；Runtime 分享名單可就地修改；已結束任務 Token 失效 | 9.13、12.11、20.11 |
+| v0.14.0 | 12-02 | 每個 Workspace 都有 Docs、鍵盤驅動 Issue、葡萄牙文（巴西） | **Workspace Docs**；`G`／`J`／`K`／`X`／`S`／`A`／`P`／`L`／`?`；Business 試用；guest 上限；Relations 中改 Stage；**Restrict tool details**；**登入白名單與機密加密**；封存 Agent、刪除 Runtime；移除成員停止其 Runtime／Autopilot／Agent；`autopilot deliveries`；Cloud Node 退役 | 7.9、9.16、10.12、13.10 |
+| v0.14.1 | 12-04 | 刪除自己的帳號、摺疊無評論 Run、任務穩定投遞 | **帳號刪除**；Run 摺疊；關閉 Inbox 動作列；**65,536 字元上限**（collab 先升級）；任務重新投遞；Azure OpenAI 內容篩選修正；Plugin 含糊路徑拒絕 | 7.9、9.15、14.16、22.8 |
+| v0.14.2 | 12-08 | 置頂評論、Chat 旁預覽 Issue、巢狀資料夾、跨 Agent 環境變數 | **置頂評論（3 則）**；Chat 預覽；巢狀 Project 資料夾；**批次環境變數**；Switch agent；時間軸篩選；閱讀模式；Docs 拖曳排序；表格列欄；MiniMax 模型與 Steer；`--fixed-args`；`MULTICA_CA_BUNDLE`；`ee/` 免費；`issue list` 預設排除 closed；Webhook 內容標為不受信任 | 10.12、13.4、14.16、15.9 |
+| v0.14.3 | 12-09 | Issue 區塊編輯、`Z` 復原、Desktop 選單列與系統匣、Agent 通知更安靜 | 區塊編輯（`/`、Callout、Toggle、`#`、`⌥↑↓`）；**Undo**；Desktop 原生選單、`⌘T`／`⇧⌘T`、系統匣 Daemon 控制；清單列就地編輯；`⇧L`／`⌘.`；Agent 報告於工作結束時送達；評論樂觀送出與重試 | 9.15、13.10、18.9 |
+
+#### E.1.1 v0.6.1 → v0.8.2 逐版摘要
 
 依官方 curated changelog（`apps/web/features/landing/i18n/en.ts`，v0.6.2–v0.8.2，2026-10-13 至 11-10，共 10 個 Release、約 570 個 commit）整理；「手冊」欄為本手冊對應位置。
 
@@ -6936,7 +7924,7 @@ multica autopilot get <autopilot-id> --show-secrets
 | v0.8.1 | 11-06 | Skill 版本歷程、Unread 檢視、釘選 Workspace | Skill History 還原；Unread／Subscribed by me；從父 Issue 複製欄位；西班牙文；`view list/issues`；`issue list --updated-since/until`；watchdog 旗標；`MULTICA_MAX_PREVIEW_SIZE`；刪除權限統一；Next.js 16.4.5 | 11.3、9.11、6.11、8.4 |
 | v0.8.2 | 11-10 | 外觀主題、Private Project、Issue 開發環境 | 五種主題；Private Project；`multica env`；Connected Apps 重建；選取文字留言；最新版交付物連結；Include sub-issues；Inbox 篩選；Workflow 交給 Squad；俄文；`museapp` 後端；`--pr-auto-complete`；`issue search --project`；`issue-status`；附件一律需登入 | 9.12、14.15、17.3、13.10、20.10 |
 
-#### E.1.1 v0.3.33 → v0.6.1 里程碑
+#### E.1.2 v0.3.33 → v0.6.1 里程碑
 
 （v2.0 第 1.8 節原表，保留供追溯。）
 
@@ -7025,6 +8013,20 @@ multica autopilot get <autopilot-id> --show-secrets
 | v0.3.33（舊版標示） | 2026-06-30 | Multica v0.3.33 | 17 章 + 附錄 A–C；手冊版本號與產品版本號混用 |
 | v2.0 | 2026-10-05 | Multica v0.6.1 | 全面重新編排為 24 章 + 附錄 A–G；手冊版本號與產品版本號分離 |
 | **v3.0** | 2026-11-10 | Multica v0.8.2 | 保留 24 章 + 附錄 A–G 架構；新增 9.10–9.12、13.9–13.10、14.13–14.15、20.10、21.9 共 11 個小節；逐章對照 v0.8.2 官方文件與原始碼更新；E.3 新增 19 筆更正 |
+| **v4.0** | 2026-12-11 | Multica v0.14.3 | 保留 24 章 + 附錄 A–G 架構；新增 6.13、7.9、8.9、9.13–9.16、10.12、12.11、14.16、15.9、16.11、17.9、18.9–18.10、19.10、20.11、22.8 共 18 個小節；改寫 1.8、9.12、12.5、13.6、13.10；E.3 新增 16 筆更正 |
+
+**v3.0 → v4.0 章節異動：**
+
+| 章節 | 異動 |
+| --- | --- |
+| 第 1 章 | 基準改 v0.14.3；31 種工具；1.6 專案數據；1.7 新增 `ee/` 授權；1.8 改為 v0.8.2 → v0.14.3 速覽（舊表移至 E.1.1） |
+| 第 6–7 章 | **新增 6.13 新環境變數**（白名單、KMS、collab、微信、CA bundle、功能旗標）；`ALLOWED_ORIGINS` 移除、GC TTL 預設 14 天；**新增 7.9 登入白名單、帳號刪除與登入強化** |
+| 第 8–9 章 | 權限矩陣與邀請加入 guest；**新增 8.9 Guest**；9.8 進度公式；**9.12 依新可見性規則改寫**；**新增 9.13 相依關係、9.14 Project 頁面／資料夾／封存、9.15 區塊編輯與 Undo、9.16 Workspace Docs** |
+| 第 10–12 章 | **新增 10.12 Agent 設定變更**（KMS、批次環境變數、Restrict tool details）；12.5 改寫；**新增 12.11 協作模式與成員簡報** |
+| 第 13 章 | 13.4 置頂評論與長度上限；13.5 Chat 新能力；**13.6、13.10 改寫**（Work 面板 Inbox、Snooze、鍵盤操作） |
+| 第 14–19 章 | 14.3 Steer 門檻更正；14.15 補充與 `ttl` 更正；**新增 14.16、15.9、16.11 微信、17.9、18.9、18.10、19.10** |
+| 第 20–22 章 | **新增 20.11 安全相關變更**、**22.8 v0.8.2 → v0.14.3 升級檢查表** |
+| 附錄 | A.4 升級清單、C 新增 Amp／Factory Droid、D.2 新文件頁、E.1 新逐版表、E.3 #47–#62、F 驗證紀錄、G 新術語 |
 
 **v2.0 → v3.0 章節異動：**
 
@@ -7068,7 +8070,7 @@ multica autopilot get <autopilot-id> --show-secrets
 
 ### E.3 更正表
 
-#1–#27 為 v2.0（對 v0.3.33 舊版）的更正；#28–#46 為 v3.0（對 v2.0／v0.6.1）的更正。
+#1–#27 為 v2.0（對 v0.3.33 舊版）的更正；#28–#46 為 v3.0（對 v2.0／v0.6.1）的更正；#47–#62 為 v4.0（對 v3.0／v0.8.2）的更正，包含上游行為改變造成的過時內容。
 
 | # | 原內容 | 問題 | 更正 | 依據 |
 | --- | --- | --- | --- | --- |
@@ -7118,6 +8120,22 @@ multica autopilot get <autopilot-id> --show-secrets
 | 44 | 「Agent 併發取 Agent 與 Daemon 上限較小值」 | v0.8.0 起不完整 | 加入 Runtime 共用上限三層模型 | `cmd_runtime.go` |
 | 45 | 1.6「Stars 約 52,000」等專案數據、Helm Chart 版本待確認 | 過時／待確認 | 更新為 2026-11-10 數據；Helm `0.8.2` 已以 GHCR 匿名 Token 列出 tags 確認 | GitHub API、ghcr.io |
 | 46 | 「只有 owner／admin 可解鎖並修改 Agent 環境變數」（第 10.7 節；v2.0 F.2 #1） | **官方文件與原始碼不一致** | 原始碼另允許 Agent 的人類擁有者；讀取稽核 fail-closed | `server/internal/handler/agent_env.go` |
+| 47 | 「Workspace owner／admin 永遠可以看到 Private Project」（第 9.12 節） | v0.10.0 起不正確（行為改變） | 角色不給可見性，owner／admin 也要在名單上；只有 owner 可從 Settings → General 加入 | `projectaccess.go` 套件註解、projects.mdx |
+| 48 | 「進度 =（`done` + `cancelled`）÷ 全部 Issue」（第 9.8 節） | v0.12.0 起不正確 | done 類別 ÷（全部 − closed 類別），cancelled 不計入分母 | projects.mdx、changelog v0.12.0 |
+| 49 | 「Squad Instructions 只提供給 Leader」（第 12 章） | v0.14.x 起不正確 | 也提供給在 Squad Issue 上工作的每位成員 Agent（Squad Member Brief） | squads.mdx |
+| 50 | 「任何人明確 @ 其他 Agent／成員／Squad／`@all` 時不觸發 Leader」（第 12.5 節） | v0.14.3 不正確 | 依發言者區分：人類 `@member`／`@all` 只通知；Worker Agent 的相同提及仍回 Leader；明確 `@agent`／`@squad` 只路由被點名者 | squads.mdx、comments.mdx |
+| 51 | 14.3 表「Claude Code 2.0.0+；支援 Steer」「Grok 0.2.89+；支援 Steer」 | 不完整（v0.8.2 即如此） | Steer 另有門檻：Claude Code 2.1.110、Grok 1.0.14、Pi 1.4.0 等（14.16） | `server/pkg/agent/version.go` |
+| 52 | `.multica/environments.toml` 的 `ttl`「1m 到 7d」（第 14.15 節） | 易誤用 | 上限 7 天，但只接受 `s`／`m`／`h`，`"7d"` 解析失敗，請寫 `"168h"` | `localenv/config.go`、environments.mdx |
+| 53 | `ALLOWED_ORIGINS` 為 WebSocket 來源白名單（第 6.3 節） | v0.14.3 已移除 | WebSocket 依序使用 `CORS_ALLOWED_ORIGINS`、`FRONTEND_ORIGIN` | `server/internal/realtime/hub.go` |
+| 54 | `MULTICA_GC_COMPLETED_TASK_TTL` 自架預設 `0`（停用）（第 6.11 節） | v0.9.0 起不正確 | 自架與 Cloud 皆 `14d`；升級 Daemon 前設 `0` 才能保留 | changelog v0.9.0、environment-variables.mdx |
+| 55 | （新增）官方 `team-agent-pool.mdx`「環境變數憑證只有 owner／admin 能解鎖」 | **官方文件與原始碼不一致**（延續 #46） | v0.14.3 `canManageAgentEnv` 仍允許 Agent 的人類擁有者 | `server/internal/handler/agent_env.go` |
+| 56 | 「`custom_env` 以明文儲存」（第 10.7 節） | v0.14.0 起不完整 | 自架可設 `MULTICA_DATA_KEY_KMS_KEY_ID`（AWS KMS）以 AES-256-GCM 加密；未設定仍為明文 | environment-variables.mdx、`server/internal/datakey` |
+| 57 | Inbox 通知列「訂閱的 Issue 狀態變更」（第 13.6 節） | v0.11.0 起不完整 | Status changes 預設關閉；他人 Issue 預設只收關鍵更新（v0.10.0） | inbox.mdx、changelog v0.11.0 |
+| 58 | 「29 種 Agent CLI」（第 1、3、14 章、附錄 C） | 過時 | 31 種（新增 Amp、Factory Droid）；Gemini CLI 官方明載不支援 | providers.mdx |
+| 59 | 評論 @ Squad「通知 Squad 成員並觸發 Leader」（第 13.4 節） | v0.11.0 起不正確 | 只觸發 Leader，**不通知**成員 | comments.mdx、changelog v0.11.0 |
+| 60 | 8.4「管理 Private Project 成員：owner／admin 與成員 Lead」 | v0.10.0 起不完整 | 名單上的 owner／admin，加上推導出的存取管理者（Lead → 建立者 → 最久成員） | projects.mdx |
+| 61 | 8.4「member 可刪除自己建立的 Project」 | 不完整 | 另含自己目前擁有的 Agent 建立的 Project；Private Project 須在名單上 | projects.mdx |
+| 62 | 13.5「Agent 回覆時送出鍵變成 Queue message；排隊訊息的 Steer 會停止目前回覆」 | v0.11.0 起不正確 | 支援 Steer 時 **Send** 併入目前回覆；排隊訊息改為 **Send now (stops current reply)** | chat.mdx |
 
 ---
 
@@ -7125,10 +8143,17 @@ multica autopilot get <autopilot-id> --show-secrets
 
 ### F.1 驗證方法
 
-v3.0（2026-11-10）的驗證以 **v0.8.2 原始碼與官方文件**為準；v2.0（2026-10-05，v0.6.1）的方法與結果保留於表末供追溯。
+v4.0（2026-12-11）的驗證以 **v0.14.3 原始碼與官方文件**為準，並以 v0.8.2 原始碼做差異比對；v3.0（2026-11-10，v0.8.2）與 v2.0（2026-10-05，v0.6.1）的方法與結果保留於表末供追溯；下表標示「（v4.0）」者為本版新增，其餘列為 v3.0 的紀錄。
 
-| 項目 | 方法 | 結果（v3.0） |
+| 項目 | 方法 | 結果 |
 | --- | --- | --- |
+| 產品版本基準（v4.0） | `gh api repos/multica-ai/multica/releases`；`gh api .../tarball/v0.8.2` 與 `.../tarball/v0.14.3`；`gh api .../compare/v0.8.2...v0.14.3`；`gh api .../git/ref/tags/v0.12.2` | v0.14.3（2026-12-09），commit `5258ad93a`；1,071 個 commit；v0.12.2 只有 Tag 無 Release；`go.mod` Go 1.26.9、Dockerfile `golang:1.27.4-alpine`、執行映像 `alpine:3.24`；Next.js `^16.4.5`、Electron `^44.9.3` |
+| 官方文件（v4.0） | 比對兩版 `apps/docs/content/docs/*.mdx`：英文版新增 `environments`、`team-agent-pool`、`themes`、`weixin-bot-integration`、`workspace-docs`、`delete-account`、`self-hosting-ai` 與 `compare/` 目錄，約 45 頁有修改；新頁與 inbox、shortcuts、projects、squads、chat、autopilots、comments、tasks、daemon-runtimes、github-integration 全文閱讀；13 個新／主要頁面以 `curl` 確認線上皆 HTTP 200 | 各章更新依據；E.3 #55 為官方文件與原始碼不一致 |
+| CLI（v4.0） | 自寫靜態解析腳本：`var x = &cobra.Command{Use:…}` 建表、`AddCommand` 建樹、`Flags()` 取旗標；輔助函式中以 `cmd.Flags()` 定義者改以「同檔案旗標池」比對 | v0.8.2 230 個指令路徑 → v0.14.3 285 個（新增 55、移除 0）；旗標名 349 → 461；`env` 為 `environment` 的別名 |
+| 環境變數（v4.0） | 兩版 Go `Getenv`／`LookupEnv`、Web／Desktop `process.env`、compose、`.env.example` 抽出名稱後 `comm` 比對，再對照 `environment-variables.mdx` | 新增約 80 個（排除測試用後整理於 6.13）、移除 4 個（`ALLOWED_ORIGINS` 等） |
+| 規則（v4.0） | 直接閱讀原始碼：`projectaccess`（可見性與 guest）、`service/issue_blocker.go` 與 migration `746_issue_blocker_rules`（循環、父子）、`service/squad_handoff.go`（3／20 上限）、`handler/agent_env.go`（環境變數權限）、`datakey`（只支援 AWS KMS）、`localenv/config.go`（`ttl`）、`pkg/agent/version.go`（Steer 門檻、Droid 1.8.0）、`realtime/hub.go`（WebSocket 來源） | 9.12、9.13、12.11、10.12、6.13、14.15、14.16 |
+| Helm（v4.0） | 比對兩版 `deploy/helm/multica/values.yaml`；GHCR 匿名 Token 列出 `/v2/multica-ai/charts/multica/tags/list` | 已發布 `0.9.0`–`0.14.3`（無 `0.12.2`）；新增 `collab`、`securityContext` 等 values |
+| 授權（v4.0） | `diff` 兩版 `LICENSE`；閱讀 `server/ee/LICENSE` | 根 LICENSE 只新增 `ee/` 排除段落（1.7） |
 | 產品版本基準 | `gh release list`；`gh api repos/multica-ai/multica/tarball/v0.8.2`（另下載 v0.6.1、v0.8.1 供差異比對）；`gh api .../compare/v0.6.1...v0.8.1` 與 `v0.8.1...v0.8.2` | v0.8.2（2026-11-10），commit `b7f8efcaa`，`server/go.mod` 為 Go 1.26.9；v0.6.1 → v0.8.2 約 570 個 commit |
 | 官方文件 | 逐頁比對 v0.6.1 與 v0.8.2 的 `apps/docs/content/docs/*.mdx`（英文版 42 → 47 頁）與 `meta.json` 導覽；新頁 `workflows`、`issue-wakeups`、`quick-actions`、`shortcuts`、`analytics` 全文閱讀；另讀 `CLI_AND_DAEMON.md`、`SELF_HOSTING_ADVANCED.md`、`README.md` | 各章更新依據；發現 2 處官方文件與原始碼不一致（E.3 #41、#46） |
 | Changelog | `apps/web/features/landing/i18n/en.ts` 的 v0.6.2–v0.8.2 條目（指令見 1.8） | 1.8、E.1 與各章版本標註 |
@@ -7147,30 +8172,37 @@ v3.0（2026-11-10）的驗證以 **v0.8.2 原始碼與官方文件**為準；v2.
 
 | # | 項目 | 說明 | 建議驗證方式 |
 | --- | --- | --- | --- |
-| 1 | CLI 實際執行 | 本版以原始碼靜態解析取代執行 `--help`，無法偵測執行期才組出的旗標或別名 | 在允許執行的環境以 v0.8.2 CLI 遞迴匯出 `--help` 再跑一次比對 |
-| 2 | Workflow 建立權限 | 官方 `workflows.mdx` 與原始碼不一致（E.3 #41） | 以 `member` 帳號實測 `multica workflow create` |
-| 3 | `creator` handler | CLI 說明列出、伺服器拒絕（E.3 #42） | 實測 `workflow handoff set <wf> <status> --handler creator`，預期 400 |
-| 4 | Private Project 對非成員的 API 回應 | 原始碼確認不可見，但 `issue list --project` 回 0 筆或 4xx 未實測 | 依 9.12 驗證步驟實測 |
-| 5 | Agent 環境變數權限 | 原始碼允許 Agent 擁有者（E.3 #46），官方文件只寫 owner／admin | 以一般成員擁有的 Agent 實測 `multica agent env get` |
-| 6 | Issue 開發環境 | 只依 `CLI_AND_DAEMON.md` 與原始碼撰寫；Windows 不支援 | 在 macOS／Linux Runner 實測 14.15 的 `environments.toml` 範例 |
-| 7 | Qoder Cloud Agents、Devin、ZCode、Muse | 未實際連線 | 取得帳號後依 14.14 與附錄 C 驗證 |
-| 8 | 實機流程 | 未啟動完整 Server；Webhook 回應碼、Wakeup、Steer、Quick Action、通道整合依官方文件與原始碼撰寫 | 在 Staging 依附錄 A.4 實測 |
-| 9 | Skill 二進位附件（Issue #1705） | 2026-11-10 仍為 open | 下次改版時重查 |
-| 10 | Prometheus 指標穩定性 | 指標名稱為實作細節；v0.8.x 新增 `claim_decision_total` 等 | 每次升級後比對 `/metrics` |
-| 11 | Desktop／iOS | 未實機安裝 | 實機驗證 `desktop.json`、每 Workspace 一視窗、iOS 建置 |
-| 12 | `--category backlog` | 原始碼 `ParseCategory` 會把 `backlog` 對應為 `unstarted`，但 CLI 說明把它列為類別 | 實測 `issue-status create --category backlog` 後以 `issue-status get` 確認類別 |
+| 1 | CLI 實際執行 | v4.0 仍以原始碼靜態解析取代執行 `--help`（v3.0 起執行下載的執行檔不被允許），無法偵測執行期才組出的旗標 | 在允許執行的環境以 v0.14.3 CLI 遞迴匯出 `--help` 再比對 |
+| 2 | Private Project 新規則 | 原始碼確認 owner／admin 不在名單上看不到，但 API 回 0 筆或 404 未實測 | 依 9.12 驗證步驟 (2) 實測 |
+| 3 | Issue 相依關係 | 循環、父子、自動開工規則依原始碼與 migration；未在實機觸發 | 依 9.13 審查清單實測 |
+| 4 | KMS 加密 | 只讀原始碼，未以 AWS KMS 實際啟用；啟動警告字樣未確認 | 在 Staging 啟用並觀察日誌與資料表 |
+| 5 | `ACCESS_ALLOWED_EMAILS` 對 Daemon 與 PAT | 文件寫「所有 API 呼叫」，未實測 Daemon 被擋後的狀態顯示 | 白名單外帳號的 Daemon 實測 |
+| 6 | 微信 Bot | 未實際連線（需微信帳號與對外連線） | 依 16.11 驗證步驟 |
+| 7 | Workspace Docs 即時共編 | 未啟動 collab 服務 | Compose `COMPOSE_PROFILES=collab` 實測 |
+| 8 | Desktop v0.14.3 | 系統匣、語音輸入、原生選單未實機安裝 | 實機驗證 18.9 |
+| 9 | Amp、Factory Droid | 未實際安裝 | 依 14.16 清單 |
+| 10 | guest 角色版本 | changelog 無條目，以原始碼判定 v0.12.0 | 以 v0.11.1 與 v0.12.0 Server 實測邀請 guest |
+| 11 | `--category backlog`（v3.0 #12） | 未處理 | 實測 `issue-status create --category backlog` |
+| 12 | Skill 二進位附件（Issue #1705） | 延續 v3.0 #9 | 下次改版時重查 |
+| 13 | Qoder Cloud Agents、Devin、ZCode、Muse | 延續 v3.0 #7，未實際連線 | 取得帳號後依 14.14 與附錄 C 驗證 |
 
-**v2.0 F.2 的處理結果：** #1 改列為本表 #5（原始碼已確認）；#2 ZeroClaw 能力已由官方 Providers 表補齊；#3 `CLI_AND_DAEMON.md` 已明載 QwenPaw 沒有 `MULTICA_QWENPAW_MODEL`；#4 釘釘／企業微信金鑰已在官方 compose 傳遞；#5 Helm Chart 已確認；#6–#10 延續為本表 #8–#11。
+**v3.0 F.2 的處理結果：** #1 延續為本表 #1；#2–#5 仍待實測，其中 #5（Agent 環境變數權限）在 v0.14.3 原始碼再次確認仍允許 Agent 擁有者（E.3 #55）；#6 Issue 開發環境已依 v0.14.3 文件補充並更正 `ttl`（E.3 #52）；#7、#9 延續為 #13、#12；#8 實機流程與 #10 Prometheus 指標仍待 Staging 驗證；#11 Desktop 延續為 #8；#12 延續。
 
 ### F.3 格式與連結驗證結果
 
+v4.0（2026-12-11）最終檢查結果：
+
 | 檢查 | 結果 |
 | --- | --- |
-| `build.py` | 7,233 行、358 個標題、目錄 274 項；錨點、MD022、MD028、MD058、表格欄數、fence 語言 0 錯誤 |
-| `check-md.ps1`（pwsh 7） | 改版前 0 筆、改版後 0 筆（含 MD040 未標語言區塊 0） |
-| `check-toc.ps1` | 標題 358、TOC 連結 274；[A] 找不到標題 0、[B] 未收錄 0、[C] 重複錨點 0 |
-| Hugo 渲染比對 | `hugo -d <scratch> --quiet` 後比對：358 個標題 id、644 個頁內連結，僅佈景主題的 `#top` 未解析 |
+| 套用方式 | 以 `apply_v4.py`（fence-aware 的整節取代、節末追加、精準取代，保留 CRLF）一次套用 18 個新小節、5 個改寫小節與約 70 處修正；更正編號以佔位符統一解析 |
+| 目錄 | `tools/markdown/generate_toc.py --max-level 3` 產生項目，自動區塊沿用 v3.0 格式（`## 目錄` 在區塊外）；292 項（v3.0 為 274 項） |
+| `check-md.ps1`（pwsh 7） | 0 筆（含 MD040 未標語言區塊 0、MD022 0） |
+| `check-toc.ps1` | 標題 395、TOC 連結 292；[A] 找不到標題 0、[B] 未收錄 0、[C] 重複錨點 0 |
+| Hugo 渲染比對 | `hugo -d <scratch> --quiet` 後以 `generate_toc.py --verify-html` 比對：HTML 標題 id 395、TOC 連結 292、斷鏈 0、預測錨點不存在 0、重複 id 0；全頁 700 個 `href="#…"` 全部可解析（未列入目錄的 103 個為 `####` 標題，屬預期） |
+| 程式區塊 | bash 135／135（`bash -n`，`<placeholder>` 替換為字面值）、JSON 6／6、YAML 6／6（`yaml.safe_load_all`）、TOML 2／2（`tomllib`） |
+| CLI 引用 | 617 處 `multica …` 對照 v0.14.3 靜態解析樹：指令全部存在；「未知」者皆為 `kubectl`／`helm -n multica …` 的命名空間誤判；未知旗標只有 cobra 內建 `--help` |
 | `test-mermaid-syntax.ps1` | 17 張圖無錯誤；唯一警告為已知的 timeline 字詞誤判 |
+| 官方文件連結 | D.2 新增的 13 個 `multica.ai/docs/*` 頁面以 `curl -L` 確認皆 HTTP 200 |
 
 ---
 
@@ -7217,7 +8249,7 @@ v3.0（2026-11-10）的驗證以 **v0.8.2 原始碼與官方文件**為準；v2.
 | 狀態目錄 | Status library | Workspace 共用的狀態清單；Workflow 從中挑選，CLI 為 `issue-status` |
 | 過期步驟保護 | `workflow_step_moved` | Issue 被移離 Run 綁定的步驟後，該 Run 不能再推進 Issue（409） |
 | View | Saved view | 儲存的篩選、排序與顯示設定；可收藏到側欄，Agent 以 `multica view issues` 讀取 |
-| Private Project | Project members only | 只有專案成員與 owner／admin 可見的 Project（v0.8.2+） |
+| Private Project | Project members only | 只有名單上的人可見的 Project（v0.8.2+；v0.10.0 起 owner／admin 也須在名單上） |
 | Quick Action | Quick Action | 存好的常用請求（對象＋Prompt），從 Issue 側欄或 `/` 使用 |
 | 指令列 | Command bar（⌘K） | 搜尋、執行頁面動作、批次編輯與建立 Issue 的入口（v0.7.2+） |
 | Runtime 共用上限 | Runtime concurrency limit | 同一 Runtime 上所有 Agent 合計的並行 Run 上限（v0.8.0+） |
@@ -7227,7 +8259,21 @@ v3.0（2026-11-10）的驗證以 **v0.8.2 原始碼與官方文件**為準；v2.
 | Workspace | Workspace | Multica 的最上層邊界，成員、Issue、Agent、Skill 與 Run 紀錄完全隔離 |
 | Workspace Context | Workspace context | 提供給 Workspace 內所有 Agent 的長期背景說明 |
 | Worktree 模式 | Parallel / worktree | 本機目錄資源的平行模式：每個 Run 取得獨立 Git worktree，成果為 `agent/<agent>/<issue>` 分支 |
+| Blocker | Blocked by | 必須先結束的前置 Issue；全部結束時 Agent／Squad Assignee 自動開工（v0.13.0+） |
+| Duplicate | Duplicate of | 把重複的 Issue 移到 `cancelled` 並指向原始 Issue 的關係，只有一層（v0.13.0+） |
+| 協作模式 | Collaboration mode | Squad 的交接方式：Leader assigns（預設）或 Members hand off directly（v0.13.0+） |
+| 成員簡報 | Squad Member Brief | 附加給 Squad 成員 Agent 的角色、名冊、Squad 指示與交接規則 |
+| Guest | Guest | 只看得到被分享 Project、不能建立 Issue 或執行 Agent 的角色（v0.12.0+） |
+| 存取管理者 | Access manager | Private Project 中由 Lead、建立者、最久成員依序推導、可管理名單的人 |
+| Workspace Docs | Docs | Workspace 層級、全體成員可讀寫的知識庫文件，含討論與版本歷程（v0.14.0+） |
+| Snooze | Snooze | 讓 Issue 暫時離開個人 Inbox，到時或有人需要你時回來（v0.10.0+） |
+| 關鍵更新 | Key updates only | 他人 Issue 的預設訂閱層級，只收提及、參與的討論串與需要人處理的狀態 |
+| Switch agent | Switch agent | 把 `queued` 的 Run 直接改交給另一個 Agent（v0.14.2+） |
+| Restrict tool details | Restrict tool details | 只讓 Agent 擁有者與 owner／admin 看見工具輸入輸出的 Agent 設定（v0.14.0+） |
+| 資料金鑰加密 | Data key encryption | 以 AWS KMS 解開資料金鑰、AES-256-GCM 加密 Agent 機密設定（`MULTICA_DATA_KEY_KMS_KEY_ID`，v0.14.0+） |
+| 登入白名單 | Access allowlist | `ACCESS_ALLOWED_EMAILS`：限制可登入並呼叫 API 的帳號（v0.14.0+） |
+| collab 服務 | Collab service | 提供 Workspace Docs 即時共編的選用服務（`COLLAB_SECRET`） |
 
 ---
 
-**文件維護：** 本手冊 v3.0 以 Multica v0.8.2 為基準撰寫（2026-11-10）。Multica 約每週發布兩個版本，建議每次升級正式環境前，對照官方 Changelog 檢視第 5、6、9、13、14、16、22 章與附錄 B、C，並從附錄 F.2 的待確認項目開始下一輪改版。
+**文件維護：** 本手冊 v4.0 以 Multica v0.14.3 為基準撰寫（2026-12-11）。Multica 約每週發布兩個版本，建議每次升級正式環境前，對照官方 Changelog 檢視第 5、6、9、13、14、16、22 章與附錄 B、C，並從附錄 F.2 的待確認項目開始下一輪改版。
