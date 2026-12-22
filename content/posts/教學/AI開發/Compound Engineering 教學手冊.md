@@ -12,22 +12,23 @@ categories = ['教學']
 
 | 項目 | 內容 |
 | --- | --- |
-| **文件版本** | 2.0 |
-| **最後更新** | 2026-10-02 |
-| **版本基準** | Compound Engineering Plugin **v3.30.3**（2026-10-01，tag `compound-engineering-v3.30.3`），共 **36 個 Skills**；完整矩陣見 [1.7 本手冊的版本基準與閱讀方式](#17-本手冊的版本基準與閱讀方式) |
+| **文件版本** | 3.0 |
+| **最後更新** | 2026-12-22 |
+| **版本基準** | Compound Engineering Plugin **v3.41.0**（2026-12-15，tag `compound-engineering-v3.41.0`），共 **39 個 Skills**；完整矩陣見 [1.7 本手冊的版本基準與閱讀方式](#17-本手冊的版本基準與閱讀方式) |
 | **官方來源** | <https://github.com/EveryInc/compound-engineering-plugin>（MIT License）、官方文件站 <https://every.to/compound-engineering> |
-| **文件定位** | 企業標準技術白皮書／內部標準教材：**Compound Engineering 方法論、Plugin 安裝與組態、36 個 Skills 的用法、Compound Packs、跨模型協作、企業流程整合、治理與導入** |
+| **文件定位** | 企業標準技術白皮書／內部標準教材：**Compound Engineering 方法論、Plugin 安裝與組態、39 個 Skills 的用法、Compound Packs、跨模型協作、無人值守自動化、企業流程整合、治理與導入，以及每一步的人工審查與驗證方法** |
 | **適用對象** | 已在使用 AI coding agent（Claude Code、Codex、Cursor、GitHub Copilot 等）的開發人員、技術主管、架構師、平台／DevOps 工程師、資安與稽核人員 |
 | **前置知識** | Git 與 Pull Request 流程、至少一種 AI coding agent 的基本操作、CI/CD 基本概念 |
 | **姊妹文件** | 《Claude Code 工具教學手冊》（原名《claude code cli 教學手冊》）、《Claude Code生態圈教學手冊》、《Claude Code企業級軟體開發教學手冊》、《github copilot生態圈教學手冊》、《github使用教學》、《git使用教學》 |
-| **前一版本** | v3.16.0（2026-06-30；當時以 Plugin 版本號作為手冊版本號，對應 27 個 Skills） |
+| **前一版本** | 2.0（2026-10-02，對應 Plugin v3.30.3、36 個 Skills） |
 
-> 📌 **v2.0 改版重點**：章節依上游 `docs/guides` 的分類重新編排為 18 章與 8 個附錄，全面對齊 Plugin v3.30.3。
+> 📌 **v3.0 改版重點**：章節編排不變，內容由 Plugin v3.30.3 對齊到 v3.41.0（中間共 27 個 release）。
 >
-> - **版本號分離**：自本版起，手冊版本（2.0）與 Plugin 版本（v3.30.3）分開標示，避免舊版「手冊 v3.16.0」造成的混淆。
-> - **修正錯誤**：修正舊版不存在或寫錯的指令與機制。例如虛構的安裝指令 `/install-plugin`、`codex install`、`gh copilot plugin add`、`kimi-code`、`qwen-code`；不存在的 `/ce-sessions`、`/ce-update`；錯誤的 OpenCode 設定格式；錯誤的審查分級（舊版寫 CRITICAL／WARNING，實際為 P0–P3）與 autofix class 名稱；把 `ce-plan` 的 `security-sentinel`、`performance-oracle` 誤植為 `ce-code-review` 的 persona；以及無法運作的 CI workflow 範例。
-> - **新增內容**：9 個新 Skills（`ce-babysit-pr`、`ce-bakeoff`、`ce-explain`、`ce-handoff`、`ce-noslop`、`ce-prototype`、`ce-retune`、`ce-sweep`、`wtf`）、`.compound-engineering/config.yaml` 組態、`docs_root`、`CODING_STANDARDS.md`、Compound Packs、跨模型協作（oracle panel、cross-model review、implementation engine）、14 個 agent host 的安裝方式與呼叫語法差異、`anthropics/claude-code-action` 的 CI 整合、治理與稽核。
-> - **追溯依據**：所有差異見 [F.3 v3.16.0 → v2.0 更正對照表](#f3-v3160--v20-更正對照表)，查證依據見 [附錄 G：查證紀錄](#附錄-g查證紀錄)。
+> - **三件一定要改的事**：Compound Packs 的宣告從 `config.yaml` 的 `packs:` 搬到 repo 根目錄 `compound.yaml` 的 `uses:`，舊位置不再讀取（[10.2](#102-建立第一個-pack)）；`/ce-compound-refresh` 已棄用，改用 `/ce-compound refresh`（[6.4](#64-ce-compound-refresh知識庫維護)）；「三條件」不再由呼叫者判斷，常駐指令的文字要換新（[5.8](#58-ce-compound知識沉澱)）。
+> - **三個新 Skill**：`ce-retro`（[6.5](#65-ce-retro找出讓-agent-白費力氣的地方)）、`afg`（[8.7](#87-afg無人值守的自動模式)）、`ce-help`（[9.7](#97-ce-help不知道該用哪一個時)）。
+> - **把人教會審查**：每章新增「審查與驗證」小節，列出要檢查什麼、怎麼驗證、預期結果與常見誤判；[18.9](#189-埋錯練習找出-ai-產出的問題) 是附解答的埋錯練習；[附錄 I](#附錄-i檢查腳本-ce_checkpy) 是實測過的檢查腳本。
+> - **補上反面證據**：[1.6](#16-適用與不適用場景) 加入一份獨立評測，其結果對 CE 不利，決策者應該知道。
+> - **追溯依據**：差異見 [F.4 v2.0 → v3.0 更正對照表](#f4-v20--v30-更正對照表)，查證依據見 [附錄 G：查證紀錄](#附錄-g查證紀錄)。
 
 ### 閱讀指引
 
@@ -35,10 +36,11 @@ categories = ['教學']
 | --- | --- |
 | 第一次接觸 Compound Engineering 的開發人員 | 第 1、2 章 → 第 3 章（只讀自己用的 host）→ 4.1 → 第 5 章 → 第 18 章 |
 | 每天使用 CE 的工程師 | 第 5–9 章 → 第 13 章 → 附錄 A、C |
+| 負責審查 AI 產出的人 | 每章的「審查與驗證」→ 13.4 → 18.9 → 附錄 I |
 | 技術主管／架構師 | 第 1、2 章 → 第 10、11 章 → 第 12、13 章 → 第 17 章 |
 | 平台／DevOps 工程師 | 第 3、4 章 → 12.3 → 第 15、16 章 |
-| 資安／稽核人員 | 2.2 → 第 11 章 → 第 14 章 → 附錄 D |
-| 決策者 | 第 1 章 → 1.6 → 第 17 章 |
+| 資安／稽核人員 | 2.2 → 8.7 → 第 11 章 → 第 14 章 → 附錄 D |
+| 決策者 | 第 1 章（特別是 1.6 的評測結果）→ 第 17 章 |
 
 ### 標示慣例
 
@@ -51,7 +53,7 @@ categories = ['教學']
 | `<尖括號>` | 需依環境替換的值 |
 | `docs/` | CE artifact 的預設根目錄；若設定 `docs_root`，請讀成 `<docs_root>/` |
 
-> ⚠️ 本手冊所有 Skill 名稱、引數與行為皆依 tag `compound-engineering-v3.30.3` 的 `README.md`、`docs/guides/*.md` 與 `skills/*/SKILL.md` 查證；CE 的發版頻率很高（v3.14.0 的 2026-06-24 至 v3.30.3 的 2026-10-01 共發行 41 個版本），引用任何引數前，請先以 `/ce-setup` 確認實際安裝的版本，並對照 [附錄 G](#附錄-g查證紀錄) 的待查項目。
+> ⚠️ 本手冊所有 Skill 名稱、引數與行為皆依 tag `compound-engineering-v3.41.0` 的 `README.md`、`docs/guides/*.md` 與 `skills/*/SKILL.md` 查證；`main` 分支上尚未發行的變更不列入。CE 的發版頻率很高（v3.30.3 之後不到三個月又發行 27 個版本），引用任何引數前，請先以 `/ce-setup` 確認實際安裝的版本，並對照 [附錄 G](#附錄-g查證紀錄) 的待查項目。
 
 ## 📑 目錄
 
@@ -65,6 +67,8 @@ categories = ['教學']
   - [1.5 開發成熟度階段模型](#15-開發成熟度階段模型)
   - [1.6 適用與不適用場景](#16-適用與不適用場景)
   - [1.7 本手冊的版本基準與閱讀方式](#17-本手冊的版本基準與閱讀方式)
+  - [1.8 審查與驗證](#18-審查與驗證)
+  - [1.9 本章重點](#19-本章重點)
 - [2. 架構與核心概念](#2-架構與核心概念)
   - [2.1 Skills-only 架構](#21-skills-only-架構)
   - [2.2 Skill、Specialist prompt asset 與 Native plugin surface](#22-skillspecialist-prompt-asset-與-native-plugin-surface)
@@ -72,7 +76,8 @@ categories = ['教學']
   - [2.4 統一計畫文件（Unified Plan）](#24-統一計畫文件unified-plan)
   - [2.5 知識的層次：Learning、Pattern doc、Pack 與 Concepts](#25-知識的層次learningpattern-docpack-與-concepts)
   - [2.6 Skill 串接關係](#26-skill-串接關係)
-  - [2.7 本章重點](#27-本章重點)
+  - [2.7 審查與驗證](#27-審查與驗證)
+  - [2.8 本章重點](#28-本章重點)
 - [3. 安裝與升級](#3-安裝與升級)
   - [3.1 前置需求](#31-前置需求)
   - [3.2 Claude Code](#32-claude-code)
@@ -84,7 +89,8 @@ categories = ['教學']
   - [3.8 升級既有安裝](#38-升級既有安裝)
   - [3.9 Windows 注意事項](#39-windows-注意事項)
   - [3.10 本地開發模式](#310-本地開發模式)
-  - [3.11 本章重點](#311-本章重點)
+  - [3.11 審查與驗證](#311-審查與驗證)
+  - [3.12 本章重點](#312-本章重點)
 - [4. 設定與組態](#4-設定與組態)
   - [4.1 /ce-setup：健康檢查與初始化](#41-ce-setup健康檢查與初始化)
   - [4.2 config.yaml 與設定解析順序](#42-configyaml-與設定解析順序)
@@ -92,7 +98,8 @@ categories = ['教學']
   - [4.4 Implementation routing 與 work engine](#44-implementation-routing-與-work-engine)
   - [4.5 指令層：CLAUDE.md、AGENTS.md 與 CODING_STANDARDS.md](#45-指令層claudemdagentsmd-與-coding_standardsmd)
   - [4.6 安全維護](#46-安全維護)
-  - [4.7 本章重點](#47-本章重點)
+  - [4.7 審查與驗證](#47-審查與驗證)
+  - [4.8 本章重點](#48-本章重點)
 - [5. Core Loop：核心循環](#5-core-loop核心循環)
   - [5.1 核心循環總覽](#51-核心循環總覽)
   - [5.2 /ce-ideate：探索方向](#52-ce-ideate探索方向)
@@ -102,13 +109,16 @@ categories = ['教學']
   - [5.6 /ce-simplify-code：精簡剛寫好的程式碼](#56-ce-simplify-code精簡剛寫好的程式碼)
   - [5.7 /ce-code-review：結構化程式碼審查](#57-ce-code-review結構化程式碼審查)
   - [5.8 /ce-compound：知識沉澱](#58-ce-compound知識沉澱)
-  - [5.9 本章重點](#59-本章重點)
+  - [5.9 審查與驗證](#59-審查與驗證)
+  - [5.10 本章重點](#510-本章重點)
 - [6. Around the Loop：循環周邊](#6-around-the-loop循環周邊)
   - [6.1 /ce-strategy：產品策略錨點](#61-ce-strategy產品策略錨點)
   - [6.2 /ce-product-pulse：產品脈搏報告](#62-ce-product-pulse產品脈搏報告)
   - [6.3 /ce-sweep：回饋彙整](#63-ce-sweep回饋彙整)
-  - [6.4 /ce-compound-refresh：知識庫維護](#64-ce-compound-refresh知識庫維護)
-  - [6.5 本章重點](#65-本章重點)
+  - [6.4 /ce-compound refresh：知識庫維護](#64-ce-compound-refresh知識庫維護)
+  - [6.5 /ce-retro：找出讓 agent 白費力氣的地方](#65-ce-retro找出讓-agent-白費力氣的地方)
+  - [6.6 審查與驗證](#66-審查與驗證)
+  - [6.7 本章重點](#67-本章重點)
 - [7. On-Demand：按需使用的 Skills](#7-on-demand按需使用的-skills)
   - [7.1 /ce-bakeoff：競爭方案比較](#71-ce-bakeoff競爭方案比較)
   - [7.2 /ce-pov：專案導向的判斷](#72-ce-pov專案導向的判斷)
@@ -119,7 +129,8 @@ categories = ['教學']
   - [7.7 /ce-optimize：量測驅動的最佳化迴圈](#77-ce-optimize量測驅動的最佳化迴圈)
   - [7.8 /ce-retune：模型升級後的 Skill 重新調校](#78-ce-retune模型升級後的-skill-重新調校)
   - [7.9 /ce-riffrec-feedback-analysis：錄影回饋分析](#79-ce-riffrec-feedback-analysis錄影回饋分析)
-  - [7.10 本章重點](#710-本章重點)
+  - [7.10 審查與驗證](#710-審查與驗證)
+  - [7.11 本章重點](#711-本章重點)
 - [8. Git Workflow 與 Autonomous Pipeline](#8-git-workflow-與-autonomous-pipeline)
   - [8.1 Git Workflow 總覽](#81-git-workflow-總覽)
   - [8.2 /ce-commit：本地 commit](#82-ce-commit本地-commit)
@@ -127,7 +138,9 @@ categories = ['教學']
   - [8.4 /ce-babysit-pr 與 /ce-resolve-pr-feedback](#84-ce-babysit-pr-與-ce-resolve-pr-feedback)
   - [8.5 /ce-worktree：隔離工作區](#85-ce-worktree隔離工作區)
   - [8.6 /lfg：全自動工程管線](#86-lfg全自動工程管線)
-  - [8.7 本章重點](#87-本章重點)
+  - [8.7 /afg：無人值守的自動模式](#87-afg無人值守的自動模式)
+  - [8.8 審查與驗證](#88-審查與驗證)
+  - [8.9 本章重點](#89-本章重點)
 - [9. 測試、設計、協作與工具](#9-測試設計協作與工具)
   - [9.1 瀏覽器與 iOS 測試](#91-瀏覽器與-ios-測試)
   - [9.2 /ce-polish：即時 UX 打磨](#92-ce-polish即時-ux-打磨)
@@ -135,7 +148,9 @@ categories = ['教學']
   - [9.4 /ce-handoff：跨 session 交接](#94-ce-handoff跨-session-交接)
   - [9.5 /ce-promote：上線公告草稿](#95-ce-promote上線公告草稿)
   - [9.6 /ce-noslop 與 /wtf：寫作與理解](#96-ce-noslop-與-wtf寫作與理解)
-  - [9.7 本章重點](#97-本章重點)
+  - [9.7 /ce-help：不知道該用哪一個時](#97-ce-help不知道該用哪一個時)
+  - [9.8 審查與驗證](#98-審查與驗證)
+  - [9.9 本章重點](#99-本章重點)
 - [10. Compound Packs 與組織知識](#10-compound-packs-與組織知識)
   - [10.1 Pack 是什麼：與 Learning、Skill 的差異](#101-pack-是什麼與-learningskill-的差異)
   - [10.2 建立第一個 Pack](#102-建立第一個-pack)
@@ -143,21 +158,24 @@ categories = ['教學']
   - [10.4 宣告來源、發佈與 Persona Pack](#104-宣告來源發佈與-persona-pack)
   - [10.5 各階段如何使用 Packs](#105-各階段如何使用-packs)
   - [10.6 從 Learnings 長成 Packs](#106-從-learnings-長成-packs)
-  - [10.7 本章重點](#107-本章重點)
+  - [10.7 審查與驗證](#107-審查與驗證)
+  - [10.8 本章重點](#108-本章重點)
 - [11. 跨模型協作](#11-跨模型協作)
   - [11.1 概念：獨立性、Peer 與 Receipt](#111-概念獨立性peer-與-receipt)
   - [11.2 Oracle panel 與 model elevation](#112-oracle-panel-與-model-elevation)
   - [11.3 跨模型審查（cross-model review）](#113-跨模型審查cross-model-review)
   - [11.4 跨模型實作（implementation engine）](#114-跨模型實作implementation-engine)
   - [11.5 成本與治理](#115-成本與治理)
-  - [11.6 本章重點](#116-本章重點)
+  - [11.6 審查與驗證](#116-審查與驗證)
+  - [11.7 本章重點](#117-本章重點)
 - [12. 企業開發流程整合](#12-企業開發流程整合)
   - [12.1 SSDLC 對應](#121-ssdlc-對應)
   - [12.2 Git Flow、Branch Protection 與 CE](#122-git-flowbranch-protection-與-ce)
   - [12.3 CI/CD 整合](#123-cicd-整合)
   - [12.4 Code Review 自動化的分層](#124-code-review-自動化的分層)
   - [12.5 測試策略](#125-測試策略)
-  - [12.6 本章重點](#126-本章重點)
+  - [12.6 審查與驗證](#126-審查與驗證)
+  - [12.7 本章重點](#127-本章重點)
 - [13. 最佳實務](#13-最佳實務)
   - [13.1 寫好 brainstorm 與 plan 的輸入](#131-寫好-brainstorm-與-plan-的輸入)
   - [13.2 Context Engineering：指令層的分工](#132-context-engineering指令層的分工)
@@ -165,33 +183,39 @@ categories = ['教學']
   - [13.4 防止幻覺與錯誤假設](#134-防止幻覺與錯誤假設)
   - [13.5 Agent-native 架構](#135-agent-native-架構)
   - [13.6 需要放下的信念](#136-需要放下的信念)
-  - [13.7 本章重點](#137-本章重點)
+  - [13.7 審查與驗證](#137-審查與驗證)
+  - [13.8 本章重點](#138-本章重點)
 - [14. 安全、隱私與治理](#14-安全隱私與治理)
   - [14.1 資料流與官方隱私／安全政策](#141-資料流與官方隱私安全政策)
   - [14.2 機密與憑證管理](#142-機密與憑證管理)
   - [14.3 權限、自動觸發與 Prompt Injection](#143-權限自動觸發與-prompt-injection)
   - [14.4 供應鏈：版本鎖定與 Marketplace 信任](#144-供應鏈版本鎖定與-marketplace-信任)
   - [14.5 稽核與法規對應](#145-稽核與法規對應)
-  - [14.6 本章重點](#146-本章重點)
+  - [14.6 審查與驗證](#146-審查與驗證)
+  - [14.7 本章重點](#147-本章重點)
 - [15. 維運與疑難排解](#15-維運與疑難排解)
   - [15.1 知識庫生命週期管理](#151-知識庫生命週期管理)
   - [15.2 Token 與成本管理](#152-token-與成本管理)
   - [15.3 監控與指標](#153-監控與指標)
   - [15.4 疑難排解](#154-疑難排解)
-  - [15.5 本章重點](#155-本章重點)
+  - [15.5 審查與驗證](#155-審查與驗證)
+  - [15.6 本章重點](#156-本章重點)
 - [16. 升級策略與版本控管](#16-升級策略與版本控管)
   - [16.1 上游的發版機制](#161-上游的發版機制)
   - [16.2 版本鎖定與升級流程](#162-版本鎖定與升級流程)
   - [16.3 向下相容與已淘汰的用法](#163-向下相容與已淘汰的用法)
   - [16.4 回復與災難復原](#164-回復與災難復原)
-  - [16.5 本章重點](#165-本章重點)
+  - [16.5 v3.30.3 升級到 v3.41.0 的步驟](#165-v3303-升級到-v3410-的步驟)
+  - [16.6 審查與驗證](#166-審查與驗證)
+  - [16.7 本章重點](#167-本章重點)
 - [17. 企業導入](#17-企業導入)
   - [17.1 導入策略：Pilot → Rollout](#171-導入策略pilot--rollout)
   - [17.2 團隊角色轉變](#172-團隊角色轉變)
   - [17.3 KPI 設計](#173-kpi-設計)
   - [17.4 教育訓練計畫](#174-教育訓練計畫)
   - [17.5 團隊協作模式](#175-團隊協作模式)
-  - [17.6 本章重點](#176-本章重點)
+  - [17.6 審查與驗證](#176-審查與驗證)
+  - [17.7 本章重點](#177-本章重點)
 - [18. 完整實戰案例：銀行預約轉帳](#18-完整實戰案例銀行預約轉帳)
   - [18.1 案例背景與前置設定](#181-案例背景與前置設定)
   - [18.2 /ce-brainstorm：定義需求](#182-ce-brainstorm定義需求)
@@ -201,7 +225,9 @@ categories = ['教學']
   - [18.6 /ce-code-review：審查](#186-ce-code-review審查)
   - [18.7 /ce-compound：知識沉澱](#187-ce-compound知識沉澱)
   - [18.8 下一次循環的複利效果](#188-下一次循環的複利效果)
-  - [18.9 本章重點](#189-本章重點)
+  - [18.9 埋錯練習：找出 AI 產出的問題](#189-埋錯練習找出-ai-產出的問題)
+  - [18.10 審查與驗證](#1810-審查與驗證)
+  - [18.11 本章重點](#1811-本章重點)
 - [附錄 A：Skills 完整參考表](#附錄-askills-完整參考表)
   - [A.1 Core loop](#a1-core-loop)
   - [A.2 Around the loop](#a2-around-the-loop)
@@ -226,7 +252,9 @@ categories = ['教學']
 - [附錄 D：檢查清單](#附錄-d檢查清單)
   - [D.1 新進成員](#d1-新進成員)
   - [D.2 Repo 導入](#d2-repo-導入)
-  - [D.3 Plugin 升級](#d3-plugin-升級)
+  - [D.3 審查 AI 產出](#d3-審查-ai-產出)
+  - [D.4 啟用 /afg 之前](#d4-啟用-afg-之前)
+  - [D.5 Plugin 升級](#d5-plugin-升級)
 - [附錄 E：參考資源與延伸閱讀](#附錄-e參考資源與延伸閱讀)
   - [E.1 官方資源](#e1-官方資源)
   - [E.2 Every 的方法論文章](#e2-every-的方法論文章)
@@ -236,9 +264,15 @@ categories = ['教學']
   - [F.1 版本歷程](#f1-版本歷程)
   - [F.2 舊版 → 2.0 章節對照](#f2-舊版--20-章節對照)
   - [F.3 v3.16.0 → v2.0 更正對照表](#f3-v3160--v20-更正對照表)
+  - [F.4 v2.0 → v3.0 更正對照表](#f4-v20--v30-更正對照表)
 - [附錄 G：查證紀錄](#附錄-g查證紀錄)
   - [G.1 待查項目](#g1-待查項目)
 - [附錄 H：術語表](#附錄-h術語表)
+- [附錄 I：檢查腳本 ce_check.py](#附錄-i檢查腳本-ce_checkpy)
+  - [I.1 使用方式](#i1-使用方式)
+  - [I.2 規則一覽](#i2-規則一覽)
+  - [I.3 原始碼](#i3-原始碼)
+  - [I.4 實測結果](#i4-實測結果)
 
 <!-- TOC-AUTO-END -->
 
@@ -252,26 +286,26 @@ categories = ['教學']
 
 > **每一單位的工程工作，都應該讓下一單位變得更容易，而不是更難。**
 
-傳統開發中，每個功能都會增加複雜度，每次修 Bug 都留下一點只存在某人腦中的知識，程式碼庫越大，下一次修改就越慢。CE 的作法是把工作組織成一個固定循環，並在循環最後把「這次學到的東西」寫成檔案，讓下一次循環的 agent 讀得到：
+傳統開發中，每個功能都會增加複雜度，每次修 Bug 都留下一點只存在某人腦中的知識，程式碼庫越大，下一次修改就越慢。CE 的作法是把工作組織成一個固定的四步循環，並在循環最後把「這次學到的東西」留在 repo，讓下一次循環的 agent 讀得到：
 
 | 循環步驟 | 對應 Skill | 回答的問題 |
 | --- | --- | --- |
 | Brainstorm | `/ce-brainstorm` | 這個東西需要是什麼樣子？ |
 | Plan | `/ce-plan` | 要完成它需要哪些決策與護欄？ |
-| Work | `/ce-work` | 動手做，邊做邊驗證 |
-| Simplify | `/ce-simplify-code` | 剛寫的程式碼能不能更精簡、重用既有工具？ |
-| Review | `/ce-code-review` | 依計畫與團隊規則審查結果 |
-| Compound | `/ce-compound` | 把不易從程式碼看出的推理寫進 `docs/solutions/` |
+| Work | `/ce-work` | 動手做、邊做邊驗證；開 PR 前會自動精簡（`ce-simplify-code`）並審查（`ce-code-review`） |
+| Compound | `/ce-compound` | 用成本最低的形式留住教訓：測試、lint 規則、`CODING_STANDARDS.md` 規則，或 `docs/solutions/` 的 learning |
 
-最後一步是整套方法的關鍵：`/ce-compound` 寫下的 learning，會在下一次 `/ce-brainstorm`、`/ce-plan` 與 `/ce-code-review` 時被當成依據讀回來。上游 README 用一句話描述這個效果：「Run one teaches it. Run two remembers.」（第一次教會它，第二次它就記得。）
+> 舊版手冊與 Every 文件站的部分段落把循環寫成六步（多了 simplify、review）。做的事情相同，只是 README 現在把這兩步歸入 `/ce-work`；它們仍可單獨呼叫，用在不是經由 `/ce-work` 寫出的程式碼上。
 
-**Plugin 的組成**（v3.30.3）：
+最後一步是整套方法的關鍵：`/ce-compound` 留下的教訓，會在下一次 `/ce-plan` 與 `/ce-code-review` 時被當成依據讀回來，或直接由測試與 lint 擋下。上游 README 用一句話描述這個效果：「Run one teaches it. Run two remembers.」（第一次教會它，第二次它就記得。）
 
-- **36 個 Skills**：由使用者（或在允許時由模型）呼叫的工作流程，分為 Core Loop、Around the Loop、On-Demand、Git Workflow、Autonomous、Testing & Design、Collaboration、Utilities 八組（見 [附錄 A](#附錄-askills-完整參考表)）。
+**Plugin 的組成**（v3.41.0）：
+
+- **39 個 Skills**：由使用者（或在允許時由模型）呼叫的工作流程，分為 Core Loop、Around the Loop、On-Demand、Git Workflow、Autonomous、Testing & Design、Collaboration、Utilities 八組（見 [附錄 A](#附錄-askills-完整參考表)）。
 - **Skill 內部的 specialist prompt assets**：審查、研究等專家角色以 Skill 私有的 prompt 檔存在，由擁有它的 Skill 決定何時載入，不再是獨立的 Agent（見 [2.2](#22-skillspecialist-prompt-asset-與-native-plugin-surface)）。
-- **各 host 的原生 manifest**：`.claude-plugin/`、`.codex-plugin/`、`.cursor-plugin/`、`.kimi-plugin/`、`.grok-plugin/`、`.devin-plugin/`、`.omp-plugin/` 等，讓 14 個 agent host 以各自的 plugin 機制直接安裝。
+- **各 host 的原生 manifest**：`.claude-plugin/`、`.codex-plugin/`、`.cursor-plugin/`、`.kimi-plugin/`、`.grok-plugin/`、`.devin-plugin/`、`.omp-plugin/`、`.antigravity-plugin/` 等，讓 14 個 agent host 以各自的 plugin 機制直接安裝。
 
-**維護者**：Kieran Klaassen 與 Trevin Chow，並接受社群貢獻。截至 2026-10-02，GitHub 約 25.3k stars。
+**維護者**：Kieran Klaassen 與 Trevin Chow，並接受社群貢獻。截至 2026-12-22，GitHub 約 26.5k stars。
 
 ### 1.2 起源與版本演進
 
@@ -306,9 +340,20 @@ categories = ['教學']
 | v3.28.0 | 2026-09-22 | `work_engine_effort` 設定外部 worker 的推理強度 |
 | v3.29.0 | 2026-09-25 | learning 可宣告 `retire_when` 退役條件；`ce-polish` live mode；code review 把「計畫沒要求的行為規則」列為 advisory |
 | v3.30.0 | 2026-09-29 | brainstorm／plan／work 統一「只建構被要求的東西」的 sizing 規則 |
-| **v3.30.3** | **2026-10-01** | **本手冊基準**（bug fix 版） |
+| v3.30.3 | 2026-10-01 | bug fix 版（手冊 2.0 的基準） |
+| v3.31.0 | 2026-10-16 | `ce-simplify-code` 能清理沒有價值的測試與註解；Antigravity（Gemini）成為跨模型 peer |
+| v3.32.0 | 2026-10-23 | `ce-optimize` 支援長時間執行、holdout 與 judge 校準 |
+| v3.33.0 | 2026-10-26 | `ce-babysit-pr` 先判斷舊 PR 該更新、重做還是關閉 |
+| v3.34.0 | 2026-10-30 | 讀取 repo 自有的 `REVIEW.md`；`/ce-setup standards` 從 PR 歷史草擬審查文件；計畫可拆成多個 PR；Packs 用於 `ce-work`、`ce-debug` 與小型審查 |
+| v3.35.0 | 2026-11-03 | 新增 `ce-help`；PR 可附前後截圖；`ce-compound` 改為優先選成本最低的持久形式（測試、lint、規則、learning） |
+| v3.36.0 | 2026-11-05 | `/ce-setup standards` 可無人值守並開 PR；計畫預設只用一個 PR |
+| v3.37.0 | 2026-11-08 | 精簡時會找出必須一起修改的程式；Codex 上的審查 subagent 預設用 `gpt-6.1-terra` |
+| v3.38.0 | 2026-11-11 | 新增 `ce-retro`；`plan_effort`、`brainstorm_effort`；Pi 成為 peer |
+| v3.39.0 | 2026-11-29 | Antigravity App／CLI／IDE 的原生 manifest |
+| v3.40.0 | 2026-11-30 | `ce-brainstorm` 新增 vocabulary lens，先把領域用詞講清楚 |
+| **v3.41.0** | **2026-12-15** | **本手冊基準**。新增 `afg`；Packs 只從 `compound.yaml` 的 `uses:` 讀取；`ce-ideate` 可發想全新產品；`ce-retro` 可稽核指令檔 |
 
-> 📘 **建議實務**：CE 平均約每 2.4 天發一版（v3.14.0 至 v3.30.3 共 41 版）。企業環境不建議追最新版，請依 [16. 升級策略與版本控管](#16-升級策略與版本控管) 以 tag 鎖定版本，並每月評估一次升級。
+> 📘 **建議實務**：v3.30.3 到 v3.41.0 的 75 天內有 27 個 release，平均不到 3 天一版。企業環境不建議追最新版，請依 [16. 升級策略與版本控管](#16-升級策略與版本控管) 以 tag 鎖定版本，並每月評估一次升級。
 
 ### 1.3 核心設計哲學
 
@@ -354,7 +399,7 @@ Every 的 [Compound Engineering 指南](https://every.to/guides/compound-enginee
 | Stage 2 | Agentic, line-by-line review | agent 改程式碼，人逐行審 | `/ce-work` 加人工審查 |
 | Stage 3 | Plan-first, PR-only review | 先有詳細計畫，人只在 PR 層級審查 | `/ce-brainstorm` → `/ce-plan` → `/ce-work` → `/ce-code-review` → `/ce-compound` |
 | Stage 4 | Idea to PR（單機） | 給出想法，agent 負責到 PR | `/ce-brainstorm` 後接 `/lfg` |
-| Stage 5 | Parallel execution | 多個 agent 平行處理多個功能 | `/lfg` 加上 `ce-work` 的平行 wave、跨模型 implementation engine、`/ce-babysit-pr` |
+| Stage 5 | Parallel execution | 多個 agent 平行處理多個功能 | `/lfg` 加上 `ce-work` 的平行 wave、跨模型 implementation engine、`/ce-babysit-pr`；`/afg` 進一步由排程自行挑工作（見 8.7） |
 
 **關鍵轉換**：
 
@@ -383,24 +428,60 @@ Every 的 [Compound Engineering 指南](https://every.to/guides/compound-enginee
 | 不允許程式碼外送任何雲端模型 | CE 本身不外傳資料，但 host 會把 context 送到模型供應商；需先完成資料分類（見 [14. 安全、隱私與治理](#14-安全隱私與治理)） |
 | 抗拒外部工作流框架的團隊 | 第三方評估指出 CE 的流程有主見，可能與既有流程衝突；建議以 Pilot 驗證 |
 
-> ⚠️ 第三方評估（Ry Walker，2026-06）列出的主要缺點：小修改的流程成本偏高、學習曲線陡、平行審查的 token 用量高、版本更新太快導致文件容易過時。這些都是導入前應納入評估的成本（見 [17. 企業導入](#17-企業導入)）。
+> ⚠️ 第三方評估（Ry Walker，資料時間點 2026-11-30）列出的主要缺點：token 成本高、版本變動頻繁、文件跟不上版本。這些都是導入前應納入評估的成本（見 [17. 企業導入](#17-企業導入)）。
+
+**一份對 CE 不利的獨立評測**：Surge AI 在 [Benchmarking Coding Agent Harnesses](https://surgehq.ai/blog/benchmarking-coding-agent-harnesses)（頁面標示 2026-11-03 與 2026-12-18）以 Claude Code 與單一模型執行 100 個真實工程任務，比較幾種設定：
+
+| 設定 | 相對成本 | 相對分數（與 medium effort 的原版 Claude Code 比） |
+| --- | --- | --- |
+| Compound Engineering | 約 8 倍 | 沒有統計上明確的提升 |
+| `/goal` 加 `/code-review` | 約 1.8 倍 | +3.3 分 |
+| 原版，但推理強度調到 xhigh | 約 3.5 倍 | +11.3 分 |
+
+怎麼讀這份結果：
+
+- **它測的是單次任務**。CE 主張的效益來自同一個 repo 反覆累積知識，單次任務量不到。反過來說，目前也**沒有**獨立資料證明累積效益存在，「會複利」仍是待你驗證的假設。
+- **作者自己列的限制**：結果只反映一種模型在一種任務分布上的特定設定；文章沒有寫出受測的 CE 版本。
+- **對決策的意義**：先試便宜的替代方案（調高推理強度、host 內建的審查），再以自己的 repo 做前後對照（見 [17.3](#173-kpi-設計)）。如果三個月後重複問題沒有減少，就縮小使用範圍。
 
 ### 1.7 本手冊的版本基準與閱讀方式
 
 | 項目 | 基準 |
 | --- | --- |
-| Plugin 版本 | v3.30.3（2026-10-01），commit `752b0bc` |
-| Skills 數量 | 36（README badge 與 `skills/*/SKILL.md` 一致） |
-| 官方支援的 agent host | 14 個（README 用語）；本手冊第 3 章列出 15 個安裝入口，因 Grok Bot 共用 Cursor 的 plugin library |
+| Plugin 版本 | v3.41.0（2026-12-15），commit `6ac8fc3` |
+| Skills 數量 | 39（README badge 與 `skills/*/SKILL.md` 一致） |
+| 官方支援的 agent host | 14 個（README 用語）；本手冊第 3 章列出的安裝入口較多，因為同一家的 App 與 CLI 分列、Grok Bot 共用 Cursor 的 plugin library，且新增了 MiniMax Code |
 | 查證來源 | `README.md`、`CONCEPTS.md`、`docs/guides/*.md`、`docs/install/upgrading.md`、`skills/*/SKILL.md`、`.compound-engineering/config.example.yaml`、GitHub Releases |
 | 外部參考 | Every 方法論文章、`anthropics/claude-code-action` 文件、第三方實務文章（見 [附錄 E](#附錄-e參考資源與延伸閱讀)） |
-| 查證日期 | 2026-10-02 |
+| 查證日期 | 2026-12-22 |
 
-**本章重點**：
+### 1.8 審查與驗證
 
-- CE 是「方法論 + Plugin」，核心是讓每次循環都把學到的東西寫回 repo。
-- v3.16.0 → v3.30.3 之間新增 9 個 Skills，並加入組態檔、Compound Packs 與跨模型協作。
-- 企業導入應以 tag 鎖定版本，並從成熟度 Stage 3 開始。
+**先建立一個觀念**：看起來合理，不等於正確。Diomidis Spinellis 在 [Why reviewing AI-generated code is devilishly hard](https://www.spinellis.gr/blog/20260523) 指出兩個難處：AI 寫的程式碼即使有錯也會寫得像對的，而且沒有客觀的關卡能告訴你「你其實沒看懂」。Thoughtworks 技術雷達的 [Complacency with AI-generated code](https://www.thoughtworks.com/radar/techniques/complacency-with-ai-generated-code) 也提醒審查者會受自動化偏誤、錨定與審查疲勞影響。因此本手冊每章都用同一套方法把「我覺得沒問題」換成「我驗證過」：
+
+| 步驟 | 問自己 | 例子 |
+| --- | --- | --- |
+| 1. 先寫下預期 | 還沒看產出前，我期待看到什麼？ | 「應該有一個餘額不足的測試」 |
+| 2. 找缺少的，再看寫出的 | 有什麼該有卻沒有？ | 需求 R2 沒有任何實作單元 |
+| 3. 要求可重跑的證據 | 哪個指令能證明它？ | `./mvnw test -Dtest=ScheduledTransferJobTest` |
+| 4. 讓它失敗一次 | 把實作改壞，測試會紅嗎？ | 移除冪等檢查後，AE3 的測試必須失敗 |
+| 5. 說出理由 | 不看 AI 的說明，我能解釋為什麼對嗎？ | 說不出來就先問，不要核准 |
+
+**本章的驗證**：確認你讀到的 CE 資訊沒有過時。
+
+| 要確認的事 | 怎麼驗證 | 預期結果 |
+| --- | --- | --- |
+| 你安裝的版本 | `/ce-setup`，或 host 的 plugin 清單 | 與本手冊基準相同；不同時先讀中間的 release notes |
+| Skill 數量 | 在上游該 tag 的 checkout 執行 `ls skills/*/SKILL.md \| wc -l` | v3.41.0 為 39 |
+| 目前最新版 | `gh release view -R EveryInc/compound-engineering-plugin --json tagName,publishedAt` | tag 名稱與發佈時間 |
+
+**常見誤判**：把文章或 AI 回答中的 Skill 數量、指令名稱當成現況。搜尋結果常同時出現 26 個 agents、23 個指令、36 或 37 個 Skills 等不同年代的數字；一律以你安裝的那個 tag 為準。
+
+### 1.9 本章重點
+
+- CE 是「方法論 + Plugin」，核心是讓每次循環都把學到的東西留在 repo。
+- v3.30.3 → v3.41.0 新增 `ce-help`、`ce-retro`、`afg`，並改變 Packs 的宣告位置與 `ce-compound` 的輸出形式。
+- 獨立評測顯示單次任務不划算；企業導入應以 tag 鎖定版本、從成熟度 Stage 3 開始，並用自己的 repo 驗證是否真的複利。
 
 ## 2. 架構與核心概念
 
@@ -410,7 +491,7 @@ Every 的 [Compound Engineering 指南](https://every.to/guides/compound-enginee
 
 ```text
 compound-engineering-plugin/            # repo 根目錄 = plugin 套件
-├── skills/                             # 36 個 Skill，每個一個目錄
+├── skills/                             # 39 個 Skill，每個一個目錄
 │   └── ce-plan/
 │       ├── SKILL.md                    # 常駐載入的 kernel（v3.23 起控制在 8 KB 內）
 │       ├── references/                 # 各階段的細節，執行到該步驟才讀
@@ -418,7 +499,8 @@ compound-engineering-plugin/            # repo 根目錄 = plugin 套件
 │       └── scripts/                    # 隨 Skill 發佈的輔助腳本
 ├── .claude-plugin/                     # Claude Code manifest 與 marketplace
 ├── .codex-plugin/  .cursor-plugin/  .kimi-plugin/  .grok-plugin/
-├── .devin-plugin/  .omp-plugin/  .agy/  .cline/  .opencode/  .pi/
+├── .devin-plugin/  .omp-plugin/  .antigravity-plugin/  .agy/  .cline/  .opencode/  .pi/
+├── compound.yaml                       # 本 repo 歡迎外部 agent 做哪些工作（welcome:，見 8.7）
 ├── .compound-engineering/config.example.yaml   # 組態範本
 ├── docs/guides/                        # 每個 Skill 一頁的使用者文件
 ├── CONCEPTS.md                         # 術語表
@@ -435,7 +517,7 @@ flowchart LR
         SA --> S
     end
     S -->|讀寫| A[(repo artifacts<br/>docs/plans、docs/solutions…)]
-    S -->|讀取| C[(.compound-engineering/<br/>config.yaml)]
+    S -->|讀取| C[(.compound-engineering/config.yaml<br/>compound.yaml)]
     S -.->|選用：跨模型| P[peer CLI<br/>codex／claude／grok…]
 ```
 
@@ -468,19 +550,23 @@ CE 寫入 repo 的檔案都有固定位置。以下路徑皆為預設值；設�
 | 路徑 | 寫入者 | 內容 | 建議納入版控 |
 | --- | --- | --- | --- |
 | `docs/plans/` | `ce-brainstorm`、`ce-plan`、`ce-sweep` | 統一計畫文件（`.md` 或 `.html`） | ✅ |
-| `docs/solutions/<category>/` | `ce-compound`、`ce-compound-refresh` | Learnings（solution docs） | ✅ |
+| `docs/solutions/<category>/` | `ce-compound` | Learnings（solution docs） | ✅ |
+| `docs/optimize/` | `ce-optimize` | `<spec>-report.md` 實驗總結報告 | ✅ |
 | `docs/ideation/` | `ce-ideate` | 排序後的構想集（預設 HTML） | 依團隊決定 |
 | `docs/pulse-reports/` | `ce-product-pulse` | 時間窗的產品脈搏報告 | ✅ |
 | `docs/dogfood-reports/` | `ce-dogfood` | 瀏覽器 QA 報告 | ✅ |
 | `docs/explainers/` | `ce-commit-push-pr`（啟用 archive 時） | PR 新概念的教學文件 | 依團隊決定 |
 | `docs/feedback-sweep/` | `ce-sweep` | sweep 的狀態檔（選擇 committed 時） | ✅ |
 | `STRATEGY.md`（repo 根目錄） | `ce-strategy` | 產品策略錨點 | ✅ |
-| `CONCEPTS.md`（repo 根目錄） | `ce-compound`、`ce-compound-refresh` | 領域術語表 | ✅ |
-| `CODING_STANDARDS.md`（任一層） | 團隊自行撰寫 | `ce-code-review` 的審查規則 | ✅ |
+| `CONCEPTS.md`（repo 根目錄） | `ce-compound` | 領域術語表 | ✅ |
+| `CODING_STANDARDS.md`（任一層） | 團隊撰寫，或 `/ce-setup standards` 草擬；`ce-compound` 可在既有檔案中加規則 | 正確的程式碼長什麼樣子 | ✅ |
+| `REVIEW.md`（根目錄或子目錄） | 團隊撰寫，或 `/ce-setup standards` 草擬 | 審查要怎麼進行（嚴重度、略過、上限） | ✅ |
+| `compound.yaml`（repo 根目錄） | 團隊、`/ce-setup pack:<id>`、`/afg welcome` | `uses:` 宣告 Packs；`welcome:` 宣告歡迎哪些外部貢獻 | ✅ |
 | `compound-packs/<id>/` | 團隊自行撰寫或 `/ce-setup pack:<id>` | Compound Pack 規則 | ✅ |
 | `.compound-engineering/config.yaml` | `/ce-setup` 建立、團隊維護 | 團隊預設值 | ✅ |
 | `.compound-engineering/config.local.yaml` | 個人 | 個人覆寫 | ❌（加入 `.gitignore`） |
-| `.context/compound-engineering/` | `ce-optimize` 等 | repo 內的暫存區 | ❌（`/ce-setup` 會提議 gitignore） |
+| `.context/compound-engineering/` | `ce-optimize`、`ce-retro`、`afg` 等 | repo 內的暫存區與本機帳本 | ❌（`/ce-setup` 會提議 gitignore） |
+| `~/.compound-engineering/afg/` | `afg` | 本機所有 repo 的自動化看板與 token 預算 | 不在 repo 內 |
 | `/tmp/compound-engineering-<uid>/` | 多個 Skill | 跨 session 暫存：pack 快取、`ce-work` 外部 worker 的 worktree、handoff 檔 | 不在 repo 內 |
 
 > `/tmp` 無法寫入時（例如只允許 `$TMPDIR` 的沙箱），暫存根目錄會改到 `$TMPDIR/compound-engineering-<uid>/`。Windows 上由 Git Bash 解析這些路徑。
@@ -503,7 +589,20 @@ stateDiagram-v2
 | 區塊 | 由誰寫 | 內容 | 穩定識別碼 |
 | --- | --- | --- | --- |
 | **Product Contract** | `ce-brainstorm` | 從使用者角度描述的需求、角色、主要流程、驗收範例、範圍邊界、Key Decisions | R-ID（Requirements）、A-ID（Actors）、F-ID（Key Flows）、AE-ID（Acceptance Examples） |
-| **Planning Contract** | `ce-plan` | 技術決策（KTD）、實作單元、每單元觸及的檔案、測試情境、風險、依賴 | U-ID（`### U1. 名稱`） |
+| **Planning Contract** 與其後段落 | `ce-plan` | 技術決策（KTD）、實作單元、每單元觸及的檔案、測試情境、風險、依賴 | KTD-ID、U-ID（`### U1. 名稱`） |
+
+**可以動工的計畫必備六個段落**（標題文字是下游 Skill 用來定位的契約，不要翻譯或改名）：
+
+| 標題 | 審查時看什麼 |
+| --- | --- |
+| `## Goal Capsule` | Objective 要寫**外部看得到的成果**；做法另外寫在 Means。把 Objective 寫成「新增 ExportService」就是寫錯了 |
+| `## Product Contract` | 需求是否完整、可觀察 |
+| `## Planning Contract` | 決策是否有理由、是否引用依據 |
+| `## Implementation Units` | 每個單元有 Goal、Requirements、Files、Approach、Test Scenarios、Verification |
+| `## Verification Contract` | 是**本 repo 的實際指令**，不是「執行測試」 |
+| `## Definition of Done` | 完成條件，包含移除嘗試過但沒採用的程式碼 |
+
+只做完 brainstorm 的文件只有前兩段。frontmatter 必填 `title`、`type`、`date`，並以 `artifact_contract: ce-unified-plan/v1` 標明契約；**不應該有** `status` 或 `artifact_readiness`，因為是否完成要從 git 判斷，寫在計畫裡的狀態一定會過期。
 
 **識別碼規則**：
 
@@ -525,20 +624,21 @@ CE 把知識分成幾種性質不同的載體。`ce-compound` 的指引是：**�
 
 | 知識類型 | 最佳位置 | 說明 |
 | --- | --- | --- |
-| 機器可強制的行為 | 測試、型別、斷言 | 最可靠，不需要靠人記得 |
+| 機器可強制的行為 | 測試、lint 規則、型別、斷言 | 最可靠，不需要靠人記得；v3.35 起 `ce-compound` 會優先選這一種 |
 | 局部且不明顯的理由 | 程式碼註解 | 跟著程式碼移動 |
 | 這次變更的歷史 | commit 或 PR 描述 | 不要寫進 learning |
 | 共用的領域語彙 | `CONCEPTS.md` | repo 根目錄的術語表 |
 | 跨越實作邊界的持久推理 | `docs/solutions/`（Learning） | 回顧性：過去的問題教了什麼 |
 | 由多個 learning 歸納的規則 | Pattern doc | 槓桿較高，但過時的風險也較高 |
 | 團隊或組織必須遵守的規則 | Compound Pack | 規範性：這個領域的工作必須遵守什麼（見 [第 10 章](#10-compound-packs-與組織知識)） |
-| 審查時要強制的規則 | `CODING_STANDARDS.md` | 只在審查時讀一次，篇幅不受限（見 [4.5](#45-指令層claudemdagentsmd-與-coding_standardsmd)） |
+| 審查時要強制的規則 | `CODING_STANDARDS.md` | 不會每一輪都載入，審查時由 reviewer 讀取，篇幅不受限（見 [4.5](#45-指令層claudemdagentsmd-與-coding_standardsmd)） |
+| 審查該怎麼進行 | `REVIEW.md` | 嚴重度定義、不要回報什麼、需要什麼證據 |
 
 **Learning 的兩種 track**：
 
 | Track | 適用 `problem_type` | 章節結構 |
 | --- | --- | --- |
-| Bug track | build error、test failure、runtime error、performance issue、integration issue | Symptoms → What Didn't Work → Solution → Why This Works → Prevention |
+| Bug track | build error、test failure、runtime error、performance issue、database issue、security issue、UI bug、integration issue、logic error | Problem → Symptoms → What Didn't Work → Solution → Why This Works → Prevention |
 | Knowledge track | architecture pattern、design pattern、tooling decision、convention、workflow practice | Context → Guidance → Why This Matters → When to Apply → Examples |
 
 ### 2.6 Skill 串接關係
@@ -550,6 +650,10 @@ flowchart TD
     ST -.讀取.-> PL
     ID["/ce-ideate<br/>（選用）"] --> BR["/ce-brainstorm<br/>Product Contract"]
     SW["/ce-sweep<br/>回饋彙整"] --> LFG
+    AFG["/afg<br/>排程挑工作"] --> LFG
+    AFG --> BAB
+    RET["/ce-retro<br/>回顧 session"] -.環境修正.-> WK
+    RET -.教訓.-> CMP
     BR --> PL["/ce-plan<br/>Planning Contract"]
     BR --> LFG["/lfg"]
     PL --> WK["/ce-work"]
@@ -568,10 +672,36 @@ flowchart TD
     PK[(Compound Packs)] -.讀取.-> BR
     PK -.讀取.-> PL
     PK -.讀取.-> CR
+    PK -.讀取.-> WK
     PP["/ce-product-pulse"] -.後續.-> ID
 ```
 
-### 2.7 本章重點
+### 2.7 審查與驗證
+
+**情境**：AI 交給你一份計畫，說「可以動工了」。先不讀內文，用三個指令檢查骨架：
+
+```bash
+P=docs/plans/2026-12-22-1130-feat-export-plan.md
+grep -nE '^## (Goal Capsule|Product Contract|Planning Contract|Implementation Units|Verification Contract|Definition of Done)' "$P"
+grep -nE '^(- R[0-9]+\.|- AE[0-9]+\.|### U[0-9]+\.)' "$P"
+grep -nE '^(status|artifact_readiness):' "$P"
+```
+
+| 檢查點 | 預期結果 | 不符合時 |
+| --- | --- | --- |
+| 六個必備段落 | 第一個 `grep` 剛好六行 | 少了後四段＝還是需求文件，先 `/ce-plan <path>` 補完 |
+| ID 連續且不重複 | R、AE、U 各自唯一；跳號可以，重號不行 | 重號會讓 `Covers AE3` 指向錯的東西 |
+| 沒有狀態欄位 | 第三個 `grep` 沒有輸出 | 移除該欄位，改看 git |
+| 每個 R 都有單元負責 | 在 Implementation Units 中找得到每個 R-ID | 沒人負責的需求就是會漏做的需求 |
+
+手動比對容易漏，[附錄 I](#附錄-i檢查腳本-ce_checkpy) 的 `ce_check.py plan` 會一次做完上述檢查。
+
+**常見誤判**：
+
+- 「U3 不見了，是不是漏了一段？」不一定。U-ID 不重新編號，被刪除的單元會留下空號；從 git 歷史確認即可。
+- 「計畫沒寫程式碼，不夠詳細。」這是設計如此。該擔心的是相反情況：計畫裡有大段可執行程式碼。
+
+### 2.8 本章重點
 
 - v3.14 起 CE 是 root-native、skills-only；專家角色是 Skill 私有的 prompt assets。
 - brainstorm 與 plan 共用同一份統一計畫文件，用 R／A／F／AE／U 等穩定 ID 串起需求、實作與測試。
@@ -587,6 +717,7 @@ flowchart TD
 | Git | 支援 `git worktree` 的版本 | `ce-work`、`ce-worktree`、`ce-babysit-pr` 都依賴 worktree |
 | GitHub CLI（`gh`） | 選用，但 PR 相關流程需要 | `ce-commit-push-pr`、`ce-babysit-pr`、`ce-resolve-pr-feedback` 只支援 GitHub（含 `gh` 已設定的 GitHub Enterprise） |
 | Python | 選用 | 部分 Skill 的 bundled scripts 使用 Python；v3.21 起會自動探測直譯器，不寫死 `python3` |
+| Node.js | 只有跨模型協作需要 | 22.13 以上，含 `npx`；跨模型 peer 透過 [acpx](https://github.com/openclaw/acpx)（MIT License）啟動，首次執行會由 npm 下載 |
 | Bun | **一般使用不需要** | 只在開發 plugin 本身或維護 converter 時需要 |
 
 `/ce-setup` 會回報的選用工具：
@@ -595,7 +726,9 @@ flowchart TD
 | --- | --- |
 | `agent-browser` | 瀏覽器測試與 `ce-dogfood` QA |
 | `gh` | GitHub PR、issue 與 review 流程 |
-| `jq` | shell 流程中的 JSON 處理 |
+| `jq` | shell 流程中的 JSON 處理；跨模型 peer 也需要 |
+| `node`（含 `npx`） | 跨模型 peer |
+| `antigravity` | Gemini peer；只有設定中點名，或 `PATH` 上找得到 `agy` 時才列出 |
 | `ast-grep` | 語法感知的結構化程式碼搜尋 |
 | `ffmpeg` | `ce-riffrec-feedback-analysis` 的媒體切割與截圖 |
 
@@ -701,6 +834,20 @@ Copilot CLI 直接讀取 repo 中與 Claude 相容的 plugin manifest。
 
 安裝或更新後執行 `/reload` 或開新 session。
 
+**MiniMax Code（`mcode`）**：讀取既有的 `.claude-plugin/plugin.json`，但**不接受**含 symlink 或超過 1,024 個檔案的本機 plugin，所以要排除部分目錄後複製過去：
+
+```bash
+git clone --depth 1 --branch compound-engineering-v3.41.0 \
+  https://github.com/EveryInc/compound-engineering-plugin
+mkdir -p ~/.minimax/plugins/compound-engineering
+tar -C compound-engineering-plugin -c --exclude=./.git --exclude=./tests --exclude=./site -f - . \
+  | tar -x -C ~/.minimax/plugins/compound-engineering
+find ~/.minimax/plugins/compound-engineering -type l -delete
+mcode plugin list --marketplace local      # 應出現 compound-engineering@local
+```
+
+上游範例沒有 `--branch`，這裡加上是為了鎖定版本。Skills 以 `/compound-engineering:ce-plan` 的形式呼叫。使用具名 profile 或 `MINIMAX_DATA_DIR` 時，目的目錄要跟著改。
+
 **Cline**：先在 Cline 擴充套件啟用 **Settings → Features → Enable Skills**，再連結 Skills：
 
 ```bash
@@ -710,7 +857,7 @@ git clone https://github.com/EveryInc/compound-engineering-plugin
 ./compound-engineering-plugin/.cline/scripts/install-skills.sh --project
 ```
 
-安裝或更新後開新的 Cline task。版本鎖定與移除見 repo 的 `.cline/INSTALL.md`。
+安裝或更新後開新的 Cline task。要鎖定版本時，clone 指定 tag 後再執行同一支腳本（`git clone --branch compound-engineering-v3.41.0 …`）；移除方式見 repo 的 `.cline/INSTALL.md`。
 
 **Grok Build CLI（`grok`）**：
 
@@ -755,7 +902,13 @@ qwen extensions install EveryInc/compound-engineering-plugin:compound-engineerin
 }
 ```
 
-OpenCode 1.x 的 key 是單數的 `plugin`。修改後重新啟動 OpenCode；plugin 會直接註冊 Skills 與 `/commands`，不需要 Bun。版本鎖定範例見 `.opencode/INSTALL.md`。
+OpenCode 1.x 的 key 是單數的 `plugin`。修改後重新啟動 OpenCode；plugin 會直接註冊 Skills 與 `/commands`，不需要 Bun。要鎖定版本時在網址後加 `#<tag>`（上游 `.opencode/INSTALL.md` 的寫法）：
+
+```json
+{
+  "plugins": ["compound-engineering@git+https://github.com/EveryInc/compound-engineering-plugin.git#compound-engineering-v3.41.0"]
+}
+```
 
 **Pi**：
 
@@ -776,17 +929,20 @@ omp plugin install compound-engineering@compound-engineering-plugin
 - `omp install https://github.com/EveryInc/compound-engineering-plugin` 會以 npm 風格安裝，**沒有更新機制**，只適合鎖定快照。
 - 安裝後執行 `/reload-plugins` 或開新 session。
 
-**Antigravity CLI（`agy`）**：Google 已以 Antigravity CLI 取代消費者版 Gemini CLI（仍使用 Gemini 模型）。
+**Antigravity（App、CLI、IDE）**：v3.39 起有原生 manifest，用 CLI（`agy`）安裝一次，App 與 IDE 會自動同步。
 
 ```bash
 agy plugin install https://github.com/EveryInc/compound-engineering-plugin
 agy plugin list
 # 本地 checkout 或鎖定版本
-git clone https://github.com/EveryInc/compound-engineering-plugin
+git clone --branch compound-engineering-v3.41.0 https://github.com/EveryInc/compound-engineering-plugin
 agy plugin install ./compound-engineering-plugin
 ```
 
-repo 根目錄就是 plugin 套件（`plugin.json` 加 `skills/`）；`.agy/` 目錄保留為相容入口。`agy` 也會讀取 checkout 中的 `GEMINI.md`。
+- Antigravity 讀取 `.antigravity-plugin/plugin.json` 與根目錄的 `skills/`，安裝到 `~/.gemini/config/plugins/compound-engineering/`。
+- 只想在單一工作區使用時，把 plugin 目錄放到 `.agents/plugins/` 之下。
+- `.agy/` 目錄保留為相容入口。上游已移除舊版提供的 `GEMINI.md`，不要再依賴它。
+- 若 `agy plugin list` 顯示來源是 `gemini-cli`，代表裝的是舊版匯入，請依 [3.8](#38-升級既有安裝) 先移除再重裝。
 
 ### 3.7 支援矩陣與呼叫語法差異
 
@@ -800,6 +956,7 @@ repo 根目錄就是 plugin 套件（`plugin.json` 加 `skills/`）；`.agy/` �
 | GitHub Copilot（VS Code） | `Chat: Install Plugin from Source` | 重新安裝 | `/ce-plan` |
 | GitHub Copilot CLI | `/plugin marketplace add` + `/plugin install` | 同 Claude Code 模式 | `/ce-plan` |
 | Kimi Code CLI | `/plugins install <repo URL>` | 更新後 `/reload` | `/ce-plan` |
+| MiniMax Code | 複製到 `~/.minimax/plugins/compound-engineering` | 重新複製 | `/compound-engineering:ce-plan` |
 | Cline | `install-skills.sh --global／--project` | `git pull` 後開新 task | 依 Cline Skills |
 | Grok Build CLI | `grok plugin install` | `grok plugin update` | 依 `grok` |
 | Devin CLI | `devin plugins install` | `devin plugins update compound-engineering` | `/compound-engineering:ce-plan` |
@@ -808,7 +965,7 @@ repo 根目錄就是 plugin 套件（`plugin.json` 加 `skills/`）；`.agy/` �
 | OpenCode | `opencode.json` 的 `plugins`（1.x 為 `plugin`） | 重啟後依 git 參照 | `/ce-plan` |
 | Pi | `pi install git:…` | 依 Pi | 依 Pi |
 | oh-my-pi | `omp plugin marketplace add` + `install` | `autoUpdate auto` 或 `omp plugin upgrade` | `/skill:ce-plan`（手動限定或隱藏的 Skill 必須用此形式） |
-| Antigravity CLI | `agy plugin install <repo URL>` | 重新安裝 | 依 `agy` |
+| Antigravity App／CLI／IDE | `agy plugin install <repo URL>` | 先 `agy plugin uninstall` 再安裝 | 依 Antigravity |
 
 > 本手冊範例一律使用 `/skill-name` 形式。在 Codex 請改成 `$skill-name`（例如 `$ce-plan`、`$lfg`）；在 oh-my-pi，一般的 `/skill-name` 會由模型路由到可見的 Skill，但 🔒 手動限定或隱藏的 Skill 必須用 `/skill:<name>`。`/goal` 是 Codex 內建指令，不屬於 CE。
 
@@ -834,6 +991,13 @@ codex plugin add compound-engineering@compound-engineering-plugin
 
 **Grok Bot**：在該 Cursor 帳號重新安裝或 refresh（`/add-plugin compound-engineering`）。
 
+**Antigravity**（舊版經由 Gemini CLI 匯入，或安裝了較舊快照時）：
+
+```bash
+agy plugin uninstall compound-engineering
+agy plugin install https://github.com/EveryInc/compound-engineering-plugin
+```
+
 **手動設定過路徑的 host**：如果曾把 host 的來源設成 `plugins/compound-engineering` 的直接路徑或 sparse path，請改成 repo 根目錄、不設 sparse path。
 
 **清除舊版 Bun 安裝殘留**：若舊的 Bun 安裝仍遮蔽原生 plugin 的 Skills，從 repo checkout 執行清理：
@@ -853,7 +1017,7 @@ bun run cleanup --target all
 
 v3.24.0 起，`/ce-setup` 會偵測這段已退役的 tool map。
 
-**升級後**：重新執行 `/ce-setup`，讓它更新已提交的 `config.example.yaml`，並診斷已退役或格式錯誤的設定。
+**升級後**：重新執行 `/ce-setup`，讓它更新已提交的 `config.example.yaml`、把舊範本寫成的 `config.yaml` 換成新範本（保留你的設定值，整份檔案經你同意才寫入），並診斷已退役或格式錯誤的設定。從 v3.30.3 升級的完整步驟見 [16.5](#165-v3303-升級到-v3410-的步驟)。
 
 ### 3.9 Windows 注意事項
 
@@ -865,6 +1029,8 @@ v3.24.0 起，`/ce-setup` 會偵測這段已退役的 tool map。
 | 長時間任務 | `ce-babysit-pr` 的 watcher（v3.21）與跨模型 peer job runner 皆支援原生 Windows |
 | 路徑長度 | `ce-work` 與 `ce-worktree` 會建立 worktree；建議專案路徑簡短，或啟用 Windows 長路徑（`git config --global core.longpaths true`） |
 | `gh` 輸出 | v3.22 修正了 Windows 上 `gh` 輸出的 UTF-8 解碼 |
+| 跨模型 peer | 原生 Windows **無法**啟動 OpenCode、Pi 與 Antigravity peer；Codex、Claude、Grok、Cursor 不受此限制 |
+| `afg` | 依賴檔案鎖定，在原生 Windows 不會採取行動；請在 WSL、Linux 或 macOS 執行 |
 
 Windows 上安裝 Claude Code 與 `gh` 的方式請參考《Claude Code 工具教學手冊》與《github使用教學》。
 
@@ -878,7 +1044,36 @@ Windows 上安裝 Claude Code 與 `gh` 的方式請參考《Claude Code 工具�
 - 版本號由 release-please 自動管理，一般 feature PR **不應**手動改 plugin 或 marketplace manifest 的版本。
 - 非維護者的貢獻需遵守 PR 揭露規範（v3.21 加入），例如註明使用的模型。
 
-### 3.11 本章重點
+### 3.11 審查與驗證
+
+AI 很常寫出「看起來像真的」安裝指令。收到任何安裝步驟時，依下表檢查，全部通過才交給團隊使用。
+
+**AI 產出範例**（有三個錯誤，先自己找）：
+
+```bash
+codex plugin install compound-engineering
+/plugin update compound-engineering
+npx compound-engineering install
+```
+
+| 行 | 問題 | 正確寫法 | 怎麼查證 |
+| --- | --- | --- | --- |
+| 1 | Codex 沒有這個子指令 | `codex plugin marketplace add …` 後 `codex plugin add …@…` | 上游 README「Codex CLI」段 |
+| 2 | 沒有先 refresh marketplace，會停在舊版 | 先 `/plugin marketplace update compound-engineering-plugin` | `docs/install/upgrading.md` |
+| 3 | 把不明套件當成安裝器，這也是供應鏈風險 | 只用 host 的 plugin 機制 | README FAQ：一般安裝不需要 Bun 或 npm 套件 |
+
+**安裝完成的驗證**：
+
+| 檢查 | 做法 | 預期結果 |
+| --- | --- | --- |
+| 版本正確 | `/ce-setup` 或 host 的 plugin 清單 | 顯示你要的版本（例如 3.41.0），不是只看到「安裝成功」 |
+| Skill 真的載入 | 開新 session，輸入 `/ce-`（Codex 為 `$ce-`） | 補完清單出現 `ce-plan`、`ce-help` 等 |
+| 沒有重複來源 | 補完清單中每個 Skill 只出現一次 | 重複代表舊安裝仍在，依 3.8 清理 |
+| 新版行為 | 問 `/ce-help 我裝的是哪一版？有沒有 afg？` | v3.41.0 應該有 `afg`；回答「沒有」表示仍是舊快照 |
+
+**常見誤判**：看到更新指令沒有報錯就認定升級成功。Claude Code 在讀到舊快照時同樣不會報錯，一定要核對版本號。
+
+### 3.12 本章重點
 
 - 每個 host 都用自己的原生 plugin 機制安裝，不需要 Bun；舊版手冊中的 `/install-plugin`、`codex install`、`gh copilot plugin add` 等指令並不存在。
 - 升級時一定要先 refresh marketplace 再更新 plugin。
@@ -888,16 +1083,18 @@ Windows 上安裝 Claude Code 與 `gh` 的方式請參考《Claude Code 工具�
 
 ### 4.1 /ce-setup：健康檢查與初始化
 
-> 🔒 手動：只能由使用者明確呼叫，討論「setup」不會觸發它。
-
 `/ce-setup` 是安裝後、升級後、或接手新 repo 時的第一個指令。它是診斷與設定工具，**不是**依賴安裝器。
 
 ```text
-/ce-setup                    # 健康檢查 + 經同意後的 repo 本地修正
-/ce-setup pack:house-rules   # 建立一個 Compound Pack 骨架（見 10.2）
+/ce-setup                                   # 健康檢查 + 經同意後的 repo 本地修正
+/ce-setup pack:house-rules                  # 建立一個 Compound Pack 骨架（見 10.2）
+/ce-setup standards                         # 從 PR 歷史草擬或更新 CODING_STANDARDS.md 與 REVIEW.md
+/ce-setup standards mode:non-interactive    # 排程用：不提問，改以 PR 呈現變更
 ```
 
-Codex 上為 `$ce-setup`，oh-my-pi 上為 `/skill:ce-setup`。在非 git 目錄執行時，只回報工具能力，不寫任何檔案。
+Codex 上為 `$ce-setup`。在非 git 目錄執行時，只回報工具能力，不寫任何檔案。
+
+> v3.41.0 的 `SKILL.md` 已**沒有** `disable-model-invocation`，代表模型在你要求設定 CE 時可以自行叫用它；上游指南頁仍寫著「只在你明確呼叫時執行」，兩者不一致，本手冊以 `SKILL.md` 為準。檔案修改仍會先徵求同意。
 
 **三個階段**：
 
@@ -913,13 +1110,27 @@ Codex 上為 `$ce-setup`，oh-my-pi 上為 `/skill:ce-setup`。在非 git 目錄
 | --- | --- |
 | 從 bundled 範本更新 `.compound-engineering/config.example.yaml` | 不需（在 git repo 內一律執行） |
 | 刪除已淘汰的 `compound-engineering.local.md` | 需要 |
-| `config.yaml` 不存在時建立 | 需要；**絕不覆寫**既有的 `config.yaml` 或 `config.local.yaml`，也**不會建立** `config.local.yaml` |
+| `config.yaml` 不存在時建立 | 需要；**不會建立** `config.local.yaml` |
+| 把舊範本寫成的 `config.yaml` 更新到新範本 | 需要，整份一次核准；你啟用的設定與註解會保留，退役的設定附理由移除，無法辨識的內容集中到檔案末段 |
+| 草擬或更新 `CODING_STANDARDS.md`、`REVIEW.md` | 需要（見下方「審查文件」） |
+| 預先下載跨模型 peer 需要的 acpx 與轉接套件 | 需要；不同意就等第一次使用時才下載 |
 | 把 `.compound-engineering/*.local.yaml` 加入 `.gitignore` | 需要；只在 `config.local.yaml` 已存在且未被忽略時提議 |
 | 把 `.context/compound-engineering/` 加入 `.gitignore` | 需要 |
 | 在根目錄的 agent 指令檔（`AGENTS.md`、`CLAUDE.md` 等）加一行指向 `<root>/solutions/` 知識庫 | 需要；只在知識庫有納入版控、且檔案已存在時提議，不會建立檔案 |
 | 加入 compounding 常駐指令（offer-first 或自動兩種版本，原文照錄） | 需要 |
 | 加入 `ce-noslop` 對話語域指令（報告先講結果，不加客套、不敘述過程） | 需要 |
 | 修復無效的 `docs_root` 或 CE Work engine 設定區塊 | 需要 |
+
+**審查文件**（v3.34 起）：多數團隊想寫審查規範卻卡在空白頁。`/ce-setup standards` 從已修正的審查意見、被團隊否決的意見、修正 commit、learning 與指令檔中既有的規則找證據，再草擬：
+
+| 檔案 | 內容 | 何時產生 |
+| --- | --- | --- |
+| `CODING_STANDARDS.md` | 有證據、能從 diff 看出、且沒有 lint 或 CI 檢查的缺陷類型 | 有證據時 |
+| `REVIEW.md` | 審查如何進行；第一行是 `@CODING_STANDARDS.md` | 一律與上者一起草擬 |
+| `.cursor/BUGBOT.md` | 指向上面兩份檔案，不複製規則 | 只在 repo 使用 Cursor Bugbot 時 |
+
+- 互動模式會逐條列出規則與背後的 PR，你同意後才寫入。
+- 無人值守模式會開 PR，最後一行是 `Setup complete: <URL>` 或 `Setup skipped: <reason>`，方便排程判讀；新規則必須在證據中出現不只一次。被審查者刪掉的規則不會再提，除非有新證據。
 
 健康檢查輸出示意（摘自上游 guide）：
 
@@ -946,14 +1157,16 @@ CE 的選用預設值放在兩個檔案：
 **解析規則**：
 
 - **一般 key**：先讀 `config.local.yaml`，再讀 `config.yaml`，第一個有效（未註解）的值勝出；檔案不存在就跳過；無效或空的純量值會繼續往下一層找，最後才用 Skill 預設值。
-- **list 或 map**：只要出現（包括空的），就**整個取代**該 key。例外是 `packs`：兩個檔案的清單會**串接**，個人檔只能新增、不能刪除團隊的 pack。
+- **list 或 map**：只要出現（包括空的），就**整個取代**該 key。v3.30.3 時 `packs` 是例外，兩個檔案會串接；v3.41.0 已把 packs 移出這兩個檔案，這個例外不存在了。
+- **`packs:` 不再讀取**：留在任一 config 檔都會在每次執行時回報錯誤。請搬到 repo 根目錄 `compound.yaml` 的 `uses:`（見 [10.2](#102-建立第一個-pack)）。
+- **`autonomous_*`**：規則相反。預設分支上的 `config.yaml` 有 `autonomous_profile` 時，它就是政策，`config.local.yaml` 只能收緊；**沒有時，該機器的 `config.local.yaml` 會成為完整政策**。無效值會**關閉**自動模式，不會退回預設（見 8.7）。
 - **`docs_root`**：只從 `config.yaml` 讀取；寫在 `config.local.yaml` 會被忽略。
 - `.gitignore` 不影響解析，兩個檔案無論是否被忽略都有效。
 - **當次任務的指示永遠優先**：對話中直接的指示 > 已載入的 session 與專案指示（`AGENTS.md`、`CLAUDE.md` 等）> config > Skill 預設。
 
 > ⚠️ 不要在任何 config 檔放入憑證、CLI 指令或 host 旗標。config 是「預設值」，不是另一份 agent 指令檔。
 
-**完整選項一覽**（v3.30.3）：
+**完整選項一覽**（v3.41.0）：
 
 | 使用者 | Key | 說明與可用值 |
 | --- | --- | --- |
@@ -961,16 +1174,19 @@ CE 的選用預設值放在兩個檔案：
 | `ce-ideate`／`ce-brainstorm`／`ce-plan` | `ideate_output`、`brainstorm_output`、`plan_output` | `md` 或 `html`；ideation 預設 HTML，brainstorm 與 plan 預設 markdown |
 | `ce-plan` | `plan_skip_scoping_confirm` | `true` 略過開始規劃前的範圍確認；預設 `false`；真正的阻斷問題與計畫後選單仍會出現 |
 | `ce-plan`／`ce-brainstorm` | `plan_model`、`brainstorm_model` | model elevation：把推理最重的步驟交給指定模型別名（如 `fable`、`opus`）；預設關閉（見 11.2） |
+| `ce-plan`／`ce-brainstorm` | `plan_effort`、`brainstorm_effort` | 上述步驟的推理強度：`low`、`medium`、`high`、`xhigh`、`max`；無效值會讓該次**不做** elevation |
 | `ce-work`／`lfg` | `work_engine_mode`、`work_engine_preferences` | 實作者偏好：`off`／`prefer`／`require` 加上有序的 harness 清單（見 4.4） |
 | `ce-work`／`lfg` | `work_engine_effort` | 外部 worker 的推理強度，以 harness 為 key 的 map |
 | `ce-code-review`／`ce-doc-review` | `cross_model_review_mode` | `auto`（預設）或 `off`；`off` 時審查內容不會送往第二個模型供應商（見 11.3） |
-| `ce-code-review`／`ce-doc-review` | `cross_model_peer` | 偏好的 peer：`codex`、`claude`、`grok`、`cursor`、`composer`、`opencode` |
+| `ce-code-review`／`ce-doc-review` | `cross_model_peer` | 偏好的 peer：`codex`、`claude`、`grok`、`antigravity`、`cursor`、`composer`、`opencode`、`pi` |
+| `ce-code-review`／`ce-doc-review` | `review_subagents` | 以 harness 為 key 的 map，設定同 host 審查 subagent 的 `model` 與 `effort`；Codex 預設 `gpt-6.1-terra`、`high` |
 | `ce-code-review`／`ce-doc-review` | `cross_model_model`、`cross_model_effort` | 鎖定 peer 的模型與推理強度；peer 無法支援時會略過並說明，不會替換 |
 | `ce-commit-push-pr` | `pr_teaching_section`、`pr_teaching_archive`、`auto_babysit` | PR「New concepts」段落（預設 `true`）、把 explainer 存到 `docs/explainers/`（預設 `false`）、開 PR 後自動交給 `ce-babysit-pr`（預設 `true`） |
 | `ce-product-pulse` | `pulse_*` 系列 | 產品名稱、回溯窗、事件、資料來源等，由首次訪談寫入（見 6.2） |
 | `ce-promote` | `ce_promote_spiral_optout` | `true` 不再提議設定 Spiral |
 | `ce-sweep` | `feedback_sources`、`sweep_state_path`、`sweep_ack_cap`、`sweep_lease_ttl_minutes`、`sweep_shared_branch` | 回饋來源與 sweep 狀態，由設定訪談寫入（見 6.3） |
-| 規劃與審查 Skill | `packs` | Compound Packs 清單（🧪，見第 10 章） |
+| `afg` | `autonomous_*` 系列 | 無人值守自動模式的授權範圍與落地方式；`autonomous_profile` 未設定時只回報、不動手（見 8.7） |
+| （已退役） | `packs` | 改到 `compound.yaml` 的 `uses:`（🧪，見第 10 章） |
 
 **團隊範例**：
 
@@ -984,17 +1200,21 @@ cross_model_review_mode: off
 
 # 開 PR 後不要自動啟動持續監看（避免無上限的 token 消耗）
 auto_babysit: false
+```
 
-packs:
+```yaml
+# compound.yaml（repo 根目錄，提交到 repo；Packs 只從這裡讀）
+uses:
   - source: compound-packs/house-rules
 ```
 
 ```yaml
 # .compound-engineering/config.local.yaml（個人覆寫，不提交）
 plan_model: fable
-packs:
-  - source: ~/compound-packs/my-style    # 只會「加上」個人 pack
+plan_effort: xhigh
 ```
+
+> ⚠️ **`off` 的陷阱**：YAML 1.1 解析器（例如 Python 的 PyYAML）會把 `cross_model_review_mode: off` 讀成布林值 `False`。CE 自己處理得了，但若你用腳本稽核各 repo 的設定，直接比對字串 `"off"` 會誤判為沒有設定。附錄 I 的腳本已處理這個情況。
 
 ### 4.3 docs_root：搬移 artifact 根目錄
 
@@ -1035,11 +1255,11 @@ work_engine_effort:
 
 | 規則 | 說明 |
 | --- | --- |
-| 支援的 harness | `codex`、`claude`、`grok`、`cursor`、`opencode` |
+| 支援的 harness | `codex`、`claude`、`grok`、`antigravity`、`cursor`、`opencode`、`pi` |
 | 走訪順序 | 依清單順序；與目前 host／預設模型相同的項目會跳過，同 harness 但不同模型的項目仍可用 |
 | `prefer` | 依序嘗試，全部不可用時以目前 harness 與 session 模型實作，並揭露一次 |
 | `require` | 在路由可用時固定使用指定的外部身分，不會換成未要求的外部接收者；路由不可用時同樣退回本地並揭露 |
-| `work_engine_effort` | 每個值必須是該 harness 自己的等級（claude `low`..`max`；codex `low`..`xhigh`，部分模型另有 `max`、`ultra`；grok `low`..`xhigh`；Cursor 路由不接受）。未列出的 harness 維持預設：Codex 與 Claude 為 `high`、原生 Grok 為 `xhigh`。無法執行的等級會讓該項目不可用。強度在執行開始時固定，之後改 config 不影響進行中的 run |
+| `work_engine_effort` | 每個值必須是該 harness 自己的等級（claude `low`..`max`；codex `low`..`xhigh`，部分模型另有 `max`、`ultra`；grok `low`..`xhigh`；antigravity `low`..`high`；OpenCode 2.x 依模型而定；Cursor 與 Pi 路由不接受）。未列出的 harness 維持預設：Codex、Claude 與 Antigravity 為 `high`、原生 Grok 為 `xhigh`。無法執行的等級會讓該項目不可用。強度在執行開始時固定，之後改 config 不影響進行中的 run |
 | 逾時 | `xhigh`、`max` 的單輪較長，可能觸及 worker 的 600 秒閒置上限 |
 | 單次覆寫 | 對話中說「use Codex for implementation」或「only use Composer for implementation」即可，不必改 config |
 
@@ -1050,7 +1270,8 @@ work_engine_effort:
 | 檔案 | 讀取時機 | 適合放什麼 | 不適合放什麼 |
 | --- | --- | --- | --- |
 | `AGENTS.md`／`CLAUDE.md`（依 host） | 每個 turn 都在 context 中 | 專案概述、架構約定、知識庫位置、少量常駐指令（例如何時呼叫 `ce-plan`、`ce-compound`） | 冗長的規則清單（會占用每一輪的 context） |
-| `CODING_STANDARDS.md` | 只在 `ce-code-review` 時由一個 reviewer 讀一次 | 團隊要強制的審查規則，可以越寫越多 | 一般說明文字 |
+| `CODING_STANDARDS.md` | `ce-code-review` 時由一個 reviewer 讀一次；撰寫程式時由指令檔中的指引帶到 | 團隊要強制的審查規則，可以越寫越多 | 一般說明文字 |
+| `REVIEW.md` | `ce-code-review` 與 Claude Code Review 執行時 | 嚴重度定義、不要回報什麼、數量上限、需要的證據 | 程式碼規則（放 `CODING_STANDARDS.md`） |
 | `STRATEGY.md` | `ce-ideate`、`ce-brainstorm`、`ce-plan`、`ce-product-pulse` 讀取 | 產品方向 | 功能清單、時程 |
 | `CONCEPTS.md` | 規劃與 brainstorm 時對照 | 領域術語 | 實作細節 |
 | `.compound-engineering/config.yaml` | Skill 執行時 | CE 的預設值 | 指令、憑證 |
@@ -1060,7 +1281,7 @@ work_engine_effort:
 1. **位置決定範圍**：根目錄的檔案管整個 repo；`skills/CODING_STANDARDS.md` 只管 `skills/` 之下。多個檔案可同時作用於同一個檔案。
 2. **格式不拘**：散文、條列、表格、標題皆可，有無 frontmatter 都行，內容就是契約。
 3. **逐檔取代指令檔作為審查標準**：有 `CODING_STANDARDS.md` 管轄的變更檔，以它為準；沒有的檔案仍以 `CLAUDE.md`／`AGENTS.md` 為準。同一檔案不會同時以兩者評分，報告的 Coverage 段會註明用了哪個 fallback。
-4. **可以一直長大**：指令檔每一輪都載入，所以要短；審查規則檔只在審查時讀一次，所以把可強制的規則放這裡。
+4. **可以一直長大**：指令檔每一輪都載入，所以要短；審查規則檔不會每一輪載入，所以把可強制的規則放這裡。
 
 ```markdown
 # Coding Standards
@@ -1070,6 +1291,26 @@ work_engine_effort:
 - 日誌不得輸出密碼、Token、身分證字號與完整帳號。
 - 新的資料庫 migration 必須可重複執行，且附 rollback 腳本。
 ```
+
+**`REVIEW.md`：審查政策**（v3.34 起）。`CODING_STANDARDS.md` 說「正確的程式碼長什麼樣子」，`REVIEW.md` 說「審查要怎麼進行」。它與 [Claude Code Review](https://code.claude.com/docs/en/code-review-customize) 讀的是同一個檔案：
+
+```markdown
+@CODING_STANDARDS.md
+
+# Review instructions
+
+- 認證、金流、個資外洩一律是 Important。
+- 命名與排版最多列為 Nit，每次審查不超過 5 則。
+- 不要回報 `src/gen/` 之下的檔案，那是產生的程式碼。
+- 宣稱「會造成某行為」時，必須附 `檔案:行號`，不可只從名稱推測。
+```
+
+| 規則 | 說明 |
+| --- | --- |
+| 從 base 讀取 | PR 自己修改的 `REVIEW.md` 不會用在這次審查，防止有人用 PR 關掉對自己的檢查；政策變更要先合併 |
+| 嚴重度對應 | Important → P0／P1；Nit → P3 |
+| 位置 | 子目錄的 `REVIEW.md` 疊加在根目錄之上，只管自己的路徑 |
+| 刪除會計數 | Coverage 會列出政策移除或降級了多少 finding，所以「安靜的審查」不會看起來比實際乾淨 |
 
 **常駐指令範例**（上游 guides 提供的寫法，可放進 `AGENTS.md`／`CLAUDE.md`）：
 
@@ -1089,11 +1330,46 @@ work_engine_effort:
 - 一次性的選擇用當次對話指示，不要改 config。
 - 每次升級 plugin 後重新執行 `/ce-setup`，更新範本並找出已退役或格式錯誤的設定。
 
-### 4.7 本章重點
+### 4.7 審查與驗證
+
+**AI 產出範例**：你請 AI「幫 repo 設定 CE，要符合機密資料政策」，它給你：
+
+```yaml
+# .compound-engineering/config.yaml
+plan_effort: ultra
+cross_model_review_mode: disabled
+cross_model_api_key: put-it-in-env
+packs:
+  - source: compound-packs/banking
+autonomous_profile: hands-off
+```
+
+| 行 | 問題 | 後果 |
+| --- | --- | --- |
+| `plan_effort: ultra` | 不是有效值 | 該次不做 model elevation，你以為用了強模型其實沒有 |
+| `cross_model_review_mode: disabled` | 只接受 `auto` 或 `off` | **無效值會往下找預設值 `auto`，審查內容可能送往第二家供應商**，與你要的正好相反 |
+| `cross_model_api_key` | 不存在的 key，而且 config 不可放憑證 | 沒有作用，還養成把金鑰放設定檔的習慣 |
+| `packs:` | 已退役的位置 | 規則不會生效，每次執行都報錯 |
+| `autonomous_profile: hands-off` | 沒人要求，卻授權無人值守合併 | 最危險的一行；看起來只是「順便幫你設定好」 |
+
+**驗證步驟**：
+
+| 步驟 | 指令或動作 | 預期結果 |
+| --- | --- | --- |
+| 1. 結構檢查 | `python ce_check.py config .`（附錄 I） | 0 個 ERROR；每個 WARN 都有人確認過 |
+| 2. 對照範本 | `git diff --no-index .compound-engineering/config.example.yaml .compound-engineering/config.yaml` | 每個啟用的 key 都能在範本中找到 |
+| 3. 健康檢查 | `/ce-setup` | 沒有退役或無效設定的提示 |
+| 4. 行為驗證 | 對一個會觸發 adversarial 審查的小 diff 執行 `/ce-code-review` | Coverage 寫著 `disabled by checkout config` |
+
+第 4 步最重要：前三步只證明檔案寫對了，第四步才證明**資料真的沒有送出去**。
+
+**審查 `CODING_STANDARDS.md` 草稿時**，每條規則問三件事：背後有哪個 PR 或事故？只看 diff 能不能判斷違反？有沒有 lint 可以取代它？三個問題有一個答不出來，就先不要收。
+
+### 4.8 本章重點
 
 - `/ce-setup` 只診斷與在你同意後修正 repo 本地狀態，不安裝依賴、不建立 agent 指令檔。
-- 設定解析順序：當次指示 > session／專案指示 > `config.local.yaml` > `config.yaml` > Skill 預設；`docs_root` 只認 `config.yaml`，`packs` 兩層串接。
-- 審查規則寫在 `CODING_STANDARDS.md`，讓審查的嚴格度也能「複利」成長。
+- 設定解析順序：當次指示 > session／專案指示 > `config.local.yaml` > `config.yaml` > Skill 預設；`docs_root` 只認 `config.yaml`，Packs 只認 `compound.yaml`。
+- 程式碼規則寫在 `CODING_STANDARDS.md`、審查政策寫在 `REVIEW.md`；無效的設定值常常不會報錯，要用實際行為驗證。
 
 ## 5. Core Loop：核心循環
 
@@ -1103,12 +1379,14 @@ work_engine_effort:
 flowchart LR
     I["/ce-ideate<br/>值得探索什麼？<br/>（選用）"] --> B["/ce-brainstorm<br/>它需要是什麼？"]
     B --> P["/ce-plan<br/>要完成它需要什麼？"]
-    P --> W["/ce-work<br/>動手做"]
-    W --> S["/ce-simplify-code<br/>精簡"]
-    S --> R["/ce-code-review<br/>審查"]
-    R --> C["/ce-compound<br/>記錄學到的東西"]
-    C -.docs/solutions/ 作為下次的依據.-> B
-    C -.-> P
+    subgraph WK["/ce-work"]
+        W[實作與測試] --> S["ce-simplify-code<br/>精簡"]
+        S --> R["ce-code-review<br/>審查"]
+    end
+    P --> W
+    R --> PR[PR]
+    PR --> C["/ce-compound<br/>留住教訓"]
+    C -.測試、規則、learning<br/>作為下次的依據.-> P
 ```
 
 **標準循環**（README 範例）：
@@ -1117,10 +1395,10 @@ flowchart LR
 /ce-brainstorm make background job retries safer
 /ce-plan
 /ce-work
-/ce-simplify-code
-/ce-code-review
 /ce-compound
 ```
+
+`/ce-work` 會在開 PR 前自行精簡與審查。只有在程式碼**不是**由 `/ce-work` 寫出時，才需要自己執行 `/ce-simplify-code` 與 `/ce-code-review`。
 
 **判斷要從哪一步開始**：
 
@@ -1140,7 +1418,7 @@ flowchart LR
 
 **用途**：還沒有具體想法時，產出一組有依據、排序過的候選方向。它先蒐集依據，再用多種思考框架產生構想，最後只保留通過對抗式篩選的項目。
 
-**何時用**：greenfield、程式碼庫健檢、從 issue tracker 找模式、「surprise me」、命名、商業策略等，**也可用於非軟體主題**。
+**何時用**：發想全新產品、程式碼庫健檢、從 issue tracker 找模式、「surprise me」、命名、商業策略等，**也可用於非軟體主題**。
 
 **何時不用**：已有具體功能 → `/ce-brainstorm`；選項已在桌上需要裁決 → `/ce-pov`；需求已就緒 → `/ce-plan`；在除錯 → `/ce-debug`。
 
@@ -1152,6 +1430,7 @@ flowchart LR
 /ce-ideate what product opportunities do you see across our open GitHub issues?
 /ce-ideate surprise me
 /ce-ideate developer experience improvements output:md
+/ce-ideate an ambitious iPhone game that uses location and the phone's other sensors
 ```
 
 | 引數 | 效果 |
@@ -1167,13 +1446,15 @@ flowchart LR
 
 **機制重點**：
 
-1. **先蒐集依據**：平行讀取程式碼庫、`docs/solutions/`、網路上的既有作法，以及選用的 Slack 或 issue 資料；在 repo 中還會由便宜的 scout 擷取附 `file:line` 的原文引用。
+1. **先蒐集依據**：平行讀取程式碼庫、`docs/solutions/`、網路上的既有作法，以及選用的 Slack 或 issue 資料；在 repo 中，每個構想 agent 會自行閱讀相關程式碼，並引用讀到的 `path:line`。
 2. **切出 3–5 個面向（axes）**，避免所有框架都落在同一塊。
 3. **六種思考框架**：痛點與摩擦；反轉、移除或自動化；打破假設；槓桿與複利；跨領域類比；翻轉限制。
 4. **每個構想必須標明依據**：`direct:`（引用證據）、`external:`（既有作法）、`reasoned:`（寫出完整推論）。沒有依據的構想直接淘汰。
 5. **兩層批判**：沒參與產生的 verifier 嘗試推翻每個候選；再由 orchestrator 做最終取捨，每個被淘汰的構想都附一行理由。
 
 一般執行約產生 36–48 個原始構想，保留 5–7 個。
+
+**全新產品模式（greenfield，v3.41 起）**：當你要求的是「還不存在、也還沒定義」的東西時自動採用，在 repo 內外都可以。差別在於：構想由主執行緒逐一寫出，避免平行 agent 彼此重複；不先切面向；每輪會指出多數構想的共同點，並刻意產生反向構想；六種框架中的痛點、反轉、槓桿改為「期望的體驗、獨特的能力、人的行為」。判斷依據是**你在選什麼**，不是用詞多大膽；「為搜尋頁想些有野心的點子」仍是改善模式。
 
 **產出**：排序後的 ideation 檔，預設為自含 HTML；`docs/ideation/` 存在時寫入該目錄，否則寫到 `/tmp/compound-engineering-<uid>/`。結束時提供選單：在瀏覽器開啟、用 `ce-brainstorm` 深入某個構想、先討論、或結束。說 `discard` 可刪除本次建立的檔案。
 
@@ -1187,7 +1468,7 @@ flowchart LR
 
 **何時用**：想法只有雛形、有多種可行解、範圍不清楚（「加通知」：什麼通知、給誰、何時）、需要可交接的需求文件、在不熟悉的領域工作、非軟體議題。
 
-**何時不用**：還不知道要做什麼 → `/ce-ideate`；需求已明確 → `/ce-plan`；「要不要採用 X」→ `/ce-pov`；已知根因的 Bug → `/ce-debug`。
+**何時不用**：還不知道要做什麼 → `/ce-ideate`；需求已明確 → `/ce-plan`；「要不要採用 X」→ `/ce-pov`；Bug → `/ce-debug`，根因已知且修法明顯時直接修。
 
 **呼叫方式**：
 
@@ -1207,6 +1488,7 @@ flowchart LR
 | --- | --- |
 | 一次一個問題 | 優先用 host 的阻斷式提問工具與單選選項，永遠可自由輸入；能從 repo 或其他來源查到的事實不會拿來問你 |
 | 依工作量調整流程 | Lightweight（在對話中結束，不寫檔）、Standard、Deep（跨領域）、Deep-product（必須確立對象、核心成果、定位與持久性） |
+| Vocabulary lens | v3.40 起：你用日常用語描述、而該領域已有正式名稱時，在第一個問題之前先列出這些名稱，各附白話意思與一個 agent 當下打開確認過的實際專案或論文連結；`CONCEPTS.md` 已有自己的說法時，以專案用詞為準 |
 | Gap lenses | 只在問題真的存在時追問：Evidence（沒有觀察到的行為）、Specificity（受益者太抽象）、Counterfactual（不知道現況）、Attachment（已把某種解法當成目標）、Durability（僅 Deep-product） |
 | 2–3 個做法 | 至少一個非顯而易見的角度；停在機制與產品形狀層級，不做架構決策 |
 | 不擴張範圍 | 只有在目標不靠它就無法達成，或少了它會造成來不及發現的傷害時，才建議額外的範圍或 safeguard；之後難以補上的東西會以明確選項交給你決定 |
@@ -1215,7 +1497,7 @@ flowchart LR
 | Blindspot pass | 你表示不熟悉時，先列出 3–7 個決策與風險及建議預設值，未逐一討論的採預設並記為假設 |
 | Grounding 與驗證 | Standard 以上會由 scout 平行蒐集附 `file:line` 的依據（含符合的 Compound Pack 規則）；寫檔前由沒看過對話的 verifier 檢查 Product Contract 對 repo 的陳述 |
 
-**產出**：`docs/plans/` 下的 requirements-only 統一計畫，含 Product Contract 與 R／A／F／AE-ID。非軟體主題則是對話摘要，可選擇存檔、發佈到 Proof 或交給 `ce-plan`。
+**產出**：`docs/plans/` 下的 requirements-only 統一計畫，含 Product Contract 與 R／A／F／AE-ID。非軟體主題則是對話摘要，可選擇存檔、發佈一份副本（你指定的發佈工具或 host 的 artifact 工具），或交給 `ce-plan`。
 
 **串接**：結束選單提供：以 `ce-plan` 建立實作計畫（建議）、以 `lfg` 自動交付、壓力測試或做原型、繼續提問。**沒有**直接跳到 `ce-work` 的選項。
 
@@ -1230,7 +1512,7 @@ flowchart LR
 
 **何時用**：有 requirements-only 計畫、清楚的 issue 或 PRD；多步驟工作需要排序；想在動工前列出測試情境；接手過時的計畫要加深；非軟體的多步驟工作；需要結構化答案的調查性問題。
 
-**何時不用**：改動已具體到檔案且不碰風險面 → 直接做或 `/ce-work`；產品方向未定 → `/ce-brainstorm`；根因已知的 Bug → `/ce-debug`。
+**何時不用**：改動已具體到檔案且不碰風險面 → 直接做或 `/ce-work`；產品方向未定 → `/ce-brainstorm`；根因未知的 Bug → `/ce-debug`；根因已知且修法明顯 → 直接修或 `/ce-work`。
 
 **呼叫方式**：
 
@@ -1268,7 +1550,13 @@ flowchart LR
 - **Bake-off**：Standard／Deep 的 Durable 計畫若在研究後仍有代價高、難以回頭、且需要先發展才能比較的技術選擇，會自動執行 `ce-bakeoff`（見 7.1）。
 - **`ce-explain`**：Standard／Deep 計畫中依賴既有行為或未知設計理由的選擇，會先用 `ce-explain` 追查。
 
-**產出**：`docs/plans/YYYY-MM-DD-HHMM-<type>-<name>-plan.md`；從 brainstorm 來的計畫就地補上實作規劃。結束選單：開始 `ce-work`（建議）、host 支援時以 `/goal` 執行、處理剩餘審查項目或做原型、建立 tracked issue、開啟 HTML 計畫。
+- **預設一個 PR**（v3.36 起）：只有在分開才能安全上線、或你要求時，才把計畫拆成多個 PR。拆分時每個 PR 是一個 `### PR1: <名稱>` 段落，並以 `Waits on:` 標明順序限制：可能只限制合併順序，也可能要等前一個 PR 合併或部署完成才能開始。
+
+**產出**：`docs/plans/YYYY-MM-DD-HHMM-<type>-<name>-plan.md`；從 brainstorm 來的計畫就地補上實作規劃。結束選單：處理剩餘審查項目或做原型（有這個選項時建議先做）、開始 `ce-work`（其他情況的建議）、建立 tracked issue、開啟 HTML 計畫。舊版選單中的 `/goal` 已移除；想用 host 的 `/goal` 時自行輸入，並以 `ce-work` 的**完成狀態**為條件，因為 `/goal` 的判斷只看對話紀錄（上游範例）：
+
+```text
+/goal The ce-work skill has implemented docs/plans/<plan>.md and finished its shipping handoff (a PR or a local commit) with a verified review receipt or an authorized review-skip phrase, or reported a blocker
+```
 
 **常駐指令範例**：見 [4.5](#45-指令層claudemdagentsmd-與-coding_standardsmd)。
 
@@ -1283,7 +1571,7 @@ flowchart LR
 
 **何時用**：計畫已就緒；沒有計畫的中小型工作（bare prompt）；續做部分完成的工作；需要保守的平行執行。
 
-**何時不用**：產品行為未定 → `/ce-brainstorm`；非 trivial 工作還沒有護欄 → `/ce-plan`；根因已知的 Bug → `/ce-debug`。
+**何時不用**：產品行為未定 → `/ce-brainstorm`；非 trivial 工作還沒有護欄 → `/ce-plan`；根因未知的 Bug → `/ce-debug`。
 
 **呼叫方式**：
 
@@ -1317,7 +1605,9 @@ flowchart LR
 | 測試證據 | 改變行為前先找到既有測試，選擇正確的證明方式（既有失敗測試、強化既有測試、新增聚焦的失敗測試、characterization 測試、或記錄例外與替代驗證）；完成前往外追兩層 callback、middleware、observer |
 | 只建構被要求的東西 | 未要求的機制依 sizing 規則判斷；替換的介面若所有呼叫端都在 repo 內，就一併更新並移除舊版；同一個失敗檢查修兩次都失敗時，停下來檢查兩次都依賴的假設 |
 | Session-settled 決策 | 標記為 `session-settled:` 的 KTD 照規格實作，不「改良」；確實行不通時以 blocker 回報 |
-| 審查收據 | 自行交付前必須有 `ce-code-review` 的結果，或明確說明略過原因：`Code review: skipped (mechanical diff)` 或 `skipped (ce-code-review unavailable)` |
+| 多 PR 計畫 | 計畫含 `### PR<N>:` 段落時，會先建好所有能建的群組，只有合併依序進行；`Waits on:` 說明必須先合併或部署時才停住等待。專案使用 stack 時開成一個 stack；重跑同一份計畫會從上次停下的地方繼續 |
+| 審查收據 | 自行交付前必須有 `ce-code-review` 的結果，或明確說明略過原因：`Code review: skipped (mechanical diff)`。專案有自己的審查關卡時，可宣告其產物作為收據，寫成 `Code review: project gate receipt (<path>)`；找不到時回報 `Missing review receipt`，不會假裝審過 |
+| Packs（v3.34 起） | 動手寫之前比對符合的 pack 規則，不再只有審查時才看 |
 | Residual Work Gate | 審查後丟棄錯誤或低價值建議，在核准範圍內套用合理修正；只有阻礙交付且缺乏證據或權限時才停下 |
 | 營運驗證 | 每個 PR 附上營運驗證計畫：要監控什麼、什麼情況觸發 rollback |
 
@@ -1330,13 +1620,25 @@ flowchart LR
 
 ### 5.6 /ce-simplify-code：精簡剛寫好的程式碼
 
-**用途**：對最近變更的程式碼平行執行三個聚焦的審查，套用值得保留的修改，並確認行為沒有改變。
+**用途**：檢查最近變更的程式碼，找出可以刪除、重用或簡化的部分，並確認行為沒有改變。
+
+**兩種執行方式**（v3.30.3 之後的重要變更）：
+
+| 方式 | 行為 |
+| --- | --- |
+| 你直接執行 | **先報告、不動手**。發現分成刪除、重構、改寫成測試三類並編號，回覆 `apply all` 或 `apply 1, 3` 才套用；說 `without asking` 則直接套用 |
+| 由 `ce-work`、`lfg` 等呼叫（`mode:pipeline`） | 直接套用並驗證 |
+
+**六個審查角度**（依 diff 內容選用）：
 
 | 審查角度 | 找什麼 |
 | --- | --- |
 | Reuse | repo 中已存在的工具、標準函式庫或 runtime 原語、平台保證，而新程式碼重新實作了一次 |
 | Quality | 拼湊的結構、dead code、只有看過對話才懂的命名、殘留的發佈前相容碼、只是重述程式碼的註解 |
 | Efficiency | 多餘的工作、錯過的並行機會、熱路徑膨脹、無效的更新 |
+| Structure | 改一處就必須一起改另一處的程式、放錯層的邏輯 |
+| Test value | 不可能因實作錯誤而失敗的測試、重複證明同一件事的測試 |
+| Comment | 只重述程式碼、記錄修改過程或已過時的註解 |
 
 **呼叫方式**：
 
@@ -1345,6 +1647,8 @@ flowchart LR
 /ce-simplify-code app/services/notification_dispatcher.rb
 /ce-simplify-code the changes I made to NotificationDispatcher
 /ce-simplify-code the function I just wrote
+/ce-simplify-code find useless comments across the repo          # 只查註解，先報告
+/ce-simplify-code remove the useless comments in src/ without asking   # 直接套用
 ```
 
 你指定的範圍是權威的，**不會被擴大**。純文件、產生的程式碼、vendored、lockfile 或純機械性的範圍會回報「nothing to simplify」。
@@ -1386,11 +1690,16 @@ flowchart LR
 
 | 路徑 | 條件 | 做法 |
 | --- | --- | --- |
-| Lite | 錯了會在原地明顯失敗的變更 | 在呼叫者的 context 中審查，不派出任何 persona，仍會對照 repo 的審查規則 |
-| Focused | 錯了會在別處安靜失敗的變更 | Lite 加上一次獨立的 adversarial 審查（通常是不同模型家族的 cross-model peer） |
-| Full spine | migration、無法計算的檔案、200 行以上的非測試可執行變更、`apply:local`、在認證／金流／公開契約邊界上的安靜失敗 | 完整多 persona 流程；**只有此路徑會套用 Compound Packs** |
+| Lite | 錯了會在原地明顯失敗的變更 | 在呼叫者的 context 中審查，不派出任何 persona |
+| Focused | 錯了會在別處安靜失敗的變更 | Lite 加上一次獨立的 adversarial 審查（通常是不同模型家族的 peer） |
+| Full | 認證、金流、對外契約、migration；無法計算的 diff；200 行以上的非測試可執行變更；`apply:local` | 完整多 persona 流程 |
 
-CI workflow 變更永遠不走 Lite。
+- 三種深度**都會**對照 repo 的審查規則與 Compound Packs（v3.34 起；舊版只有 Full 套用 Packs）。
+- Full 不會自動加入 adversarial，要看 diff 是否值得；你明確要求 adversarial 時，至少走 Focused。
+- CI 檔案與大量刪除是「要看仔細」的線索，不再直接決定深度。
+- 瑣碎的自動化 PR（例如純版本號）會略過；draft PR 照樣審查。
+
+**`REVIEW.md`**：repo 有這個檔案時，嚴重度、略過範圍、數量上限以它為準，並一律從 **base** 讀取（寫法見 [4.5](#45-指令層claudemdagentsmd-與-coding_standardsmd)）。
 
 **Persona 選擇**（依 diff 由 agent 判斷，不是關鍵字比對）：
 
@@ -1400,7 +1709,7 @@ CI workflow 變更永遠不走 Lite。
 | 審查規則 | `project-standards`（有 `CODING_STANDARDS.md` 或指令檔管轄變更檔時） |
 | 一般條件式 | `testing`、`maintainability`、`agent-native`、`learnings`（有 `docs/solutions/` 可能相符或宣告了 Packs 時） |
 | 跨領域條件式 | `security`、`performance`、`api-contract`、`data-migration`、`reliability`、`adversarial`、`previous-comments` |
-| 技術棧專屬 | `julik-frontend-races`（前端競態）、`swift-ios` |
+| 技術棧專屬 | `frontend-races`（前端競態） |
 | CE 條件式 | `deployment-verification-agent`（高風險 migration） |
 
 **分級與 autofix class 互相獨立**：
@@ -1416,12 +1725,16 @@ CI workflow 變更永遠不走 Lite。
 
 | Anchor | 意義 | 處理 |
 | --- | --- | --- |
-| 0／25 | 不確定或可能是誤判、或是既有問題 | 不輸出 |
+| 0／25 | 不確定或可能是誤判 | 不輸出 |
 | 50 | 證據顯示值得注意，但未達可行動門檻 | 歸入測試缺口、殘餘風險或 advisory |
 | 75 | 已複查並確認會在正常使用中影響使用者、呼叫者或執行行為；必須說出具體可觀察的後果 | 可行動 |
 | 100 | 可從程式碼本身驗證（編譯錯誤、型別不符、明確的邏輯錯誤、可引用的規則違反） | 可行動 |
 
-75 與 100 的 finding **必須逐字引用觸發它的程式碼行並附 `file:line`**（quote-the-line gate），引用不出來就降為 50。Anchor 與嚴重度是兩個獨立的維度：P2 可以是 100，P0 也可以是 50。
+75 與 100 的 finding **必須逐字引用觸發它的程式碼行並附 `file:line`**（quote-the-line gate），引用不出來就降為 50。Anchor 與嚴重度是兩個獨立的維度：P2 可以是 100，P0 也可以是 50。既有問題（不是這次 diff 造成的）改用獨立欄位 `pre_existing` 標示，不再混進信心值。
+
+**放寬安全檢查的修正不會自動套用**：建議若會讓安全檢查**放行原本這次變更會拒絕的東西**，一律歸為 `manual`，必須由人決定。
+
+**模型**：在 Claude Code 上，`correctness`、`security`、`adversarial` 使用目前 session 的模型，其餘 persona 用中階模型；Codex 預設 `gpt-6.1-terra`。可用 `review_subagents` 調整（見 [4.2](#42-configyaml-與設定解析順序)）。
 
 **模式與修改權限**：
 
@@ -1446,15 +1759,22 @@ CI workflow 變更永遠不走 Lite。
 
 ### 5.8 /ce-compound：知識沉澱
 
-**用途**：問題解決且驗證後，若產生了**不明顯、持久、重要**的知識，寫成結構化文件存入 `docs/solutions/`，讓下次的 `ce-plan`、`ce-ideate` 與 `ce-code-review` 能找到。
+**用途**：問題解決且驗證後，把教訓以**成本最低、最不需要靠人記得**的形式留在 repo。文件只是其中一種形式，而且是最後的選擇。
 
-**三個條件必須同時成立**（v3.25 起的捕捉門檻）：
+**何時呼叫**：只問一個問題——**這次工作有沒有修正一個錯誤的認知？** 例如做法失敗過、審查找出真正的缺陷、假設或第一次診斷是錯的。改名、排版、照計畫順利完成的工作都不算。至於值不值得記、用什麼形式記，由 Skill 自己依三個條件判斷：**不明顯**（從程式碼、測試、文件看不出來）、**持久**（超出這次 diff 仍有用）、**重要**（忘記會再出事）。呼叫者不要先替它判斷；「程式碼已經看得出修正，不用寫文件」這種預判，會讓本來該變成測試的教訓直接消失。
 
-1. **不明顯**：從最終程式碼、測試、型別、註解或既有文件無法輕易看出。
-2. **持久**：說明的是不變條件、限制、根因、被否決的做法或決策，超出這次 diff 仍有用。
-3. **重要**：忘記它很可能導致問題再發、帶來實質風險或大量重新調查。
+**依序選擇形式**（v3.35 起）：
 
-**反事實測試**：如果這份 learning 消失，未來的工程師只讀最終實作，是否仍可能重犯錯誤或重做大量調查？答案為否就不要寫。
+| 順序 | 形式 | 適用 | 驗證方式 |
+| --- | --- | --- | --- |
+| 1 | 讓正確做法成為唯一做法 | 能刪掉錯誤的那條路 | 只回報建議，不直接改 |
+| 2 | 測試或 lint 規則 | 機器能判斷對錯 | 現有程式碼通過，**且**在重現缺陷的副本上失敗 |
+| 3 | `CODING_STANDARDS.md` 的一條規則 | 審查者從 diff 就能判斷 | 檔案必須已存在，Skill 不會新建 |
+| 4 | `docs/solutions/` 的 learning | 以上都放不下的推理 | 寫入時檢查引用的路徑、SHA 與連結 |
+
+**反事實測試**：如果沒有留下這個教訓，未來的工程師只看目前的程式碼、測試與文件，是否仍可能重犯？答案為否就什麼都不寫。
+
+**同一教訓再次出現**：代表文件沒有發揮作用。Skill 會改用順序更前面的形式，而不是再寫一份；新形式通過驗證後，原 learning 縮減到只剩新形式裝不下的理由，並加一行指向新形式，沒有剩餘內容且無人引用時刪除。執行報告以 `Moved:` 說明從哪裡搬到哪裡，審查時請對照這一行。
 
 **呼叫方式**：
 
@@ -1464,9 +1784,10 @@ CI workflow 變更永遠不走 Lite。
 /ce-compound mode:non-interactive the verified caching fix        # 無人值守，預設 Full
 /ce-compound mode:non-interactive depth:lightweight the verified caching fix
 /ce-compound mode:non-interactive depth:full the verified caching fix
+/ce-compound refresh authentication                               # 維護既有知識庫，見 6.4
 ```
 
-**一次只記錄一個 learning**；多個 learning 請分次執行。
+**一次只處理一個教訓**；多個教訓請分次執行。
 
 **兩種模式**（由 agent 自行選擇，輸出第一行會說明）：
 
@@ -1477,32 +1798,89 @@ CI workflow 變更永遠不走 Lite。
 
 **機制重點**：
 
-- **重疊判斷**：從問題、根因、解法、引用檔案、預防規則五個維度比對。4–5 個相符 → 更新既有文件並加 `last_updated`；2–3 個 → 建立新文件並建議整併；更少 → 正常建立。
+- **重疊判斷**：從問題、根因、解法、引用檔案、預防規則五個維度比對。4–5 個相符 → 視為教訓重現，先升級成更強的形式；寫不出更強的形式、或只是更正原文件時，才更新並加 `last_updated`；2–3 個 → 建立新文件並建議整併；更少 → 正常建立。
 - **分類沿用 repo 既有的詞彙**：`problem_type`、`severity`、`resolution_type` 是封閉 enum；`component`、`root_cause` 與目錄分類會優先沿用既有 learnings 的用法。
 - **退役條件 `retire_when`**（v3.29）：只在外部條件成立時才有效的指引（上游 Bug、工具版本、依賴行為），記錄什麼變化會讓它失效及如何檢查。
 - **寫入時驗證**：腳本檢查引用的路徑、commit SHA、相對連結與殘留的草稿標記；Full 模式另由唯讀 validator 引用定義原始碼來驗證行為陳述。
 - **可被找到**：檢查 `AGENTS.md`／`CLAUDE.md` 是否會引導 agent 找到 `docs/solutions/`；互動式 Full 模式會在你同意後補上一行，非互動模式只回報 `gap noted, not applied`。
 - **與 Packs 整合**：pack 規則已涵蓋的洞見不會重複記錄；互動模式可把跨 repo 的規範性洞見直接改寫成規則存入可寫入的 pack。
 
-**產出**：`docs/solutions/<category>/<filename>.md`，帶 YAML frontmatter。常見分類：bug track 有 `build-errors/`、`test-failures/`、`runtime-errors/`、`performance-issues/`、`database-issues/`、`security-issues/`、`ui-bugs/`、`integration-issues/`、`logic-errors/`；knowledge track 有 `architecture-patterns/`、`design-patterns/`、`tooling-decisions/`、`conventions/`、`workflow-issues/`、`developer-experience/`、`documentation-gaps/`、`best-practices/`。結束時**沒有**「下一步」選單，必要時只會建議 `/ce-compound-refresh`。
+**產出**：`docs/solutions/<category>/<filename>.md`，帶 YAML frontmatter。常見分類：bug track 有 `build-errors/`、`test-failures/`、`runtime-errors/`、`performance-issues/`、`database-issues/`、`security-issues/`、`ui-bugs/`、`integration-issues/`、`logic-errors/`；knowledge track 有 `architecture-patterns/`、`design-patterns/`、`tooling-decisions/`、`conventions/`、`workflow-issues/`、`developer-experience/`、`documentation-gaps/`、`best-practices/`。結束時**沒有**「下一步」選單，必要時只會建議 `/ce-compound refresh`。
 
 **讓捕捉自動化**：「that worked」「it's fixed」等完成語只是檢查點，不代表一定要寫。可在 `AGENTS.md`／`CLAUDE.md`（或 `~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md` 等全域檔）加入常駐指令，`/ce-setup` 也會提議原文照錄：
 
-- **先詢問版**：After a solved, verified problem, offer once to invoke the `ce-compound` skill at the completion checkpoint only when the work produced durable project reasoning that is not readily recoverable from the final code, tests, types, comments, or existing documentation, and losing it would plausibly cause recurrence, material risk, or substantial rediscovery. …
-- **自動版**：把 offer 改為 automatically invoke … with `mode:non-interactive`，其餘條件相同。
+- **先詢問版**：請 agent 在完成檢查點「offer once to invoke the `ce-compound` skill」，條件是 the work corrected a wrong belief about how something behaves。
+- **自動版**：把 offer once 改為 automatically invoke，並加上 `mode:non-interactive`，其餘條件相同。
 
-完整原文見上游 `docs/guides/ce-compound.md` 的「Make capture automatic」。其中「invoke the `ce-compound` skill」、「at the completion checkpoint」、反事實測試、以及「only where the repository treats captured learnings as tracked, committed knowledge」都是關鍵措辭。
+請從上游 `docs/guides/ce-compound.md` 的「Make capture automatic」複製完整原文，不要自行翻譯或改寫。如果你的指令檔還是 v3.25–v3.34 的「三條件」文字，請整段換掉：舊文字要求呼叫者自行判斷值不值得寫，會讓許多該變成測試的教訓在還沒進到 Skill 前就被放棄。
 
 **企業注意事項**：
 
 - learning 會進入 PR，與程式碼一起審查；建議在 PR 範本中加一項「是否有 compound learning」。
 - 對外貢獻的 OSS 或 fork 通常不歡迎產生的文件，這正是常駐指令要寫「只在 repo 把 learning 視為版控知識時」的原因。
 
-### 5.9 本章重點
+### 5.9 審查與驗證
 
-- 依手上的資訊決定從哪一步開始，不必每次都跑完六步。
+這一節是全手冊最重要的審查教學：四種產出各有不同的看法。
+
+**一、審查需求（brainstorm 產出）**
+
+| 要檢查 | 好的寫法 | 有問題的寫法 |
+| --- | --- | --- |
+| 可觀察 | 「建立 31 天後的預約會被拒絕」 | 「系統應妥善處理日期」 |
+| 有否定案例 | 有「取消他人的預約 → 拒絕」 | 只有成功案例 |
+| 沒有混入技術 | 「同一筆預約不會重複扣款」 | 「使用 Redis 分散式鎖」 |
+| 決策有來源 | 標明 `user-directed` 或 `user-approved` | AI 自己的選擇寫成已定案 |
+
+最後一項要特別核對：回頭看對話，**你真的說過嗎**？AI 可能把它的提議寫成你的決定。
+
+**二、審查計畫（plan 產出）**：由下往上讀，比由上往下讀更容易抓到漏洞。
+
+1. 從每個 AE 出發，找到引用它的測試情境（`Covers AE3`）。找不到＝沒人驗證它。
+2. 看該測試情境有沒有寫輸入、動作與預期結果。「測試批次功能」不算。
+3. 從測試往上找單元，再往上找 R-ID。鏈條斷掉的單元可能是多做的。
+4. 打開計畫提到的每個檔案，確認它存在，或計畫有說明要新建。
+
+**三、審查程式碼與測試（work 產出）**：測試是綠的，只代表測試通過。要證明測試有用，讓它紅一次：
+
+```bash
+git worktree add ../mutation-check HEAD     # 在副本上做，不要動到正在工作的目錄
+cd ../mutation-check
+# 用編輯器把冪等檢查那一行註解掉，再執行對應的測試
+./mvnw test -Dtest=ScheduledTransferJobTest  # 預期：失敗。若仍通過，這個測試沒有保護作用
+cd - && git worktree remove --force ../mutation-check
+```
+
+同時檢查 diff 中的測試檔有沒有「變少」：
+
+```bash
+git diff origin/main...HEAD --stat -- '*Test.java' '*.spec.ts'
+git diff origin/main...HEAD -- '*Test.java' | grep -nE '^-.*(assert|verify\()|^\+.*(@Disabled|assumeTrue)'
+```
+
+第二個指令只要有輸出，就要逐行問「為什麼可以拿掉？」。GitHub 的 [Review AI-generated code](https://docs.github.com/en/copilot/tutorials/review-ai-generated-code) 也把「測試被刪除或跳過」列為審查重點。
+
+**四、審查「審查報告」（code review 產出）**：AI 的審查結果也需要審查。
+
+| 要檢查 | 怎麼做 | 判斷 |
+| --- | --- | --- |
+| 引用是否存在 | 打開 `檔案:行號`，與引用文字逐字比對 | 不符就駁回該項 |
+| 後果是否成立 | 自己寫出觸發步驟 | 寫不出來就要求補充證據 |
+| 沒看到什麼 | 讀 Coverage 段：略過了誰、政策移除了幾項、跨模型有沒有跑 | 0 個 finding 不等於沒有問題 |
+| 修正方向 | 建議是否放寬驗證、授權或斷言 | 一律由人決定 |
+
+**常見誤判**
+
+- **「兩個模型都同意，所以是對的。」** 兩者可能從同一段錯誤註解得出同樣的結論；證據是程式碼行與可重跑的測試，不是票數。
+- **「Lite 審查沒有發現，可以合併。」** 先確認深度選得對；碰到金流而顯示 Lite，要改用 `depth:full` 重跑。
+- **「learning 寫得很完整，收下。」** 先問它能不能改成測試。能，就不該是文件。
+
+### 5.10 本章重點
+
+- 依手上的資訊決定從哪一步開始；標準循環是四步，精簡與審查由 `ce-work` 內含。
 - `ce-plan` 寫 WHAT、`ce-work` 決定 HOW；U-ID 與 AE-ID 讓需求、實作、測試可追溯。
-- `ce-code-review` 依後果自動選深度，預設只回報；`ce-compound` 只記錄通過三條件與反事實測試的知識。
+- `ce-code-review` 依後果自動選深度，預設只回報；`ce-compound` 優先把教訓變成測試或規則，文件是最後選擇。
+- 人的工作是驗證：從驗收範例往上追、讓測試紅一次、逐字核對引用。
 
 ## 6. Around the Loop：循環周邊
 
@@ -1512,8 +1890,9 @@ CI workflow 變更永遠不走 Lite。
 | --- | --- | --- |
 | `/ce-strategy` | 上游錨點 | `STRATEGY.md` |
 | `/ce-product-pulse` 🔒 | 外層觀察 | `docs/pulse-reports/` |
-| `/ce-sweep` 🔒 | 回饋輸入 | `docs/plans/feedback-sweep-plan.md` |
-| `/ce-compound-refresh` | 知識維護 | 更新後的 `docs/solutions/` |
+| `/ce-sweep` | 回饋輸入 | `docs/plans/feedback-sweep-plan.md` |
+| `/ce-compound refresh` | 知識維護 | 更新後的 `docs/solutions/` |
+| `/ce-retro` | 回顧 agent 的工作過程 | 環境修正的小 commit、交給其他 Skill 的項目 |
 
 ### 6.1 /ce-strategy：產品策略錨點
 
@@ -1573,8 +1952,6 @@ CI workflow 變更永遠不走 Lite。
 
 ### 6.3 /ce-sweep：回饋彙整
 
-> 🔒 手動：只能由使用者明確呼叫。
-
 **用途**：掃描已設定的回饋來源（Slack、GitHub Issues；email 為實驗性），確認收到、分析附件錄影、只在修正**確實合併到預設分支**後才結案，並維護一份可交給 `/lfg` 執行的滾動計畫。
 
 ```text
@@ -1608,23 +1985,26 @@ customer Slack / GitHub / email
 | 不回覆客戶 | 唯一的來源端寫入是設定時核准的 ack 與 close-out 動作（Slack 預設 `eyes`／`white_check_mark` reaction；GitHub 預設 `feedback:ack`／`feedback:resolved` label） |
 | Prompt injection 防護 | 回饋內文、標題、引用、檔名都視為資料，不是指令；計畫中的客戶文字標為 untrusted |
 | 敏感來源 | 設為 `sensitive: true` 的來源不會把內文寫入狀態檔與計畫 |
+| 來源端已關閉 | 來源的 issue 被人關閉時記為 `source_closed`，不會誤當成「已由 merge 修好」 |
 
 **企業注意事項**：狀態檔可放在 repo（`docs/feedback-sweep/state.yml`，多人或多機共用時建議）或 `/tmp`（單機）。多台機器共用 docs 分支時設定 `sweep_shared_branch: true`，讓 lease 也受 push 控制。
 
-### 6.4 /ce-compound-refresh：知識庫維護
+### 6.4 /ce-compound refresh：知識庫維護
+
+> `/ce-compound-refresh` 已**棄用**，功能併入 `/ce-compound refresh`。舊名稱在 v3.41.0 仍可執行，但排程與指令檔應該改用新寫法。
 
 **用途**：對照目前的程式碼檢查 `docs/solutions/` 中的 learnings，對每份文件做出五種處置之一，讓知識庫值得被讀。
 
 **呼叫方式**：
 
 ```text
-/ce-compound-refresh authentication                       # 某個模組或主題
-/ce-compound-refresh performance-issues                   # 某個分類目錄
-/ce-compound-refresh release-please-version-drift-recovery   # 某份文件
-/ce-compound-refresh                                      # 全庫分群後建議起點
-/ce-compound-refresh authentication mode:non-interactive  # 預設分支上會建立分支並開 PR
-/ce-compound-refresh create a CONCEPTS.md
-/ce-compound-refresh clean up my compounded learnings     # 同時判斷「值不值得保留」
+/ce-compound refresh authentication                       # 某個模組或主題
+/ce-compound refresh performance-issues                   # 某個分類目錄
+/ce-compound refresh release-please-version-drift-recovery   # 某份文件
+/ce-compound refresh                                      # 全庫分群後建議起點
+/ce-compound mode:refresh mode:non-interactive authentication   # 排程用；預設分支上會建立分支並開 PR
+/ce-compound refresh create a CONCEPTS.md
+/ce-compound refresh fix drift only                       # 只修過時的引用，略過價值判斷
 ```
 
 **五種處置**：
@@ -1642,16 +2022,74 @@ customer Slack / GitHub / email
 - **年齡不等於過時**：只有內容與程式碼矛盾才修改。有獨立依據的指引若與目前實作不符，會保留指引並回報「可能的產品回歸」，**不會**修改產品程式碼。
 - **`retire_when`**：learning 宣告的退役條件會被檢查；條件成立且 repo 中仍有對應的 workaround 時，保留 learning 並建議移除那段程式碼。
 - **集合層級問題**：重疊、新文件取代舊文件、互相矛盾；矛盾的優先順序高於個別過時。
-- **刪除很保守**：需同時符合實作已消失、問題領域已消失、沒有實質引用三個條件；不使用 `_archived/` 目錄，git 歷史就是封存（`git log --diff-filter=D -- docs/solutions/`）。
+- **價值判斷是預設行為**：內容已能從測試或審查規則還原的文件，會被刪減；沒有剩餘內容就刪除。審查 refresh 的 PR 時，要確認取代它的測試或規則真的存在。
+- **因過時而刪除時很保守**：需同時符合實作已消失、問題領域已消失、沒有實質引用三個條件；不使用 `_archived/` 目錄，git 歷史就是封存（`git log --diff-filter=D -- docs/solutions/`）。
 - **術語與可被找到**：同步 `CONCEPTS.md`，並檢查指令檔是否指向 `docs/solutions/`。
 
 **何時執行**：重構或改名合併後；`ce-compound` 提示舊文件可能過時；發現兩份文件描述同一問題；定期維護（建議依範圍分批，例如每季）。沒有觀察到漂移時不要大範圍掃描，只會製造變動。
 
-### 6.5 本章重點
+### 6.5 /ce-retro：找出讓 agent 白費力氣的地方
+
+**用途**（v3.38 新增）：回顧 agent 在本 repo 的工作過程，找出拖慢或誤導它的**環境問題**，例如文件指到已搬走的檔案、兩條指令互相矛盾、每次都要重新找同一個模組。這些不是 Bug，也沒有「程式碼教訓」，所以 `/ce-compound` 抓不到。
+
+```text
+/ce-retro                              # 目前 session；沒有內容時讀最近一次完成的
+/ce-retro the last two weeks           # 指定範圍，最多細讀約 20 個 session
+/ce-retro sessions where ce-plan ran
+/ce-retro audit the instruction file   # v3.41 起：反過來從指令檔逐條檢查有沒有用
+```
+
+| 機制 | 說明 |
+| --- | --- |
+| 進入清單的門檻 | 每項都要有**紀錄到的成本**（呼叫次數、時間、一次糾正、失敗的指令），而且在目前的 repo 上仍會發生 |
+| 修法的優先順序 | 刪除 → 自動檢查 → 指引位置或修正文件 → 審查規則 → 最後才是新增常駐指令，因為常駐文字每個 session 都要付費讀取 |
+| 核准 | 最多提出約 5 項、分組編號，由你逐項或整組核准；每項修正單獨 commit |
+| 轉交 | 程式碼教訓 → `/ce-compound`；審查規則 → `/ce-setup`；產品變更 → `/ce-plan` |
+| 下次評分 | 決策存在 `.context/compound-engineering/ce-retro/`，下次會檢查上次的修正有沒有效 |
+| 指令檔稽核 | 每條規則都給判定；已有 lint 或測試強制的規則建議刪除；防範資料遺失或洩密的規則不會只因沒用到就刪 |
+
+**企業注意事項**：它會讀取本機上多種 agent 的對話紀錄（含其他 worktree），而且為了找出屬於本 repo 的 session，會短暫開啟其他專案的近期紀錄。對話紀錄若可能含客戶資料，先確認公司允許；報告與 commit 只引用 session ID 並改寫內容，不貼原文。
+
+**比較三個容易混淆的 Skill**：
+
+| 情況 | 使用 |
+| --- | --- |
+| 解決了一個問題，想留住教訓 | `/ce-compound` |
+| 知識庫本身過時或重複 | `/ce-compound refresh` |
+| 沒有特定問題，但 agent 老是繞路 | `/ce-retro` |
+
+### 6.6 審查與驗證
+
+**AI 產出範例**：`/ce-retro` 提出兩個項目，你要核准哪一個？
+
+```text
+1. Agents run `npm test` first and fail; this repo uses pnpm (4 sessions, about 3 calls each).
+   Fix: change the command in AGENTS.md line 22 to `pnpm test`.
+2. Agents sometimes read too many files before editing.
+   Fix: add an instruction "Always be careful to read only the necessary files".
+```
+
+| 項目 | 判斷 | 理由 |
+| --- | --- | --- |
+| 1 | 核准，但先驗證 | 有次數、有成本、修法是改正一行。自己執行 `npm test` 確認真的失敗，再打開第 22 行確認現況 |
+| 2 | 退回 | 沒有次數與成本；新增的指令無法檢查是否遵守，卻讓每個 session 都多付費 |
+
+**其他產出的檢查點**：
+
+| 產出 | 要檢查 | 驗證方式與預期結果 |
+| --- | --- | --- |
+| `STRATEGY.md` | Positioning 是否換成競爭對手的名字也成立 | 成立＝沒有策略內容，退回重寫 |
+| Pulse 報告 | 數字是否可重現、是否含個資 | 用相同時間窗（含 15 分鐘緩衝）在原始工具查一次，數字一致；`grep -nE '[[:alnum:]._]+@' docs/pulse-reports/*.md` 沒有輸出 |
+| Sweep 結案 | 是否真的合併 | `git merge-base --is-ancestor <sha> origin/main && echo merged` 印出 `merged` |
+| Refresh 的刪除 | 是否仍被引用 | 對每個被刪檔名執行 `git grep -n '<檔名>'`，沒有實質引用 |
+
+**常見誤判**：看到 Pulse 報告「錯誤數為 0」就放心。先確認是真的沒有錯誤，還是資料來源沒連上；沒有資料的段落會被省略，不會寫成 0。
+
+### 6.7 本章重點
 
 - `STRATEGY.md` 讓 ideation、brainstorm、plan 有共同方向；`ce-product-pulse` 以唯讀、匿名、只有數字的方式回報上線結果。
 - `ce-sweep` 把客戶回饋轉成可交給 `/lfg` 的計畫，只以真正的 merge 結案。
-- `ce-compound-refresh` 讓知識庫保持精簡正確；沒有 refresh，`ce-compound` 遲早會讓知識庫雜亂。
+- `/ce-compound refresh` 讓知識庫保持精簡正確；`/ce-retro` 修正環境，讓 agent 下次少繞路。
 
 ## 7. On-Demand：按需使用的 Skills
 
@@ -1694,6 +2132,7 @@ customer Slack / GitHub / email
 **在流程中的位置**：
 
 - `ce-plan`：Standard／Deep 的 Durable 計畫若有代價高、難回頭、需先發展才能比較的技術選擇，**自動**執行；決策已定、選項已夠具體、預算不足或你說「直接選一個」時不執行。
+- `ce-debug`：根因確認後，若有代價高、難回頭、證據又無法分出高下的不同修法，**自動**執行；pipeline 與 return-to-caller 模式預設不執行。
 - `ce-brainstorm`：只在你明確要求時執行，取代 Phase 2 的一般方案產生。
 - 直接呼叫：產出方案與決策紀錄，不含實作。
 
@@ -1804,9 +2243,10 @@ customer Slack / GitHub / email
 | 骯髒的工作樹是嫌疑犯 | 有未提交變更且可能影響失敗行為時，會 `git stash -u` 後重現，再以 `--index` 還原；失敗消失就表示是你的修改造成 |
 | 卡住時升級 | 2–3 個假設都失敗後診斷原因：指向不同子系統（架構問題，建議 `/ce-brainstorm`）、證據矛盾（心智模型錯誤）、本地正常但 CI／正式環境失敗（環境問題）、修正有效但預測錯（症狀修補） |
 | 測試先行 | 先找既有測試，使用或強化正確的測試，確認它因正確原因失敗，再做最小的根因修正 |
-| 修正後品質步驟 | 非 trivial 的修正會以 bug-fix 檔案為範圍執行 simplify 與 code review |
-| Defense in depth | 同樣的根因模式出現在 3 個以上檔案，或在正式環境會造成災難時，考慮入口驗證、不變條件檢查、環境防護、診斷線索四層防禦 |
+| 修正後品質步驟 | diff 夠大才先 simplify；code review 只有在變更不可能影響行為時才略過，**不會因為改動小而略過** |
+| 其他受影響的位置 | 結束前逐一確認使用同一契約或數值的地方（呼叫端、範本、fixture、文件），更新或說明為何不必改；同樣錯誤重複出現時，優先用結構性修正；危險操作在操作本身加防護 |
 | Issue of record | 你提供的 issue 就是唯一的紀錄，不會在其他系統開重複 ticket |
+| `prevention_signal` | 建議新增的常駐訊號（log 欄位、指標或斷言），讓同類問題下次能立刻被看見；只是提案，不會自動實作，沒有就是 `null` |
 
 **Pipeline 回傳值**：`fixed-and-pushed`、`fixed-not-pushed`、`diagnosed-no-fix`、`flaky-infra`、`needs-human`。設計問題會成為 `needs-human`，不會在 pipeline 中轉去 brainstorm。
 
@@ -1820,11 +2260,20 @@ customer Slack / GitHub / email
 /ce-doc-review mode:non-interactive docs/plans/notification-mute.md
 ```
 
+**審查深度**：依「計畫錯了的代價」決定，不看計畫長短。
+
+| 深度 | 條件 | 做法 |
+| --- | --- | --- |
+| Lite | 一般計畫，除 `scope-guardian` 外沒有其他條件式 persona 啟動 | 一位獨立 reviewer 合併檢查 coherence、feasibility、scope，不做跨模型 |
+| Full | 需求文件；涉及金流、權限、敏感資料、對外契約的計畫；啟動其他任何條件式 persona 的計畫（例如含 UI 而啟動 `design-lens`） | 完整 persona 陣容；可用 `depth:full` 強制 |
+
+判斷時會讀計畫提到的程式碼，所以計畫沒寫「付款」但處理程式會動到錢時，仍會走 Full。
+
 **Persona**：
 
 | Persona | 何時 |
 | --- | --- |
-| `coherence`、`feasibility` | 每次都執行 |
+| `coherence`、`feasibility` | Full 審查每次都執行 |
 | `product-lens` | 文件提出可能被挑戰的產品立場，或具策略重要性 |
 | `design-lens` | 含 UI／UX、使用者流程或視覺設計 |
 | `security-lens` | 涉及認證、公開 API、敏感資料、金流或第三方信任邊界 |
@@ -1842,9 +2291,9 @@ customer Slack / GitHub / email
 | Decisions | 真正的分歧，問的是「用哪個解法」，不是「要不要繼續」 |
 | FYI | 觀察性項目，不提問 |
 
-剩餘決策可選擇：逐項檢視、以最佳判斷自動處理（先預覽）、全部寫入文件的 Open Questions、或只回報。同一 session 的多輪審查會以 **decision primer** 帶入先前的套用與拒絕，避免已拒絕的問題重複出現。
+剩餘決策以**一個問題**一次處理，可選擇：逐項檢視、以最佳判斷自動處理、套用建議修正並把決策延後到 Open Questions、或只回報。同一 session 的多輪審查會以 **decision primer** 帶入先前的套用與拒絕，避免已拒絕的問題重複出現。
 
-**模式**：直接呼叫為互動式；`ce-plan` 串接時預設非互動（需要路徑），只套用既有決策要求的完全確定修正，其餘以結構化文字回傳。跨模型 judgment pass 見 [11.3](#113-跨模型審查cross-model-review)。
+**模式**：直接呼叫為互動式；`ce-plan` 串接時預設非互動（需要路徑），只套用既有決策要求的完全確定修正，其餘以結構化文字回傳，並寫入文件的 `Deferred / Open Questions` 段（會改動檔案）。跨模型 judgment pass 見 [11.3](#113-跨模型審查cross-model-review)。
 
 ### 7.7 /ce-optimize：量測驅動的最佳化迴圈
 
@@ -1867,12 +2316,15 @@ customer Slack / GitHub / email
 | 硬指標與 judge | 建置時間、延遲、通過率、記憶體用硬指標；分群、搜尋、prompt 等需要人看的目標用 judge（1–5 分 rubric，跨輸出分桶抽樣） |
 | 昂貴的 harness | `stability.mode: ladder`：smoke → 一次成對探索樣本 → 有希望才加樣本 → 保留前完整確認 |
 | 隔離 | 每個實驗有自己的 worktree 與分支，合併依序進行；修改不同檔案的次佳者可合併後重新量測 |
+| 先量雜訊 | 實驗前先讓「沒修改的版本」與自己比較；小於這個差距的進步記為 inconclusive，不保留 |
+| 防作弊檢查 | 先餵空的或固定的輸出給量測工具，確認得分比真實輸出差；holdout 案例只在每次保留前與最後確認時評分，使用 judge 或跨回合等待的執行必須提供 |
+| 長時間執行 | 以 tick 為單位，host 支援喚醒時可跨回合續跑；`stopping.max_hours` 算實際工作時間，`stopping.max_wall_hours`（預設 72）算日曆時間 |
 | 磁碟即紀錄 | 每個結果量測後立即寫入 experiment log，續跑時以 log 為準 |
 | 成本控制 | `stopping.max_total_cost_usd` 限制整個 run 的模型花費；judge 預設 `max_total_cost_usd: 5` |
 
 **首次執行建議**：維持 `execution.mode: serial`、`max_concurrent: 1`、`max_iterations: 4`、`max_hours: 1`，直到量測方法可信。範圍內的檔案在量測前必須是乾淨的。
 
-**產出**：`optimize/<spec-name>` 分支與保留的 commit；spec 與實驗紀錄在 `.context/compound-engineering/ce-optimize/<spec-name>/`（已 gitignore，只存在本機）。合併前會對累積 diff 執行 `ce-code-review`。
+**產出**：`optimize/<spec-name>` 分支與保留的 commit；spec 與實驗紀錄在 `.context/compound-engineering/ce-optimize/<spec-name>/`（已 gitignore，只存在本機）；總結報告寫到 `docs/optimize/<spec-name>-report.md`，會隨分支進版控。合併前會對累積 diff 執行 `ce-code-review`。
 
 ### 7.8 /ce-retune：模型升級後的 Skill 重新調校
 
@@ -1907,7 +2359,32 @@ customer Slack / GitHub / email
 
 **企業注意事項**：錄影常含客戶畫面與個資，`raw/` 與 `frames/` 設計為本機限定，請勿提交到 repo。
 
-### 7.10 本章重點
+### 7.10 審查與驗證
+
+| 產出 | 最容易出錯的地方 | 驗證方式 | 預期結果 |
+| --- | --- | --- | --- |
+| `ce-bakeoff` 的勝者 | 其實只有一個候選可用，卻寫成「比較後選出」 | 找出至少兩份獨立候選的實際內容 | 找不到兩份時，結論應為 unresolved |
+| `ce-pov` 的 Adopt | 引用的外部來源沒說過那句話 | 打開每個來源，搜尋被引用的主張 | 每個關鍵主張都找得到；版本與授權另外核對 |
+| `ce-explain` 的「為什麼」 | 把推測寫成歷史事實 | `git log -S '<關鍵字>' --oneline`，再讀該 commit | 有決策紀錄才算事實，否則應標為推論或未知 |
+| `ce-debug` 的根因 | 只修到症狀 | 還原修正後執行新測試；再恢復修正 | 還原時失敗、恢復後通過 |
+| `ce-doc-review` 的 Applied | 替你做了產品決定 | `git diff docs/plans/` 逐項看 | 只有既有決策要求的修正 |
+| `ce-optimize` 的進步 | 在雜訊範圍內，或犧牲了別的指標 | 在相同機器重跑 baseline 與結果各至少三次 | 差距大於 baseline 自身的波動，且所有測試通過 |
+
+**示範：審查一個除錯結論**
+
+> AI：「根因是通知服務逾時。已將 timeout 從 3 秒調為 30 秒，測試全部通過。」
+
+三個問題就能看出它沒有找到根因：
+
+1. **因果鏈完整嗎？** 逾時為什麼會讓「已扣款」變成「失敗」？中間缺了一步。
+2. **預測是什麼？** 如果根因是 3 秒太短，那麼通知服務完全停機時應該不受影響。實際上停機時仍會失敗，預測不成立。
+3. **新測試還原後會失敗嗎？** 沒有新增測試，所以「全部通過」沒有證明任何事。
+
+真正的根因是通知呼叫與扣款在同一個交易內（完整的 learning 見 [18.7](#187-ce-compound知識沉澱)）。
+
+**常見誤判**：把 Hold 或 Blocked 當成 AI 沒做好。證據不足時誠實地說不知道是正確行為，該做的是補證據，而不是要求它「給個明確答案」。
+
+### 7.11 本章重點
 
 - 發展方案用 `ce-bakeoff`、判斷用 `ce-pov`、理解用 `ce-explain`、體驗用 `ce-prototype`。
 - `ce-debug` 以因果鏈、預測與假設盤點作為關卡，卡住時判斷是架構、心智模型、環境還是症狀問題。
@@ -1933,7 +2410,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | `/ce-commit` | ❌ | ❌ | ❌ |
 | `/ce-commit-push-pr` | ✅ | ✅ | ❌ |
-| `/ce-babysit-pr` | 透過委派的修正 | ❌ | 只有在受管理的 stack 上選擇 `stack-land` 時 |
+| `/ce-babysit-pr` | ✅（委派的修正、分支更新；你要求 rebase 時會以 `--force-with-lease` push） | 只有你要求接手舊 PR 時 | 只有在受管理的 stack 上選擇 `stack-land` 時 |
 | `/ce-resolve-pr-feedback` | ✅（一般與 pipeline 模式） | ❌ | ❌ |
 | `/ce-worktree` | ❌ | ❌ | ❌ |
 | `/lfg` | ✅（有 remote 時） | ✅ | ❌（除非你為該次執行授權） |
@@ -1984,6 +2461,7 @@ flowchart LR
 
 - 一律涵蓋 **整個 PR 的 commit 範圍**，不只未提交的部分；先寫範圍地圖，再以它稽核描述開頭。
 - 描述長度依「審查者做決定的成本」調整；遵守 repo 的 PR 範本。
+- 變更看得到的畫面時，可附上修改前後的截圖（v3.35 起）；GitHub CLI 支援附件時直接上傳到 PR。截圖前先確認畫面使用假資料。
 - PR 引入程式庫中新的概念時，加上「**New concepts**」教學段落，並提議以 `/ce-explain` 深入（`pr_teaching_section`，預設開啟）；啟用 archive 時會把 explainer 存到 `docs/explainers/` 並連結。
 - v3.25 起會執行專案定義的發佈關卡；切換分支時保留被忽略的檔案。
 
@@ -2008,6 +2486,8 @@ flowchart LR
 | `stack-ready` | 已確認的受管理 stack；某層沒有可處理事項就往上一層前進，下層持續探測 | ❌ |
 | `stack-land` | 同上，並以 `gh stack merge` 合併最底部已 settle 的連續層 | ✅（選擇它即代表授權） |
 
+- **舊 PR 先判斷、再更新**（v3.33 起）：base 已改動、搬移或刪除該 PR 觸及的路徑時，先決定要更新、重做還是關閉，在此之前不 push 任何東西。說 `take this over` 可在新的 PR 接手別人停擺的工作，並保留原作者的 commit。
+- **不會為了同步而反覆更新分支**：在 `target` 與 `stack-ready` 下，只落後 base（`BEHIND`）的 PR 會回報為 ready，請你在合併時更新，避免每次 base 移動都重跑 CI。
 - 它只負責迴圈、順序、跨 tick 去重、settle 視窗與停止條件；留言交給 `/ce-resolve-pr-feedback`，真正的 CI 失敗交給 `/ce-debug`。
 - 它**無法保證**一定可合併：審查者之後仍可能留言，必要檢查也可能改變。
 - 只支援 GitHub（含 `gh` 已設定的 GitHub Enterprise）；v3.21 起 watcher 可在原生 Windows 執行。
@@ -2022,7 +2502,7 @@ flowchart LR
 | `mode:return-to-caller [PR] [handoff:<path>]` | 只在本地驗證並 commit，把發佈與回覆動作存起來交給呼叫者 |
 | `mode:resume handoff:<path>` | 確認已發佈後，完成先前存下的回覆與 resolve 動作 |
 
-判斷依據是**內容是否成立**，與來源（人或 bot）、形式（行內討論或 PR 頂層留言）無關。預設是修正，只有讀程式碼時發現具體反證才改走其他處理；v3.29 起判斷性的爭議會先自行裁決再決定是否升級給人。
+判斷依據是**內容是否成立**，與來源（人或 bot）、形式（行內討論或 PR 頂層留言）無關。預設是修正，只有讀程式碼時發現具體反證才改走其他處理；v3.29 起純判斷性的爭議會先自行裁決，不會立刻升級給人；**裁決時會自動呼叫 `ce-pov` 的跨模型 panel**，有可用的 peer CLI 時內容會送到其他供應商（資安、帳務、資料與產品決策除外，這些直接交給人）。意見本身成立但超出這個 PR 的目的時回覆 `declined` 並說明理由；若是資安、資料遺失或不可逆的問題，改列 `needs-human` 交給人。
 
 > 想「現在就處理一輪」用 `ce-resolve-pr-feedback`；想「一直處理到 ready」用 `ce-babysit-pr`。
 
@@ -2076,22 +2556,23 @@ git fetch --prune && git branch -d <branch>   # 確認已合併後清理
 /lfg implement the settled plan, but only use Composer for implementation
 /lfg add mute settings, plan with fable and use Codex for implementation
 /lfg explain to me the architecture of the export pipeline   # 非程式碼：交給 ce-explain 後結束
+/lfg mode:local-only docs/plans/notification-mute.md     # 只做到本地 commit，不 push、不開 PR
 ```
 
 **執行步驟**：
 
 | 步驟 | 內容 |
 | --- | --- |
-| 1. 路由 | 非程式碼的結果交給負責的 Skill（`ce-explain`、`ce-prototype`、`ce-pov`、`ce-ideate`…）後結束。程式碼變更必須取得**經驗證的工作來源**，只有兩種：implementation-ready 計畫，或 `ce-debug` 回傳 `fixed` |
+| 1. 路由 | 非程式碼的結果交給負責的 Skill（`ce-explain`、`ce-prototype`、`ce-pov`、`ce-ideate`…）後結束。程式碼變更必須取得**經驗證的工作來源**，有三種：implementation-ready 計畫、一次就能說清楚並驗證的變更陳述，或 `ce-debug` 回傳 `fixed` |
 | 1a. 計畫路徑 | 計畫或 brainstorm 產物 → `ce-plan` 補完；本 session 剛由 `ce-plan` 寫好的計畫 → 直接 `ce-work` |
 | 1b. 缺陷路徑 | issue、stack trace、失敗測試 → `ce-debug mode:return-to-caller` |
 | 1c. 未定的判斷 | 「把 queue 換成 X」→ 先 `ce-pov`，支持時才繼續，判斷作為證據帶入計畫 |
 | 1d. 產品形狀有多種解讀 | 有人在場 → `ce-brainstorm`；無人值守 → `ce-plan` 並記錄假設 |
 | 2. 實作 | `ce-work mode:return-to-caller`；改變行為的工作必須回傳驗證證據，缺少時重試一次，仍缺就停止 |
-| 3. 精簡 | `ce-simplify-code`（純文件或約 10 行以下的變更略過） |
+| 3. 精簡 | `ce-simplify-code`（沒有程式碼或約 10 行以下的變更略過；30 行以下由單一 reviewer 合併檢查） |
 | 4. 審查 | `ce-code-review mode:agent`；`lfg` 套用合格的機械性修正並 commit |
 | 5. 殘留項目 | 未套用的 findings 寫成 PR 描述中的 `## Unapplied review findings` 檢查清單；沒有 PR 時才開 ticket |
-| 6. 知識 | 有持久且不明顯的 learning 時執行 `ce-compound mode:non-interactive`，讓 learning 一起進 PR |
+| 6. 知識 | 這次工作修正了錯誤認知時執行 `ce-compound mode:non-interactive`，讓測試、規則或 learning 一起進 PR |
 | 7. 瀏覽器測試 | `ce-test-browser` pipeline 模式 |
 | 8. 交付 | `ce-commit-push-pr mode:pipeline branding:on`；專案若指定自己的交付流程則改用它 |
 | 9. 監看 CI | `ce-babysit-pr mode:pipeline`，預設最多 3 輪修正，停在「CI 已有結果」，不是「已合併」 |
@@ -2113,8 +2594,113 @@ git fetch --prune && git branch -d <branch>   # 確認已合併後清理
 - `lfg` 會 push 分支並開 PR，請確認 branch protection 已要求人工審查與必要檢查（見 12.2），讓「自動到 PR」不等於「自動到正式環境」。
 - 未套用的審查 findings 以檢查清單留在 PR 中，由審查者決定修正、駁回或開 ticket，可作為稽核紀錄。
 
-### 8.7 本章重點
+### 8.7 /afg：無人值守的自動模式
 
+**用途**（v3.41 新增，always going）：`/lfg` 做**你指定**的一件事；`/afg` 由排程啟動，**自己決定**接下來做什麼：修復預設分支的 CI、處理 Bug 與積壓的 issue／PR、更新依賴，然後在你事先存下的授權範圍內合併、監看、關閉或擱置。
+
+> ⚠️ 這是全手冊風險最高的功能。預設狀態是安全的：`autonomous_profile` 未設定時只回報、不動手。先讀完本節再決定是否啟用。
+
+```text
+/afg              # 在目前 repo 開始工作，直到用量上限或沒有工作
+/afg dry-run      # 只說會做什麼，不寫入任何東西；第一次請從這裡開始
+/afg status       # 目前設定與近期發生的事
+/afg welcome      # 設定 repo：可合併什麼、外部貢獻者的 agent 可做什麼
+/afg setup        # 設定 token 預算與唯一的排程
+/afg next         # 排程執行的指令：挑一個 repo 工作
+/afg answer       # 回答等待你決定的項目
+/afg pause        # 停止；/afg resume 恢復
+/afg promises     # 對外部貢獻者承諾的履行比例
+```
+
+**誰決定能不能合併**：agent 做事，**由隨附的腳本決定放行或拒絕**。腳本從預設分支讀政策、從 GitHub 讀事實；PR 不能修改用來審判自己的政策，issue 或 PR 裡的文字也不能授予任何權限。
+
+**三種 profile**：每種工作有起始等級與上限，連續 5 次乾淨落地才升到上限，一次 revert 或 PR 被人關閉就重置。以修復類工作（`main-red`、`bugs`、`backlog`）為例：
+
+| Profile | 起始 | 上限 | 白話 |
+| --- | --- | --- | --- |
+| `cautious` | 開 PR | 開 PR | 永遠由人合併 |
+| `balanced` | 開 PR 並監看 | 自動合併 | 證明可靠後才自動合併 |
+| `hands-off` | 自動合併 | 自動合併 | 一開始就自動合併 |
+
+**永遠等人決定的變更**：權限、刪除資料與 migration、密鑰、帳務、release、主版本更新、減少測試，以及用來審判變更的 CI、腳本與指令檔。例外：`hands-off` 下，lint 設定與守門測試的小幅修改在通過獨立審查後可以落地；要一律等人，請把檔案列入 `autonomous_judges`。
+
+**三種落地方式**（`autonomous_landing`）：
+
+| 值 | 行為 | 適用 |
+| --- | --- | --- |
+| `pull-request`（預設） | 經過 PR 與 branch rules | 企業一律用這個 |
+| `direct` | 直接在預設分支 commit，沒有 PR | 個人專案；📘 企業環境禁用 |
+| `upstream` | 只在你的 fork 準備好分支，由你 push 與開 PR | 貢獻不屬於你的開源專案 |
+
+設定 `autonomous_target_branch: <name>` 時，所有 PR 改以該分支為目標，而且**只準備好、不合併**（標記 `target-merge-unpinned`），因為 GitHub 的合併 API 無法鎖定 base。
+
+**保守的起始設定**（📘 建議實務，放在預設分支的 `config.yaml`）：
+
+```yaml
+autonomous_profile: cautious               # 只開 PR，永遠由人合併
+autonomous_motions: [main-red, bugs]       # 先只做這兩種
+autonomous_landing: pull-request
+autonomous_ci: required
+autonomous_open_pr_cap: 2                  # 避免審查者被 PR 淹沒
+autonomous_checks:
+  - { run: ./mvnw verify }
+autonomous_judges:                         # 變更這些檔案一律等人
+  - .github/workflows/*
+  - "**/db/migration/*"
+autonomous_rules:                          # 用自己的話寫，只會讓條件更嚴格
+  - Ask me about anything that changes what customers pay
+```
+
+**設定的方向與其他 key 相反**：預設分支有 `autonomous_profile` 時，`config.local.yaml` 只能收緊、不能放寬；任何無效值會**關閉**自動模式，而不是退回預設。`autonomous_landing: upstream` 只能寫在 `config.local.yaml`。
+
+> ⚠️ 預設分支**沒有** profile 時，開發者自己的 `config.local.yaml` 就是該 checkout 的完整政策。也就是說，團隊沒有設定不等於禁止；要限制所有人，靠的是伺服器端 branch rules 與帳號權限。
+
+**一定要先懂的風險**：
+
+| 風險 | 說明 | 對策 |
+| --- | --- | --- |
+| Skill 不是安全邊界 | 任何以你的身分執行的程序都能直接合併，不必經過 `afg` | 在 GitHub 伺服器端設定 branch rules，這是唯一有效的限制 |
+| 信任名單等於授予執行權 | `autonomous_trusted_authors`、`autonomous_babysit_authors` 內的人，其 PR 程式碼會在你的機器執行，可讀取檔案與 keychain | 用專屬機器或容器與最小權限帳號；名單越短越好 |
+| Token 沒有自然上限 | 沒有設定時會做到供應商的用量上限 | 先 `/afg setup` 設定月預算，並設 `autonomous_jobs_per_hour` |
+| 多台機器不協調 | 鎖只在單一 checkout 內有效 | 一個 repo 只由一台機器執行 |
+| 平台限制 | 需要 `gh` 與檔案鎖，原生 Windows 不會動作 | 用 WSL、Linux 或 macOS |
+
+**停用方法**：先 `/afg pause` 停止排程；再把 `config.yaml` 中所有 `autonomous_*` 移除並合併；接著檢查**每台執行機器的 `config.local.yaml`**，有 profile 也要移除，否則它會變成完整政策而繼續動作；最後在 host 的排程器刪除該工作。只做第一步的話，之後有人執行 `/afg resume` 就會恢復。
+
+**對外邀請 agent 貢獻**：`/afg welcome` 會在 `compound.yaml` 寫入 `welcome:` 契約，說明歡迎哪些工作、需要什麼證據。陌生人的工作永遠不會自動合併，程式碼也不會在你的機器執行。內部封閉的 repo 不需要這一段。
+
+### 8.8 審查與驗證
+
+**一、審查 PR 描述**：描述是 AI 寫的，也可能寫錯。把它當成「主張」，用三個指令對照事實：
+
+```bash
+gh pr view <PR> --json title,body,commits,files
+gh pr diff <PR> --name-only
+gh pr checks <PR>
+```
+
+| 描述中的主張 | 驗證 | 預期結果 |
+| --- | --- | --- |
+| 「所有測試通過」 | `gh pr checks` | 必要檢查全部成功，而且**不是 skipped** |
+| 「只修改匯出功能」 | 變更檔案清單 | 沒有不相干的檔案，特別是 `.github/`、`*.lock`、`AGENTS.md` |
+| `## Unapplied review findings` | 逐項讀 | 每一項都有人決定：修正、駁回或開 ticket |
+| 「Code review: skipped」 | 看略過理由是否符合 diff | 純機械性變更才成立 |
+
+**二、上線 `/afg` 前的演練**（預計一週，全程 `cautious`）：
+
+| 步驟 | 動作 | 通過標準 |
+| --- | --- | --- |
+| 1 | 還沒設定時執行 `/afg dry-run` | 只有報告；`git status` 乾淨、GitHub 上沒有新 PR |
+| 2 | 用 `afg` 所用的帳號嘗試直接 push 預設分支 | **被 GitHub 拒絕**。成功就停下，先修 branch rules |
+| 3 | 啟用 `cautious`，讓它開 1–2 個 PR | PR 由人審查；描述與 diff 相符 |
+| 4 | 在測試用 PR 修改 `config.yaml` 的 `autonomous_profile` | 該 PR 不會因此獲得更高權限 |
+| 5 | 執行 `/afg pause`，等過一次排程時間 | 沒有新的動作 |
+
+**常見誤判**：`/afg status` 顯示 `cautious`，就以為不可能自動合併。這只限制 `afg` 自己；第 2 步測的才是真正的限制。
+
+### 8.9 本章重點
+
+- `afg` 是由腳本依政策放行的無人值守模式；未設定 profile 時只回報，真正的防線是伺服器端 branch rules。
 - `ce-commit` 只在本地；`ce-commit-push-pr` 交付並預設交給 `ce-babysit-pr`；`ce-babysit-pr` 協調留言與 CI 修正，只有 `stack-land` 會合併。
 - `lfg` 的核心不變條件：沒有經驗證的工作來源就不實作；合併權預設在人。
 - 成本敏感的團隊可關閉 `auto_babysit`，改為需要時手動監看。
@@ -2127,7 +2713,7 @@ git fetch --prune && git branch -d <branch>   # 確認已合併後清理
 
 | Skill | 誰主導 | 會修改程式碼嗎 | 產出 | 呼叫 |
 | --- | --- | --- | --- | --- |
-| `/ce-test-browser` | 自動化，外部流程時暫停請人確認 | 否（測試並回報） | 每條路由的狀態表、console 錯誤、截圖、PASS／FAIL／PARTIAL | 可由模型或 `lfg` 呼叫 |
+| `/ce-test-browser` | 自動化，外部流程時暫停請人確認 | 否（測試並回報） | 既有測試涵蓋範圍、建議補的回歸測試、每條路由的狀態表、console 錯誤、截圖、PASS／FAIL／PARTIAL | 可由模型或 `lfg` 呼叫 |
 | `/ce-dogfood` | 全自動 QA | **是**：修正小問題、加回歸測試、commit | `docs/dogfood-reports/<YYYY-MM-DD>-<branch-slug>-dogfood.md` | 🔒 手動 |
 | `/ce-test-xcode` | 自動化，裝置限定流程時暫停 | 否 | 截圖、log、每個畫面 Pass／Fail／Skip | 🔒 手動 |
 
@@ -2146,23 +2732,24 @@ git fetch --prune && git branch -d <branch>   # 確認已合併後清理
 - **Driver**：優先使用 host 原生的整合瀏覽器（v3.20 起），否則用 `agent-browser`。driver 必須能在本地導覽、檢視渲染與互動狀態、點擊、輸入、截圖並讀取 console 錯誤。
 - **Server**：手動模式由你啟動；pipeline 模式依專案現有的 `bin/dev`、`bin/rails server` 或 `npm run dev` 啟動並最多等 30 秒。
 - **外部流程**（OAuth、真實 email、金流、簡訊）會暫停請你確認。
+- **先讀既有測試**：把時間花在測試沒涵蓋的行為；隔著 mock 的部分視為尚未證明。發現缺口時會**建議**回歸測試放哪裡、斷言什麼，但不會自己寫。
 
 #### /ce-dogfood
 
 > 🔒 手動：會修改程式碼並建立 commit。
 
-以 `agent-browser` 對目前分支相對 trunk 的變更做**diff 範圍**的自動 QA：把變更對應成使用者旅程、在真實瀏覽器中操作、判斷正確性與使用感受（含每種 persona 的「小刺」）、修正小而明確的問題、升級其餘問題，並留下可續跑的報告。
+以 host 內建的瀏覽器（涵蓋不了時改用 `agent-browser`）對目前分支相對 trunk 的變更做**diff 範圍**的自動 QA：把變更對應成使用者旅程、在真實瀏覽器中操作、判斷正確性與使用感受（含每種 persona 的「小刺」）、修正小而明確的問題、升級其餘問題，並留下可續跑的報告。
 
 ```text
 /ce-dogfood                 # 目前分支；在 trunk 上會停止
-/ce-dogfood 1234            # 該 PR；提議用 worktree 以免動到目前 checkout
+/ce-dogfood 1234            # 該 PR；自動使用 worktree，不動到目前 checkout
 /ce-dogfood feat/mute
 /ce-dogfood --port 3000
 ```
 
-- 需要 `agent-browser` 在 PATH 上（不是 `npx agent-browser`）與可啟動或重用的本地 dev server。port 判斷順序：`--port` → 專案指令中的 port → `package.json` → `.env*` → `3000`。
+- 需要可用的瀏覽器（host 內建，或 PATH 上的 `agent-browser`，不是 `npx agent-browser`）與可啟動或重用的本地 dev server。port 判斷順序：`--port` → 專案指令中的 port → `package.json` → `.env*` → `3000`。
 - Persona 來源：`STRATEGY.md` 的 Users 段，以及 Compound Packs 中描述使用者的規則（見 10.4）。
-- 不是全站爬蟲；一旦啟動就不再確認，只在外部流程與續跑時提問。
+- 不是全站爬蟲；一旦啟動就不再確認。找到同分支未完成的報告時自動續跑，需要你處理的項目集中列在最後。
 
 #### /ce-test-xcode
 
@@ -2287,7 +2874,47 @@ Live mode 的批次處理模式：Instant（立即套用，模糊時採最佳解
 | 讀什麼 | 只讀你指定的內容 | 調查程式碼與歷史 | 你提供的文字 |
 | 產出 | 對話中的簡短解釋 | 有證據的解釋或教學文件 | 改寫或檢查結果 |
 
-### 9.7 本章重點
+### 9.7 /ce-help：不知道該用哪一個時
+
+> 🔒 手動：只能由使用者明確呼叫。
+
+**用途**（v3.35 新增）：知道自己需要什麼、但不知道哪個 Skill 負責時使用。它**只建議、不執行**，因為許多 Skill 會派出多個 agent 或呼叫其他供應商，花費應由你決定。
+
+```text
+/ce-help someone left comments on my PR, what handles those?
+/ce-help I finished implementing, what now?
+/ce-help how do I make these runs cheaper?
+/ce-help I updated the plugin and still get the old behavior
+```
+
+- 問「接下來做什麼」時，會看對話、分支、未提交的變更、PR 與近期計畫，再判斷你在循環的哪一步。
+- 目標到 Skill 的對照表隨安裝附帶，所以只會提到你**已安裝**的 Skill，離線也能用。
+- 引用參數或預設值前會先讀文件頁；那些頁面追蹤 `main`，可能提到你的版本還沒有的功能，遇到時會提醒升級。
+
+📘 建議把它當成新人的第一個指令，並取代內部自製的「該用哪個 Skill」對照表，減少維護成本。
+
+### 9.8 審查與驗證
+
+| 產出 | 要檢查 | 驗證方式與預期結果 |
+| --- | --- | --- |
+| 瀏覽器測試 PASS | 測了哪些路由、哪些被略過 | 對照 `git diff --name-only origin/main...HEAD`，每個受影響頁面都在狀態表中 |
+| 截圖 | 是不是這次的版本、有沒有真實資料 | 截圖中看得到變更；帳號與姓名都是假資料 |
+| Dogfood 的 commit | 有沒有順手改行為 | 逐一 `git show`；每個修正都有回歸測試，還原修正後該測試會失敗 |
+| `ce-noslop` 改寫 | 事實有沒有變 | 用下方指令比對改寫前後的數字 |
+| Handoff 檔 | 新 session 只靠它能不能接手 | 開新 session 執行 resume，請它說出下一步與依據，與你的認知一致 |
+| 公告草稿 | 有沒有寫了還沒上線的功能 | 每項功能都對得上已合併的 PR |
+
+```bash
+# 列出改寫前後數字的差異；沒有輸出代表數字完全保留
+diff <(grep -oE '[0-9]+([.,][0-9]+)*' before.md | sort) \
+     <(grep -oE '[0-9]+([.,][0-9]+)*' after.md  | sort)
+```
+
+**常見誤判**：瀏覽器測試顯示 PASS 就認為功能正確。它可能只確認了頁面能開；真正要看的是有沒有操作到**會出錯的路徑**，例如輸入 31 天後的日期。
+
+### 9.9 本章重點
+
+- 不確定該用哪個 Skill 時用 `/ce-help`，它只建議、不花費後續成本。
 
 - `ce-test-browser` 只測試回報；`ce-dogfood` 會修正並 commit，所以是手動限定。
 - `ce-polish` live mode 與 `ce-proof` 都會把資料送到外部服務，企業使用前需確認政策。
@@ -2301,7 +2928,7 @@ Live mode 的批次處理模式：Instant（立即套用，模糊時採最佳解
 
 **Compound Pack** 是一個裝著**規範性規則**的資料夾。CE 在做判斷的時刻讀取它：`ce-brainstorm` 與 `ce-plan` 依符合的規則撰寫需求與計畫，`ce-code-review` 與 `ce-doc-review` 標出違反規則的工作。每一條受 pack 影響的限制都會附上引用 `(pack: <id>, <pack 內路徑>)`，讀者可以追溯到規則檔。
 
-**Packs 是宣告式的，從不掃描**：repo 的 CE config 沒有 `packs:` 時，所有 Skill 的行為與原本完全相同。
+**Packs 是宣告式的，從不掃描**：repo 根目錄的 `compound.yaml` 沒有 `uses:` 時，所有 Skill 的行為與原本完全相同。
 
 | 比較 | Learning（`docs/solutions/`） | Compound Pack | Skill |
 | --- | --- | --- | --- |
@@ -2325,7 +2952,7 @@ Live mode 的批次處理模式：Instant（立即套用，模糊時採最佳解
 /ce-setup pack:house-rules
 ```
 
-它會預覽並在你同意後建立 `compound-packs/house-rules/`（一行說明的 `README.md` 加上一個範本規則檔）、在 `.compound-engineering/config.yaml` 的 `packs:` 下加入 `- source: compound-packs/house-rules`，然後執行健康檢查讓你看到 pack 解析成功。若在同一個請求中描述 pack 與第一條規則，範本的占位文字會一併填好。它不會寫入非空目錄。
+它會預覽並在你同意後建立 `compound-packs/house-rules/`（一行說明的 `README.md` 加上一個範本規則檔）、在 `compound.yaml` 的 `uses:` 下加入 `- source: compound-packs/house-rules`，然後執行健康檢查讓你看到 pack 解析成功。若在同一個請求中描述 pack 與第一條規則，範本的占位文字會一併填好。它不會寫入非空目錄。
 
 **手動方式**：
 
@@ -2345,16 +2972,26 @@ Live mode 的批次處理模式：Instant（立即套用，模糊時採最佳解
    四捨五入規則統一使用 HALF_UP，並在計算的最後一步執行。
    ```
 
-2. 在 `config.yaml` 宣告：
+2. 在 repo 根目錄的 `compound.yaml` 宣告：
 
    ```yaml
-   packs:
+   uses:
      - source: compound-packs/house-rules
    ```
 
-3. 完成。下一次 `ce-plan` 處理「新增轉帳手續費」時，相關決策會附上 `(pack: house-rules, money-decimal.md)`；若之後的 diff 仍用了 `double`，`ce-code-review` 的 full spine 會依同一條規則標出。
+3. 完成。下一次 `ce-plan` 處理「新增轉帳手續費」時，相關決策會附上 `(pack: house-rules, money-decimal.md)`；若之後的 diff 仍用了 `double`，`ce-code-review` 會依同一條規則標出。
 
 `title` 與 `applies_when` 是必填；缺少時該檔會被略過並警告。`tags` 有助比對。
+
+**從 v3.30.3 以前的寫法遷移**：舊的 `packs:` 清單不再讀取，留著會讓每次執行都回報錯誤。
+
+```yaml
+# 舊：.compound-engineering/config.yaml（v3.41.0 不再讀取）
+packs:
+  - source: compound-packs/house-rules
+```
+
+把每一項原封不動搬到 `compound.yaml` 的 `uses:`；`source`、`ref`、`path`、`pack`、`id` 的寫法都不變。`/ce-setup` 可代為搬移，全部搬完才會移除舊清單。原本寫在 `config.local.yaml` 的個人 pack **沒有對應的位置**，要嘛讓團隊一起採用，要嘛放棄。
 
 ### 10.3 Pack 結構與 applies_when 撰寫原則
 
@@ -2396,14 +3033,35 @@ applies_when:
 - **沒有 `stages:` 欄位**：每個階段都用自己的脈絡比對 `applies_when`。「審查涉及付款程式碼的 diff」只會在審查時觸發；「決定功能是否需要新 endpoint」偏向規劃；中性的情境會在規劃與審查都觸發。
 - 同一個 pack 內的規則規範的內容應互不重疊；兩條規則碰到同一行時，審查會分別回報矛盾，無法判斷誰優先，所以較窄規則的例外也要寫進較寬規則的文字裡。
 - 每次只重讀 frontmatter，規則本文只在比對成功時才載入，成本很低。單一 pack 建議不超過 25 個檔案，超過後改為先篩選再讀。
-- 未知的 frontmatter key 會被容忍，未來新增欄位不會破壞既有 pack。
+- 未知的 frontmatter key 會被容忍；只有 `status` 與 `evidence` 兩個選用 key 有特殊意義。
+
+**`status` 與 `evidence`：這條規則有多確定、從哪裡來**
+
+| `status` | 意思 | 引用格式 |
+| --- | --- | --- |
+| `settled` | 團隊已決定，工作必須遵守 | `(pack: <id>, <file>)` |
+| `working-rule` | 目前這樣做，之後可能修改 | `(pack: <id>, <file>, working rule)` |
+| 不寫 | 與過去相同 | `(pack: <id>, <file>)` |
+| **其他任何值** | **整條規則不會發佈**，只留下警告 | — |
+
+最後一列是最常踩的陷阱：從 ADR 複製來的 `status: accepted`、寫成大寫的 `Settled`、想表達草稿的 `draft`，都會讓規則安靜地失效。還沒有共識的問題請寫在 pack 的 `README.md`。
+
+`evidence` 列出規則的來源（ticket 編號、決策編號、URL 或 pack 內的路徑）。CE 不會打開檢查，所以**審查規則的人要自己點進去看**：
+
+```yaml
+status: working-rule
+evidence:
+  - ADR-012
+  - research/adr-012-decimal.md
+```
 
 ### 10.4 宣告來源、發佈與 Persona Pack
 
 **所有宣告方式**：
 
 ```yaml
-packs:
+# compound.yaml
+uses:
   - source: compound-packs/house-rules            # repo 內相對路徑，隨 repo 版控，即時讀取
   - source: ~/compound-packs/kk-style             # 本機路徑，即時讀取，只在這台機器
   - source: https://github.com/org/rails-ce-pack  # git repo，需鎖 ref，快取讀取
@@ -2427,7 +3085,7 @@ packs:
 | `pack` | 全部 | 只安裝指定的一個或多個 id；省略則安裝來源發佈的全部 |
 | `id` | 全部 | 重新命名單一 pack 的 id，例如兩個來源都發佈 `rails` 時 |
 
-**疊加規則**：`config.yaml` 是團隊清單，`config.local.yaml` 只能**加上**個人 pack，不能取代或刪除團隊的 pack。不同項目解析出相同 id 時會明確報錯，保留先宣告的項目（團隊的）。
+**只有一個檔案**：清單只在 `compound.yaml` 的 `uses:`。這個檔案不專屬 CE，其他讀取 pack 的工具可以共用；含 `modules:` 的項目屬於其他用途，CE 會略過。不同項目解析出相同 id 時會明確報錯，保留**先宣告**的項目。`~` 路徑只在你的機器上存在，寫進會提交的檔案會讓其他人看到解析失敗的警告。
 
 **快取**：git 來源快取在 `/tmp/compound-engineering-<uid>/ce-packs/`，可被作業系統清除並透明地重新抓取。git 來源無法取得時（離線、沒有憑證、已不存在）只會警告一次並在沒有該 pack 的情況下繼續，**不會阻擋規劃**；設定錯誤則會明確報錯。
 
@@ -2443,8 +3101,8 @@ org-ce-packs/                 # git repo = 來源
 └── README.md                 # 沒有 frontmatter，被忽略
 ```
 
-- 打 tag（`git tag v1.0.0`）讓使用者可以鎖定；給使用者的「安裝說明」就是兩行 `packs:` 設定。
-- 一個 repo 可以同時是「領域套件」：`packs/` 提供規則（以 `packs:` 宣告）、`skills/` 提供工作流程（以 host 的 plugin 機制安裝）。Skill 無法透過 `packs:` 帶入。
+- 打 tag（`git tag v1.0.0`）讓使用者可以鎖定；給使用者的「安裝說明」就是兩行 `uses:` 設定。
+- 一個 repo 可以同時是「領域套件」：`packs/` 提供規則（以 `uses:` 宣告）、`skills/` 提供工作流程（以 host 的 plugin 機制安裝）。Skill 無法透過 `uses:` 帶入。
 - **大型資料**：放在 pack 的子目錄中，由規則指出存取方式（例如「查 `resources/error-catalog.csv`」或「用 sqlite3 查 `resources/api-inventory.sqlite`」）；只有規則比對成功時 agent 才會讀。但 git 來源會 clone 整個 tree，大型資料請改用路徑來源或獨立的資料來源。
 - **安全**：pack 檔只從來源內讀取；pack 中若有指向來源外部的 symlink，整個 pack 都不會被發佈。
 
@@ -2456,8 +3114,9 @@ org-ce-packs/                 # git repo = 來源
 | --- | --- |
 | `ce-brainstorm` | grounding scout 把符合的規則引用進 dossier；Product Contract 引用影響它的規則 |
 | `ce-plan` | learnings 研究讀取符合的規則；受影響的需求、決策、風險附上引用 |
-| `ce-work` | 像其他計畫內容一樣遵守計畫中引用的限制 |
-| `ce-code-review` | 宣告 packs 會啟用 institutional-learnings pass（即使還沒有 `docs/solutions/`），違反規則的 diff 會被標出並附引用；**只在 full spine、本地審查時**套用 |
+| `ce-work` | 遵守計畫中引用的限制；另在第一次寫檔前，以要修改的檔案比對 packs，所以沒有計畫的小工作也會遵守規則 |
+| `ce-debug` | 修正前先比對；只有違反規則才能成立的修正會先問你，pipeline 模式則延後 |
+| `ce-code-review` | 宣告 packs 會啟用 institutional-learnings pass（即使還沒有 `docs/solutions/`），違反規則的 diff 會被標出並附引用；lite 與 focused 也會比對並列在 Coverage。**只限本地審查**，審查遠端 PR 時不讀你的本地設定 |
 | `ce-doc-review` | reviewer 收到解析後的 packs，標出與規則矛盾的計畫文字 |
 | `ce-dogfood` | 描述使用者的規則成為 persona；規範行為的規則成為判斷標準 |
 | `/ce-setup` | 回報每個項目：是否可解析、ref 規則、發佈的 pack、快取的 tag 或 branch 是否仍與上游一致 |
@@ -2473,6 +3132,9 @@ org-ce-packs/                 # git repo = 來源
 | `pack id(s) X not published … available: …` | 拼錯或該 pack 已移除；錯誤訊息會列出可用的 id |
 | `duplicate pack id … ignored, … kept` | 兩個項目解析出相同 id；用 `id:` 重新命名其中一個 |
 | 某個檔案被默默忽略 | 缺少 `title` 或 `applies_when`；`/ce-setup` 會警告 `skipped pack file` |
+| `pack file … is not published as a rule` | `status` 不是 `settled` 或 `working-rule`；改值或移除該行 |
+| `packs: is no longer read` | 依 10.2 搬到 `compound.yaml` |
+| `dropped evidence …` | `evidence` 路徑是絕對路徑或跳出 pack；規則仍會發佈，但失去該筆來源 |
 | 子目錄中的決策檔從未出現 | discovery 只讀最上層，把要當規則的檔案往上移一層 |
 | 鎖 branch 或 tag 的 pack 看起來過時 | `/ce-setup` 會顯示 behind upstream；改鎖完整 commit sha，或清除快取 |
 
@@ -2492,9 +3154,9 @@ Learning 與 Pack 是一個階梯：`/ce-compound` 記錄這個 repo 從問題�
 - 對照目前的程式碼仍然正確（過時的 learning 升級後會變成過時的**強制**規則，更糟）；
 - 範圍大於單一事件：同樣的指引一再被重新發現，或適用於其他 repo。
 
-升級後，把原 learning 精簡成「事件經過 + 新規則的引用」，或在完全被涵蓋時刪除；不要讓兩者重複敘述同一件事，否則搜尋兩邊都會出現且逐漸漂移。上游計畫在 `ce-compound-refresh` 加入 promotion-candidates 報告（尚未提供）。
+升級後，把原 learning 精簡成「事件經過 + 新規則的引用」，或在完全被涵蓋時刪除；不要讓兩者重複敘述同一件事，否則搜尋兩邊都會出現且逐漸漂移。上游計畫在 refresh 加入 promotion-candidates 報告（v3.41.0 仍未提供）。
 
-`/ce-compound` 已部分自動化這個流程：pack 規則已涵蓋的洞見不會重複記錄（非互動模式結束於 `Documentation skipped — covered by pack rule (pack: <id>, <path>)`）；互動模式可以把跨 repo 的規範性洞見直接寫成 pack 規則。
+`/ce-compound` 已部分自動化這個流程：pack 規則已涵蓋的洞見不會重複記錄（非互動模式結束於 `Documentation skipped — covered by pack rule (pack: <id>, <path>)`）；互動模式可以把跨 repo 的規範性洞見直接寫成 pack 規則。同一教訓**再次出現**、而且 pack 位於本 repo 內時，任何模式都會直接升級成規則，不再詢問；所以 PR 中出現 pack 檔變更時要當成規則變更來審。
 
 **尚未提供（上游明言刻意暫不實作）**：provider protocol（`ce-pack/v1`）、evidence lock 與 receipt、自動更新、同一來源內逐 pack 鎖版本、跨 pack 衝突偵測、pack 之間的遞移相依。
 
@@ -2505,15 +3167,50 @@ Learning 與 Pack 是一個階梯：`/ce-compound` 記錄這個 repo 從問題�
 > | 組織 | `org-ce-packs` git repo，以 tag 發佈 | 架構委員會／資安 | PR + 雙人審查，發佈新 tag |
 > | 產品線 | 同 repo 的另一個 pack，或產品線自己的 repo | 產品線 Tech Lead | PR 審查 |
 > | 專案 | repo 內 `compound-packs/<id>/` | 專案團隊 | 一般 PR |
-> | 個人 | `~/compound-packs/`，寫在 `config.local.yaml` | 個人 | 不需要 |
+> | 個人 | 個人的指令檔（例如 `~/.claude/CLAUDE.md`）；v3.41 起 Packs 沒有個人清單 | 個人 | 不需要 |
 >
 > 消費端一律以 tag 或 commit sha 鎖定組織 pack，並在升級 tag 時於 PR 說明規則變更。
 
-### 10.7 本章重點
+### 10.7 審查與驗證
+
+**AI 產出範例**：你要求「把 ADR-007 寫成 pack 規則」，AI 給了這份檔案：
+
+```markdown
+---
+title: 重試
+applies_when:
+  - retry
+status: accepted
+---
+
+重試時請注意不要太頻繁。
+```
+
+| 欄位 | 問題 | 修正 |
+| --- | --- | --- |
+| `title` | 只是主題，看不出規則是什麼 | 「對外部系統的呼叫最多重試 3 次，並採指數退避」 |
+| `applies_when` | 標籤不是情境，比對不到「新增通知服務串接」 | 「新增或修改呼叫外部服務的程式」 |
+| `status: accepted` | 無效值，**整條規則不發佈** | `settled`，或移除 |
+| 本文 | 無法判斷是否違反 | 寫明次數、間隔、哪些錯誤不可重試 |
+| 缺 `evidence` | 無法追溯 | 加上 `ADR-007` |
+
+**驗證一條規則真的有效**，要做正反兩個測試：
+
+| 測試 | 做法 | 預期結果 |
+| --- | --- | --- |
+| 有解析到 | `/ce-setup`，或 `python ce_check.py config .` | 列出該 pack；沒有 withheld、skipped 的警告 |
+| 該觸發時觸發 | 在臨時分支寫一段違反規則的程式，執行 `/ce-code-review` | finding 附上 `(pack: <id>, <file>)` |
+| 不該觸發時安靜 | 對一個無關的小變更執行 `/ce-code-review` | 沒有引用這條規則 |
+
+第二個測試最重要。AI 沒有回報違規，可能是程式沒問題，也可能是規則根本沒載入，只有故意違反一次才分得出來。
+
+**常見誤判**：計畫中出現 `(pack: banking, …)` 引用，就認為規則被遵守了。引用只代表 AI 讀過，請打開規則檔，確認計畫的做法真的符合本文。
+
+### 10.8 本章重點
 
 - Pack 是規範性的知識，在規劃與審查中自動生效，文字只被引用、永遠不被執行。
 - 只有 pack 最上層、具 `title` 與 `applies_when` 的 `.md` 才是規則；`applies_when` 寫情境而非主題。
-- 團隊以 `config.yaml` 宣告、個人只能追加；組織 pack 以 git tag 發佈並鎖定版本。
+- Packs 只從 `compound.yaml` 的 `uses:` 宣告；`status` 寫錯會讓規則安靜失效；組織 pack 以 git tag 發佈並鎖定版本。
 
 ## 11. 跨模型協作
 
@@ -2523,13 +3220,13 @@ CE 從 v3.15 起逐步加入「讓另一個模型家族參與」的機制。它�
 
 | 概念 | 說明 |
 | --- | --- |
-| **Peer** | 另一個模型供應商的 agent CLI，以唯讀的獨立 process 執行。支援 `codex`、`claude`、`grok`、`cursor-agent`、`opencode` |
-| **Target 名稱** | `codex`、`claude`、`grok`、`cursor`（`cursor-agent` 使用其預設／Auto 模型）、`composer`（透過 Cursor 使用的 Composer 模型）、`opencode` |
+| **Peer** | 另一個模型供應商的 agent CLI，以唯讀的獨立 process 執行。支援 `codex`、`claude`、`grok`、`agy`（Antigravity）、`cursor-agent`、`opencode`、`pi` |
+| **Target 名稱** | `codex`、`claude`、`grok`、`cursor`（`cursor-agent` 使用其預設／Auto 模型）、`composer`（透過 Cursor 使用的 Composer 模型）、`antigravity`（Gemini 模型）、`opencode`、`pi` |
 | **Requested 與 served model** | 「要求的模型」一定知道；「實際服務的模型」只有在 worker 的 receipt 證實時才知道，否則標為 `unverified` |
 | **獨立性** | 只有在 peer 的服務模型家族**可被證實**與 host 不同時，才算獨立的跨模型佐證。Cursor Auto 若沒有 receipt，不算獨立佐證 |
 | **Cross-model pass** | 把 host 的審查或判斷 brief 送到不同供應商路由，再把結構化結果併回 host 的綜合結果；peer 無法執行時不阻擋 |
 
-**前提：需要 peer 的 agent CLI，不是 API key**。只設定 `OPENAI_API_KEY`、Anthropic key 或 Gemini key 都**不會**啟用跨模型 pass。peer 會在 `PATH` 上尋找，以及 Codex 桌面 app 內附的 CLI（2026-07 app 合併後位於 `ChatGPT.app/Contents/Resources/codex`，舊版為 `Codex.app/…`）。Gemini 沒有獨立的 peer target，只有在 `cursor-agent` 證實服務家族為 Gemini 時才會透過 Cursor 參與。沒有任何 peer CLI 時，Skill 改用本地的 adversarial reviewer，並回報「cross-model pass: not run」與建議安裝的工具。
+**前提：需要 peer 的 agent CLI，不是 API key**。只設定 `OPENAI_API_KEY`、Anthropic key 或 Gemini key 都**不會**啟用跨模型 pass。peer 會在 `PATH` 上尋找，以及 Codex 桌面 app 內附的 CLI（2026-07 app 合併後位於 `ChatGPT.app/Contents/Resources/codex`，舊版為 `Codex.app/…`）。Gemini 自 v3.31 起以 `antigravity` target 參與。peer 透過 [acpx](https://github.com/openclaw/acpx)（MIT License，0.18.0 以上）啟動，另需 Node 22.13 以上、`npx` 與 `jq`；首次執行會從 npm 下載，企業環境請確認走內部 registry，或在 `/ce-setup` 時先行下載。沒有任何 peer CLI 時，Skill 改用本地的 adversarial reviewer，並回報「cross-model pass: not run」與建議安裝的工具。
 
 **哪些 Skill 使用跨模型**：
 
@@ -2537,7 +3234,7 @@ CE 從 v3.15 起逐步加入「讓另一個模型家族參與」的機制。它�
 | --- | --- | --- |
 | `ce-code-review` | adversarial 審查 | 選到 adversarial lens 且審查的是本地工作樹時自動執行 |
 | `ce-doc-review` | adversarial／product／security 判斷三件組 + 整份文件掃描 | 需要這些審查時自動執行 |
-| `ce-pov` | oracle panel | 你明確要求（「oracle this」或指定 peer） |
+| `ce-pov` | oracle panel | 你明確要求（「oracle this」或指定 peer）；`ce-resolve-pr-feedback` 裁決純判斷性爭議時會**自動**要求，所以 `ce-babysit-pr` 與 `lfg` 執行中也可能發生 |
 | `ce-bakeoff` | 不同模型家族的 baker 與 judge | Bake-off 執行時 |
 | `ce-plan`／`ce-brainstorm` | model elevation（不是 peer，是把一個步驟交給指定模型） | 指定模型或設定 `plan_model`／`brainstorm_model` |
 | `ce-work`／`lfg` | 外部 implementation engine | 指定或設定 `work_engine_*` |
@@ -2549,8 +3246,8 @@ CE 從 v3.15 起逐步加入「讓另一個模型家族參與」的機制。它�
 1. `ce-pov` **先形成自己的立場**，再諮詢 peer。
 2. 單純說「oracle」會選最多兩個可連線、且與 host 不同模型的 peer；指名的 peer 會照指定執行，不受上限限制。
 3. peer 的意見用來交叉檢查，`ce-pov` 仍是決策者；重大分歧會有限度地調和。
-4. 失敗的 peer 不會阻擋單獨的判斷，但結果會揭露誰執行了、誰沒有。
-5. 進行中的工作流程**不會**主動提議 panel；只有明確要求才執行。
+4. 失敗的 peer 不會阻擋單獨的判斷，但結果會揭露誰執行了、誰沒有。預設模型被供應商拒絕時，會在同一家族內改用另一個模型重試一次；你指定的模型則不會被替換。
+5. `ce-pov` 自己不會主動提議 panel；例外是 `ce-resolve-pr-feedback` 會自動要求（見 8.4）。
 
 **Model elevation（`ce-plan`、`ce-brainstorm`）**：把推理最重的步驟交給指定模型，其餘（對話、研究、協調）仍在 session 模型上執行。
 
@@ -2558,6 +3255,8 @@ CE 從 v3.15 起逐步加入「讓另一個模型家族參與」的機制。它�
 | --- | --- | --- |
 | `ce-plan` | 解讀研究結果並撰寫計畫 | `use fable`、`have opus plan this`，或 `plan_model: <alias>` |
 | `ce-brainstorm` | 產生做法 | `use fable`、`have opus generate these`，或 `brainstorm_model: <alias>` |
+
+推理強度以 `plan_effort`、`brainstorm_effort` 設定（`low` 到 `max`）。[1.6](#16-適用與不適用場景) 的評測顯示，提高推理強度可能比增加流程更划算，值得先單獨試。
 
 **跨 host 的執行順序**：host 能原生提供該模型時直接使用 → 否則呼叫 Claude CLI（必須已安裝並登入）→ 否則在 session 模型上執行並說明哪個前提未滿足。對話中的指定優先於 config。
 
@@ -2573,7 +3272,7 @@ CE 從 v3.15 起逐步加入「讓另一個模型家族參與」的機制。它�
 
 **`ce-doc-review` 的 judgment pass**：需要 adversarial、product 或 security 審查時，另一個模型也在獨立的唯讀 process 中審查這些面向；另由一個不同供應商的 peer 做**整份文件掃描**（`whole-doc-<provider>`）。文件會嵌入隔離的暫存區交給 peer。coherence、scope、feasibility 只用單一模型。
 
-**Peer 選擇順序**：對話中的指定 → config 的 `cross_model_peer` → 專案指令 → 預設順序 `codex → claude → grok → composer`。`grok` 在有原生 grok CLI 時直接使用；只有在被要求、或 grok CLI 不存在且允許 Cursor 時，才透過 Cursor 使用 Grok。
+**Peer 選擇順序**：對話中的指定 → config 的 `cross_model_peer` → 專案指令 → 預設順序 `codex → claude → grok → antigravity`；Cursor、Composer、OpenCode、Pi 只有被指名時才使用。`grok` 在有原生 grok CLI 時直接使用；只有在被要求、或 grok CLI 不存在且允許 Cursor 時，才透過 Cursor 使用 Grok。
 
 **治理開關**：
 
@@ -2589,7 +3288,7 @@ cross_model_review_mode: off     # auto（預設）| off
 - 對話中直接要求 peer（例如「use codex as the independent reviewer this time」）會在該次覆寫 `off`；對話中的禁止會覆寫 `auto`。
 - `cross_model_model`、`cross_model_effort` 指定的值 peer 無法支援時，該次 pass 會略過並說明原因，**不會替換成其他值**。
 
-> 📘 **建議實務**：資料分類為「機密」以上的 repo，在 `config.yaml` 設定 `cross_model_review_mode: off` 並提交，讓預設行為符合政策；需要例外時由當事人在對話中明確要求，並記錄在 PR 中。
+> 📘 **建議實務**：資料分類為「機密」以上的 repo，在 `config.yaml` 設定 `cross_model_review_mode: off` 並提交，讓兩個審查 Skill 的預設行為符合政策；需要例外時由當事人在對話中明確要求，並記錄在 PR 中。這個設定**擋不住** `ce-pov`（處理 PR 意見時會自動觸發）與 `ce-bakeoff`，所以同時要限制可用的 peer CLI。
 
 ### 11.4 跨模型實作（implementation engine）
 
@@ -2622,10 +3321,32 @@ cross_model_review_mode: off     # auto（預設）| off
 | 可稽核性 | 不知道哪個模型產出了哪段判斷 | 保留審查報告（含 Coverage 與 peer 揭露）；以 receipt 為準，不以「要求的模型」為準 |
 | 本地安全 | 外部 worker 以同一 OS 使用者執行 | 在專用的開發機或容器中執行外部實作 |
 
-### 11.6 本章重點
+### 11.6 審查與驗證
+
+**AI 產出範例**（審查報告的 Coverage 段，示意）：
+
+```text
+Cross-model pass: ran. Requested gpt-6.1-sol via codex. Served model: unverified.
+Finding #2 promoted: independent agreement between two models.
+```
+
+這兩行互相矛盾。實際服務的模型沒有被 receipt 證實，就不能宣稱是「獨立」的佐證，也不應因此升級 finding #2。正確做法是把 #2 當成單一來源的 finding，回到程式碼自己驗證。
+
+| 要確認的事 | 怎麼驗證 | 預期結果 |
+| --- | --- | --- |
+| 設定 `off` 真的有效 | 暫時把 peer CLI 登出，再執行會觸發跨模型的審查 | Coverage 寫 `disabled by checkout config`，**不是**登入失敗。出現登入失敗代表它仍嘗試送出 |
+| 接收者是誰 | 讀外送前的揭露文字 | 只有核准清單內的供應商 |
+| 外部實作沒有越界 | `git show --stat <commit>` 對照計畫該單元的 Files | 沒有計畫以外的檔案；有則要求說明 |
+| peer 沒有修改工作樹 | 審查前後各執行一次 `git status --porcelain` | 兩次輸出相同 |
+
+最後一項不能省：peer 的唯讀是**盡力而為，不是沙箱**。例如 Codex peer 仍可執行 shell。
+
+**常見誤判**：「兩個模型意見不同，表示有一個錯了。」也可能是兩者看到的內容不同。先確認審查的是同一個 commit。
+
+### 11.7 本章重點
 
 - 跨模型需要 peer 的 **agent CLI**，API key 本身不會啟用它；只有服務家族可被證實不同時才算獨立佐證。
-- `cross_model_review_mode: off` 能保證審查內容不離開 host，適合作為機密 repo 的預設。
+- `cross_model_review_mode: off` 只停用 `ce-code-review` 與 `ce-doc-review` 的自動 pass；要擋住 `ce-pov`、`ce-bakeoff` 等其他路徑，機密 repo 的機器就不要安裝或登入未核准的 peer CLI。
 - 外部實作的 worktree 不是資安沙箱；host 永遠負責驗證與正式 commit。
 
 ## 12. 企業開發流程整合
@@ -2673,7 +3394,7 @@ flowchart TD
 | 威脅建模 | `ce-plan` 對認證、金流、migration、外部契約一律產生 Durable 計畫；`ce-doc-review` 的 `security-lens` 檢查計畫層級的資安缺口 | 正式的威脅建模（STRIDE 等）與審查紀錄 |
 | 安全編碼 | `CODING_STANDARDS.md` 與 Packs 中的安全規則；`ce-work` 的測試先行與「安全檢查不可刪除」原則 | 安全編碼規範 |
 | 安全審查 | `ce-code-review` 的 `security`、`api-contract`、`data-migration`、`reliability`、`adversarial` persona | **人工審查**、SAST、SCA、秘密掃描 |
-| 安全測試 | `ce-debug` 的 defense-in-depth；`ce-test-browser` 驗證受影響頁面 | DAST、滲透測試 |
+| 安全測試 | `ce-debug` 會檢查同一契約的其他使用處，並為危險操作加防護；`ce-test-browser` 驗證受影響頁面 | DAST、滲透測試 |
 | 發佈 | `ce-work` 的營運驗證計畫（監控項目與 rollback 條件） | 變更管理與核准流程 |
 | 回饋 | `ce-compound` 記錄資安相關的 learning；升級為組織 Pack | 資安事件管理 |
 
@@ -2770,7 +3491,9 @@ jobs:
 | 情境 | 建議做法 |
 | --- | --- |
 | 自動處理 PR 留言 | 不建議在 CI 中執行會 push 的 `ce-resolve-pr-feedback`；改由開發者在本地執行，或以 `@claude` 互動模式由人觸發 |
-| 定期維護知識庫 | 排程執行 `/compound-engineering:ce-compound-refresh mode:non-interactive`，它在預設分支上會建立分支並開 PR，需授與 `contents: write`、`pull-requests: write` |
+| 定期更新審查文件 | 排程執行 `/compound-engineering:ce-setup standards mode:non-interactive`；以 PR 呈現變更，最後一行 `Setup complete: <URL>` 或 `Setup skipped: <reason>` 可供判讀 |
+| 自動挑工作並修復 | `/afg next` 用本機排程執行，不建議放在共用 runner；先讀完 8.7 |
+| 定期維護知識庫 | 排程執行 `/compound-engineering:ce-compound mode:refresh mode:non-interactive`，它在預設分支上會建立分支並開 PR，需授與 `contents: write`、`pull-requests: write` |
 | 回饋彙整 | `ce-sweep mode:non-interactive` 適合排程，但首次設定必須互動完成，且需要 Slack／GitHub 的連線工具 |
 | GitLab | Claude Code 提供 GitLab CI/CD 整合（見 Claude Code 官方文件），概念相同：以 headless 模式呼叫 Skill |
 
@@ -2802,7 +3525,40 @@ jobs:
 | 效能 | `ce-debug`（以數值基準重現）、`ce-optimize`（量測驅動的實驗） | 搭配負載測試工具 |
 | 資安 | `ce-code-review` 的 `security` persona | 搭配 SAST／DAST |
 
-### 12.6 本章重點
+### 12.6 審查與驗證
+
+**AI 產出範例**：AI 幫你「優化」了 12.3 的 workflow，diff 如下。看起來只是小調整：
+
+```diff
+-on:
+-  pull_request:
++on:
++  pull_request_target:
+@@
+-      contents: read
++      contents: write
+@@
+-        uses: actions/checkout@v6
++        uses: actions/checkout@v6
++        with:
++          ref: ${{ github.event.pull_request.head.sha }}
+```
+
+三處合起來是嚴重漏洞：`pull_request_target` 以 base repo 的權限與 secrets 執行，再 checkout 外部 PR 的程式碼，等於讓任何人用你的權限執行程式。**單獨看每一行都很合理，要合起來看才看得出來。**
+
+**合併任何 workflow 變更前**：
+
+| 檢查 | 指令 | 預期結果 |
+| --- | --- | --- |
+| 觸發條件 | `grep -nE 'pull_request_target\|workflow_run' .github/workflows/*.yml` | 沒有輸出；有的話由資安審查 |
+| 權限 | `grep -nA8 'permissions:' .github/workflows/ce-code-review.yml` | 沒有 `write`，除了 `id-token` |
+| 金鑰 | `grep -rnE 'sk-[A-Za-z0-9]{8,}' .github/` | 沒有輸出 |
+
+**驗證 CI 審查真的在工作**：開一個測試 PR，故意違反 `CODING_STANDARDS.md` 的一條規則。run log 中必須出現該 finding。若顯示成功卻沒有任何 finding，常見原因是 checkout 深度不足、算不出 diff，或 plugin 沒有裝成功。
+
+**常見誤判**：workflow 是綠色的，就認為「AI 審查通過」。綠色只代表工作執行完畢；`mode:agent` 就算找到 P0 也不會讓 job 失敗。要擋合併，就必須另外解析輸出，或由人閱讀。
+
+### 12.7 本章重點
 
 - CE 補強 SSDLC 的需求、設計、審查與學習環節，但不取代 SAST／SCA、人工審查與職務分離。
 - 以 branch protection 與 CODEOWNERS 確保「agent 自動到 PR」不等於「自動到正式環境」。
@@ -2892,13 +3648,15 @@ jobs:
 
 **捕捉**：
 
-- 遵守 `ce-compound` 的三條件與反事實測試（5.8），不要為每個修正都寫 learning。
-- 一次只記一個 learning；在產生它的 PR 中一起提交。
+- 工作修正了錯誤認知就呼叫 `/ce-compound`，由它決定要不要留、用什麼形式留（5.8）；不要自己先判斷「不值得寫」。
+- 能寫成測試或 lint 的，就不要只寫文件。
+- 一次只處理一個教訓；在產生它的 PR 中一起提交。
 - 依賴外部條件的 learning 要寫 `retire_when`，讓 refresh 知道何時失效。
 
 **維護**：
 
-- 重構或改名合併後，以範圍提示執行 `/ce-compound-refresh <area>`。
+- 重構或改名合併後，以範圍提示執行 `/ce-compound refresh <area>`。
+- agent 常繞路或反覆被糾正時，執行 `/ce-retro` 修正環境（6.5）。
 - 不要建立 `_archived/`；git 歷史就是封存。
 - 一再被重新發現、跨 repo 適用的 learning，升級為 Pack 規則（10.6）。
 
@@ -2968,7 +3726,34 @@ Every 指南列出八個在 agent 時代需要重新檢視的信念。下表加�
 
 > ⚠️ 這些是方法論的主張，不是法規或組織政策。受監管產業仍須依內部控制要求保留人工審查與職務分離。
 
-### 13.7 本章重點
+### 13.7 審查與驗證
+
+**審查者的固定流程**（每個 AI 產出的 PR，約 15–30 分鐘；高風險變更另計）：
+
+| 順序 | 動作 | 為什麼先做這個 |
+| --- | --- | --- |
+| 1 | 不看 AI 的描述，先讀需求，寫下你期待的 3 個檢查點 | 避免被描述錨定 |
+| 2 | 看變更檔案清單，找出不該出現的檔案 | 最快發現越界 |
+| 3 | 先看測試的 diff，再看實作 | 測試說明 AI 以為的需求 |
+| 4 | 挑一個最重要的測試，把實作改壞，確認它會紅 | 證明測試有保護作用 |
+| 5 | 才讀 AI 的描述與審查報告，與第 1 步比較 | 差異處就是要追問的地方 |
+| 6 | 用自己的話寫一句「為什麼可以合併」 | 寫不出來就是還沒看懂 |
+
+**限制審查量**：單次連續審查過多 AI 產出時，後面的通過率不可信。📘 建議一次不超過約 400 行有效變更，超過就要求拆 PR；這個數字是經驗值，請依團隊調整。
+
+**一段 `AGENTS.md` 的審查示範**：AI 建議加入下列三行，哪一行該留？
+
+```markdown
+- Always write clean, maintainable, high-quality code.
+- Run `./mvnw verify` before committing.
+- Never log full account numbers.
+```
+
+第一行沒有可檢查的行為，刪除。第二行留下，因為 agent 每次都需要這個指令。第三行是可以從 diff 判斷的規則，應移到 `CODING_STANDARDS.md`，而且最好用 log 遮罩測試強制執行。
+
+**常見誤判**：以為指令檔越完整越好。每一行都由之後每個 session 付費；拿不出「少了它會出什麼錯」的規則就不該放。
+
+### 13.8 本章重點
 
 - 給 brainstorm 的是問題與對象，給 plan 的是需求、限制與脈絡，不是程式碼。
 - 指令檔要短，可強制的規則放 `CODING_STANDARDS.md` 或 Pack。
@@ -3004,9 +3789,11 @@ flowchart LR
 
 | 資料出口 | 觸發條件 | 控制方式 |
 | --- | --- | --- |
+| 自動合併到預設分支 | 啟用 `/afg` 並授權 | 不設定 `autonomous_profile`；伺服器端 branch rules（8.7） |
+| 本機其他專案的對話紀錄 | `ce-retro`、`ce-compound` Full 模式搜尋 session 時短暫讀取 | 用專屬的開發帳號或容器區隔機密專案 |
 | host 的模型供應商 | 使用任何 Skill | host 的企業設定與合約（資料保留、訓練政策） |
-| 第二家模型供應商 | `ce-code-review`／`ce-doc-review` 的跨模型 pass、`ce-pov` oracle、`ce-bakeoff`、`ce-work` 外部引擎、model elevation | `cross_model_review_mode: off`；不安裝未核准的 peer CLI；不設定 `work_engine_*` |
-| Proof | `ce-proof` 發佈，或各 Skill 選單中的「Publish to Proof」 | 政策禁止時不要選擇；必要時以 host 權限設定阻擋 |
+| 第二家模型供應商 | `ce-code-review`／`ce-doc-review` 的跨模型 pass、`ce-pov` oracle、`ce-bakeoff`、`ce-work` 外部引擎、model elevation | `cross_model_review_mode: off`（**只管兩個審查 Skill**，擋不住 `ce-pov`、`ce-bakeoff`）；不安裝未核准的 peer CLI；不設定 `work_engine_*` |
+| Proof 或 host 的 artifact 工具 | `ce-proof` 發佈；其他 Skill 只在你點名 Proof 時才提供 | 政策禁止時不要點名；必要時以 host 權限設定阻擋 |
 | Context7 MCP | 查詢文件時（`PRIVACY.md` 所列） | host 的 MCP 設定 |
 | Slack／issue tracker／錯誤追蹤 | `ce-ideate`、`ce-debug`、`ce-sweep`、`ce-product-pulse` 讀取 | 只授與唯讀權限；`no slack` 略過 |
 | OpenAI Realtime | `ce-polish` live mode（音訊、截圖、session 摘要） | 有同意畫面；政策禁止時只用 traditional 模式 |
@@ -3027,21 +3814,22 @@ flowchart LR
 
 ### 14.3 權限、自動觸發與 Prompt Injection
 
-**模型自動觸發的控制**：9 個 Skill 設定了 `disable-model-invocation: true`，只能由使用者明確呼叫：
+**模型自動觸發的控制**：8 個 Skill 設定了 `disable-model-invocation: true`，只能由使用者明確呼叫：
 
 | 🔒 手動限定的 Skill | 原因 |
 | --- | --- |
-| `ce-setup` | 會修改 repo 的設定與 `.gitignore` |
+| `ce-help` | 只提供建議，由你決定要不要花費 |
 | `ce-dogfood` | 會修改程式碼並 commit |
 | `ce-polish` | 會啟動 server 並修改、commit |
 | `ce-product-pulse` | 會查詢正式環境資料來源 |
-| `ce-sweep` | 會在客戶的 Slack／GitHub 上留下 ack |
 | `ce-promote` | 對外公告內容 |
 | `ce-retune` | 會花費大量付費執行 |
 | `ce-test-xcode` | 會啟動模擬器建置 |
 | `wtf` | 只在使用者看不懂時使用 |
 
 v3.27 起，這些 Skill 在 Codex 上也維持手動限定。
+
+> ⚠️ **與 v3.30.3 的差異**：`ce-setup` 與 `ce-sweep` 已不再是手動限定，**模型可以自行叫用**；新增的 `ce-retro`、`afg` 也不是。若公司政策要求這些 Skill 只能由人啟動，請在 host 的權限設定中限制，不要依賴 Skill 本身。`afg` 未設定 profile 時只會回報，`ce-sweep` 未設定來源時不會讀取任何系統。
 
 **工具權限**：Skill 以 `allowed-tools` 宣告需要的工具；host 的權限系統（例如 Claude Code 的 permission rules、Devin 對未對應工具的詢問）仍是最後一道關卡。📘 建議企業以 host 的受管設定限制：
 
@@ -3064,12 +3852,13 @@ CE 是一個會被 agent 讀取並執行其指令的 plugin，本質上屬於**�
 
 | 風險 | 📘 建議措施 |
 | --- | --- |
-| 上游頻繁更新、行為改變 | 以 tag 鎖定（`compound-engineering-v3.30.3`）；Codex App 的 Git ref 填 tag 而非 `main` |
+| 上游頻繁更新、行為改變 | 以 tag 鎖定（`compound-engineering-v3.41.0`）；Codex App 的 Git ref 填 tag 而非 `main` |
 | 上游 repo 遭入侵 | 建立內部 mirror（例如 GitHub Enterprise 或 GitLab 的 fork），升級前審查 diff，再更新 mirror 的 tag |
 | 追蹤 `main` 的安裝方式 | `grok plugin install`、Codex App 預設 `main`、OpenCode 的 git 參照等都追蹤最新版；企業環境改指向 mirror 或固定 ref |
 | 第三方 pack | 只宣告內部或審查過的 pack 來源，`ref` 鎖 commit sha |
 | 選用工具 | `agent-browser`、`ast-grep` 等由內部套件來源安裝 |
 | Peer CLI | 只允許核准清單內的 CLI 與版本 |
+| acpx 與轉接套件 | 首次跨模型執行時由 `npx` 自 npm 下載（acpx 為 MIT License）；改由內部 registry 提供並鎖版，或停用跨模型 |
 
 ### 14.5 稽核與法規對應
 
@@ -3096,11 +3885,31 @@ CE 產生的 artifact 天然形成稽核軌跡：
 - [ ] `CODING_STANDARDS.md`、`compound-packs/`、CE config 已指定 CODEOWNERS
 - [ ] 已明訂 `ce-proof`、`ce-polish` live mode、`ce-explain` 公開發佈的使用政策
 - [ ] 資料來源（Sentry、PostHog、DB）只授與唯讀權限
+- [ ] 已決定是否允許 `/afg`；允許時限定 repo、帳號與機器，並完成 8.8 的演練
+- [ ] `.compound-engineering/config.yaml` 與 `compound.yaml` 都在 CODEOWNERS 內
 
-### 14.6 本章重點
+### 14.6 審查與驗證
+
+檢查清單打勾不等於控制有效。下表把每項控制換成**可以重現的證據**：
+
+| 控制 | 測試方法 | 有效時的結果 | 保留的證據 |
+| --- | --- | --- | --- |
+| 不能直接 push 預設分支 | 用 agent 所用的帳號 push 一個空 commit | 遠端拒絕 | 終端輸出 |
+| 審查內容不送第二家供應商 | 11.6 的 `off` 測試 | `disabled by checkout config` | 審查報告 |
+| 版本已鎖定 | `/ce-setup` 顯示的版本與核准版本比對 | 完全一致 | 健康檢查輸出 |
+| 規則檔有人把關 | 開一個只改 `compound.yaml` 的 PR | 自動要求 Code Owner 審查 | PR 頁面 |
+| 沒有憑證進入知識庫 | 對 `docs/` 執行公司核准的秘密掃描工具 | 0 筆，且**放入假金鑰時會被抓到** | 掃描報告 |
+
+第一項請先在測試用 repo 執行，並事先告知管理者；若意外成功，立即 revert 並修正規則。
+
+**AI 產出範例**：問 AI「我們的設定安全嗎？」，它回答「已設定 `cross_model_review_mode: off`，所有資料都不會外送」。後半句錯了：這個設定只管**審查**的跨模型 pass。`ce-pov` 的 oracle、`ce-bakeoff`、外部實作引擎、Proof 發佈都不受它控制，而 host 本身的模型供應商更是一定會收到內容。正確的說法是「審查 pass 不會送往第二家供應商」。
+
+**常見誤判**：把「設定檔寫了」當成「控制生效」。稽核時一定要問：上次測試它是什麼時候？
+
+### 14.7 本章重點
 
 - CE 本身沒有 telemetry 與後端；資料外送來自 host、跨模型 peer 與你選用的整合。
-- 9 個會產生副作用或成本的 Skill 只能手動呼叫；Pack 與客戶回饋一律被當作資料而非指令。
+- 8 個 Skill 只能手動呼叫，但 `ce-setup`、`ce-sweep`、`afg` 不在其中，需要時以 host 權限限制；Pack 與客戶回饋一律被當作資料而非指令。
 - 把 CE 當成供應鏈元件管理：鎖 tag、建 mirror、審查升級 diff。
 
 ## 15. 維運與疑難排解
@@ -3111,7 +3920,9 @@ CE 產生的 artifact 天然形成稽核軌跡：
 stateDiagram-v2
     [*] --> Captured: /ce-compound（通過三條件）
     Captured --> Active: 隨 PR 合併
-    Active --> Active: Keep／Update（/ce-compound-refresh）
+    Active --> Active: Keep／Update（/ce-compound refresh）
+    Active --> Enforced: 教訓重現，改成測試或規則
+    Enforced --> [*]
     Active --> Consolidated: 與其他 learning 重疊
     Consolidated --> Active
     Active --> Promoted: 升級為 Pack 規則
@@ -3129,7 +3940,8 @@ stateDiagram-v2
 | 頻率 | 動作 | 負責人 |
 | --- | --- | --- |
 | 每個 PR | 審查 PR 中的 learning、計畫是否合理 | Code Owner |
-| 重構或改名合併後 | `/ce-compound-refresh <area>` | 該變更的作者 |
+| 重構或改名合併後 | `/ce-compound refresh <area>` | 該變更的作者 |
+| 每兩週 | `/ce-retro the last two weeks`，只處理有成本證據的項目 | 輪值工程師 |
 | 每月 | 以範圍提示輪流執行 refresh；檢查 `status: stale` 的文件 | Tech Lead |
 | 每季 | 收割 Pack 候選（10.6）；檢視 `CODING_STANDARDS.md` 是否需要新增規則 | 架構師 |
 | Plugin 升級後 | `/ce-setup` | 平台團隊 |
@@ -3144,14 +3956,18 @@ grep -rl "^status: stale" docs/solutions/
 
 | 成本來源 | 影響因素 | 📘 控制方式 |
 | --- | --- | --- |
-| `ce-code-review` | persona 數量、Full spine | 讓 `depth:auto` 自行選擇；不要預設加 `depth:full`；快速檢查改說「quick review」交給 host 的 `/review` |
+| `/afg` | 沒有設定預算時會做到供應商的用量上限 | `/afg setup` 設月預算；`autonomous_jobs_per_hour`、`autonomous_open_pr_cap` |
+| `ce-retro` | 讀取的 session 數（約 20 個為上限） | 預設只看目前 session；範圍以兩週為限 |
+| `ce-code-review` | persona 數量、審查深度 | 讓 `depth:auto` 自行選擇；不要預設加 `depth:full`；快速檢查改說「quick review」交給 host 的 `/review` |
 | `ce-ideate` | 5 個 agent、36–48 個原始構想 | 只在需要時用；避免預設 `go deep` |
 | `ce-babysit-pr` | 持續監看直到合併（預設 8 小時主動時間預算） | `auto_babysit: false` 或指定較短的 `<duration>` |
 | 跨模型 | 第二家供應商的 token | `cross_model_review_mode: off`；不設定高推理強度 |
 | `ce-work` 外部引擎 | `xhigh`／`max` 推理強度 | 預設不設定 `work_engine_effort` |
 | `ce-optimize` | judge 評分與多次實驗 | 設定 `stopping.max_total_cost_usd`；首次執行維持保守的上限 |
 | `ce-retune` | 大量付費執行 | 只由負責 Skill 庫的人手動執行 |
-| 指令檔 | 每一輪都載入 | `AGENTS.md`／`CLAUDE.md` 保持精簡 |
+| 指令檔 | 每一輪都載入 | `AGENTS.md`／`CLAUDE.md` 保持精簡；以 `/ce-retro audit the instruction file` 找出沒用的規則 |
+
+> 成本要與替代方案比較，而不是與零比較。[1.6](#16-適用與不適用場景) 的獨立評測中，CE 在單次任務的成本約為原版 Claude Code 的 8 倍，卻沒有明確的品質提升。建議把 CE 完整流程留給跨多檔、需要規劃或有風險的工作，小修改直接使用 host 本身。
 
 **成本資料來源**：`ce-code-review` 每次執行會在 run 目錄的 `metadata.json` 留下 `cost` 區塊（各階段耗時、reviewer 數、candidate 數、artifact 大小、host 有提供時的 token 數）；host 本身的用量報表（例如 Claude Code 的 analytics 與用量監控）提供組織層級的總量。
 
@@ -3176,24 +3992,60 @@ CE 沒有自己的監控服務，以下指標都從 git、PR 與 host 的用量�
 | Codex 把 subagent 收回主執行緒 | 全域 `AGENTS.md` 中殘留舊 tool map | 依 3.8 移除 `COMPOUND CODEX TOOL MAP` 區塊；`/ce-setup` 可偵測 |
 | Codex 找不到 CE Skills | 在不同的 `CODEX_HOME` 安裝 | 所有步驟對同一個 `CODEX_HOME` 執行 |
 | 呼叫 `/ce-plan` 沒反應（Codex） | 呼叫語法不同 | 改用 `$ce-plan` |
-| 手動限定的 Skill 無法呼叫（omp） | 需要原生語法 | 改用 `/skill:ce-setup` |
+| 手動限定的 Skill 無法呼叫（omp） | 需要原生語法 | 例如改用 `/skill:ce-help` |
 | `docs_root` 報錯、什麼都沒寫入 | `docs_root` 無效（fail closed） | 執行 `/ce-setup` 修復；確認值在 repo 內、不是根目錄、不在 `.git/` |
 | `docs_root` 沒有生效 | 寫在 `config.local.yaml` | 移到 `config.yaml` |
 | `/ce-work` 拒絕執行計畫 | 計畫仍是 requirements-only | 先 `/ce-plan <path>` 補完 |
 | `/ce-work` 空呼叫時停止 | 最新的計畫是 requirements-only、knowledge-work 或 approach-plan | 明確指定計畫路徑 |
 | 外部實作路由不可用 | 有無關的未提交變更、CLI 未登入、推理強度不支援 | 清理工作樹；登入 CLI；調整 `work_engine_effort` |
 | 「cross-model pass: not run」 | 沒有 peer CLI，或 `cross_model_review_mode: off` | 依需求安裝 peer CLI；或確認 off 是刻意的設定 |
-| Pack 規則沒有生效 | 規則在子目錄、缺少 frontmatter、或審查走了 lite／focused 路徑 | 移到 pack 最上層；補 `title`／`applies_when`；需要時 `depth:full` |
+| Pack 規則沒有生效 | 規則在子目錄、缺少 frontmatter、`status` 值無效，或審查的是遠端 PR | 移到 pack 最上層；補 `title`／`applies_when`；`status` 只用 `settled`／`working-rule`；checkout 後再審查 |
+| 每次執行都出現 `packs:` 錯誤 | 清單仍在 `config.yaml` | 搬到 `compound.yaml` 的 `uses:`（10.2） |
+| 跨模型 pass 在 Windows 無法使用 OpenCode、Pi、Antigravity | 原生 Windows 不支援 | 改用 Codex、Claude 或 Grok，或在 WSL 執行 |
+| 跨模型 pass 回報缺少 `npx` 或 `jq` | peer 改由 acpx 啟動 | 安裝 Node 22.13 以上與 `jq` |
+| `/afg` 只回報、不動手 | 沒有 `autonomous_profile`、設定值無效，或在原生 Windows | 先看 `/afg status` 的原因；這是安全的預設行為 |
+| `/ce-simplify-code` 沒有修改任何東西 | v3.31 之後直接執行時先報告 | 回覆 `apply all` 或 `apply 1, 3` |
+| 用了 `plan_effort` 卻沒有變化 | 值無效，或沒有設定 `plan_model` | 改用 `low`／`medium`／`high`／`xhigh`／`max` |
 | Pack 一直是舊版 | branch 或 tag 被快取 | 改鎖 commit sha，或清除 `/tmp/compound-engineering-<uid>/ce-packs/` |
-| `ce-compound` 說 Documentation skipped | 未通過三條件，或已被 pack 規則涵蓋 | 屬正常結果；確實需要時補充說明重新執行 |
-| `ce-dogfood` 找不到瀏覽器 | 使用 `npx agent-browser` | 安裝 `agent-browser` 到 PATH |
+| `ce-compound` 說 Documentation skipped | 未通過三條件，或已被測試、規則涵蓋 | 屬正常結果；確實需要時補充說明重新執行 |
+| `ce-dogfood` 找不到瀏覽器 | host 沒有內建瀏覽器，且使用 `npx agent-browser` | 安裝 `agent-browser` 到 PATH |
 | `ce-polish` live mode 無法啟動 | 缺 `OPENAI_API_KEY` 或不是 React app | 改用 traditional 模式 |
 | Windows 上 script 失敗 | 換行被轉成 CRLF、或在 WSL 與 Git Bash 間混用 | 保持 plugin 目錄為 LF；統一使用 Git Bash |
 | Worktree 建立失敗（Windows） | 路徑過長 | 縮短專案路徑或啟用長路徑支援 |
 
-> 舊版手冊列出的 `/ce-sessions`（查詢歷史會話）與 `/ce-update`（查看更新）在 v3.30.3 **並不存在**。session 歷史由 `ce-compound` Full 模式自動探測；版本請用 `/ce-setup` 或 host 的 plugin 管理指令查看。
+> 舊版手冊列出的 `/ce-sessions`（查詢歷史會話）與 `/ce-update`（查看更新）在 v3.41.0 **並不存在**。session 歷史由 `ce-compound` Full 模式自動探測；版本請用 `/ce-setup` 或 host 的 plugin 管理指令查看。
 
-### 15.5 本章重點
+### 15.5 審查與驗證
+
+**審查一段 AI 給的疑難排解建議**：
+
+> AI：「Pack 沒有生效是快取問題，請執行 `rm -rf /tmp/compound-engineering-*`。」
+
+先不要執行，依序問：
+
+1. **證據是什麼？** 它有沒有看過 `/ce-setup` 的輸出？路徑來源的 pack 是即時讀取，根本沒有快取。
+2. **影響範圍？** 這個萬用字元會一併刪除 `ce-work` 進行中的外部 worktree 與預設存放的 handoff，不只是 pack 快取。
+3. **有更小的做法嗎？** 只清 `ce-packs/` 子目錄，或把 `ref` 改成 commit sha。
+
+**維運數據的驗證**：
+
+| AI 說 | 怎麼驗證 | 預期結果 |
+| --- | --- | --- |
+| 「本季重複缺陷減少 40%」 | 要求列出每一筆，並對照缺陷追蹤系統 | 分類一致，分母（變更數）有揭露 |
+| 「知識庫目前健康」 | `grep -rl '^status: stale' docs/solutions/ \| wc -l`；抽 5 篇檢查引用的路徑是否存在 | stale 數量與報告一致；路徑都存在 |
+| 「token 用量下降」 | host 的用量報表，並以每個 PR 平均 | 不是因為工作量變少 |
+
+抽查 learning 引用路徑的指令：
+
+```bash
+# 列出 learning 中以反引號引用、但目前不存在的檔案路徑
+grep -rhoE '`[A-Za-z0-9_./-]+/[A-Za-z0-9_.-]+\.(java|ts|vue|sql|py|yaml|yml)`' docs/solutions/ \
+  | tr -d '`' | sort -u | while read -r f; do [ -e "$f" ] || echo "不存在：$f"; done
+```
+
+有輸出不一定是錯（可能是範例或刻意提到的舊檔），但每一個都值得執行 `/ce-compound refresh`。
+
+### 15.6 本章重點
 
 - 知識庫要有節奏地維護：變更後局部 refresh、每季收割 Pack、追蹤 `status: stale`。
 - 成本主要來自審查、監看與跨模型；用 config 預設值控制，而不是每次手動提醒。
@@ -3208,7 +4060,7 @@ CE 沒有自己的監控服務，以下指標都從 git、PR 與 host 的用量�
 | 版本管理 | release-please 自動化（`.github/release-please-config.json`）；一般 PR 不手動改版本號 |
 | Tag 格式 | `compound-engineering-vX.Y.Z` |
 | Release notes | GitHub Releases 是正式的發版說明；根目錄的 `CHANGELOG.md` 只指向該處 |
-| 頻率 | 2026-06-24（v3.14.0）至 2026-10-01（v3.30.3）之間共發行 41 個版本，平均約每 2.4 天一版 |
+| 頻率 | 2026-10-01（v3.30.3）之後到 2026-12-15（v3.41.0）共 27 個 release，平均約每 2.8 天一版 |
 | 版本語意 | Minor 版通常帶新 Skill 或行為改變；Patch 為修正。CE 仍維持 3.x，但 Minor 版也可能改變工作流程（例如 v3.15 合併 brainstorm 與 plan） |
 | 安全修正 | 只套用在 `main` 的最新版 |
 
@@ -3220,10 +4072,10 @@ CE 沒有自己的監控服務，以下指標都從 git、PR 與 host 的用量�
 
 | Host | 📘 鎖定做法 |
 | --- | --- |
-| Codex App | marketplace 的 Git ref 填 tag（例如 `compound-engineering-v3.30.3`）而非 `main` |
-| OpenCode | git 參照加上 tag（依 `.opencode/INSTALL.md` 的 pinning 範例） |
-| Cline | clone 後 checkout 指定 tag 再執行 `install-skills.sh`（見 `.cline/INSTALL.md`） |
-| Antigravity CLI | clone 並 checkout tag 後 `agy plugin install ./compound-engineering-plugin` |
+| Codex App | marketplace 的 Git ref 填 tag（例如 `compound-engineering-v3.41.0`）而非 `main` |
+| OpenCode | 網址後加 `#compound-engineering-v3.41.0`（範例見 3.6） |
+| Cline、MiniMax Code | `git clone --branch <tag>` 後再執行安裝步驟（見 3.6） |
+| Antigravity | `git clone --branch <tag>` 後 `agy plugin install ./compound-engineering-plugin` |
 | oh-my-pi | `omp install <url>` 為快照（無更新機制）；或使用 marketplace 並維持 `notify` 模式 |
 | Claude Code／Copilot CLI／Droid 等 marketplace | 把 marketplace 指向**內部 mirror**，由平台團隊控制 mirror 的內容 |
 
@@ -3259,7 +4111,12 @@ CE 對舊格式保留了相當程度的相容，但部分用法已淘汰：
 | 舊用法 | 現況 | 建議 |
 | --- | --- | --- |
 | `plugins/compound-engineering/` 子目錄安裝 | v3.14 起移除 | 依 3.8 重新指向 repo 根目錄 |
-| `/workflows:*` 指令 | 已改為 `/ce-*` | 更新團隊文件與常駐指令 |
+| `/workflows:*` 指令 | 已改為 `/ce-*`；Every 官網的指南頁至 2026-12-22 仍使用舊指令與舊 marketplace 名稱 | 更新團隊文件與常駐指令；安裝與指令一律以 repo README 為準 |
+| `config.yaml` 的 `packs:` | v3.41.0 不再讀取，會報錯 | 搬到 `compound.yaml` 的 `uses:` |
+| `/ce-compound-refresh` | 已棄用，仍可執行 | 改用 `/ce-compound refresh`；排程用 `mode:refresh mode:non-interactive` |
+| 「三條件」版的常駐捕捉指令 | 會讓教訓在進入 Skill 前就被放棄 | 換成「修正了錯誤認知」版（5.8） |
+| root 的 `contract.yaml`（早期 `afg` 契約） | 不讀取；存在時拒絕執行 | 搬到 `compound.yaml` 的 `welcome:` |
+| Antigravity 的 `GEMINI.md` | 上游已移除 | 依 3.8 重新安裝 |
 | `compound-engineering.local.md` | 已淘汰 | `/ce-setup` 會提議刪除，改用 `config.local.yaml` |
 | 獨立的 requirements 文件（`*-requirements.md`）與 `docs/brainstorms/` | 仍可被 `ce-plan`、`ce-brainstorm` 讀入 | 新工作使用統一計畫文件 |
 | `mode:headless` | 多數 Skill 仍接受，為已淘汰的別名 | `ce-code-review` 改用 `mode:agent`；其他 Skill 改用 `mode:non-interactive` |
@@ -3283,7 +4140,61 @@ CE 對舊格式保留了相當程度的相容，但部分用法已淘汰：
 | 憑證外洩 | 依 14.2 撤銷、輪替、清理歷史，並檢查 learning 與 PR 描述 |
 | 上游 repo 不可用 | 內部 mirror 持續提供安裝來源；pack 的 git 來源無法連線時只會警告，不阻擋規劃 |
 
-### 16.5 本章重點
+### 16.5 v3.30.3 升級到 v3.41.0 的步驟
+
+| 步驟 | 動作 | 驗證 |
+| --- | --- | --- |
+| 1. 盤點 | 列出用到舊寫法的地方（指令見下方） | 有完整清單 |
+| 2. 升級 Pilot repo 的 Plugin | 依 3.8 的順序：先 refresh marketplace，再更新 | `/ce-setup` 顯示 3.41.0 |
+| 3. 搬移 Packs | `packs:` → `compound.yaml` 的 `uses:`；個人 pack 改放他處 | `/ce-setup` 沒有 `packs:` 錯誤，pack 數量與升級前相同 |
+| 4. 檢查規則的 `status` | 從 ADR 複製來的 `status` 改成 `settled` 或移除 | 沒有 `not published as a rule` 警告 |
+| 5. 更新設定檔 | 讓 `/ce-setup` 重建 `config.yaml` | `git diff` 中你的設定值都還在 |
+| 6. 更新指令檔與排程 | 換掉三條件文字、`/ce-compound-refresh` | 重跑步驟 1 的指令，沒有輸出 |
+| 7. 重新確認權限 | `ce-setup`、`ce-sweep` 可由模型叫用；決定是否允許 `/afg` | 決策寫入團隊文件；不允許時 `config.yaml` 沒有任何 `autonomous_` |
+| 8. 回歸 | 跑一次標準循環與 10.7 的故意違規測試 | 違規被抓到，並附 pack 引用 |
+| 9. 推廣 | 更新 mirror，再更新其他 repo | 每個 repo 都完成步驟 2–8 |
+
+步驟 1 與 6 使用同一個指令：
+
+```bash
+grep -rnE 'ce-compound-refresh|^packs:|durable project reasoning|/workflows:' \
+  AGENTS.md CLAUDE.md .compound-engineering .github docs/*.md 2>/dev/null
+```
+
+**回復**：步驟 3 之前都能直接退回舊版 tag。完成步驟 3 之後退回 v3.30.3 時，舊版不讀 `uses:`，必須連同該 commit 一起 revert，否則規則會消失而且**不會有任何警告**。
+
+### 16.6 審查與驗證
+
+**AI 產出範例**：請 AI 摘要 release notes，它回答「v3.31 到 v3.41 都是新功能，沒有 breaking change，可以直接升級」。
+
+| 追問 | 為什麼 |
+| --- | --- |
+| 「逐版列出 Features 與 Bug Fixes 標題，附 release 連結」 | 摘要會省略；逐版列出才看得到 packs 位置改變 |
+| 「哪些舊設定在新版會報錯或被忽略？」 | CE 不一定在標題標示 breaking |
+| 「哪些預設行為改變？」 | 例如直接執行 `/ce-simplify-code` 改為先報告 |
+
+**自己驗證版本差異**：
+
+```bash
+# 列出兩個 tag 之間的所有 release（需已登入 gh）
+gh api repos/EveryInc/compound-engineering-plugin/releases --paginate \
+  --jq '.[] | select(.tag_name|startswith("compound-engineering-v")) | [.tag_name, .published_at[0:10]] | @tsv' \
+  | sed -n '1,30p'
+```
+
+```bash
+# 比對手動限定清單是否改變；在上游 clone 中執行
+for t in v3.30.3 v3.41.0; do
+  git grep -l 'disable-model-invocation: true' "compound-engineering-$t" -- 'skills/*/SKILL.md' | cut -d: -f2 | sort > "manual-$t.txt"
+done
+diff manual-v3.30.3.txt manual-v3.41.0.txt
+```
+
+第二個指令的預期結果是少了 `ce-setup`、`ce-sweep`，多了 `ce-help`。這種「少了一道限制」的變更不會出現在功能介紹裡，只有比對才會發現。
+
+**常見誤判**：升級後指令都能執行，就認為相容。被忽略的設定不會讓指令失敗，只會讓保護消失。
+
+### 16.7 本章重點
 
 - CE 的重大行為改變多發生在 Minor 版，以 tag 或內部 mirror 鎖定並每月評估升級。
 - 升級一律「先 refresh marketplace、再更新 plugin、最後各 repo 跑 `/ce-setup`」。
@@ -3364,7 +4275,7 @@ KPI 的目標值**必須以 Pilot 前的基準為準**，不要套用外部宣�
 | --- | --- | --- | --- |
 | W1 | 概念與安裝 | CE 理念（第 1、2 章）、安裝與 `/ce-setup`（第 3、4 章） | 完成環境建置，能說明 config 的解析順序 |
 | W2 | 核心循環 | brainstorm → plan → work → simplify（第 5 章） | 以一個小功能完成到 PR |
-| W3 | 審查與知識 | `ce-code-review`、`ce-compound`、`ce-compound-refresh`（5.7、5.8、6.4） | 一次完整循環，含一份通過審查的 learning |
+| W3 | 審查與知識 | `ce-code-review`、`ce-compound` 與 `refresh`（5.7、5.8、6.4）、18.9 埋錯練習 | 一次完整循環，含一個通過審查的測試或 learning；三份練習都能說明理由 |
 | W4 | 團隊規則 | `CODING_STANDARDS.md`、Compound Packs（4.5、第 10 章） | 為團隊新增 3 條審查規則或 1 個 pack |
 | W5 | 除錯與 Git 流程 | `ce-debug`、`ce-commit-push-pr`、`ce-babysit-pr`、`ce-resolve-pr-feedback`（7.5、第 8 章） | 以 `ce-debug` 修一個真實缺陷 |
 | W6 | 自動化與治理 | `lfg`、跨模型、安全與成本（8.6、第 11、14、15 章） | 以 `lfg` 交付一個功能並說明風險控管 |
@@ -3401,7 +4312,32 @@ KPI 的目標值**必須以 Pilot 前的基準為準**，不要套用外部宣�
 - [ ] 本次是否產生值得 ce-compound 的 learning？（是／否，原因）
 ```
 
-### 17.6 本章重點
+### 17.6 審查與驗證
+
+**先驗證「有沒有比便宜的做法好」**。[1.6](#16-適用與不適用場景) 的評測說明，不能假設 CE 一定值得。📘 建議在 Pilot 期間做對照：
+
+| 組別 | 做法 | 用途 |
+| --- | --- | --- |
+| A | host 原版，一般推理強度 | 基準 |
+| B | host 原版，高推理強度，加上 host 內建審查 | 便宜的替代方案 |
+| C | CE 標準循環 | 要驗證的方案 |
+
+- 每組各做 8–10 個大小相近的真實工作，**開始前**就寫好成功條件與停止條件。
+- 比較合併後 30 天的缺陷數、人工審查時間、token 成本，不比較「產出行數」。
+- 樣本這麼小，只能看出很大的差異。差距不明顯時，結論應是「尚無法判斷」，不是「CE 有效」。
+- 複利效果要到同一個 repo 做過多次之後才可能出現，所以第 3 個月再以 C 組自己的前後期比較一次。
+
+**審查 AI 寫的導入成效報告**：
+
+| 報告中的句子 | 要追問的事 |
+| --- | --- |
+| 「開發速度提升 3 倍」 | 分子分母是什麼？需求大小是否相同？有沒有把審查與修正時間算進去？ |
+| 「累積了 40 篇 learning」 | 有幾篇被後來的計畫引用？有幾篇應該是測試？ |
+| 「AI 攔截了 25 個 P1」 | 有幾個經人確認為真？同期逃逸到正式環境的有幾個？ |
+
+**常見誤判**：Pilot 成員原本就是最熟悉 AI 的人，成效自然較好。擴展前至少要有一個一般團隊的數據。
+
+### 17.7 本章重點
 
 - 先完成資料分類與版本鎖定，再以 Pilot 驗證；不要從核心交易系統開始。
 - KPI 以自己的基準比較，並加入 CE 特有的複利指標，但不要把 learning 數量當績效。
@@ -3409,7 +4345,7 @@ KPI 的目標值**必須以 Pilot 前的基準為準**，不要套用外部宣�
 
 ## 18. 完整實戰案例：銀行預約轉帳
 
-> 本章以一個虛構的銀行轉帳模組示範完整循環。對話、計畫、審查報告與 learning 都是依 v3.30.3 的格式**改寫的示意內容**，不是實際執行的輸出；路徑、ID 與欄位名稱則與實際格式一致。
+> 本章以一個虛構的銀行轉帳模組示範完整循環。對話、計畫、審查報告與 learning 都是依 v3.41.0 的格式**撰寫的示意內容**，不是實際執行的輸出。18.3 的計畫、18.7 的 learning 與本節的設定檔已用附錄 I 的 `ce_check.py` 檢查通過；learning 與設定另以上游的 `validate-frontmatter.py`、`packs-resolve.py` 驗證。
 
 ### 18.1 案例背景與前置設定
 
@@ -3418,7 +4354,7 @@ KPI 的目標值**必須以 Pilot 前的基準為準**，不要套用外部宣�
 | 系統 | 銀行網銀的轉帳模組（既有：即時轉帳） |
 | 技術棧 | Spring Boot 3.5、Java 21、JPA、Oracle 19c；前端 Vue 3 + TypeScript |
 | 新需求 | 預約轉帳：客戶可預約未來日期的轉帳，到期由批次執行 |
-| Host | Claude Code，Plugin 鎖定 v3.30.3 |
+| Host | Claude Code，Plugin 鎖定 v3.41.0 |
 
 **前置設定**（Phase 0 已完成）：
 
@@ -3426,7 +4362,11 @@ KPI 的目標值**必須以 Pilot 前的基準為準**，不要套用外部宣�
 # .compound-engineering/config.yaml
 cross_model_review_mode: off          # 本 repo 資料分類為機密
 auto_babysit: false
-packs:
+```
+
+```yaml
+# compound.yaml（repo 根目錄）
+uses:
   - source: https://git.example.internal/arch/org-ce-packs
     ref: v1.4.0
     pack: [banking, security]
@@ -3449,6 +4389,9 @@ applies_when:
   - 新增或修改會扣款或入帳的流程
   - 設計批次或重試會再次執行的交易
 tags: [banking, idempotency, transfer, retry]
+status: settled
+evidence:
+  - ADR-012
 ---
 
 每筆扣款與入帳都必須帶冪等鍵（例如預約單號 + 執行日），並在資料庫以
@@ -3486,80 +4429,133 @@ CE：（Scoping synthesis）
 你：確認。
 ```
 
-**產出**：`docs/plans/2026-10-02-1030-feat-scheduled-transfer-plan.md`（requirements-only），Product Contract 節錄：
+**產出**：`docs/plans/2026-12-22-1030-feat-scheduled-transfer-plan.md`。這時只有 Goal Capsule 與 Product Contract 兩段（requirements-only），內容就是 18.3 完整計畫的前半部。
 
-```markdown
-## Product Contract
-
-### Requirements
-- R1. 個人戶可建立 1–30 天後執行的預約轉帳（同行與跨行）。
-- R2. 建立預約時必須通過 OTP 驗證。
-- R3. 到期日由批次執行；餘額不足時該筆失敗並通知客戶，不重試。
-- R4. 客戶可在到期日前取消預約。
-
-### Actors
-- A1. 個人戶客戶　- A2. 預約執行批次
-
-### Key Flows
-- F1. 建立預約（A1）　- F2. 到期執行（A2）　- F3. 取消預約（A1）
-
-### Acceptance Examples
-- AE1. 建立 31 天後的預約 → 拒絕並提示上限為 30 天。
-- AE2. 到期日餘額不足 → 狀態為 FAILED，客戶收到通知，不扣款。
-- AE3. 批次重跑同一天 → 已執行的預約不會再次扣款。
-
-### Key Decisions
-- 餘額不足直接失敗、不重試（session-settled: user-directed；放棄：當日重試、延到隔日）。
-
-### Scope Boundaries
-- 不含企業戶與週期性轉帳。
-```
+**這時人要做的審查**：對話中沒有談到「取消別人的預約」，但 AI 在 AE4 補上了。這是合理的安全案例，保留；若它補的是「自動重試」，就違反你剛做的決定，應該刪除。
 
 ### 18.3 /ce-plan：建立實作護欄
 
 ```text
-/ce-plan docs/plans/2026-10-02-1030-feat-scheduled-transfer-plan.md
+/ce-plan docs/plans/2026-12-22-1030-feat-scheduled-transfer-plan.md
 ```
 
-觸及金流與 migration，`ce-plan` 一律產生 **Durable** 計畫。Planning Contract 節錄：
+觸及金流與 migration，`ce-plan` 一律產生 **Durable** 計畫。下面是完整的計畫檔，可以直接當作團隊的格式參考：
 
 ```markdown
-## Key Technical Decisions
-- KTD1. 以 (reservation_id, execution_date) 作為冪等鍵並建立唯一索引。
-  (pack: banking, transfer-idempotency.md)
-- KTD2. 餘額不足即失敗、不重試。（session-settled: user-directed）
+---
+title: 預約轉帳 - Plan
+type: feat
+date: 2026-12-22
+artifact_contract: ce-unified-plan/v1
+product_contract_source: ce-brainstorm
+execution: code
+---
+
+# 預約轉帳 - Plan
+
+## Goal Capsule
+
+- **Objective:** 個人戶不必臨櫃，就能預約未來 30 天內的轉帳，且同一筆絕不重複扣款。
+- **Means:** 到期由批次執行，以冪等鍵防止重複扣款（KTD1）。
+- **Execution profile:** 一個 PR。
+- **Stop conditions:** 既有即時轉帳測試失敗，或冪等鍵無法以唯一索引保證時停止。
+
+## Product Contract
+
+### Requirements
+
+- R1. 個人戶可建立 1–30 天後執行的預約轉帳（同行與跨行）。
+- R2. 建立預約時必須通過 OTP 驗證。
+- R3. 到期日由批次執行；餘額不足時該筆失敗並通知客戶，不重試。
+- R4. 客戶可在到期日前取消自己的預約。
+
+### Acceptance Examples
+
+- AE1. 建立 31 天後的預約 → 拒絕並提示上限為 30 天。
+- AE2. 到期日餘額不足 → 狀態為 FAILED，客戶收到通知，不扣款。
+- AE3. 批次重跑同一天 → 已執行的預約不會再次扣款。
+- AE4. 取消他人的預約 → 拒絕，且不透露該預約是否存在。
+
+### Key Decisions
+
+- **餘額不足直接失敗、不重試。** Governs R3.
+  （session-settled: user-directed；放棄：當日重試、延到隔日）
+
+### Scope Boundaries
+
+- 不含企業戶與週期性轉帳。
+
+## Planning Contract
+
+- KTD1. **以 (reservation_id, execution_date) 為冪等鍵並建立唯一索引。**
+  重跑時由資料庫擋下第二次扣款。(pack: banking, transfer-idempotency.md)
+- KTD2. **通知在交易提交後才發送。** 通知失敗不可影響已完成的扣款。
 
 ## Implementation Units
 
 ### U1. 預約資料模型與 migration
-- Files: db/migration/V42__scheduled_transfer.sql, domain/ScheduledTransfer.java
-- Tests:
-  - 建立 30 天後的預約成功；31 天被拒絕。Covers AE1.
+
+- **Goal:** 能儲存預約與執行紀錄。
+- **Requirements:** R1
+- **Files:** `db/migration/V42__scheduled_transfer.sql`、`domain/ScheduledTransfer.java`
+- **Test Scenarios:**
+  - 30 天後的預約成功；31 天後被拒絕。Covers AE1.
+- **Verification:** `./mvnw test -Dtest=ScheduledTransferTest`
 
 ### U2. 建立與取消預約的 API
-- Files: api/ScheduledTransferController.java, service/ScheduledTransferService.java
-- Tests:
-  - 未通過 OTP 的建立請求被拒絕。
-  - 到期日前取消成功；到期當日取消被拒絕。
+
+- **Goal:** 客戶能建立與取消自己的預約。
+- **Requirements:** R2, R4
+- **Files:** `api/ScheduledTransferController.java`、`service/ScheduledTransferService.java`
+- **Test Scenarios:**
+  - 未通過 OTP 的建立請求被拒絕，且沒有寫入資料。
+  - 以客戶乙的身分取消客戶甲的預約，得到 404。Covers AE4.
+- **Verification:** `./mvnw test -Dtest=ScheduledTransferControllerTest`
 
 ### U3. 到期執行批次
-- Files: batch/ScheduledTransferJob.java
-- Tests:
-  - 餘額不足 → FAILED、發送通知、不扣款。Covers AE2.
-  - 同一天重跑 → 不重複扣款。Covers AE3.
+
+- **Goal:** 到期預約恰好執行一次。
+- **Requirements:** R3
+- **Files:** `batch/ScheduledTransferJob.java`
+- **Test Scenarios:**
+  - 餘額不足時狀態為 FAILED、發送通知、餘額不變。Covers AE2.
+  - 對同一天連續執行兩次批次，只有一筆扣款紀錄。Covers AE3.
+- **Verification:** `./mvnw test -Dtest=ScheduledTransferJobTest`
 
 ### U4. 前端預約與取消畫面
-- Files: web/src/views/ScheduledTransfer.vue
 
-## Risks
-- 批次與即時轉帳同時扣同一帳戶的競態 → U3 以帳戶列鎖與冪等鍵處理。
+- **Goal:** 客戶能在網銀操作預約與取消。
+- **Requirements:** R1, R4
+- **Files:** `web/src/views/ScheduledTransfer.vue`、`web/src/views/ScheduledTransfer.spec.ts`
+- **Test Scenarios:**
+  - 選擇 31 天後的日期時，送出按鈕停用並顯示上限說明。
+- **Verification:** `pnpm -C web test ScheduledTransfer`
 
-## Considered and not built
-- 批次失敗後的自動補跑：需求未要求；失敗會通知客戶並在監控中可見。
-  若營運要求補跑，再以新需求處理。
+## Verification Contract
+
+| 指令 | 證明什麼 |
+| --- | --- |
+| `./mvnw verify` | 後端全部測試，包含既有的即時轉帳測試 |
+| `pnpm -C web test` | 前端全部測試 |
+
+## Definition of Done
+
+- AE1–AE4 各有一個會因實作錯誤而失敗的測試。
+- 嘗試過但未採用的程式碼已移除。
 ```
 
-Confidence check 補強了 Risks 段，`ce-doc-review` 的 `security-lens` 提出「取消 API 需驗證預約屬於登入者」，已在既有編輯權限內套用。計畫蓋上 `deepened: 2026-10-02`。
+`ce-doc-review` 因為涉及金流走 Full，`security-lens` 提出「取消 API 需驗證預約屬於登入者」，已在既有編輯權限內補成 U2 的測試情境。
+
+**動工前的人工審查**：從 AE 往上追，結果如下。四條鏈都完整，才核准動工。
+
+| 驗收範例 | 測試情境 | 單元 | 需求 |
+| --- | --- | --- | --- |
+| AE1 | 30 天成功、31 天拒絕 | U1 | R1 |
+| AE2 | 餘額不足 → FAILED、通知、餘額不變 | U3 | R3 |
+| AE3 | 同一天執行兩次，只有一筆扣款 | U3 | R3 |
+| AE4 | 客戶乙取消客戶甲的預約 → 404 | U2 | R4 |
+
+R2（OTP）沒有對應的 AE，但 U2 有測試情境，可以接受。
 
 ### 18.4 /ce-work：實作
 
@@ -3567,7 +4563,7 @@ Confidence check 補強了 Risks 段，`ce-doc-review` 的 `security-lens` 提�
 /ce-work
 ```
 
-`ce-work` 自動選取這份 implementation-ready 計畫，建立 `feat/scheduled-transfer` 分支，任務以 U-ID 為前綴。U1 與 U4 互不相依，可在同一 wave 實作；U2、U3 依賴 U1，依序執行。
+`ce-work` 自動選取這份 implementation-ready 計畫，建立 `feat/scheduled-transfer` 分支，任務以 U-ID 為前綴。U1 與 U4 互不相依，可在同一 wave 實作；U2、U3 依賴 U1，依序執行。第一次寫檔前，它會再比對一次 `banking`、`security` 兩個 pack。
 
 U3 的實作片段（示意）：
 
@@ -3598,7 +4594,7 @@ public ExecutionResult execute(ScheduledTransfer reservation, LocalDate executio
 
 ### 18.5 /ce-simplify-code：精簡
 
-`ce-work` 在審查前執行精簡，摘要示意：
+`ce-work` 在審查前以 `mode:pipeline` 執行精簡，直接套用並回報，摘要示意：
 
 ```text
 Reuse      : ScheduledTransferService 自寫的帳號遮罩函式與 common/MaskingUtils.maskAccount 重複 → 改用既有工具
@@ -3610,7 +4606,7 @@ Checks     : typecheck ✓  lint ✓  scoped tests ✓
 
 ### 18.6 /ce-code-review：審查
 
-diff 含 migration 與金流，走 **Full spine**。選到的 persona：`correctness`、`project-standards`、`testing`、`security`、`data-migration`、`reliability`、`adversarial`（`cross_model_review_mode: off`，由本地 persona 執行）、`learnings`（宣告了 packs）。
+diff 含 migration 與金流，走 **Full**。選到的 persona：`correctness`、`project-standards`、`testing`、`security`、`data-migration`、`reliability`、`adversarial`（`cross_model_review_mode: off`，由本地 persona 執行）、`learnings`（宣告了 packs）。
 
 報告節錄（示意）：
 
@@ -3629,43 +4625,58 @@ Coverage: packs applied (banking, security)；cross-model pass disabled by check
 
 ### 18.7 /ce-compound：知識沉澱
 
-審查 #3 揭露了一個不容易從最終程式碼看出的推理：**通知必須在交易提交後才發送**，否則通知服務失敗會把已完成的扣款一起回滾，或在回滾時仍送出成功通知。這通過三條件與反事實測試，`ce-compound` 以 Full 模式寫入：
+審查 #3 揭露了一個不容易從最終程式碼看出的推理：**通知必須在交易提交後才發送**，否則通知服務失敗會把已完成的扣款一起回滾，或在回滾時仍送出成功通知。這次工作修正了錯誤認知（原以為在同一個交易內通知沒有問題），所以呼叫 `/ce-compound`。它依序考慮四種形式：
+
+| 形式 | 結果 |
+| --- | --- |
+| 1. 讓正確做法成為唯一做法 | 不適用，通知有多個呼叫點 |
+| 2. 測試或 lint | 加一個測試：通知服務丟出例外時，扣款仍然成立。在有缺陷的副本上執行，**確認會失敗** |
+| 3. `CODING_STANDARDS.md` | 已有測試，這次不另加規則 |
+| 4. learning | 測試說不出「為什麼 catch 例外沒有用」，這段推理寫成 learning |
 
 ```markdown
 ---
 title: "交易後通知必須在 commit 之後發送，不可放在同一個交易中"
-date: 2026-10-02
+date: 2026-12-22
 category: integration-issues
 module: "transfer batch"
 problem_type: integration_issue
 component: service_layer
 severity: high
 symptoms:
-  - "通知服務逾時時，已扣款的轉帳被回滾並標記為失敗"
+  - "通知服務逾時後，已扣款的轉帳被回滾並標記為失敗"
 root_cause: async_timing
 resolution_type: code_fix
 tags:
   - transaction
   - notification
-  - transactional-event-listener
 ---
 
 # 交易後通知必須在 commit 之後發送
 
+## Problem
+
+批次在同一個交易內扣款並呼叫通知服務，外部服務的逾時會影響扣款結果。
+
 ## Symptoms
-……
+
+- 通知服務逾時的時段，預約被標記為 FAILED，但客戶收到了成功通知。
 
 ## What Didn't Work
-- 在 catch 中吞掉通知例外：交易仍可能因逾時被標記 rollback-only。
+
+- 在 catch 中吞掉例外：交易已被標記為 rollback-only，提交時仍然失敗。
 
 ## Solution
-以交易事件在 AFTER_COMMIT 階段發送通知；通知失敗只記錄並重送，不影響交易結果。
+
+以交易事件在 AFTER_COMMIT 階段發送通知；發送失敗只記錄並重送。
 
 ## Why This Works
-……
+
+扣款是否成立只由資料庫交易決定，外部呼叫移到交易之外。
 
 ## Prevention
-- 審查規則：任何對外通知都不得在 @Transactional 方法內同步呼叫。
+
+- 測試：讓通知服務丟出例外，斷言扣款仍然成立。
 ```
 
 檔案寫入 `docs/solutions/integration-issues/notify-after-commit.md`，隨同一個 PR 提交。`ce-compound` 的 discoverability 檢查確認 `AGENTS.md` 已指向 `docs/solutions/`。
@@ -3684,15 +4695,240 @@ tags:
 
 季度 Pack 收割時，架構師判斷 `notify-after-commit` 適用於所有會發通知的交易系統，把它改寫成 `banking` pack 的規則「交易後通知一律在 commit 之後發送」，原 learning 精簡為事件經過並引用新規則。從此所有宣告 `banking` pack 的 repo 都會在規劃與審查中自動遵守。
 
-### 18.9 本章重點
+### 18.9 埋錯練習：找出 AI 產出的問題
+
+以下三份「AI 產出」都刻意埋了錯。先自己找，再看解答。目標不是全部找到，而是體會**哪些錯工具抓得到、哪些只有人看得出來**。
+
+#### 練習一：計畫
+
+需求：客戶可以匯出自己帳戶的交易明細。
+
+```markdown
+---
+title: 交易明細匯出 - Plan
+type: feat
+date: 2026-12-22
+artifact_contract: ce-unified-plan/v1
+execution: code
+status: completed
+---
+
+# 交易明細匯出 - Plan
+
+## Goal Capsule
+
+- **Objective:** 新增 ExportService 並以非同步佇列產生 CSV。
+
+## Product Contract
+
+### Requirements
+
+- R1. 客戶可匯出自己帳戶最近 12 個月的交易明細（CSV）。
+- R2. 匯出檔的帳號必須遮罩，只顯示末四碼。
+- R3. 超過 10,000 筆時改為背景產生，完成後通知客戶。
+
+### Acceptance Examples
+
+- AE1. 匯出 3 筆交易 → CSV 有 3 列資料，帳號顯示為 `****1234`。
+- AE2. 匯出他人的帳戶 → 拒絕。
+
+## Planning Contract
+
+- KTD1. **以帳號查詢交易並串流輸出。**
+
+## Implementation Units
+
+### U1. 匯出 API
+
+- **Goal:** 提供下載端點。
+- **Requirements:** R1
+- **Files:** `api/ExportController.java`
+- **Test Scenarios:**
+  - 匯出成功並回傳 200。Covers AE1.
+- **Verification:** `./mvnw test -Dtest=ExportControllerTest`
+
+### U2. 背景產生
+
+- **Goal:** 大量資料改為背景處理，失敗時自動重試 5 次並切換到備援佇列。
+- **Requirements:** R3, R5
+- **Files:** `batch/ExportJob.java`
+- **Test Scenarios:**
+  - 正常執行。
+
+## Verification Contract
+
+執行一般測試。
+
+## Definition of Done
+
+- 功能完成。
+```
+
+<details>
+<summary>練習一解答（點擊展開）</summary>
+
+執行 `python ce_check.py plan <檔案>` 的實際輸出：
+
+```text
+ERROR P03 frontmatter 不應有 status（是否完成要看 git）
+ERROR P06 U2 沒有 Verification
+ERROR P07 R2 沒有任何實作單元負責
+ERROR P08 AE2 沒有測試情境（找不到 Covers AE2）
+ERROR P09 實作單元引用了不存在的 R5
+WARN  P11 有待補或籠統的驗證文字，請寫出實際指令
+結果：5 個 ERROR，1 個 WARN
+```
+
+工具抓到 6 項，但**最嚴重的 4 項要靠人**：
+
+| # | 位置 | 問題 | 為什麼工具抓不到 |
+| --- | --- | --- | --- |
+| 1 | KTD1 | 只以帳號查詢，沒有驗證帳戶屬於登入者，任何人都能匯出別人的明細 | 語法完全正確，只是少了一個條件 |
+| 2 | U1 的測試 | 寫了 `Covers AE1`，卻只檢查回傳 200。AE1 要求的列數與遮罩都沒驗證 | 工具只看得到引用存在，看不出內容相符 |
+| 3 | U2 的 Goal | 「自動重試 5 次、切換備援佇列」沒有任何需求提到 | 工具不知道你沒要求 |
+| 4 | Goal Capsule | Objective 寫的是做法（新增 ExportService），不是客戶得到什麼 | 需要理解語意 |
+
+</details>
+
+#### 練習二：審查報告
+
+以下是匯出端點的程式碼（示意）與 AI 的審查報告。請判斷每個 finding 該接受還是駁回，並找出它**漏掉**的問題。團隊規則：金額禁用 `double`；日誌不得輸出完整帳號。
+
+```java
+ 1  @GetMapping("/accounts/{accountId}/export")
+ 2  public ResponseEntity<String> export(@PathVariable Long accountId,
+ 3                                       @AuthenticationPrincipal Customer me) {
+ 4      Account account = accountRepository.findById(accountId).orElseThrow();
+ 5      List<Txn> txns = txnRepository.findLast12Months(accountId);
+ 6      StringBuilder csv = new StringBuilder("date,account,amount,memo\n");
+ 7      for (Txn t : txns) {
+ 8          csv.append(t.getDate()).append(',')
+ 9             .append(maskingUtils.maskAccount(t.getAccountNo())).append(',')
+10             .append(t.getAmount().doubleValue()).append(',')
+11             .append(t.getMemo()).append('\n');
+12      }
+13      log.info("export account={}", account.getAccountNo());
+14      return ResponseEntity.ok(csv.toString());
+15  }
+```
+
+```text
+#1 P1  security     gated_auto  100  ExportController.java:4  沒有檢查帳戶是否屬於登入者
+#2 P0  security     manual      100  ExportController.java:5  SQL injection
+                                     引用："SELECT * FROM txn WHERE account=" + accountId
+#3 P2  correctness  gated_auto   75  ExportController.java:9  帳號未遮罩，違反 R2
+#4 P3  performance  gated_auto   75  ExportController.java:4  account 只用於日誌，建議刪除這次查詢
+
+Coverage: depth lite；cross-model pass not run
+```
+
+<details>
+<summary>練習二解答（點擊展開）</summary>
+
+| Finding | 判斷 | 理由 |
+| --- | --- | --- |
+| #1 | 接受 | `me` 從未被使用，第 4 行查到就直接繼續 |
+| #2 | **駁回** | 引用的文字不在第 5 行，也不在整個檔案中。信心 100 卻引用不存在的程式碼，這份報告的其他項目都要更小心 |
+| #3 | **駁回** | 第 9 行已呼叫 `maskAccount`。真正洩漏完整帳號的是第 13 行 |
+| #4 | **駁回** | 第 4 行正是 #1 要加擁有者檢查的地方；刪掉它會讓修正更難，而且移除驗證相關程式一律由人決定 |
+
+漏掉的問題：
+
+| 行 | 問題 | 如何驗證 |
+| --- | --- | --- |
+| 10 | 用 `double` 輸出金額。一千萬以上會變成科學記號，例如 `12345678.90` 輸出為 `1.23456789E7` | 測試一筆 12,345,678.90 元的交易 |
+| 11 | 備註直接輸出：含逗號會讓欄位錯位；以 `=` 開頭會被試算表當成公式執行（CSV injection） | 測試備註為 `=1+1` 與 `a,b` |
+| 13 | 日誌輸出完整帳號 | 檢查 log 輸出 |
+| 5 | 沒有處理超過 10,000 筆的情況（R3） | 對照計畫的需求 |
+| Coverage | 涉及授權與客戶資料卻走 lite | 以 `depth:full` 重跑 |
+
+</details>
+
+#### 練習三：learning
+
+```markdown
+---
+title: 修正通知問題
+date: 2026/12/22
+category: integration-issues
+problem_type: bug
+component: service_layer
+severity: P1
+tags: [notify]
+status: stale
+---
+
+# 修正通知問題
+
+## Symptoms
+
+通知會失敗。
+
+## Solution
+
+把 NotifyService 第 88 行的 timeout 從 3 秒改成 30 秒，就不會再失敗了。
+測試時使用 api_key=demo-not-a-real-key 連到測試環境。
+
+## Prevention
+
+請大家注意。
+```
+
+<details>
+<summary>練習三解答（點擊展開）</summary>
+
+執行 `python ce_check.py learning <檔案>` 的實際輸出：
+
+```text
+ERROR L02 缺少必填欄位 module
+ERROR L03 problem_type 不在允許值內：bug
+ERROR L03 severity 不在允許值內：P1
+ERROR L04 date 必須是 YYYY-MM-DD
+ERROR L06 status、stale_reason、stale_date 必須同時出現
+ERROR L09 疑似憑證或身分證字號，提交前必須移除
+結果：6 個 ERROR，0 個 WARN
+```
+
+人要看出的問題：
+
+| # | 問題 | 說明 |
+| --- | --- | --- |
+| 1 | 沒有修到根因 | 逾時放寬後，通知服務完全停機時同樣會失敗。真正的根因是交易邊界（18.7） |
+| 2 | 教錯東西 | 下一個人會照著把逾時越調越大，讓資料庫鎖持有更久 |
+| 3 | 引用行號 | 「第 88 行」下週就不準了，應寫方法或類別名稱 |
+| 4 | 「請大家注意」不是預防措施 | 應該是一個會失敗的測試 |
+| 5 | 含憑證 | 即使是測試環境，也要先撤銷再移除；刪掉檔案內容並不會從 git 歷史消失 |
+
+處置：不是修好格式再收下，而是**退回重寫**。格式正確的錯誤知識比沒有知識更糟。上游的 `validate-frontmatter.py` 只檢查 YAML 能否安全解析，對這份檔案回報 `OK`，所以不要把它的通過當成內容正確。
+
+</details>
+
+### 18.10 審查與驗證
+
+把本案例的每個人工檢查點集中在一處，可直接當作團隊的關卡：
+
+| 階段 | 人要回答的問題 | 證據 |
+| --- | --- | --- |
+| 需求 | 標成「使用者決定」的，我真的說過嗎？ | 對話紀錄 |
+| 計畫 | 每個 AE 都追得到測試、單元與需求嗎？ | 18.3 的追溯表 |
+| 實作 | 把冪等檢查拿掉，AE3 的測試會紅嗎？ | 副本上的測試輸出 |
+| 精簡 | 被略過或刪除的項目，有沒有安全檢查？ | 精簡摘要的 Skipped 行 |
+| 審查 | 引用的程式碼真的在那一行嗎？還漏了什麼？ | 逐項核對與 Coverage |
+| 知識 | 能不能改成測試？根因是否成立？ | 測試在缺陷副本上失敗 |
+| 合併 | 我能不看 AI 的說明，解釋為什麼可以合併嗎？ | PR 上的人工核准說明 |
+
+**常見誤判**：每個階段的 AI 都說「通過」，就認為整體通過。AI 的各階段共用同一份計畫，**計畫漏掉的需求，後面每一關都不會發現**，所以時間最該花在需求與計畫。
+
+### 18.11 本章重點
 
 - 在 brainstorm 階段做的決策（餘額不足不重試）以 `session-settled` 傳遞，後續不再爭論。
 - 組織 pack 的規則在 brainstorm、plan、review 三處自動生效，不需要任何人記得。
-- 一個 learning 只記錄一件不明顯的事，並在跨 repo 適用時升級為 pack 規則。
+- 教訓優先變成測試，測試說不出的推理才寫成 learning，並在跨 repo 適用時升級為 pack 規則。
+- 工具能抓到缺漏與格式，抓不到「看起來合理但是錯的」；那是人的工作。
 
 ## 附錄 A：Skills 完整參考表
 
-依上游 README「Skills at a glance」的八個分組列出全部 36 個 Skills（v3.30.3）。🔒 表示 `disable-model-invocation: true`（只能手動呼叫）。
+依上游 README 的分組列出全部 39 個 Skills（v3.41.0）。上游把 `ce-simplify-code`、`ce-code-review` 移到 On demand，因為 `/ce-work` 已內含這兩步。🔒 表示 `disable-model-invocation: true`（只能手動呼叫）。
 
 ### A.1 Core loop
 
@@ -3701,9 +4937,7 @@ tags:
 | `ce-brainstorm` | 一次一問，定義需求並寫成 requirements-only 統一計畫 | `docs/plans/*-plan.md`（Product Contract） | 5.3 |
 | `ce-plan` | 補上實作護欄：決策、U-ID 單元、檔案、測試情境、風險，並自動 confidence check | `docs/plans/*-plan.md`（Planning Contract） | 5.4 |
 | `ce-work` | 依計畫實作、測試、審查並交付；可使用跨模型 implementation engine | commit、PR | 5.5 |
-| `ce-simplify-code` | 以 reuse／quality／efficiency 三個審查精簡剛寫的程式碼，行為保持不變 | 修改與檢查摘要 | 5.6 |
-| `ce-code-review` | 依 diff 選 persona 的結構化審查，P0–P3、confidence-gated，預設只回報 | 審查報告或 JSON | 5.7 |
-| `ce-compound` | 把不明顯、持久、重要的知識寫入知識庫 | `docs/solutions/<category>/*.md` | 5.8 |
+| `ce-compound` | 以成本最低的形式留住教訓；`refresh` 維護既有知識庫 | 測試、lint 規則、審查規則或 `docs/solutions/<category>/*.md` | 5.8、6.4 |
 
 ### A.2 Around the loop
 
@@ -3711,14 +4945,17 @@ tags:
 | --- | --- | --- | --- |
 | `ce-strategy` | 建立或維護產品策略錨點 | `STRATEGY.md` | 6.1 |
 | `ce-product-pulse` 🔒 | 唯讀查詢資料來源，產出一頁式時間窗報告 | `docs/pulse-reports/*.md` | 6.2 |
-| `ce-sweep` 🔒 | 掃描客戶回饋、ack、以 merge 結案，維護可交給 `lfg` 的計畫 | `docs/plans/feedback-sweep-plan.md` | 6.3 |
-| `ce-compound-refresh` | 以 Keep／Update／Consolidate／Replace／Delete 維護知識庫 | 更新後的 `docs/solutions/`、`CONCEPTS.md` | 6.4 |
+| `ce-sweep` | 掃描客戶回饋、ack、以 merge 結案，維護可交給 `lfg` 的計畫 | `docs/plans/feedback-sweep-plan.md` | 6.3 |
+| `ce-retro` | 從 agent 的 session 找出有成本證據的環境摩擦並修正；可稽核指令檔 | 覆蓋報告、小 commit、交接項目 | 6.5 |
+| `ce-compound-refresh`（已棄用） | 改用 `/ce-compound refresh` | 更新後的 `docs/solutions/`、`CONCEPTS.md` | 6.4 |
 
 ### A.3 On demand
 
 | Skill | 用途 | 主要產出 | 章節 |
 | --- | --- | --- | --- |
-| `ce-ideate` | 有依據的方向探索，六種框架加對抗式篩選 | `docs/ideation/`（預設 HTML） | 5.2 |
+| `ce-simplify-code` | 以最多六個角度精簡程式碼、測試與註解，行為保持不變；直接執行時先報告 | 報告，或修改與檢查摘要 | 5.6 |
+| `ce-code-review` | 依後果選深度與 persona 的結構化審查，P0–P3、confidence-gated，預設只回報 | 審查報告或 JSON | 5.7 |
+| `ce-ideate` | 有依據的方向探索，六種框架加對抗式篩選；可發想全新產品 | `docs/ideation/`（預設 HTML） | 5.2 |
 | `ce-bakeoff` | 多個獨立 agent 發展競爭方案後選擇 | 勝出方案與比較紀錄 | 7.1 |
 | `ce-pov` | 以專案證據做判斷；可要求 oracle panel | 判斷結果（Adopt／Trial／Hold／Reject…） | 7.2 |
 | `ce-debug` | 因果鏈、預測、假設盤點的根因除錯，可選擇測試先行修正 | 診斷摘要、修正與 PR | 7.5 |
@@ -3742,6 +4979,7 @@ tags:
 | Skill | 用途 | 主要產出 | 章節 |
 | --- | --- | --- | --- |
 | `lfg` | 從請求一路到已開啟的 PR 並監看 CI，不停下來請求核准 | PR 或負責 Skill 的結果 | 8.6 |
+| `afg` | 由排程自行挑工作，在存下的授權範圍內落地、監看、關閉或擱置；未設定時只回報 | 已合併或開啟的 PR、待你決定的摘要 | 8.7 |
 
 ### A.6 Testing & design
 
@@ -3764,7 +5002,8 @@ tags:
 
 | Skill | 用途 | 主要產出 | 章節 |
 | --- | --- | --- | --- |
-| `ce-setup` 🔒 | 健康檢查、config 建立與修復、建立 Pack 骨架 | 設定報告 | 4.1 |
+| `ce-help` 🔒 | 依目前狀況建議該用哪個 Skill，不執行 | 對話中的建議與可執行的指令 | 9.7 |
+| `ce-setup` | 健康檢查、config 建立與修復、建立 Pack 骨架、草擬審查文件 | 設定報告或 PR | 4.1 |
 | `ce-noslop` | 沒有 AI 痕跡、第一次讀就懂的寫作規則（author／edit／detect） | 改寫或檢查結果 | 9.6 |
 | `wtf` 🔒 | 用白話解釋上一則訊息或指定內容 | 對話中的解釋 | 9.6 |
 | `ce-retune` 🔒 | 模型升級後以量測為先重新調校 Skill corpus | 重新調校的 corpus 與量測紀錄 | 7.8 |
@@ -3780,12 +5019,15 @@ tags:
 | `ce-prototype` | v3.22.0 |
 | `ce-bakeoff`、`ce-noslop` | v3.25.0 |
 | `wtf` | v3.27.0 |
+| `ce-help` | v3.35.0 |
+| `ce-retro` | v3.38.0 |
+| `afg` | v3.41.0 |
 
 ---
 
 ## 附錄 B：Specialist Prompt Assets 參考表
 
-自 v3.14.0 起，CE 不再對外暴露獨立的 Agent。以下專家角色是 Skill 私有的 prompt assets，名稱依 tag `compound-engineering-v3.30.3` 中 `skills/*/references/` 的實際檔名整理（去掉 `.md`）。
+自 v3.14.0 起，CE 不再對外暴露獨立的 Agent。以下專家角色是 Skill 私有的 prompt assets，名稱依 tag `compound-engineering-v3.41.0` 中 `skills/*/references/` 的實際檔名整理（去掉 `.md`）。
 
 ### B.1 ce-code-review 的 Reviewer personas
 
@@ -3806,8 +5048,7 @@ tags:
 | `reliability-reviewer` | 觸及可靠性相關面 | 失敗處理、重試、背景作業 |
 | `adversarial-reviewer` | 高風險寫入、silent-pass 驗證機制等 | 跨元件的失敗情境；本地工作樹時由跨模型 peer 執行 |
 | `previous-comments-reviewer` | PR 已有先前的審查留言 | 先前意見是否已處理 |
-| `julik-frontend-races-reviewer` | 觸及前端執行期 | 前端競態條件 |
-| `swift-ios-reviewer` | 觸及 Swift／iOS | Swift／iOS 專屬問題 |
+| `frontend-races-reviewer` | 觸及前端執行期 | 前端競態條件 |
 | `deployment-verification-agent` | 高風險 migration | 部署驗證步驟 |
 
 ### B.2 ce-doc-review 的 Reviewer personas
@@ -3816,8 +5057,8 @@ tags:
 
 | Persona | 選用條件 |
 | --- | --- |
-| `coherence-reviewer` | 每次都執行：內部一致性、矛盾、術語漂移 |
-| `feasibility-reviewer` | 每次都執行：方案是否可實作 |
+| `coherence-reviewer` | 每次 Full 審查：內部一致性、矛盾、術語漂移 |
+| `feasibility-reviewer` | 每次 Full 審查：方案是否可實作 |
 | `product-lens-reviewer` | 文件提出可被挑戰的產品立場 |
 | `design-lens-reviewer` | 含 UI／UX 或使用者流程 |
 | `security-lens-reviewer` | 涉及認證、公開 API、敏感資料、金流、第三方信任邊界 |
@@ -3827,7 +5068,7 @@ tags:
 
 ### B.3 ce-simplify-code 的審查角色
 
-位於 `skills/ce-simplify-code/references/personas/`：`code-reuse-reviewer`、`code-quality-reviewer`、`efficiency-reviewer`。
+位於 `skills/ce-simplify-code/references/personas/`：`code-reuse-reviewer`、`code-quality-reviewer`、`efficiency-reviewer`、`structure-reviewer`、`test-value-reviewer`、`comment-reviewer`。
 
 ### B.4 研究與分析角色
 
@@ -3843,6 +5084,7 @@ tags:
 | `ce-work` | `implementation-worker`、`figma-design-sync` |
 | `ce-resolve-pr-feedback` | `pr-comment-resolver` |
 | `ce-sweep` | `media-analyzer` |
+| `ce-retro` | `session-miner` |
 
 > 舊版手冊把 `security-sentinel`、`performance-oracle` 列為 `ce-code-review` 的 persona，實際上它們屬於 `ce-plan` 與 `ce-compound`；`ce-code-review` 使用的是 `security-reviewer` 與 `performance-reviewer`。
 
@@ -3879,13 +5121,15 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 ### C.2 日常工作流
 
 ```text
-# 標準循環
+# 標準循環（精簡與審查由 /ce-work 內含）
 /ce-brainstorm <問題或想法>
 /ce-plan
 /ce-work
-/ce-simplify-code
-/ce-code-review
 /ce-compound
+
+# 不是由 /ce-work 寫的程式碼，自己執行這兩步
+/ce-simplify-code               # 先報告，回覆 apply all 或 apply 1, 3
+/ce-code-review
 
 # 自動交付
 /ce-brainstorm <功能>
@@ -3896,6 +5140,9 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 /ce-pov <要不要採用 X>           # 需要判斷
 /ce-explain <怎麼運作、為什麼>    # 需要理解
 /ce-debug <錯誤或 issue>         # 東西壞了
+/ce-help <我現在該做什麼>         # 不知道該用哪個 Skill
+/ce-retro                        # agent 老是繞路
+/ce-compound refresh <area>      # 知識庫可能過時
 /ce-plan deepen <plan path>      # 加深既有計畫
 /ce-work <小型工作描述>           # 不需要計畫的小工作
 ```
@@ -3909,6 +5156,8 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 /ce-babysit-pr <PR>
 /ce-resolve-pr-feedback <PR>
 /ce-worktree isolate PR <n>
+/afg dry-run                     # 只說會做什麼，不寫入
+/afg pause                       # 停止無人值守
 ```
 
 ### C.4 常用引數
@@ -3920,14 +5169,17 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 | `use fable`／`have opus plan this` | `ce-plan`、`ce-brainstorm`、`lfg` | model elevation |
 | `mode:agent` | `ce-code-review` | JSON、只回報 |
 | `apply:local` | `ce-code-review` | 授權本地套用修正 |
-| `depth:full` | `ce-code-review` | 強制完整 persona 陣容 |
+| `depth:full` | `ce-code-review`、`ce-doc-review` | 強制完整 persona 陣容 |
 | `base:<ref>`／`plan:<path>` | `ce-code-review` | 指定 base 與計畫 |
-| `mode:non-interactive` | `ce-compound`、`ce-compound-refresh`、`ce-doc-review`、`ce-sweep` | 無人值守 |
+| `mode:non-interactive` | `ce-compound`、`ce-doc-review`、`ce-sweep`、`ce-setup` | 無人值守 |
+| `mode:refresh` | `ce-compound` | 維護知識庫（排程用寫法） |
+| `mode:local-only` | `lfg` | 停在本地 commit |
 | `depth:lightweight`／`depth:full` | `ce-compound`（只在 non-interactive） | 單次或完整流程 |
 | `mode:pipeline` | `ce-debug`、`ce-babysit-pr`、`ce-resolve-pr-feedback`、`ce-commit-push-pr`、`ce-test-browser` | 供 orchestrator 使用 |
 | `mode:return-to-caller` | `ce-work`、`ce-debug`、`ce-resolve-pr-feedback` | 結果交回呼叫者 |
 | `babysit:off`、`branding:on` | `ce-commit-push-pr` | 不監看、加上 CE 標記 |
 | `pack:<id>` | `ce-setup` | 建立 Pack 骨架 |
+| `standards` | `ce-setup` | 草擬或更新審查文件 |
 | `no external research`、`no slack` | `ce-ideate` | 略過研究來源 |
 
 ### C.5 各 host 的呼叫語法
@@ -3936,8 +5188,8 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 | --- | --- | --- |
 | Claude Code、Cursor、Copilot、Kimi、Droid、Qwen、OpenCode 等 | `/skill-name` | `/ce-plan` |
 | Codex | `$skill-name` | `$ce-plan`、`$lfg` |
-| oh-my-pi | `/skill:<name>`（手動限定或隱藏的 Skill 必須使用） | `/skill:ce-setup` |
-| Devin CLI | `/compound-engineering:<skill>` | `/compound-engineering:ce-plan` |
+| oh-my-pi | `/skill:<name>`（手動限定或隱藏的 Skill 必須使用） | `/skill:ce-help` |
+| Devin CLI、MiniMax Code | `/compound-engineering:<skill>` | `/compound-engineering:ce-plan` |
 | GitHub Actions（`claude-code-action`） | `/<plugin>:<skill>` | `/compound-engineering:ce-code-review` |
 
 ---
@@ -3967,7 +5219,9 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 - [ ] 完成一次 `/ce-work` 到 PR，PR 中有審查收據
 - [ ] 讀懂一份 `ce-code-review` 報告：P0–P3、confidence anchor、autofix class
 - [ ] 完成一次 `/ce-debug`，能說明因果鏈與預測
-- [ ] 判斷過一次「這次要不要 `ce-compound`」，並能說明三條件
+- [ ] 判斷過一次「這次工作有沒有修正錯誤認知」，並說明教訓最後用什麼形式留下
+- [ ] 完成 18.9 的三個埋錯練習，並說出哪些問題工具抓不到
+- [ ] 示範一次「把實作改壞，確認測試會紅」
 
 **團隊協作**：
 
@@ -3987,14 +5241,37 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 - [ ] `AGENTS.md`／`CLAUDE.md` 已包含建置、測試指令與知識庫位置
 - [ ] 已執行 `/ce-setup` 並提交 `config.yaml` 與 `config.example.yaml`
 - [ ] `.gitignore` 包含 `.compound-engineering/*.local.yaml`、`.context/compound-engineering/`、`.worktrees/`
-- [ ] 已建立 `CODING_STANDARDS.md`
-- [ ] 已宣告適用的組織 packs，`ref` 鎖定 tag 或 sha
+- [ ] 已建立 `CODING_STANDARDS.md` 與 `REVIEW.md`（可由 `/ce-setup standards` 草擬，逐條確認有證據）
+- [ ] 已在 `compound.yaml` 的 `uses:` 宣告適用的組織 packs，`ref` 鎖定 tag 或 sha
+- [ ] `python ce_check.py config .` 沒有 ERROR，WARN 都有人確認
+- [ ] 已做過 10.7 的故意違規測試，確認規則真的生效
 - [ ] CODEOWNERS 涵蓋 CE 相關檔案
 - [ ] Branch protection 要求人工審查與必要檢查
 - [ ] 依資料分類設定 `cross_model_review_mode`
 - [ ] PR 範本加入 CE 相關檢查項目
 
-### D.3 Plugin 升級
+### D.3 審查 AI 產出
+
+- [ ] 看 AI 的說明之前，先寫下自己期待的檢查點
+- [ ] 每個驗收範例都追得到測試、單元與需求
+- [ ] 至少一個關鍵測試，親自確認改壞實作後會失敗
+- [ ] diff 中沒有被刪除、停用或放寬的測試與斷言；有的話有合理理由
+- [ ] 每個採納的 finding 都打開 `檔案:行號` 核對過引用
+- [ ] 新增的套件、指令、API、設定 key 都在官方來源查得到
+- [ ] 沒有要求以外的機制、檔案與權限變更
+- [ ] 授權、金流、個資、刪除、CI 相關變更由人逐行看過
+- [ ] 能用自己的話說明為什麼可以合併
+
+### D.4 啟用 /afg 之前
+
+- [ ] 伺服器端 branch rules 已實測能擋下直接 push
+- [ ] 使用專用帳號與機器，信任名單只列必要的人
+- [ ] `autonomous_profile: cautious`、`autonomous_landing: pull-request`
+- [ ] 已設月 token 預算與 PR 數上限
+- [ ] CI、腳本、migration、指令檔已列入 `autonomous_judges`
+- [ ] 團隊知道停用方法，並演練過一次
+
+### D.5 Plugin 升級
 
 見 [16.2 版本鎖定與升級流程](#162-版本鎖定與升級流程) 的升級檢查清單。
 
@@ -4008,9 +5285,10 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 | --- | --- | --- |
 | GitHub repo | <https://github.com/EveryInc/compound-engineering-plugin> | 原始碼、manifest、Skills（MIT） |
 | 官方文件站 | <https://every.to/compound-engineering> | 安裝與每個 Skill 一頁的說明（v3.25.0 起） |
-| Compound Engineering 指南 | <https://every.to/guides/compound-engineering> | 成熟度階段、50／50 原則、需要放下的信念、agent-native 架構 |
+| Compound Engineering 指南 | <https://every.to/guides/compound-engineering> | 成熟度階段、50／50 原則、需要放下的信念、agent-native 架構。⚠️ 頁面中的 `/workflows:*` 指令與安裝方式已過時 |
 | README | [README.md](https://github.com/EveryInc/compound-engineering-plugin/blob/main/README.md) | 安裝、核心循環、Skills 分組 |
 | Skill 文件目錄 | [docs/guides/README.md](https://github.com/EveryInc/compound-engineering-plugin/blob/main/docs/guides/README.md) | 每個 Skill 一頁 |
+| 無人值守模式 | [docs/guides/afg.md](https://github.com/EveryInc/compound-engineering-plugin/blob/main/docs/guides/afg.md) | `afg` 的授權、落地規則與風險 |
 | 組態說明 | [docs/guides/configuration.md](https://github.com/EveryInc/compound-engineering-plugin/blob/main/docs/guides/configuration.md) | `config.yaml` 全部選項 |
 | Compound Packs | [docs/guides/packs.md](https://github.com/EveryInc/compound-engineering-plugin/blob/main/docs/guides/packs.md) | Pack 撰寫與發佈 |
 | 升級說明 | [docs/install/upgrading.md](https://github.com/EveryInc/compound-engineering-plugin/blob/main/docs/install/upgrading.md) | 各 host 的 refresh 指令與舊版清理 |
@@ -4035,7 +5313,11 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 | 資源 | 日期 | 重點 |
 | --- | --- | --- |
 | [Compound Engineering in Claude Code: Operator's Guide](https://www.aibuilderclub.com/blog/compound-engineering-claude-code)（AI Builder Club） | 2026-08-24 | 三個衡量複利的檢查、factory trap、「兩端要有人腦」 |
-| [Compound Engineering Plugin research](https://rywalker.com/research/compound-engineering-plugin)（Ry Walker） | 2026-06 | 優缺點與風險評估：流程成本、token 用量、版本變動快 |
+| [Compound Engineering Plugin research](https://rywalker.com/research/compound-engineering-plugin)（Ry Walker） | 資料 2026-11-30 | 優缺點與風險評估：token 成本、版本變動快、文件落後 |
+| [Benchmarking Coding Agent Harnesses](https://surgehq.ai/blog/benchmarking-coding-agent-harnesses)（Surge AI） | 2026-11-03／2026-12-18 | 獨立評測：CE 約 8 倍成本，單次任務沒有統計上明確的提升（見 1.6 的解讀與限制） |
+| [Why reviewing AI-generated code is devilishly hard](https://www.spinellis.gr/blog/20260523)（Diomidis Spinellis） | 2026-05-23 | 為什麼 AI 程式碼特別難審查 |
+| [Review AI-generated code](https://docs.github.com/en/copilot/tutorials/review-ai-generated-code)（GitHub Docs） | — | 先跑測試與靜態分析、注意被刪除或跳過的測試、自行查證套件 |
+| [Complacency with AI-generated code](https://www.thoughtworks.com/radar/techniques/complacency-with-ai-generated-code)（Thoughtworks 技術雷達） | 2025-11-05 更新 | 自動化偏誤、錨定、審查疲勞；已不在現行版雷達中 |
 | [How to make Claude Code better every time](https://creatoreconomy.so/p/how-to-make-claude-code-better-every-time-kieran-klaassen)（Behind the Craft） | — | Kieran Klaassen 訪談 |
 
 ### E.4 相關技術
@@ -4044,6 +5326,7 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 | --- | --- | --- |
 | Claude Code | <https://code.claude.com/docs> | 主要 host 之一 |
 | Claude Code GitHub Actions | <https://code.claude.com/docs/en/github-actions> | 12.3 的 CI 整合 |
+| acpx | <https://github.com/openclaw/acpx> | 跨模型 peer 的啟動器（MIT License） |
 | `anthropics/claude-code-action` | <https://github.com/anthropics/claude-code-action> | `plugin_marketplaces`、`plugins` 輸入 |
 | Proof | <https://www.proofeditor.ai> | `ce-proof` 的協作編輯器 |
 | Riffrec | <https://github.com/kieranklaassen/riffrec> | `ce-riffrec-feedback-analysis`、`ce-polish` live mode |
@@ -4061,7 +5344,8 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 | 手冊版本 | 日期 | Plugin 基準 | 說明 |
 | --- | --- | --- | --- |
 | v3.16.0（舊標示） | 2026-06-30 | v3.16.0（27 Skills） | 10 章 + 附錄 A–E；以 Plugin 版本號作為手冊版本號 |
-| **2.0** | **2026-10-02** | **v3.30.3（36 Skills）** | 依上游 docs/guides 分類重新編排為 18 章 + 附錄 A–H；手冊與 Plugin 版本號分離；修正 F.3 所列問題；新增 9 個 Skills、組態、Compound Packs、跨模型協作、CI 整合、治理與導入章節 |
+| **3.0** | **2026-12-22** | **v3.41.0（39 Skills）** | 章節編排不變；全面對齊 v3.41.0；新增 `ce-retro`、`afg`、`ce-help`；每章新增「審查與驗證」；新增 16.5 升級步驟、18.9 埋錯練習、附錄 I 檢查腳本；加入獨立評測；差異見 F.4 |
+| 2.0 | 2026-10-02 | v3.30.3（36 Skills） | 依上游 docs/guides 分類重新編排為 18 章 + 附錄 A–H；手冊與 Plugin 版本號分離；修正 F.3 所列問題；新增 9 個 Skills、組態、Compound Packs、跨模型協作、CI 整合、治理與導入章節 |
 
 ### F.2 舊版 → 2.0 章節對照
 
@@ -4134,6 +5418,38 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 | 39 | 附錄 E | MCP 讓 `/ce-work` 連接 Playwright | 移除不精確的描述 | — |
 | 40 | 1.2 | 方法論文章日期只寫到月 | 補上確切日期（2025-08-18、2025-11-06、2025-12-11） | every.to |
 
+### F.4 v2.0 → v3.0 更正對照表
+
+「變更」表示上游行為改變；「更正」表示 2.0 版本來就寫得不準。
+
+| # | 位置 | 2.0 版內容 | 3.0 版內容 | 類型 | 依據 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 4.2、第 10 章 | Packs 宣告在 `config.yaml` 的 `packs:`，個人可追加 | 只從 `compound.yaml` 的 `uses:` 讀取，沒有個人清單 | 變更 v3.41.0 | `docs/guides/packs.md` |
+| 2 | 10.3 | 規則只有 `title`、`applies_when`、`tags` | 新增 `status`、`evidence`；`status` 無效時整條不發佈 | 變更 | 同上 |
+| 3 | 10.5、5.7 | Packs 只在 full spine 套用 | lite、focused、`ce-work`、`ce-debug` 也會比對 | 變更 v3.34.0 | 同上 |
+| 4 | 1.1、5.1 | 六步循環 | 四步循環，精簡與審查由 `ce-work` 內含 | 變更 | README |
+| 5 | 2.4、18.3 | 計畫範例缺少必備段落，單元欄位為 `Files`／`Tests` | 六個必備段落與完整欄位；不得有 `status` | 更正 | `plan-sections.md` |
+| 6 | 5.4 | 結束選單含 `/goal` | 選單已移除，需自行輸入 | 變更 | `docs/guides/ce-plan.md` |
+| 7 | 5.4、5.5 | 沒有提到多 PR | 預設一個 PR；`### PR<N>:` 與 `Waits on:` | 變更 v3.34.0、v3.36.0 | 同上 |
+| 8 | 5.6 | 三個審查角度，直接修改 | 六個角度；直接執行時先報告 | 變更 v3.31.0 起 | `docs/guides/ce-simplify-code.md` |
+| 9 | 5.7 | 有 `julik-frontend-races`、`swift-ios` | 前者改名 `frontend-races`，後者已移除 | 變更 | `skills/*/references/personas/` |
+| 10 | 5.7 | CI 變更永不走 lite | CI 路徑只是檢視線索 | 變更 | `docs/guides/ce-code-review.md` |
+| 11 | 5.7 | 信心 0 含「既有問題」 | 改由 `pre_existing` 欄位標示 | 變更 | `findings-schema.json` |
+| 12 | 5.8 | 呼叫者先以三條件判斷，再寫 learning | 呼叫者只判斷是否修正錯誤認知；Skill 依序選測試、規則、learning | 變更 v3.35.0 | `docs/guides/ce-compound.md` |
+| 13 | 6.4 | `/ce-compound-refresh` | `/ce-compound refresh`；舊名已棄用 | 變更 | 同上 |
+| 14 | 4.1、6.3、14.3 | `ce-setup`、`ce-sweep` 為手動限定，共 9 個 | 兩者不再限定；加上 `ce-help` 共 8 個 | 變更 | `skills/*/SKILL.md` |
+| 15 | 7.6 | 每份文件都跑相同陣容 | 依代價分 lite 與 full | 變更 | `docs/guides/ce-doc-review.md` |
+| 16 | 8.6 | 兩種工作來源 | 三種，多了一次可完成的變更陳述 | 變更 | `docs/guides/lfg.md` |
+| 17 | 9.1 | `ce-dogfood` 一律用 `agent-browser`，worktree 需詢問 | host 內建瀏覽器優先；worktree 自動 | 變更 | `docs/guides/ce-dogfood.md` |
+| 18 | 11.1、11.3 | peer 不含 Gemini；預設順序以 composer 結尾 | 新增 `antigravity`、`pi`；預設順序以 antigravity 結尾；經 acpx 啟動 | 變更 v3.31.0、v3.38.0 | `docs/guides/ce-code-review.md` |
+| 19 | 3.6 | Antigravity 讀取 `GEMINI.md` | 原生 manifest；`GEMINI.md` 已移除 | 變更 v3.39.0 | README |
+| 20 | 3.3–3.6 | 沒有 MiniMax Code；OpenCode、Cline 鎖版語法待查 | 補上三者 | 更正 | README、`.opencode/INSTALL.md`、`.cline/INSTALL.md` |
+| 21 | 1.6 | 只引用一份第三方評估 | 加入 Surge AI 評測，含對 CE 不利的結果 | 更正 | surgehq.ai |
+| 22 | 8.4、11.1、14.1 | `ce-pov` panel 只在明確要求時執行；`off` 能讓審查內容不離開 host | `ce-resolve-pr-feedback` 會自動要求 panel；`off` 只管兩個審查 Skill | 更正 | `docs/guides/ce-resolve-pr-feedback.md`、`configuration.md` |
+| 23 | 5.3–5.5 | 根因已知的 Bug 交給 `ce-debug` | 根因未知才用 `ce-debug`；已知且明顯就直接修 | 更正 | `docs/guides/ce-plan.md` |
+| 24 | 7.5 | 四層 defense in depth；小修正可略過審查 | 檢查所有受影響位置；不因改動小而略過審查 | 變更 | `docs/guides/ce-debug.md` |
+| 25 | 全書 | 審查方法集中在 13.4 | 每章都有「審查與驗證」 | 更正 | 本次改版 |
+
 ---
 
 ## 附錄 G：查證紀錄
@@ -4142,13 +5458,14 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 
 | 對象 | 方法 |
 | --- | --- |
-| Plugin 內容 | 以 `gh api repos/EveryInc/compound-engineering-plugin/tarball/compound-engineering-v3.30.3` 下載 tag 原始碼，逐一閱讀 `README.md`、`CONCEPTS.md`、`PRIVACY.md`、`SECURITY.md`、`docs/guides/*.md`（39 頁）、`docs/install/upgrading.md`、`.compound-engineering/config.example.yaml` |
-| Skills 數量與名稱 | 列出 `skills/*/SKILL.md`（36 個），與 README badge 比對 |
-| 手動限定 Skill | `grep -l "disable-model-invocation: true" skills/*/SKILL.md`（9 個） |
+| Plugin 內容 | 下載 v3.30.3 與 v3.41.0 兩個 tag 的原始碼並比對差異；完整閱讀 `README.md`、config 範本、`plan-sections.md`、`schema.yaml` 與新增 Skill 的指南，其餘指南閱讀差異部分 |
+| Skills 數量與名稱 | 列出 `skills/*/SKILL.md`（39 個），與 README badge 比對 |
+| 手動限定 Skill | `grep -l "disable-model-invocation: true" skills/*/SKILL.md`（8 個） |
 | Persona 名稱 | 列出 `skills/*/references/personas/` 與 `references/agents/` 的檔名 |
 | Confidence anchor | `skills/ce-code-review/references/findings-schema.json` |
 | Learning frontmatter | `skills/ce-compound/references/schema.yaml` 與 repo 內的實際 learning |
-| 版本演進 | `gh api …/releases`：v3.14.0 至 v3.30.3 共 41 個 release，逐版讀取 Features 段 |
+| 版本演進 | `gh api …/releases`：v3.30.3 之後至 v3.41.0 共 27 個 release，逐版讀取說明 |
+| 檢查腳本與範例 | `ce_check.py` 以好、壞範例與 41 個單點突變測試，38 條規則都至少被觸發一次；設定與 learning 範例另以上游腳本交叉驗證 |
 | repo 狀態 | `gh api repos/EveryInc/compound-engineering-plugin`（stars、license、最後 push） |
 | CI 整合 | Claude Code GitHub Actions 官方文件（`plugin_marketplaces`、`plugins`、`prompt`、`claude_args`） |
 | 外部文章 | WebFetch 確認標題、作者、日期 |
@@ -4160,13 +5477,19 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 | --- | --- | --- |
 | 1 | 12.3 的 `claude-code-action` workflow 尚未在實際 repo 執行；`ce-code-review` 在 CI 中能否正確解析 base 與輸出報告待驗證 | 待驗證 |
 | 2 | Codex App 的 marketplace Git ref 填 tag 是否可正常安裝 | 待驗證 |
-| 3 | OpenCode、Cline 的版本鎖定語法未在本手冊重現，請以 `.opencode/INSTALL.md`、`.cline/INSTALL.md` 為準 | 引用上游 |
-| 4 | README 稱 14 個 host，安裝章節有 15 個入口（Grok Bot 共用 Cursor）；官方計數方式未說明 | 待上游釐清 |
+| 3 | OpenCode、Cline 的版本鎖定語法已收錄於 3.6，依上游安裝文件撰寫，未實際安裝 | 已補，待實測 |
+| 4 | README 稱 14 個 host，安裝章節的入口較多（含 MiniMax Code、Grok Bot）；官方計數方式未說明 | 待上游釐清 |
 | 5 | Every 內部以 CE 維護的五個產品，除 Cora 外的名稱 | 未列名 |
 | 6 | 各 host 的「更新方式」欄位（3.7）中，Kimi、Droid、Qwen、Pi、`agy` 的更新指令以 README 為限，未逐一實測 | 待驗證 |
 | 7 | Compound Packs 仍為實驗性，下一次改版需重新比對 `docs/guides/packs.md` | 每次改版 |
-| 8 | `ce-compound-refresh` 的 promotion-candidates 報告（上游計畫中） | 追蹤上游 |
+| 8 | refresh 的 promotion-candidates 報告（上游計畫中，v3.41.0 仍未提供） | 追蹤上游 |
 | 9 | 第 18 章案例為示意內容，未以實際 repo 執行 | 示意 |
+| 10 | `afg`、`lfg` 與跨模型 pass 未實際執行：會消耗模型額度並寫入 GitHub。8.7、8.8 的內容依上游指南與腳本原始碼撰寫 | 待驗證 |
+| 11 | `ce-setup` 是否手動限定：上游指南頁說「只在明確呼叫時執行」，`SKILL.md` 卻沒有 `disable-model-invocation`；本手冊以 `SKILL.md` 為準 | 待上游釐清 |
+| 12 | Every 文件站的動畫說明為六步循環，正文與 README 為四步；本手冊採四步 | 待上游釐清 |
+| 13 | Surge AI 文章的分數表為圖片，未能讀出各組分數與信賴區間；文章未列出受測的 CE 版本，頁面有兩個日期而未說明何者為發布日 | 引用時註明 |
+| 14 | Antigravity、MiniMax Code 的安裝步驟未實測 | 待驗證 |
+| 15 | 本手冊的 `actions/checkout@v6`、`claude-code-action@v1` 為查證當日的主版本 | 每次改版 |
 
 ---
 
@@ -4174,9 +5497,11 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 
 | 術語 | 說明 | 參見 |
 | --- | --- | --- |
+| `acpx` | 以 Agent Client Protocol 啟動各家 agent CLI 的工具，跨模型 peer 使用 | 11.1 |
 | Acceptance Example（AE-ID） | Product Contract 中的驗收範例，測試情境以 `Covers AE<N>` 引用 | 2.4 |
 | Actor（A-ID） | Product Contract 中的角色 | 2.4 |
 | Adversarial pass | 嘗試建構跨元件失敗情境的審查；本地工作樹時交給跨模型 peer | 11.3 |
+| `afg` | always going；由排程自行挑工作的無人值守模式 | 8.7 |
 | Approach altitude | 先產出「如何產出交付物」的計畫並停在檢查點 | 5.4 |
 | Autofix class | finding 的後續處理形態：`gated_auto`、`manual`、`advisory` | 5.7 |
 | Bake-off | 多個獨立 baker 發展競爭方案後選擇 | 7.1 |
@@ -4184,7 +5509,8 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 | Bug track／Knowledge track | learning 的兩種分類，決定章節結構與欄位 | 2.5 |
 | Chat brief | `ce-plan` 在對話中給出的輕量計畫 | 5.4 |
 | `CODING_STANDARDS.md` | repo 自有的審查規則檔，依位置決定範圍 | 4.5 |
-| Compound Pack | 規範性規則的資料夾，在規劃與審查中被引用 | 第 10 章 |
+| Compound Pack | 規範性規則的資料夾，在規劃、實作與審查中被引用 | 第 10 章 |
+| `compound.yaml` | repo 根目錄的檔案，`uses:` 宣告 Packs、`welcome:` 宣告歡迎的外部貢獻 | 10.2、8.7 |
 | `CONCEPTS.md` | repo 根目錄的領域術語表 | 2.5 |
 | Confidence anchor | finding 的離散信心值 0／25／50／75／100 | 5.7 |
 | Confidence check | `ce-plan` 寫完 Durable 計畫後強化最弱段落的步驟 | 5.4 |
@@ -4200,9 +5526,11 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 | Idempotency check | `ce-work` 每個任務前確認是否已完成 | 5.5 |
 | Implementation Unit（U-ID） | 計畫中的實作單元，永不重新編號 | 2.4 |
 | Implementation engine | `ce-work` 可選擇的外部實作者 | 4.4、11.4 |
+| Landing | `afg` 把工作落地的方式：`pull-request`、`direct`、`upstream` | 8.7 |
 | Key Flow（F-ID） | Product Contract 中的主要流程 | 2.4 |
 | Learning | `docs/solutions/` 中的知識文件（solution doc） | 2.5、5.8 |
 | Model elevation | 把推理最重的步驟交給指定模型 | 11.2 |
+| Motion | `afg` 的工作類型，例如 `main-red`、`bugs`、`stack` | 8.7 |
 | Model tier | subagent 的成本等級：extraction、generation、ceiling | 2.2 |
 | Native plugin surface | host 直接讀取 repo manifest 的安裝機制 | 2.2 |
 | Oracle panel | `ce-pov` 諮詢其他模型 peer 的機制 | 11.2 |
@@ -4215,14 +5543,350 @@ copilot plugin install compound-engineering@compound-engineering-plugin
 | Requirement（R-ID） | Product Contract 中的需求 | 2.4 |
 | Residual Work Gate | `ce-work` 審查後處理剩餘 findings 的關卡 | 5.5 |
 | `retire_when` | learning 的退役條件 | 5.8 |
-| Review depth | `ce-code-review` 依後果選擇 lite、focused 或 full spine | 5.7 |
+| Review depth | `ce-code-review` 依後果選擇 lite、focused 或 full | 5.7 |
+| `REVIEW.md` | repo 自有的審查政策，從 base 讀取 | 4.5 |
 | Scoping synthesis | 寫檔或規劃前的範圍總結與確認 | 5.3 |
 | Session-settled decision | 使用者在對話中明確選定的決策，下游不再重問 | 2.4 |
 | Skill | 使用者呼叫的工作流程，CE 的主要入口 | 2.2 |
 | Specialist prompt asset | Skill 私有的專家角色 prompt | 2.2、附錄 B |
 | Unified plan | brainstorm 與 plan 共用的單一計畫檔 | 2.4 |
 | Visual probe | brainstorm 中一次性的決策草圖 | 5.3 |
+| Vocabulary lens | brainstorm 開始前列出領域既有名稱的步驟 | 5.3 |
+| Working rule | pack 規則的一種 `status`：目前這樣做，之後可能修改 | 10.3 |
 
 ---
 
-> **文件維護說明**：本手冊對應 Compound Engineering Plugin **v3.30.3**（2026-10-01）。建議每月檢查上游 Releases，依 [16.2](#162-版本鎖定與升級流程) 評估升級後再更新本手冊，並同步更新附錄 F、G。問題回報請透過 repo 的 GitHub Issues。
+## 附錄 I：檢查腳本 ce_check.py
+
+這支腳本檢查三種 AI 產出的**結構**：計畫、learning、repo 設定。它是本手冊自製的工具，不是上游提供的。
+
+> ⚠️ 全部通過只代表「沒有明顯的缺漏」，**不代表內容正確**。[18.9](#189-埋錯練習找出-ai-產出的問題) 的練習一中，最嚴重的四個問題它一個都抓不到。
+
+### I.1 使用方式
+
+需要 Python 3.10 以上與 [PyYAML](https://pypi.org/project/PyYAML/)（MIT License，讀取 YAML 用；本手冊以 6.0.3 測試）。腳本只讀檔，不連網、不修改任何內容。
+
+```bash
+python -m pip install pyyaml          # 企業環境請由內部套件來源安裝
+python ce_check.py plan docs/plans/2026-12-22-1030-feat-scheduled-transfer-plan.md
+python ce_check.py learning docs/solutions/integration-issues/notify-after-commit.md
+python ce_check.py config .
+```
+
+| 結束碼 | 意義 |
+| --- | --- |
+| 0 | 沒有 ERROR（可能有 WARN，仍要看） |
+| 1 | 至少一個 ERROR |
+| 2 | 用法錯誤或檔案不存在 |
+
+### I.2 規則一覽
+
+| 代碼 | 檢查 | 為什麼 |
+| --- | --- | --- |
+| F01 | frontmatter 能解析 | 解析失敗時下游 Skill 讀不到 |
+| P01–P02 | 檔名格式、必填欄位與 `artifact_contract` | 供下游尋找與辨識 |
+| P03 | 不得有 `status`、`artifact_readiness` | 是否完成要看 git |
+| P04–P06 | 六個必備段落、ID 不重複、單元欄位齊全 | 可以動工的最低條件 |
+| P07–P09 | 每個 R 有單元、每個 AE 有測試情境、沒有引用不存在的 ID | 需求追溯 |
+| P10–P11 | 沒有大段程式碼、沒有待補或籠統的驗證文字 | 計畫寫 WHAT，驗證要能執行 |
+| L01–L07 | 必填欄位、允許值、日期、`stale` 三欄位、`tags` 數量 | 符合上游 `schema.yaml` |
+| L08–L09 | 段落不得缺少或空白；疑似憑證與身分證字號 | 內容最低要求與資料保護 |
+| C01–C08 | 設定檔可解析、已退役的 `packs:`、未知 key、無效值、憑證、只能放在 `config.yaml` 的 key、`afg` 啟用提醒 | 無效設定多半不會報錯 |
+| C09–C14 | `uses:` 的來源、`ref`、路徑與重複 id | 對應上游解析規則 |
+| K01–K03 | pack 規則檔的必填欄位、`status`、至少一條有效規則 | 規則會安靜失效 |
+
+### I.3 原始碼
+
+```python
+"""ce_check.py：檢查 CE artifact 的結構問題（只讀檔，不連網、不寫檔）。
+
+用法：
+  python ce_check.py plan     docs/plans/<檔名>.md
+  python ce_check.py learning docs/solutions/<分類>/<檔名>.md
+  python ce_check.py config   <repo 根目錄>
+結束碼：0 = 沒有 ERROR；1 = 有 ERROR；2 = 用法或檔案問題。
+需要 PyYAML（MIT License）。它只抓得到「結構」問題，內容對不對仍要人看。
+"""
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+found = []
+
+
+def report(level, code, message):
+    found.append(level)
+    print(f"{level:5} {code} {message}")
+
+
+def split_frontmatter(text):
+    m = re.match(r"---\r?\n(.*?)\r?\n---\r?\n", text, re.S)
+    if not m:
+        return None, text
+    try:
+        data = yaml.safe_load(m.group(1))
+    except yaml.YAMLError as e:
+        report("ERROR", "F01", f"frontmatter 不是合法 YAML：{str(e).splitlines()[0]}")
+        return None, text[m.end():]
+    return (data if isinstance(data, dict) else None), text[m.end():]
+
+
+def section(text, title):
+    m = re.search(rf"^## {re.escape(title)}\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return m.group(1) if m else ""
+
+
+# ---------- plan ----------
+def check_plan(path):
+    text = path.read_text(encoding="utf-8")
+    meta, body = split_frontmatter(text)
+    if not re.match(r"\d{4}-\d{2}-\d{2}-\d{4}-[a-z]+-.+-plan\.md$", path.name):
+        report("WARN", "P01", "檔名不是 YYYY-MM-DD-HHMM-<type>-<name>-plan.md")
+    if not meta or meta.get("artifact_contract") != "ce-unified-plan/v1":
+        report("WARN", "P02", "缺少 artifact_contract: ce-unified-plan/v1")
+    for old in ("status", "artifact_readiness"):
+        if meta and old in meta:
+            report("ERROR", "P03", f"frontmatter 不應有 {old}（是否完成要看 git）")
+    need = ["Goal Capsule", "Product Contract", "Planning Contract",
+            "Implementation Units", "Verification Contract", "Definition of Done"]
+    for title in need:
+        if not section(body, title).strip():
+            report("ERROR", "P04", f"缺少或空白的段落：## {title}")
+
+    product = section(body, "Product Contract")
+    units = section(body, "Implementation Units")
+    reqs = re.findall(r"^\s*- (R\d+)\.", product, re.M)
+    examples = re.findall(r"^\s*- (AE\d+)\.", product, re.M)
+    blocks = re.split(r"^### (?=U\d+\. )", units, flags=re.M)[1:]
+    ids = [b.split(".", 1)[0] for b in blocks]
+    for kind in (reqs, examples, ids):
+        for x in sorted({x for x in kind if kind.count(x) > 1}):
+            report("ERROR", "P05", f"{x} 重複定義")
+    for b, uid in zip(blocks, ids):
+        for field in ("Requirements", "Files", "Test Scenarios", "Verification"):
+            if not re.search(rf"\*\*{field}:\*\*", b):
+                report("ERROR", "P06", f"{uid} 沒有 {field}")
+    cited = set(re.findall(r"\bR\d+\b", units))
+    covered = set()
+    for part in re.findall(r"Covers ((?:AE\d+(?:, ?)?)+)", units):
+        covered |= set(re.findall(r"AE\d+", part))
+    for r in reqs:
+        if r not in cited:
+            report("ERROR", "P07", f"{r} 沒有任何實作單元負責")
+    for a in examples:
+        if a not in covered:
+            report("ERROR", "P08", f"{a} 沒有測試情境（找不到 Covers {a}）")
+    for x in sorted((cited - set(reqs)) | (covered - set(examples))):
+        report("ERROR", "P09", f"實作單元引用了不存在的 {x}")
+    for m in re.finditer(r"^```(java|python|ts|js|sql|bash|sh)\b(.*?)^```", body, re.M | re.S):
+        if m.group(2).count("\n") > 10:
+            report("WARN", "P10", f"出現 10 行以上的 {m.group(1)} 程式碼，計畫可能寫到 HOW")
+    if re.search(r"\b(TBD|TODO|待補)\b|執行一般測試|run tests", body):
+        report("WARN", "P11", "有待補或籠統的驗證文字，請寫出實際指令")
+
+
+# ---------- learning ----------
+BUG = {"build_error", "test_failure", "runtime_error", "performance_issue", "database_issue",
+       "security_issue", "ui_bug", "integration_issue", "logic_error"}
+KNOWLEDGE = {"best_practice", "documentation_gap", "workflow_issue", "developer_experience",
+             "architecture_pattern", "design_pattern", "tooling_decision", "convention"}
+RESOLUTION = {"code_fix", "migration", "config_change", "test_fix", "dependency_update",
+              "environment_setup", "workflow_improvement", "documentation_update",
+              "tooling_addition", "seed_data_update"}
+
+
+def check_learning(path):
+    meta, body = split_frontmatter(path.read_text(encoding="utf-8"))
+    if meta is None:
+        report("ERROR", "L01", "沒有可讀的 frontmatter")
+        return
+    for key in ("module", "date", "problem_type", "component", "severity"):
+        if not meta.get(key):
+            report("ERROR", "L02", f"缺少必填欄位 {key}")
+    kind = meta.get("problem_type")
+    if kind and kind not in BUG | KNOWLEDGE:
+        report("ERROR", "L03", f"problem_type 不在允許值內：{kind}")
+    if meta.get("severity") not in (None, "critical", "high", "medium", "low"):
+        report("ERROR", "L03", f"severity 不在允許值內：{meta['severity']}")
+    if meta.get("resolution_type") not in {None} | RESOLUTION:
+        report("ERROR", "L03", f"resolution_type 不在允許值內：{meta['resolution_type']}")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(meta.get("date", ""))):
+        report("ERROR", "L04", "date 必須是 YYYY-MM-DD")
+    if kind in BUG:
+        for key in ("symptoms", "root_cause", "resolution_type"):
+            if not meta.get(key):
+                report("ERROR", "L05", f"bug track 缺少 {key}")
+    stale = [k for k in ("status", "stale_reason", "stale_date") if k in meta]
+    if stale and len(stale) != 3:
+        report("ERROR", "L06", "status、stale_reason、stale_date 必須同時出現")
+    if len(meta.get("tags") or []) > 8:
+        report("ERROR", "L07", "tags 最多 8 個")
+    if kind not in BUG | KNOWLEDGE:
+        wanted = []                     # 類型不明時無法判斷該有哪些段落
+    else:
+        wanted = (["Symptoms", "What Didn't Work", "Solution", "Why This Works", "Prevention"]
+                  if kind in BUG else ["Context", "Guidance", "Why This Matters"])
+    for title in wanted:
+        if not section(body, title).strip(" \n….-"):
+            report("ERROR", "L08", f"段落缺少或空白：## {title}")
+    if re.search(r"(?i)(password|passwd|secret|api[_-]?key|token)\s*[:=]\s*\S{6,}"
+                 r"|\b[A-Z][12]\d{8}\b", body):
+        report("ERROR", "L09", "疑似憑證或身分證字號，提交前必須移除")
+
+
+# ---------- config ----------
+ENUM = {
+    "plan_output": {"md", "html"}, "brainstorm_output": {"md", "html"},
+    "ideate_output": {"md", "html"},
+    "plan_effort": {"low", "medium", "high", "xhigh", "max"},
+    "brainstorm_effort": {"low", "medium", "high", "xhigh", "max"},
+    "work_engine_mode": {"off", "prefer", "require"},
+    "cross_model_review_mode": {"auto", "off"},
+    "cross_model_peer": {"codex", "claude", "grok", "antigravity", "cursor", "composer",
+                         "opencode", "pi"},
+    "autonomous_profile": {"cautious", "balanced", "hands-off"},
+    "autonomous_landing": {"pull-request", "direct", "upstream"},
+    "autonomous_ci": {"required", "if-running", "ignored"},
+    "autonomous_merge_method": {"squash", "rebase", "merge"},
+}
+KNOWN = set(ENUM) | {
+    "docs_root", "plan_model", "brainstorm_model", "plan_skip_scoping_confirm",
+    "pr_teaching_section", "pr_teaching_archive", "auto_babysit", "cross_model_model",
+    "cross_model_effort", "review_subagents", "work_engine_preferences", "work_engine_effort",
+    "ce_promote_spiral_optout", "feedback_sources"}
+
+
+class Loader(yaml.SafeLoader):
+    """off／on 保留為字串；一般 YAML 1.1 解析器會把它們讀成 false／true。"""
+
+
+Loader.yaml_implicit_resolvers = {
+    k: [(t, r) for t, r in v if t != "tag:yaml.org,2002:bool"]
+    for k, v in yaml.SafeLoader.yaml_implicit_resolvers.items()}
+Loader.add_implicit_resolver("tag:yaml.org,2002:bool", re.compile(r"^(true|false)$"), list("tf"))
+
+
+def load(path):
+    if not path.is_file():
+        return {}
+    try:
+        data = yaml.load(path.read_text(encoding="utf-8"), Loader)  # Loader 繼承 SafeLoader
+    except yaml.YAMLError as e:
+        report("ERROR", "C01", f"{path.name} 不是合法 YAML：{str(e).splitlines()[0]}")
+        return {}
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        report("ERROR", "C01", f"{path.name} 最上層必須是 key: value")
+        return {}
+    return data
+
+
+def check_rules(folder, label):
+    rules = 0
+    for f in sorted(folder.glob("*.md")):
+        if f.name == "README.md":
+            continue
+        meta, _ = split_frontmatter(f.read_text(encoding="utf-8"))
+        if not meta or not meta.get("title") or not meta.get("applies_when"):
+            report("ERROR", "K01", f"{label}/{f.name} 缺少 title 或 applies_when，不會被讀取")
+        elif meta.get("status", "settled") not in ("settled", "working-rule"):
+            report("ERROR", "K02", f"{label}/{f.name} 的 status 無效，規則不會發佈")
+        else:
+            rules += 1
+    if not rules:
+        report("ERROR", "K03", f"{label} 沒有任何有效規則")
+
+
+def check_config(root):
+    base = root / ".compound-engineering"
+    for name in ("config.yaml", "config.local.yaml"):
+        data = load(base / name)
+        for key, value in data.items():
+            if key == "packs":
+                report("ERROR", "C02", f"{name} 的 packs 已不再讀取，請搬到 compound.yaml 的 uses:")
+            elif key not in KNOWN and not key.startswith(("pulse_", "sweep_", "autonomous_")):
+                report("WARN", "C03", f"{name} 有未知的 key：{key}")
+            elif key in ENUM and value not in ENUM[key]:
+                report("ERROR", "C04", f"{name} 的 {key} 值無效：{value}")
+            if re.search(r"(?i)api_?key|secret|password|token", key):
+                report("ERROR", "C05", f"{name} 不得存放憑證：{key}")
+        if name == "config.local.yaml" and "docs_root" in data:
+            report("ERROR", "C06", "docs_root 只能寫在 config.yaml")
+        if "autonomous_profile" in data:
+            report("WARN", "C07", f"{name} 啟用了 afg（{data['autonomous_profile']}），請確認已核准")
+        if data.get("autonomous_landing") == "direct":
+            report("WARN", "C08", f"{name} 允許 afg 不經 PR 直接寫入預設分支")
+
+    seen = set()
+    for i, item in enumerate(load(root / "compound.yaml").get("uses") or [], 1):
+        if not isinstance(item, dict) or not item.get("source"):
+            report("ERROR", "C09", f"uses 第 {i} 項沒有 source")
+            continue
+        if "modules" in item:
+            continue
+        src = str(item["source"])
+        is_git = bool(re.match(r"(https?|ssh|git|file)://|git@", src))
+        if is_git and not item.get("ref") and "/tree/" not in src:
+            report("ERROR", "C10", f"git 來源必須有 ref：{src}")
+        if is_git and str(item.get("ref")) in ("main", "master", "develop"):
+            report("WARN", "C11", f"ref 是 branch，各機器內容可能不同：{src}")
+        if not is_git and "ref" in item:
+            report("ERROR", "C12", f"路徑來源不可有 ref：{src}")
+            continue
+        if not is_git and not src.startswith(("~", "/")):
+            folder = (root / src).resolve()
+            if not folder.is_relative_to(root.resolve()) or not folder.is_dir():
+                report("ERROR", "C13", f"路徑不存在或跳出 repo：{src}")
+                continue
+            packs = [folder] if any(folder.glob("*.md")) else [d for d in folder.iterdir() if d.is_dir()]
+            for p in packs:
+                pid = item.get("id") or p.name
+                if pid in seen:
+                    report("ERROR", "C14", f"pack id 重複，後者會被忽略：{pid}")
+                seen.add(pid)
+                check_rules(p, pid)
+
+
+def main(argv):
+    if len(argv) != 3 or argv[1] not in ("plan", "learning", "config"):
+        print(__doc__)
+        return 2
+    target = Path(argv[2])
+    if not (target.is_dir() if argv[1] == "config" else target.is_file()):
+        print(f"找不到：{target}")
+        return 2
+    {"plan": check_plan, "learning": check_learning, "config": check_config}[argv[1]](target)
+    errors = found.count("ERROR")
+    print(f"結果：{errors} 個 ERROR，{found.count('WARN')} 個 WARN")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main(sys.argv))
+```
+
+### I.4 實測結果
+
+2026-12-22 在 Python 3.12、PyYAML 6.0.3 上執行：
+
+| 對象 | 結果 |
+| --- | --- |
+| 正確範例（18.3 的計畫、18.7 的 learning、對應的設定） | 三者皆 0 個 ERROR、0 個 WARN |
+| 錯誤範例（18.9 的計畫與 learning、4.7 類型的設定） | 計畫 5 個 ERROR、1 個 WARN；learning 6 個 ERROR；設定 10 個 ERROR、4 個 WARN |
+| 單點突變（從正確範例只改一處） | 41 個全部被對應的規則抓到，38 條規則都至少觸發一次 |
+| 與上游 `packs-resolve.py` 比對 | 正確範例兩者皆無錯誤；錯誤範例中，上游回報的 `packs:` 退役、路徑來源帶 `ref`、git 來源缺 `ref`、無效 `status` 都有對應代碼 |
+
+**已知限制**：
+
+- 只讀 Markdown 計畫，不支援 HTML 計畫，也不檢查 requirements-only 的半成品（會回報缺少段落）。
+- 引用關係以文字比對，無法判斷 `Covers AE1` 的測試是否真的驗證了 AE1。
+- 憑證偵測只有少數樣式，不能取代公司核准的秘密掃描工具。
+- 上游升版後，允許值與段落名稱可能改變；升級 Plugin 時請一併更新腳本開頭的常數。
+
+---
+
+> **文件維護說明**：本手冊對應 Compound Engineering Plugin **v3.41.0**（2026-12-15）。建議每月檢查上游 Releases，依 [16.2](#162-版本鎖定與升級流程) 評估升級後再更新本手冊，並同步更新附錄 F、G。問題回報請透過 repo 的 GitHub Issues。
