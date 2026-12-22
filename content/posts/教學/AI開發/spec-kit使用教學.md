@@ -4,14 +4,15 @@ draft = false
 title = 'spec-kit使用教學'
 tags = ['教學', 'AI開發']
 categories = ['教學']
-lastmod = '2026-10-30T00:00:00+08:00'
+lastmod = '2026-12-22T00:00:00+08:00'
+aliases = ['/posts/教學/分析與設計/spec-kit使用教學/']
 +++
 
 ## Spec-Kit 使用教學手冊
 
-> **版本**: 18.0
-> **最後更新**: 2026年10月30日
-> **適用於**: Spec-Kit v1.2.5（2026-10-28 發布）；指令與旗標以 v1.2.5 原始碼與官方文件為準
+> **版本**: 19.0
+> **最後更新**: 2026年12月22日
+> **適用於**: Spec-Kit v1.5.1（2026-12-15 發布）；指令與旗標以 v1.5.1 原始碼、官方文件與實際執行結果為準
 > **文件等級**: 企業標準技術白皮書
 > **Created by**: Eric Cheng
 
@@ -29,7 +30,7 @@ Spec-Driven Development（SDD，規格驅動開發）把「規格」從容易過
 
 此外，團隊可以透過 Extension、Preset、Workflow、Bundle 與 Catalog 五種機制，改造既有流程或組裝自己的流程。
 
-本手冊面向在企業共用平台（多資料庫、微服務、微前端、批次與檔案傳輸整合）導入 AI 輔助開發的技術團隊。內容依「方法論 → 安裝與升級 → 守則與模板 → 核心流程 → 修錯與評估流程 → 客製化 → 企業治理 → 實務案例 → 常見陷阱 → 附錄」的順序展開。每一個環節都附上**範例**，以及「**AI 產出後，人要如何審查與驗證**」的具體檢查方法。全書以 Spec-Kit **v1.2.5** 為基準，逐項核對官方 README、`spec-driven.md`、`docs/upgrade.md`、CHANGELOG、文件站（github.github.io/spec-kit）與 v1.2.5 tag 的原始碼。核對過程與修正清單記錄在[附錄 F](#附錄-f本版修正與驗證紀錄)。
+本手冊面向在企業共用平台（多資料庫、微服務、微前端、批次與檔案傳輸整合）導入 AI 輔助開發的技術團隊。內容依「方法論 → 安裝與升級 → 守則與模板 → 核心流程 → 修錯與評估流程 → 客製化 → 企業治理 → 實務案例 → 常見陷阱 → 附錄」的順序展開。每一個環節都附上**範例**，以及「**AI 產出後，人要如何審查與驗證**」的具體檢查方法。全書以 Spec-Kit **v1.5.1** 為基準，逐項核對官方 README、`spec-driven.md`、`docs/upgrade.md`、CHANGELOG、文件站（github.github.io/spec-kit）與 v1.5.1 tag 的原始碼，並在暫存專案中實際執行 CLI。核對過程與修正清單記錄在[附錄 F](#附錄-f本版修正與驗證紀錄)。
 
 ---
 
@@ -138,6 +139,7 @@ Spec-Driven Development（SDD，規格驅動開發）把「規格」從容易過
 - **[附錄 D：版本沿革](#附錄-d版本沿革)**
   - [D.1 逐版重點（v0.0.1–v1.0.1）](#d1-逐版重點v001v101)
   - [D.1a 逐版重點（v1.0.2–v1.2.5）](#d1a-逐版重點v102v125)
+  - [D.1b 逐版重點（v1.2.6–v1.5.1）](#d1b-逐版重點v126v151)
   - [D.2 指令與旗標沿革](#d2-指令與旗標沿革)
   - [D.3 整合擴張與退場](#d3-整合擴張與退場)
   - [D.4 生態系規模快照](#d4-生態系規模快照)
@@ -147,7 +149,7 @@ Spec-Driven Development（SDD，規格驅動開發）把「規格」從容易過
   - [E.3 社群工具生態系（Community Friends）](#e3-社群工具生態系community-friends)
   - [E.4 術語表](#e4-術語表)
 - **[附錄 F：本版修正與驗證紀錄](#附錄-f本版修正與驗證紀錄)**
-  - [F.1 改版範圍（v17.0 → v18.0）](#f1-改版範圍v170--v180)
+  - [F.1 改版範圍（v18.0 → v19.0）](#f1-改版範圍v180--v190)
   - [F.2 修正紀錄（舊版內容 → 正確內容）](#f2-修正紀錄舊版內容--正確內容)
   - [F.3 驗證紀錄](#f3-驗證紀錄)
   - [F.4 待確認事項](#f4-待確認事項)
@@ -210,7 +212,7 @@ SDD ：規格（真相）→ 實作計畫 → 任務 → 程式碼（產物）�
 1. **AI 能力已足以把結構化規格轉成可運作的程式碼**，瓶頸從「寫程式」轉移到「把意圖說清楚、把成果驗清楚」。
 2. **系統複雜度持續上升**：共用平台同時整合多資料庫、多服務與批次作業，手動對齊的成本愈來愈高。
 3. **變更是常態**：SDD 讓需求變更變成「修改規格 → 重新規劃 → 收斂檢查」的系統化流程，而不是零散地修補程式。
-4. **工具鏈已成熟**：Spec-Kit 自 2026-08-21 跨入 v1.0，到 v1.2.5 已支援 43 種整合選項（含 `none` 與 `generic`），並提供 Bug fixing／Idea assessment、MCP Server、私有 Catalog 與認證等企業級能力（見[附錄 D](#附錄-d版本沿革)）。
+4. **工具鏈已成熟**：Spec-Kit 自 2026-08-21 跨入 v1.0，到 v1.5.1 支援 43 種整合選項（含 `none` 與 `generic`），並提供 Bug fixing／Idea assessment、MCP Server、私有 Catalog 與認證等企業級能力（見[附錄 D](#附錄-d版本沿革)）。
 
 #### Spec-Kit 的角色
 
@@ -241,19 +243,32 @@ Spec-Kit **不是** AI 模型，也**不會**自己寫程式。它提供的是�
 
 #### 技術環境
 
-- ✅ Windows（PowerShell 5.1／7+）、macOS 或 Linux
+- ✅ Windows、macOS 或 Linux；使用 PowerShell 腳本時請準備 **PowerShell 7+**（5.1 已棄用，見 [2.1 節](#21-前置條件)）
 - ✅ Python 3.11+，以及 `uv`（建議）或 `pipx`
-- ✅ Git（**選用**：只有啟用 `git` 擴充時才需要）
+- ✅ Git（**選用**：以 `git+https://` 安裝 CLI，或啟用 `git` 擴充時才需要）
 - ✅ 可連線至 PyPI／GitHub；若無法連線，請參考 [2.2 節離線安裝](#22-安裝-specify-cli)
 
 ### 版本基準與閱讀地圖
 
 | 項目 | 本版基準 |
 | --- | --- |
-| Spec-Kit CLI | v1.2.5（PyPI 套件 `specify-cli`） |
-| 核心指令 | constitution、specify、clarify、plan、checklist、tasks、analyze、implement、converge（`taskstoissues` 已棄用） |
+| Spec-Kit CLI | v1.5.1（PyPI 套件 `specify-cli`） |
+| 核心指令 | constitution、specify、clarify、plan、checklist、tasks、analyze、implement、converge，共 9 個（`taskstoissues` 已在 v1.3.0 自核心**移除**） |
 | 指令呼叫寫法 | 本手冊以官方參考文件慣用的**點號寫法** `/speckit.specify` 為主；GitHub Copilot 預設 skills 模式為 `/speckit-specify`，其他代理寫法見 [2.5 節](#25-ai-助手整合與指令呼叫語法) |
-| 查證方式 | 官方 docs／templates／extensions 原始檔、`src/specify_cli` 原始碼、CHANGELOG（見[附錄 F](#附錄-f本版修正與驗證紀錄)） |
+| 查證方式 | 官方 docs／templates／extensions 原始檔、`src/specify_cli` 原始碼、CHANGELOG，加上以 `uvx` 實跑 v1.5.1（見[附錄 F](#附錄-f本版修正與驗證紀錄)） |
+
+#### 從 v1.2.5 升級的讀者先看這裡
+
+| 變更 | 對你的影響 | 章節 |
+| --- | --- | --- |
+| 核心 `/speckit.taskstoissues` 移除（v1.3.0） | 仍在使用的流程會直接失效，要改用 `github` 擴充 | 6.6 |
+| Windows PowerShell 5.1 棄用（v1.5.0） | 下一個 minor 版本起需要 PowerShell 7+ | 2.1 |
+| 欄位限制改為「引用」（v1.4.2） | `tasks.md` 引用 `data-model.md` 的 `Entity.field`，不再照抄限制 | 4.7、4.8 |
+| `/speckit.checklist` 必須先有規格（v1.5.0） | 沒有 `spec.md` 時會直接停止 | 4.6 |
+| Windows 上 `self upgrade` 只印指令（v1.3.1） | uv 安裝者要自行執行印出的指令 | 2.3 |
+| Catalog 來源一律 HTTPS（v1.4.0） | `http://localhost` 的測試 Catalog 也會被拒絕 | 7.2 |
+| 預設新增 `replace-section`（v1.4.3） | 可以只換模板的一個章節 | 6.3 |
+| 工作流新增 functions、嚴格 shell、推理強度設定 | 流程更容易寫得安全 | 6.4 |
 
 ```mermaid
 flowchart LR
@@ -396,7 +411,7 @@ graph TD
 1. **流程不再只有 SDD**：Bug fixing 與 Idea assessment 以官方內建（bundled）、選用（opt-in）擴充的形式提供，和 SDD 是**彼此獨立的入口**，而不是 SDD 的前置或後續階段。
 2. **「可組合」成為核心設計**：Integration、Extension、Preset、Workflow、Bundle、Catalog 都是公開的組成單元，企業可以組出自己的流程，不必 fork 原始碼。
 
-> 📖 **官方資源**：[GitHub 倉庫](https://github.com/github/spec-kit)（截至 2026-10-30 約 144K Stars）、[文件站](https://github.github.io/spec-kit/)、[方法論 spec-driven.md](https://github.com/github/spec-kit/blob/main/spec-driven.md)、[CHANGELOG](https://github.com/github/spec-kit/blob/main/CHANGELOG.md)
+> 📖 **官方資源**（文件站已在 v1.3.x 重新編排，舊的 `guides/`、`concepts/`、`reference/` 連結多數失效，本書連結均已更新）：[GitHub 倉庫](https://github.com/github/spec-kit)（截至 2026-12-22 約 156.5K Stars）、[文件站](https://github.github.io/spec-kit/)、[方法論 spec-driven.md](https://github.com/github/spec-kit/blob/main/spec-driven.md)、[CHANGELOG](https://github.com/github/spec-kit/blob/main/CHANGELOG.md)
 
 #### 三條流程入口
 
@@ -447,7 +462,7 @@ flowchart TB
 | `/speckit.analyze` | 唯讀檢查跨工件一致性（選用的品質關卡） | 不寫檔，只輸出報告 |
 | `/speckit.implement` | 依序執行任務 | 原始碼、測試，並在 `tasks.md` 勾選 `[X]` |
 | `/speckit.converge` | 對照規格檢查實作，**只附加**缺口任務 | 只可能附加到 `tasks.md` |
-| `/speckit.taskstoissues` | ⚠️ **已棄用**（v1.1.3 起），改用 `github` 擴充的 `/speckit.github.taskstoissues` | GitHub Issues |
+| ~~`/speckit.taskstoissues`~~ | ⛔ v1.3.0 起**已自核心移除**，改用 `github` 擴充的 `/speckit.github.taskstoissues`（6.6 節） | GitHub Issues |
 
 #### 品質把關機制總覽
 
@@ -465,7 +480,7 @@ flowchart TB
 
 ### 1.3 SDD 的核心工件
 
-SDD 流程中的每一份工件都有明確職責。以下說明對齊 v1.2.5 官方模板的**實際結構**；逐段解讀與完整原文請見[附錄 A](#附錄-a官方模板逐段解讀)。
+SDD 流程中的每一份工件都有明確職責。以下說明對齊 v1.5.1 官方模板的**實際結構**；逐段解讀與完整原文請見[附錄 A](#附錄-a官方模板逐段解讀)。
 
 ```mermaid
 flowchart TD
@@ -660,22 +675,51 @@ Martin Fowler 網站上一篇 SDD 工具評析把規格的時間性分成三級�
 | 等級 | 意義 | Spec-Kit 對應 |
 | --- | --- | --- |
 | Spec-first | 先寫規格再寫程式，交付後規格可以丟棄 | 預設流程可以做到 |
-| Spec-anchored | 交付後保留規格，作為後續變更的依據 | 搭配下方三種持久化模型 |
+| Spec-anchored | 交付後保留規格，作為後續變更的依據 | 搭配下方 Flow-forward、Living spec、Flow-back |
 | Spec-as-source | 規格是唯一由人編輯的來源，實作完全由規格重新產生 | Spec-Kit **不強制**；屬於 Tessl 等工具的路線 |
 
-#### 交付後的三種持久化模型
+#### 交付後的四種持久化模型
 
-官方刻意**不預設**任何一種模型，由團隊自行約定。所有模型共用同一個交付迴圈：specify → plan → tasks → implement → converge。
+官方刻意**不預設**任何一種模型，由團隊自行約定。所有模型共用同一個交付迴圈：specify → plan → tasks → implement → converge。四者的差別只在「交付**之後**留下什麼」，而且一律保留守則。
 
 | 模型 | 交付後的維護規則 | 適合 | 風險 |
 | --- | --- | --- | --- |
 | **Flow-forward** | 已完成的功能目錄保持不變；新需求開新的功能目錄 | 稽核、追溯要求高的系統（金融、醫療） | 相關決策分散在多個目錄中 |
 | **Living spec** | `spec.md` 是契約，先修改它，再重新產生或修訂 plan／tasks | 產品契約穩定、偏好單一真相 | 重新產生時遺失實作理由 |
 | **Flow-back** | 接受實作中的發現，回寫到任何工件後再整體調和 | 小團隊、快速迭代 | 工件之間悄悄分歧 |
+| **Constitution-only**（官方文件於 v1.3.3 補上） | 倉庫只長期保留守則；功能工件在交付後封存到外部或丟棄 | 需求與決策已有其他長期維護的地方（產品文件、ADR、工單系統） | 沒有先搬走就清除，需求與理由無法還原 |
 
 > ⚠️ **核心指令沒有「自動調和」功能**：`/speckit.analyze` 只報告不一致，`/speckit.converge` 只附加任務。兩者都不會改寫規格去「遷就」程式碼。調和工作由人完成，或交給明確宣告此行為的擴充（例如社群的 Reconcile、Spec Sync）。詳見 [4.11 節](#411-交付後的迭代與規格維護)。
 
-**企業建議**：受監管系統採用 Flow-forward（每個功能目錄就是一份稽核紀錄）；內部平台元件採用 Living spec。不論採用哪一種，都要寫進守則的 Governance 區段，讓 AI 與新成員都知道規則。
+> 💡 Constitution-only 是「交付後不保留」，**不是**「交付時不寫規格」。Spec-Kit 官方倉庫自己就採用這種模型：守則納入版控，`specs/` 則列在 `.gitignore`。
+
+**用三個問題選模型**：
+
+1. 完成的功能工件要不要留在倉庫？不留的話，需求與決策改放哪裡、由誰維護？
+2. 要留的話，它是**歷史紀錄**（不可改）還是**工作區**（可以改）？
+3. `spec.md` 是唯一真相，還是 `plan.md`、`tasks.md` 也可以反過來影響它？
+
+**企業建議**：受監管系統採用 Flow-forward（每個功能目錄就是一份稽核紀錄）；內部平台元件採用 Living spec。有稽核或保存期限要求的系統**不要**採用 Constitution-only。把決定寫進守則的 Governance 區段，讓 AI 與新成員都知道規則：
+
+```markdown
+## Governance
+
+- **Spec persistence**: Flow-forward。已合併的 `specs/<NNN-feature>/` 不得修改；
+  需求變更一律建立新的功能目錄，並在 Input 行寫明 `Supersedes: specs/<NNN-feature>/`。
+```
+
+**👀 審查與驗證**：以上述 Flow-forward 規則為例，PR 若改到已合併的功能目錄就應退回：
+
+```bash
+# 列出「主線上已存在、這個 PR 又修改或刪除」的規格檔；應無輸出
+git diff --name-only --diff-filter=MDR origin/main...HEAD -- specs/
+```
+
+採用 Constitution-only 時，清除工件前逐項確認：
+
+- [ ] 長期有效的需求、驗收條件與決策都已搬到約定的位置，並附上連結
+- [ ] 審查者仍需要的工件已有封存位置
+- [ ] 已追蹤的檔案以**經審查的 PR** 移除；只在 `.gitignore` 加上 `specs/`，不會停止追蹤既有檔案，也不會清除 Git 歷史
 
 #### 大型功能的四種拆解策略
 
@@ -715,7 +759,7 @@ Spec of specs 的 roadmap 是一份普通的 Markdown 表格，人工維護、�
 
 ### 1.6 為什麼這對企業共用平台特別有價值
 
-根據您的背景(多系統、多資料庫、多模組、微前端+後端、AI 輔助開發),SDD 特別適合解決以下挑戰:
+在多系統、多資料庫、多模組、微前端加後端、又導入 AI 輔助開發的環境中，SDD 特別適合解決以下挑戰：
 
 #### 挑戰 1:多系統、多資料庫的複雜性
 
@@ -957,7 +1001,7 @@ SDD 並非只有 Spec-Kit 一種實作。評估導入前，建議先了解以下
 2. **三條獨立入口**：SDD（核心）、Bug fixing（`bug`）、Idea assessment（`assess`），彼此不互為前置條件。
 3. **工件對齊官方模板**：spec（故事、FR、SC、Assumptions）、plan（Technical Context、Constitution Check、Complexity Tracking）、tasks（`T001 [P] [US1]` 加上檔案路徑）。
 4. **兩條路徑**：精簡路徑與完整路徑；只有 specify 是 plan 的硬性前置。
-5. **交付後要明確選擇持久化模型**：Flow-forward、Living spec 或 Flow-back，並寫進守則。
+5. **交付後要明確選擇持久化模型**：Flow-forward、Living spec、Flow-back 或 Constitution-only，並寫進守則。
 
 **📌 實務建議**
 
@@ -986,11 +1030,47 @@ SDD 並非只有 Spec-Kit 一種實作。評估導入前，建議先了解以下
 
 | 作業系統 | Shell | 預設腳本類型 |
 | --- | --- | --- |
-| Windows 10／11 | Windows PowerShell 5.1 或 PowerShell 7+（**離線初始化需要 PowerShell 7+**） | `ps` |
+| Windows 10／11 | **PowerShell 7+**（`pwsh`）；Windows PowerShell 5.1 在 v1.5.1 仍可用但**已棄用** | `ps` |
 | macOS | bash、zsh | `sh` |
 | Linux | bash、zsh | `sh` |
 
 > 💡 自 v1.x 起，三種腳本類型（`sh`、`ps`、`py`）都可用，Windows 不再需要 WSL。以 `--script py` 安裝 Python 版腳本時，CLI 也會一併安裝該平台的 shell 備援腳本。
+
+#### Windows PowerShell 5.1 的棄用與遷移
+
+官方時程（已驗證，來源為 CHANGELOG 與安裝指南）：v1.4.7 預告、v1.5.0 正式棄用，**下一個 minor 版本起**，`ps` 腳本需要 PowerShell 7 以上。v1.5.1 在 Windows 上執行 `specify init --script ps` 時，會顯示以下通知（實際輸出）：
+
+```text
+PowerShell Support Notice
+Windows PowerShell 5.1 remains supported but is deprecated. Starting with the next
+minor release, PowerShell 7 or later will be required to run Spec Kit's PowerShell scripts.
+```
+
+遷移不需要改動專案檔，只要處理執行環境：
+
+```powershell
+winget install --id Microsoft.PowerShell --source winget   # 企業環境請改用核准的軟體派送管道
+pwsh --version                                             # 開新的終端機確認，應為 7 以上
+```
+
+接著找出仍然寫死 `powershell.exe` 的地方，改為 `pwsh`：
+
+```bash
+grep -rnE 'powershell(\.exe)?[[:space:]]+-' .github/workflows scripts/ 2>/dev/null
+```
+
+無法安裝 PowerShell 7 時，改用 Python 腳本：
+
+```bash
+specify init my-project --integration copilot --script py          # 新專案
+specify integration upgrade copilot --script py                    # 既有專案
+```
+
+**👀 審查與驗證**：
+
+- [ ] 開發機、CI runner 與代理執行環境的 `pwsh --version` 都是 7 以上，三者要分別確認
+- [ ] 上面的 `grep` 沒有輸出，或剩下的項目與 Spec-Kit 腳本無關
+- [ ] 改用 `py` 時，`.specify/scripts/python/` 存在，而且代理的指令檔引用的是 `.py` 腳本
 
 #### 必要軟體
 
@@ -998,7 +1078,7 @@ SDD 並非只有 Spec-Kit 一種實作。評估導入前，建議先了解以下
 | --- | --- | --- | --- |
 | Python | 3.11+ | 執行 Specify CLI 與 `py` 腳本 | `python --version` |
 | uv（建議）或 pipx | 最新版 | 安裝與管理 CLI | `uv --version`／`pipx --version` |
-| Git | 2.30+（**選用**） | 只有啟用 `git` 擴充時才需要 | `git --version` |
+| Git | 近期版本（**選用**） | 以 `git+https://` 安裝 CLI，或使用 `git` 擴充時才需要；從 PyPI 安裝不需要 | `git --version` |
 | AI 編碼代理 | 依代理而定 | 執行 `/speckit.*` 指令或技能 | 見 2.5 節 |
 
 安裝 uv：
@@ -1021,7 +1101,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 | `github.com`、`api.github.com`、`codeload.github.com` | 從原始碼安裝、`self check`／`self upgrade`、Catalog 下載 | 私有 Catalog 加上認證（第七章） |
 | AI 服務端點 | 代理本身的模型呼叫 | 依代理廠商的企業方案 |
 
-> ⚠️ **不要再使用 `--github-token` 或 `--skip-tls`**：這兩個 `specify init` 旗標在 v1.2.5 原始碼中已是**隱藏且不起作用**（Deprecated, no-op）。專案初始化完全使用 CLI 內附的資源，不需連網。存取私有 Catalog 或下載需要憑證時，請改用 `~/.specify/auth.json`（見 [7.1 節](#71-認證authentication)）。公司 Proxy 依一般 Python 工具慣例設定 `HTTPS_PROXY` 環境變數即可。
+> ⚠️ **不要再使用 `--github-token` 或 `--skip-tls`**：這兩個 `specify init` 旗標在 v1.5.1 原始碼中已是**隱藏且不起作用**（Deprecated, no-op）。專案初始化完全使用 CLI 內附的資源，不需連網。存取私有 Catalog 或下載需要憑證時，請改用 `~/.specify/auth.json`（見 [7.1 節](#71-認證authentication)）。公司 Proxy 依一般 Python 工具慣例設定 `HTTPS_PROXY` 環境變數即可。
 
 #### 環境快速檢查腳本
 
@@ -1054,7 +1134,7 @@ for tool in python3 uv pipx git specify; do
 done
 ```
 
-**判讀方式**：`python`、`uv`（或 `pipx`）必須是 OK；`git` 只有在要使用 `git` 擴充時才必須；`specify` 在安裝 CLI 之前顯示 MISS 是正常的。
+**判讀方式**：`python`、`uv`（或 `pipx`）必須是 OK；`pwsh` 在使用 `ps` 腳本時必須是 OK；`git` 只有在以 Git URL 安裝或使用 `git` 擴充時才必須；`specify` 在安裝 CLI 之前顯示 MISS 是正常的。
 
 ---
 
@@ -1066,11 +1146,11 @@ done
 
 | 方式 | 指令 | 適合 | 備註 |
 | --- | --- | --- | --- |
-| **PyPI + uv**（最簡單） | `uv tool install specify-cli` | 一般開發者 | 指定版本：`uv tool install specify-cli==1.2.5` |
-| **GitHub tag + uv**（官方建議的原始碼路線） | `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.2.5` | 需要明確釘選來源 | tag 必須保留開頭的 `v` |
+| **PyPI + uv**（最簡單） | `uv tool install specify-cli` | 一般開發者 | 指定版本：`uv tool install specify-cli==1.5.1` |
+| **GitHub tag + uv**（官方建議的原始碼路線） | `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v1.5.1` | 需要明確釘選來源 | tag 必須保留開頭的 `v` |
 | pipx | `pipx install specify-cli` | 已使用 pipx 的團隊 | — |
 | pip | `pip install specify-cli` | 虛擬環境、CI | 屬於 unmanaged 安裝，`self upgrade` 不會處理 |
-| 一次性 uvx | `uvx --from git+https://github.com/github/spec-kit.git@v1.2.5 specify init demo --integration copilot` | 試用 | **不會**更新 PATH 上持久安裝的 `specify` |
+| 一次性 uvx | `uvx --from git+https://github.com/github/spec-kit.git@v1.5.1 specify init demo --integration copilot` | 試用 | **不會**更新 PATH 上持久安裝的 `specify` |
 | 離線 wheel | 見下方 | 隔離網段 | 需與目標機相同的 OS 與 Python 版本 |
 
 > ⚠️ **已安裝舊版時**，重複執行 `uv tool install specify-cli` **不會**升級。請改用 `uv tool install --force specify-cli`（或 `pipx install --force`、`pip install --upgrade`），並且**沿用原本的安裝工具**，否則可能裝出第二份 CLI，而 PATH 上仍是舊版。舊版 CLI 無法建立新版專案：例如 0.1.6 執行 `specify init --integration ...` 會出現 `No such option: --integration`。
@@ -1081,7 +1161,7 @@ done
 # Step 1：在可連網、且與目標機相同 OS 與 Python 版本的機器上建置
 git clone https://github.com/github/spec-kit.git
 cd spec-kit
-git checkout v1.2.5
+git checkout v1.5.1
 pip install build
 python -m build --wheel --outdir dist/
 pip download -d dist/ dist/specify_cli-*.whl
@@ -1098,7 +1178,7 @@ specify init my-project --integration copilot
 **注意事項**：
 
 - `pip download` 會解析平台相依的 wheel（例如 PyYAML）。多平台環境需要在每一種 OS 與 Python 版本上各做一次 Step 1。
-- Windows 的離線初始化需要 **PowerShell 7+**（`pwsh`）。
+- 使用 `ps` 腳本的離線 Windows 主機需要 **PowerShell 7+**：先在可連網的機器下載安裝檔或 ZIP，再一併傳入。無法安裝時改用 `--script py`。
 - 內建整合與內附的擴充（如 `git`、`bug`、`assess`、`github`）離線即可安裝；Catalog 上的擴充、預設、工作流與 Bundle，則需要 Catalog 中繼資料**和**對應的發行封存檔都能取得（見 [7.2 節](#72-私有-catalog-與離線環境)）。
 
 #### 驗證安裝
@@ -1110,7 +1190,7 @@ specify check              # 檢查 PATH 上有哪些代理 CLI（離線）
 specify self check         # 與 GitHub 最新 release 比較版本（唯讀）
 ```
 
-**預期結果**：`specify version` 顯示 `1.2.5`；`specify self check` 顯示 `Up to date: 1.2.5`。
+**預期結果**：`specify version` 顯示 `1.5.1`；`specify self check` 顯示 `Up to date: 1.5.1`（若已有更新的版本，會改為顯示 Update available）。
 
 > 💡 `specify version` 只能確認「`specify` 指令可用、版本正確」，**無法證明**執行檔來自 PyPI 還是 GitHub。供應鏈稽核請改以安裝紀錄（如 `uv tool list`）或內部鏡像紀錄為準。
 
@@ -1126,7 +1206,7 @@ specify self check         # 與 GitHub 最新 release 比較版本（唯讀）
 | `specify integration …` | 整合的安裝、切換、升級、狀態 |
 | `specify extension …` | 擴充管理 |
 | `specify preset …` | 預設管理 |
-| `specify workflow …` | 工作流（含 `overlay`、`step` 子群組） |
+| `specify workflow …` | 工作流（含 `overlay`、`step`、`function`、`catalog` 子群組） |
 | `specify bundle …` | Bundle 管理 |
 | `specify artifact …` | 工件自省（唯讀，需加 `--json`） |
 | `specify event …` | 代理執行期事件的分派（由整合產生的 hook 呼叫，通常不需手動使用） |
@@ -1147,8 +1227,8 @@ Spec-Kit 的升級分成**兩個彼此獨立的層面**：CLI 本身，以及已
 
 | 要升級的對象 | 指令 | 說明 |
 | --- | --- | --- |
-| CLI（原始碼安裝） | `specify self upgrade` | 自動判斷 `uv tool` 或 `pipx`，就地升級到最新穩定版 |
-| CLI（釘選版本） | `specify self upgrade --tag v1.2.5` | tag 必須是 `vMAJOR.MINOR.PATCH`，可加 rc／dev／build 後綴 |
+| CLI（原始碼安裝） | `specify self upgrade` | 自動判斷 `uv tool` 或 `pipx`，升級到最新穩定版；**Windows + uv 只會印出指令**（見下方） |
+| CLI（釘選版本） | `specify self upgrade --tag v1.5.1` | tag 必須是 `vMAJOR.MINOR.PATCH`，可加 rc／dev／build 後綴 |
 | CLI（PyPI 安裝） | `uv tool install --force specify-cli` | `self upgrade` 會改用 GitHub 原始碼重建；要維持 PyPI 路線請用套件管理工具 |
 | 專案檔（建議） | `specify integration upgrade <key>` → `specify extension update` | 依 manifest 判斷，偵測到本機修改時會停下 |
 | 專案檔（應急） | `specify init --here --force --integration <key>` | 只用於缺少 manifest 或需要大範圍復原 |
@@ -1164,6 +1244,24 @@ specify self check                 # 確認已是最新
 ```
 
 `self upgrade` 會把執行環境歸類為 `uv tool`、`pipx`、`uvx（暫時性）`、原始碼 checkout 或不支援，**只有前兩種會被自動升級**；其餘情況只印出建議並以結束碼 0 結束。可以設定 `SPECIFY_UPGRADE_TIMEOUT_SECS` 限制安裝子行程的時間；逾時時結束碼為 124。
+
+**Windows + uv 的特別步驟**（v1.3.1 起）：uv 無法替換正在執行的 `specify` 環境，所以 `self upgrade` 只會**印出**要執行的指令，並以結束碼 0 結束，**實際上什麼都沒有升級**。請先停掉仍在使用該環境的程序（例如 `specify mcp`），再自行執行：
+
+```powershell
+specify self upgrade --dry-run      # 先看目標版本與安裝指令
+uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git@v1.5.1
+specify version                     # 一定要確認版本真的改變
+```
+
+> ⚠️ 自動化腳本**不可以**只看 `self upgrade` 的結束碼判斷成功，必須比對升級前後的 `specify version --json`。
+
+**安裝位置不在預設路徑時**（v1.3.0 起可以偵測），升級時要保留安裝當時的環境變數，否則安裝工具會寫到另一個位置：
+
+| 變數 | 注意事項 |
+| --- | --- |
+| `UV_TOOL_DIR` | 開頭的 `~` 會被當成一般字元，**不會**展開成家目錄 |
+| `PIPX_HOME` | 開頭的 `~` 會展開成家目錄 |
+| `XDG_DATA_HOME` | 必須是絕對路徑；相對路徑（包含 `~` 開頭）會被忽略 |
 
 #### 步驟二：升級專案檔
 
@@ -1195,6 +1293,26 @@ specify preset update compliance     # 如有安裝預設，個別更新
 - **選用的清理**：把 `plan-template.md` 的 Constitution Check 區段內容改回上述指標，可以避免舊文字干擾第一次 `/speckit.plan`。
 - **想保留舊行為**：`specify preset add constitution-sync`（這是**預設（preset）**，不是擴充）。
 
+#### 從 v1.2.x 升到 v1.5.x 的檢查順序
+
+1. **先找出已移除的指令**：
+
+```bash
+grep -rnE 'speckit[.-]taskstoissues' .github docs README.md .specify/extensions.yml 2>/dev/null
+```
+
+   有結果時執行 `specify extension add github`，並改寫為 `/speckit.github.taskstoissues`。
+2. **檢查 PowerShell**：依 [2.1 節](#21-前置條件)確認 `pwsh`。
+3. **升級 CLI 與專案檔**：依上面的步驟一、二。升級後，產生的 `SKILL.md` 會在 `metadata.version` 記錄產生它的元件版本（v1.4.2 起），可以直接用來確認升級是否生效：
+
+```bash
+grep -rhoE '^[[:space:]]+version: .*' .github/skills/speckit-*/SKILL.md | sort | uniq -c
+```
+
+   **預期結果**：核心技能都是 `version: "1.5.1"`；擴充與預設的技能顯示各自的版本。舊技能**不會**自動改寫，若仍有舊版本，代表該整合還沒有執行 `integration upgrade`。
+4. **檢查 Catalog**：`.specify/*-catalogs.yml` 中的 `http://` 來源（包含 localhost）都要改成 HTTPS。
+5. **檢查進行中的功能**：已產生的 `tasks.md` 若照抄欄位限制，不必重做；下次重新產生或執行 analyze 時，再改為引用寫法（[4.7 節](#47-拆分任務speckittasks)）。
+
 #### 常見升級情境
 
 | 情境 | 建議做法 |
@@ -1224,13 +1342,13 @@ specify init my-project --integration copilot     # 建立新目錄
 specify init --here --integration claude          # 在目前目錄初始化（等同 specify init .）
 ```
 
-#### `specify init` 參數（v1.2.5）
+#### `specify init` 參數（v1.5.1）
 
 | 參數 | 說明 | 範例 |
 | --- | --- | --- |
 | `<project_name>` | 新專案目錄名稱；使用 `--here` 或 `.` 時省略 | `my-project` |
 | `--integration <key>` | 代理整合 key（見 2.5 節）。互動式終端機省略時會跳出選單；非互動時預設為 `copilot` | `claude` |
-| `--integration-options "<opts>"` | 整合專屬選項 | `"--commands"`、`"--skills"`、`"--commands-dir .myagent/commands"` |
+| `--integration-options "<opts>"` | 整合專屬選項 | `"--commands"`、`"--skills"`、`"--no-model-invocation"`、`"--commands-dir .myagent/commands"` |
 | `--script sh\|ps\|py` | 腳本類型（Windows 預設 `ps`，其他平台預設 `sh`） | `--script py` |
 | `--here` | 在目前目錄初始化 | — |
 | `--force` | 非空目錄不再詢問，直接合併 | — |
@@ -1269,6 +1387,8 @@ specify init platform-docs --integration none
 specify init apps/web --integration claude
 ```
 
+> 💡 v1.4.6 起，在已有其他整合的專案中重新執行 `specify init`，會**保留**其他已安裝的整合與設定。但被選取的那個整合只會保存**這次**傳入的選項，先前的 `--integration-options` 要重新寫一次。
+
 #### 環境變數
 
 | 變數 | 作用 | 典型用途 |
@@ -1289,6 +1409,7 @@ my-project/
 │   ├── .gitignore                # 排除 feature.json 與 extensions/*/local-config.yml
 │   ├── init-options.json         # 初始化選項（含 allow_symlinks）
 │   ├── integration.json          # 預設與已安裝的整合清單
+│   ├── integrations/*.manifest.json  # 受管檔案的雜湊值，升級時用來判斷是否被改過
 │   ├── memory/
 │   │   └── constitution.md       # 專案守則（由 /speckit.constitution 填寫）
 │   ├── templates/                # spec／plan／tasks／checklist／constitution 模板
@@ -1298,6 +1419,7 @@ my-project/
 │   │       ├── check-prerequisites.ps1
 │   │       ├── common.ps1
 │   │       ├── create-new-feature.ps1
+│   │       ├── markdown_sections.py  # 模板區段組合用的共用輔助程式（ps 模式也會有）
 │   │       ├── resolve-template.ps1
 │   │       ├── setup-plan.ps1
 │   │       └── setup-tasks.ps1
@@ -1328,7 +1450,7 @@ git status                        # 檢視新增的檔案（若已是 Git 倉庫
 
 ### 2.5 AI 助手整合與指令呼叫語法
 
-#### 支援的整合（v1.2.5，共 43 項）
+#### 支援的整合（v1.5.1，共 43 項）
 
 整合 key 以 `--integration <key>` 指定。「Skills」表示安裝為 `speckit-<command>/SKILL.md`；「Commands」表示安裝為指令檔。**多重安裝**欄表示官方是否宣告為 multi-install safe。
 
@@ -1352,14 +1474,14 @@ git status                        # 檢視新增的檔案（若已是 Git 倉庫
 | Forge | `forge` | Commands：`.forge/commands/` | `/speckit-specify` | ❌ |
 | Gemini CLI | `gemini` | TOML：`.gemini/commands/` | `/speckit.specify` | ✅ |
 | GitHub Copilot | `copilot` | Skills（預設）：`.github/skills/`；或 Commands：`.github/agents/` + `.github/prompts/` | `/speckit-specify` | ❌ |
-| Goose | `goose` | YAML recipe：`.goose/recipes/` | 依 recipe | ❌ |
+| Goose | `goose` | YAML recipe：`.goose/recipes/` | `/speckit.specify` | ❌ |
 | Grok Build | `grok` | Skills：`.grok/skills/` | `/speckit-specify` | ✅ |
 | Hermes | `hermes` | Skills：`~/.hermes/skills/`（使用者全域） | `/speckit-specify` | ❌ |
 | IBM Bob | `bob` | Skills：`.bob/skills/` | `/speckit-specify` | ❌ |
 | Junie | `junie` | Commands：`.junie/commands/` | `/speckit-specify` | ✅ |
 | Kilo Code | `kilocode` | Commands：`.kilo/commands/` | `/speckit.specify` | ✅ |
 | Kimi Code | `kimi` | Skills：`.kimi-code/skills/` | `/skill:speckit-specify` | ❌ |
-| Kiro CLI | `kiro-cli` | Prompts：`.kiro/prompts/` | 依 Kiro 語法 | ✅ |
+| Kiro CLI | `kiro-cli` | Prompts：`.kiro/prompts/` | `/speckit.specify` | ✅ |
 | Lingma | `lingma` | Skills：`.lingma/skills/` | `/speckit-specify` | ✅ |
 | MiniMax Code | `mcode` | Skills：`.minimax/skills/` | `/speckit-specify` | ✅ |
 | Mistral Vibe | `vibe` | Skills：`.vibe/skills/`（需 Vibe v2.0+） | `/speckit-specify` | ✅ |
@@ -1379,6 +1501,8 @@ git status                        # 檢視新增的檔案（若已是 Git 倉庫
 | Generic | `generic` | 自訂 `--commands-dir`（可加 `--skills`） | 依代理 | ❌ |
 
 > ⛔ **已退場的整合**：Windsurf（`windsurf`）、Roo Code（`roo`）、iFlow CLI（`iflow`）已在 v0.12.2–v0.12.3 移除。另外，`forgecode` **從來不是**有效的 key：Forge 官網就是 forgecode.dev，key 為 `forge`。`kiro` 也不是整合 key，只是 `specify check` 接受的執行檔別名。
+>
+> 💡 Goose、Kiro CLI、Cline、Forge、Junie 的呼叫範例，取自 v1.5.1 初始化後 CLI 顯示的 Next Steps；代理本身的實際顯示仍以該代理的版本為準。
 >
 > 💡 多個整合共用 `.agents/skills/`（`agy`、`codex`、`docker-agent`、`muse`、`zed`），同時安裝時要特別注意檔案衝突。
 
@@ -1410,6 +1534,22 @@ specify integration status --json           # 機器可讀的健康報告
 
 **多重安裝規則**：只有當所有相關整合**都**宣告為 multi-install safe 時，才會自動允許同時安裝；否則需要用 `switch` 取代，或以 `--force` 明確同意。擴充與預設**只會**註冊到預設整合；切換預設時會重新註冊。
 
+#### 限制代理自行觸發核心技能（`--no-model-invocation`）
+
+預設情況下，產生的技能可以由使用者呼叫，也可以由模型自行判斷載入。若擔心代理在一般對話中自行啟動 `speckit-specify` 等流程，可以改為只允許使用者呼叫：
+
+```bash
+specify init my-project --integration copilot --integration-options="--no-model-invocation"
+grep -n 'disable-model-invocation' .github/skills/speckit-*/SKILL.md      # 核心技能應為 true
+```
+
+| 項目 | 說明 |
+| --- | --- |
+| 支援的整合 | Claude Code（v1.2.0）、Vibe（v1.2.4）、Factory Droid（v1.2.6）、GitHub Copilot（v1.3.0，只限 skills 版面） |
+| 不是硬性封鎖 | 官方文件說明，模型仍可能把 `SKILL.md` 當成一般檔案讀取，所以**不能**當作安全邊界 |
+| 與 hook 的衝突 | 擴充的必要 hook 若要呼叫核心指令，模型會無法執行；這種專案不要開啟 |
+| 被還原的時機 | 安裝或移除會覆寫核心指令的預設後，設定可能回到預設值；以 `specify integration upgrade <key> --force` 重新套用（會覆蓋 managed 檔的手動修改） |
+
 #### 混合代理團隊：以 `none` 作為提交基準
 
 團隊成員使用不同代理時，官方建議的做法是：
@@ -1422,6 +1562,17 @@ specify integration status                     # 確認 none 是唯一安裝且�
 ```
 
 > ⚠️ **不要手動修改** Spec-Kit 產生的代理指令或技能檔。客製化內容請放在經審查的 Preset 或 `.specify/templates/overrides/` 中；可以在 CI 中檢查提交的基準是否只有 `none`。`none` 無法分派工作流的 command／prompt 步驟。
+
+#### opencode：讓代理找得到 `.specify/`
+
+官方文件記錄，opencode 1.18.31 與 1.19.3 的檔案搜尋不會列出隱藏目錄，因此可能找不到 `.specify/` 下的守則與模板。需要時明確開啟：
+
+```bash
+specify integration upgrade opencode --integration-options="--configure-ignore-file"
+git diff .ignore        # 應只新增 .specify 的例外規則與本機設定的排除規則
+```
+
+`.ignore` 是多種工具共用的檔案，fd 等工具也可能因此開始列出 `.specify`，請在 PR 中說明。
 
 #### 選擇建議
 
@@ -1440,7 +1591,7 @@ specify integration status                     # 確認 none 是唯一安裝且�
 
 **🎯 重點回顧**
 
-1. **兩種安裝管道**：PyPI（`uv tool install specify-cli`）與 GitHub tag；已安裝時必須加 `--force` 才會更新。
+1. **兩種安裝管道**：PyPI（`uv tool install specify-cli`）與 GitHub tag；已安裝時必須加 `--force` 才會更新。Windows 請準備 PowerShell 7+。
 2. **升級分兩層**：CLI 用 `self upgrade`（PyPI 安裝則用套件管理工具），專案檔用 `integration upgrade` 加上 `extension update`。
 3. **初始化參數已大幅簡化**：舊的 `--ai*`、`--no-git`、`--branch-numbering` 已移除；`--github-token`、`--skip-tls` 已失效。
 4. **目前功能由 `.specify/feature.json` 決定**，與 Git 分支無關；Git 自動化屬於選用的 `git` 擴充。
@@ -1448,6 +1599,7 @@ specify integration status                     # 確認 none 是唯一安裝且�
 
 **⚠️ 常見陷阱**
 
+- ❌ 在 Windows 上執行 `specify self upgrade`，看到結束碼 0 就以為已經升級
 - ❌ 用 `uvx` 試過新功能後，誤以為 PATH 上的 `specify` 也已經升級
 - ❌ 在專案中手動修改 `.github/skills/` 等 managed 檔，導致 `integration upgrade` 被擋下
 - ❌ 在聊天視窗以外（終端機）執行 `/speckit-*`
@@ -1467,7 +1619,7 @@ Constitution 是 Spec-Kit 最重要的工件。它定義專案「不可違反」
 
 #### `/speckit.constitution` 實際做了什麼
 
-依 v1.2.5 指令定義，執行流程如下：
+依 v1.5.1 指令定義，執行流程如下：
 
 1. 透過模板解析堆疊（專案覆寫 → 預設 → 擴充 → 核心）取得 `constitution-template`；若 `constitution.md` 已存在，則保留其中仍適用的既有內容。
 2. 找出所有 `[ALL_CAPS_IDENTIFIER]` 佔位符，依序從對話輸入、儲存庫上下文（README、docs）推導出值；無法推導的值會寫成 `TODO(<FIELD_NAME>): 說明`。
@@ -1684,7 +1836,7 @@ AI 會產生 `.specify/memory/constitution.md` 檔案。
 
 #### 針對共用平台的 Constitution 範例
 
-根據您的背景(多資料庫、微服務、批次作業),可加入:
+企業共用平台（多資料庫、微服務、批次作業）可以再加入：
 
 ```markdown
 ## Article X: Multi-Database Support (多資料庫支援)
@@ -1807,7 +1959,7 @@ grep -nE '^\*\*Version\*\*: [0-9]+\.[0-9]+\.[0-9]+ \| \*\*Ratified\*\*: [0-9]{4}
 
 #### 核心模板
 
-`specify init` 會把以下模板放入 `.specify/templates/`（v1.2.5）：
+`specify init` 會把以下模板放入 `.specify/templates/`（v1.5.1）：
 
 | 模板 | 使用的指令 | 重點 |
 | --- | --- | --- |
@@ -1817,7 +1969,7 @@ grep -nE '^\*\*Version\*\*: [0-9]+\.[0-9]+\.[0-9]+ \| \*\*Ratified\*\*: [0-9]{4}
 | `checklist-template.md` | `/speckit.checklist` | `CHK001` 起編號；審查者擁有勾選權 |
 | `constitution-template.md` | `/speckit.constitution` | 5 條原則佔位、2 個彈性章節、Governance、版本行 |
 
-> ⚠️ 早期手冊列出的 `data-model-template.md`、`api-contract-template.md`、`quickstart-template.md`、`agent-file-template.md` 在 v1.2.5 都**不存在**。`data-model.md`、`contracts/`、`quickstart.md` 是 `/speckit.plan` 依計畫指令直接產生的。逐段解讀見[附錄 A](#附錄-a官方模板逐段解讀)。
+> ⚠️ 早期手冊列出的 `data-model-template.md`、`api-contract-template.md`、`quickstart-template.md`、`agent-file-template.md` 在 v1.5.1 都**不存在**。`data-model.md`、`contracts/`、`quickstart.md` 是 `/speckit.plan` 依計畫指令直接產生的。逐段解讀見[附錄 A](#附錄-a官方模板逐段解讀)。
 
 #### 模板如何約束 LLM（官方方法論的七個機制）
 
@@ -1844,7 +1996,8 @@ grep -nE '^\*\*Version\*\*: [0-9]+\.[0-9]+\.[0-9]+ \| \*\*Ratified\*\*: [0-9]{4}
 4. 核心模板       .specify/templates/                  ← 最低
 ```
 
-- **模板**在需要時才即時解析，預設取第一個命中的版本；預設也可以用 `prepend`／`append`／`wrap` 進行局部組合（6.3 節）。
+- **模板**在需要時才即時解析，預設取第一個命中的版本；預設也可以用 `prepend`／`append`／`wrap`／`replace-section` 進行局部組合（6.3 節）。
+- `/speckit.specify` 自 v1.2.6 起，直接把**組合後的完整內容**寫成 `spec.md`，不再複製單一檔案。舊版在預設使用 `append` 等策略時，只會拿到其中一層；若組合失敗，指令會停止並回報錯誤。
 - **指令**則是在安裝擴充或預設時**實體寫入**代理目錄；移除覆寫來源時，CLI 會調和並還原下一層。
 
 **範例：為共用平台加上「整合點與資料庫影響」章節**
@@ -1867,7 +2020,24 @@ specify preset resolve spec-template                      # 顯示勝出的檔�
 specify artifact info template:spec-template --json       # 顯示完整的組合堆疊
 ```
 
-**預期結果**：`resolve` 的輸出指向 `.specify/templates/overrides/spec-template.md`；`artifact info` 的 `stack` 中，覆寫層為 `active: true`，核心層為 `hidden: true`。
+**預期結果**（v1.5.1 實際輸出，路徑已縮短、JSON 只保留關鍵欄位）：
+
+```text
+  spec-template: …/.specify/templates/overrides/spec-template.md
+    (top layer from: project override)
+```
+
+```json
+{
+  "id": "template:spec-template",
+  "stack": [
+    { "layer": "project", "strategy": "replace", "active": true, "hidden": false },
+    { "layer": null, "strategy": "replace", "active": false, "hidden": true }
+  ]
+}
+```
+
+`layer: "project"` 是覆寫層，`layer: null` 是核心模板。核心層 `hidden: true` 代表它**完全不參與**輸出：官方日後改進 `spec-template.md`，這個專案也不會得到。若只想改一個章節，請改用 6.3 節的 `replace-section` 或 `append`。
 
 3. 要分享給多個專案時，把覆寫內容升級為**組織預設**（Preset），發布到私有 Catalog（6.3 節、7.2 節），而不是在每個儲存庫各自複製。
 
@@ -1904,7 +2074,7 @@ branch_numbering: sequential        # 或 timestamp（20260319-143022-feature-na
 branch_template: ""                 # 例：{author}/{app}/{number}-{slug}
 branch_prefix: ""                   # 例：features/{app}
 init_commit_message: "[Spec Kit] Initial commit"
-commit_style: conventional          # fixed 或 conventional（由代理依 diff 產生訊息）
+commit_style: conventional          # 預設為 fixed；conventional 由代理依 diff 產生訊息
 auto_commit:
   default: false
   after_specify:
@@ -1996,7 +2166,7 @@ git push -u origin 001-user-authentication
 | `feat`／`fix` | 實作 | `feat(001): implement login endpoint (T014)` |
 | `test` | 測試 | `test(001): add contract tests for /auth (T010)` |
 | `docs` | 守則或文件 | `docs: amend constitution to v1.2.0` |
-| `chore` | 工具與相依 | `chore: upgrade specify-cli to 1.2.5` |
+| `chore` | 工具與相依 | `chore: upgrade specify-cli to 1.5.1` |
 
 #### CI 整合範例
 
@@ -2042,7 +2212,7 @@ jobs:
 
       - name: Integration baseline
         run: |
-          pipx install specify-cli==1.2.5
+          pipx install specify-cli==1.5.1
           specify integration status --json
 ```
 
@@ -2073,7 +2243,7 @@ jobs:
 > **貫穿案例：客戶對帳單下載（Statement Download）**
 > 共用平台的「帳務服務」要提供客戶自助下載月對帳單（PDF／CSV）。資料來自 Oracle 帳務庫；檔案由夜間批次產生並放入物件儲存；前端是既有的 Vue 微前端。
 
-每一節依「**何時使用 → 指令範例 → AI 會做什麼 → 預期產出 → 👀 審查與驗證 → 常見錯誤**」的固定格式撰寫。「AI 會做什麼」的內容依據 v1.2.5 官方指令定義（`templates/commands/*.md`），**不是**推測。
+每一節依「**何時使用 → 指令範例 → AI 會做什麼 → 預期產出 → 👀 審查與驗證 → 常見錯誤**」的固定格式撰寫。「AI 會做什麼」的內容依據 v1.5.1 官方指令定義（`templates/commands/*.md`），**不是**推測。
 
 ### 4.1 流程總覽與執行前準備
 
@@ -2081,7 +2251,7 @@ jobs:
 
 | 檢查項目 | 指令或方法 | 預期 |
 | --- | --- | --- |
-| CLI 版本 | `specify version` | 1.2.5 |
+| CLI 版本 | `specify version` | 1.5.1 |
 | 整合健康 | `specify integration status` | `ok` |
 | 守則已填寫 | `grep -c '\[PRINCIPLE' .specify/memory/constitution.md` | `0` |
 | 代理看得到指令 | 在聊天視窗輸入 `/speckit` 觀察自動完成 | 出現 9 個核心指令 |
@@ -2148,7 +2318,7 @@ V. Observability：結構化 JSON 日誌 + trace_id；批次需輸出執行摘�
 #### AI 會做什麼（依官方指令定義）
 
 1. 由描述產生 2–4 個字的**短名稱**，建立 `specs/NNN-<short-name>/`，並把路徑寫入 `.specify/feature.json`（若有安裝 `git` 擴充，`before_specify` hook 會先建立分支）。
-2. 透過解析堆疊取得 `spec-template`，填寫使用者故事、FR、SC、Assumptions。
+2. 執行 `resolve-template` 腳本，取得**組合後**的 `spec-template`（專案覆寫、預設、擴充、核心），寫入 `spec.md`，再填寫使用者故事、FR、SC、Assumptions。解析失敗時會停止，不會只用其中一層繼續。
 3. 遇到不明確處時，**能用合理預設就用預設**，並寫進 Assumptions；只有影響範圍、安全或使用者體驗、而且**沒有**合理預設的地方才標記 `[NEEDS CLARIFICATION: …]`，**全份規格最多 3 個**。優先序為範圍 > 安全／隱私 > 使用者體驗 > 技術細節。
 4. 建立 `checklists/requirements.md`（內容品質、需求完整性、功能就緒三組項目）並自我驗證；不通過時修改規格並重新驗證，**最多 3 輪**，仍不通過就在清單 Notes 中記錄並警告。
 5. 若仍有 `[NEEDS CLARIFICATION]`，以 Q1–Q3 表格提供選項請你回答。
@@ -2221,6 +2391,12 @@ grep -oE '\*\*FR-[0-9]{3}\*\*' "$d/spec.md" | sort | uniq -d       # 不應有�
 grep -oE '\*\*SC-[0-9]{3}\*\*' "$d/spec.md" | wc -l                # 至少 1
 grep -niE 'spring|java|oracle|vue|react|postgres|redis|kafka|rest api|json' "$d/spec.md"   # 理想上無輸出
 grep -n '\- \[ \]' "$d/checklists/requirements.md"                 # 未通過的內建品質項目
+```
+
+若團隊以預設或覆寫加了自訂章節，要另外確認它**真的出現在產出中**：
+
+```bash
+grep -n '^## Integration & Data Impact' "$d/spec.md"     # 以 3.2 節的自訂章節為例；無輸出代表模板沒有生效
 ```
 
 **2. 人工審查清單**：
@@ -2423,6 +2599,8 @@ npx @redocly/cli lint "$d/contracts/statement-api.yaml"               # 若契�
 
 計畫完成後、拆分任務前，針對高風險面向（安全、效能、稽核、無障礙、資料遷移）做「**需求的單元測試**」。
 
+**前置條件**：`spec.md` 必須存在（v1.5.0 起由腳本強制檢查）。還沒有任何功能時，會看到 `Feature directory not found` 並以結束碼 1 停止；請先執行 `/speckit.specify`，不要讓代理自行「補一份」規格。
+
 #### 指令範例
 
 ```text
@@ -2475,11 +2653,12 @@ npx @redocly/cli lint "$d/contracts/statement-api.yaml"               # 若契�
 
 #### AI 會做什麼
 
-1. 讀取 `plan.md`（必要）、`spec.md`（使用者故事）、`research.md`、`data-model.md`、`contracts/`、`quickstart.md`。
+1. 讀取 `plan.md`（必要）、`spec.md`（使用者故事）、`research.md`、`data-model.md`（實體**與有限制的欄位**）、`contracts/`、`quickstart.md`。
 2. 依使用者故事組織階段：**Phase 1 Setup → Phase 2 Foundational（阻擋性前置）→ 每則故事一個 Phase（依優先序，含 Goal、Independent Test、Checkpoint）→ Polish**。
 3. 每項任務嚴格遵守 `- [ ] T### [P?] [US?] 描述 + 檔案路徑`；故事階段的任務**必須**有 `[USn]` 標記，Setup、Foundational、Polish 階段則不加。
 4. 只有在規格要求測試（或你在指令中要求）時才產生測試任務，並放在對應故事的實作任務之前。
-5. 輸出統計：總任務數、每則故事的任務數、可平行的機會、建議的 MVP 範圍（通常是 US1）。
+5. 輸出前自我檢查：`data-model.md` 中每個有限制的欄位，都至少被一項**實作**任務引用（見下方）。
+6. 輸出統計：總任務數、每則故事的任務數、可平行的機會、建議的 MVP 範圍（通常是 US1）。
 
 #### 預期產出（節錄）
 
@@ -2506,21 +2685,57 @@ npx @redocly/cli lint "$d/contracts/statement-api.yaml"               # 若契�
 
 - [ ] T012 [US1] Implement StatementService.presign with ownership check in statement-service/src/main/java/com/example/statement/service/StatementService.java (depends on T004, T005)
 - [ ] T013 [US1] Expose endpoint in statement-service/src/main/java/com/example/statement/api/StatementController.java
-- [ ] T014 [US1] Publish DownloadAudit event in statement-service/src/main/java/com/example/statement/audit/AuditPublisher.java
+- [ ] T014 [US1] Publish DownloadAudit event in statement-service/src/main/java/com/example/statement/audit/AuditPublisher.java; fields DownloadAudit.accountMasked, DownloadAudit.yearMonth, DownloadAudit.format, DownloadAudit.result per data-model.md
 - [ ] T015 [P] [US1] Add download view in billing-mfe/src/views/StatementDownload.vue
 
 **Checkpoint**: User Story 1 可獨立運作並通過測試
 ```
+
+#### 欄位限制：引用，不要照抄（v1.4.2 起）
+
+`data-model.md` 是欄位限制（長度、必填、列舉值、驗證規則）的**唯一權威**。v1.2.5 的指令要求任務逐字抄寫限制；現在改為在實作任務中引用 `data-model.md` 與確切的 `Entity.field`。原因很實際：同一條限制抄在兩個地方，遲早會有一邊沒更新。
+
+`data-model.md` 節錄：
+
+```markdown
+### DownloadAudit
+
+| Field | Type | Constraints |
+| --- | --- | --- |
+| accountMasked | string(20) | required；只保留末 4 碼 |
+| yearMonth | string | required；格式 `YYYY-MM` |
+| format | enum | one of `PDF`、`CSV` |
+| result | enum | one of `SUCCESS`、`DENIED`、`NOT_READY` |
+| note | string | 內部備註 |
+```
+
+| 任務寫法 | 判定 | 理由 |
+| --- | --- | --- |
+| `…; fields DownloadAudit.accountMasked, DownloadAudit.yearMonth per data-model.md` | ✅ | 實體、欄位與來源都明確 |
+| `… accountMasked is required, max 20 chars` | ❌ | 照抄限制，又沒有來源；日後改成 30 時會互相矛盾 |
+| `Implement DownloadAudit per data-model.md` | ❌ | 只引用整個實體，無法確認哪些欄位有人負責 |
+| 只在測試任務中引用 `DownloadAudit.format` | ❌ | 測試不算實作覆蓋 |
+| `… DownloadAudit.yearMonth per data-model.md；本次只接受最近 24 個月` | ✅ | 只寫這項任務**額外收窄**的規則，而且沒有與來源衝突 |
 
 #### 👀 審查與驗證
 
 **1. 以腳本檢查格式**（完整腳本與測試案例見[附錄 B](#附錄-b審查與驗證檢查清單)的 `check_tasks.py`）：
 
 ```bash
-python check_tasks.py specs/014-statement-download/tasks.md
+python check_tasks.py specs/014-statement-download/tasks.md \
+  --data-model specs/014-statement-download/data-model.md
 ```
 
-此腳本檢查：每行任務是否有 checkbox 與 `T###`、ID 是否重複或跳號、故事階段的任務是否都有 `[USn]`、是否有檔案路徑，以及同一個檔案是否被兩個 `[P]` 任務同時修改。
+**預期輸出**（以上方節錄實跑；兩個警告是因為節錄省略了部分任務編號）：
+
+```text
+constrained fields cited: 4/4
+WARN  3: ID jumps from T000 to T004
+WARN  16: ID jumps from T006 to T010
+checked 9 tasks: 0 error(s), 2 warning(s)
+```
+
+此腳本檢查：每行任務是否有 checkbox 與 `T###`、ID 是否重複或跳號、故事階段的任務是否都有 `[USn]`、是否有檔案路徑，以及同一個檔案是否被兩個 `[P]` 任務同時修改。加上 `--data-model` 時，另外檢查每個有限制的欄位是否被實作任務引用，以及引用的欄位是否真的存在。
 
 **2. 人工審查清單**：
 
@@ -2530,6 +2745,7 @@ python check_tasks.py specs/014-statement-download/tasks.md
 - [ ] 測試任務排在對應的實作任務之前（守則要求 TDD 時）
 - [ ] 任務粒度：單一任務能在一次代理回合內完成，而且只影響少數檔案
 - [ ] 沒有殘留模板中的範例任務（例如 `src/models/[entity1].py`）
+- [ ] 任務中若寫了限制數值，與 `data-model.md` 對照沒有矛盾（腳本只查引用，**不會**比對語意）
 
 ---
 
@@ -2549,10 +2765,10 @@ python check_tasks.py specs/014-statement-download/tasks.md
 | B. Ambiguity | 「快速、安全、直覺」等缺乏量化的形容詞；TODO、??? 等殘留 |
 | C. Underspecification | 缺少受詞或可量測結果的需求；任務引用了規格與計畫中都沒有的元件 |
 | D. Constitution Alignment | 與守則 MUST 衝突（**一律 CRITICAL**） |
-| E. Coverage Gaps | 沒有任務的需求、沒有對應需求的任務、SC 所需的工作沒有任務 |
-| F. Inconsistency | 術語漂移、實體不一致、任務順序矛盾、需求互相衝突 |
+| E. Coverage Gaps | 沒有任務的需求、沒有對應需求的任務、SC 所需的工作沒有任務；**有限制的欄位沒有被實作任務引用，或引用了不存在的欄位** |
+| F. Inconsistency | 術語漂移、實體不一致、任務順序矛盾、需求互相衝突；**任務寫的限制與 `data-model.md` 矛盾** |
 
-嚴重度分為 **CRITICAL**（違反守則、缺少核心工件、阻擋基本功能的零覆蓋）、**HIGH**、**MEDIUM**、**LOW**。
+嚴重度分為 **CRITICAL**（違反守則、缺少核心工件、阻擋基本功能的零覆蓋）、**HIGH**、**MEDIUM**、**LOW**。上述兩種欄位問題至少為 HIGH。`data-model.md` 不存在或沒有限制欄位時，這項檢查不適用，也不會因此失敗。
 
 #### 預期產出（節錄）
 
@@ -2564,6 +2780,14 @@ python check_tasks.py specs/014-statement-download/tasks.md
 | D1 | Constitution | CRITICAL | plan.md: Constraints; tasks.md: T014 | AuditPublisher 日誌輸出完整帳號，違反 III. Data Protection | 於 T014 加入遮罩並新增單元測試任務 |
 | E1 | Coverage | HIGH | spec.md: FR-004 | 「顯示預計產出日」無對應任務 | 於 US1 新增前端與 API 任務 |
 | F1 | Inconsistency | MEDIUM | spec.md「下載紀錄」/ plan.md「DownloadAudit」 | 術語不一致 | 統一為 DownloadAudit |
+| E2 | Coverage | HIGH | data-model.md: DownloadAudit；tasks.md: T014 | `DownloadAudit.result` 沒有任何實作任務引用 | 於 T014 補上 `DownloadAudit.result per data-model.md` |
+
+**Constrained-Field Coverage**
+
+| Field (`Entity.field`) | Canonical Location | Implementing Task IDs | Coverage / Consistency Notes |
+|------------------------|--------------------|-----------------------|------------------------------|
+| DownloadAudit.format | data-model.md: DownloadAudit | T014 | OK |
+| DownloadAudit.result | data-model.md: DownloadAudit | — | 未引用（E2） |
 
 **Metrics:** Total Requirements 5 · Total Tasks 28 · Coverage 80% · Critical Issues 1
 ```
@@ -2572,6 +2796,7 @@ python check_tasks.py specs/014-statement-download/tasks.md
 
 - [ ] **CRITICAL 必須歸零**才進入實作；HIGH 需要逐項處理，或在 PR 中說明接受的理由
 - [ ] 修正要回到**擁有問題的步驟**：需求問題回 specify／clarify，設計問題回 plan，任務問題回 tasks 或直接修改 `tasks.md`
+- [ ] 欄位覆蓋表與 `check_tasks.py --data-model` 的結果互相對照；兩者不一致時，以人工開檔確認為準
 - [ ] 修正後**重新執行** `/speckit.analyze`，直到結果乾淨
 - [ ] 若 analyze 認為某條守則本身有問題：**不要在 analyze 中「放寬解讀」**，應另外以 `/speckit.constitution` 修訂
 - [ ] 把最後一次的報告摘要貼到 PR 描述（Critical 0／High n／Coverage %）
@@ -2999,12 +3224,18 @@ specify workflow resume "$RUN_ID"       # 在終端機選擇 approve 或 reject
 - [ ] 沒有來源的主張要標為 `ASSUMPTION`，不能當成事實；抽查引用來源是否真實存在
 - [ ] `shape` 保持在概念層級：出現資料模型、API、任務清單時，代表越界了
 - [ ] `go` 判定要檢查評分卡是否符合上表的門檻
-- [ ] 處理 `needs-clarification` 時，**直接修改受影響的 Markdown**，或在聊天中請代理把新事實併入，而不是整段重跑：
+- [ ] 判定為 `needs-clarification` 時，依 `decision.md` 的 **Revisit stage** 補上事實並重跑**該階段**，而不是整段重來
+
+**處理 `needs-clarification`**（官方指南在 v1.4.8 改為此作法；v1.2.5 時建議直接編輯 Markdown）：
 
 ```text
-Update .specify/assessments/offline-statements/research.md with this confirmed fact: 資安政策允許以裝置金鑰加密留存 30 天。
-Revise decision.md if this resolves the blocker. Preserve source and confidence tags.
+/speckit.assess.research slug=offline-statements 補充已確認的事實：資安政策允許以裝置金鑰加密留存 30 天（資安政策文件，2026-12-01 確認）。
+/speckit.assess.decide slug=offline-statements
 ```
+
+1. 讀 `decision.md` 的 Blocking questions 與 Revisit stage，確認由誰回答。
+2. 以**相同 slug** 重跑該階段。互動執行時，覆寫既有工件前會先詢問；自動化執行則會拒絕覆寫。
+3. 重跑 `decide` 重新判定，並以 `git diff .specify/assessments/offline-statements/` 確認：只新增了有來源的事實，原有的反對證據沒有被刪掉。
 
 #### 交接給 SDD（選用）
 
@@ -3107,7 +3338,7 @@ specify extension info jira --versions        # 列出 Catalog 中的歷史版�
 specify extension add jira                    # 依 ID 從 install-allowed 的 Catalog 安裝
 specify extension add jira --version 2.1.0    # 安裝指定版本
 specify extension add --dev ./my-extension    # 從本機目錄（開發用）
-specify extension add my-ext --from https://example.com/my-ext.zip
+specify extension add --from https://example.com/my-ext.zip      # v1.2.6 起可省略名稱
 specify extension list --json
 specify extension update                      # 全部更新
 specify extension disable jira                # 停用但保留
@@ -3192,6 +3423,33 @@ events:
 
 標準事件包括 `session_start`、`pre_tool_use`、`post_tool_use`、`user_prompt_submit`、`stop`、`session_end`，各整合可能只支援其中一部分（例如 Copilot 寫入 `.github/hooks/speckit.json`）。**Events 與 hooks 不同**：event 直接執行指令模板中的 `scripts` 項目，**不會**把 Markdown 指示送給代理。
 
+#### 技能資源（`resources`）
+
+擴充的指令若需要參考文件或腳本，v1.4.3 起可以在每個指令宣告 `resources`，由 CLI 複製到產生的技能目錄：
+
+```yaml
+provides:
+  commands:
+    - name: speckit.acme-audit.record
+      file: commands/record.md
+      resources:
+        - references/*.md
+        - scripts/bash/record.sh
+        - scripts/bash/common.sh      # record.sh 會 source 這個檔案，也要列出
+```
+
+| 規則 | 說明 |
+| --- | --- |
+| 只影響 skills 版面 | commands、TOML 等版面不會複製，行為維持不變 |
+| 宣告後不再改寫路徑 | 指令內文與 frontmatter 中的路徑都要改成相對於技能目錄，而且**每個**被引用的檔案都要列出 |
+| 樣式限制 | 不可使用絕對路徑、`..` 或否定樣式；樣式沒有比對到檔案時會報錯 |
+| 保護手動修改 | 複本以雜湊值追蹤；更新時，被改過的複本會保留並警告，`--force` 才覆寫 |
+
+**👀 審查與驗證**：
+
+- [ ] 安裝後列出技能目錄，檔案與宣告一致，例如 `ls -R .github/skills/speckit-acme-audit-record`
+- [ ] 沒有使用 `**` 之類的寬鬆樣式，避免把 `local-config.yml` 等本機設定一併複製到會提交的目錄
+
 #### 設定的優先順序
 
 由低到高：擴充預設值（`extension.yml` 的 `defaults`）→ 專案設定 `<ext>-config.yml`（納入版控）→ 本機覆寫 `<ext>-config.local.yml`（排除於版控）→ 環境變數 `SPECKIT_<EXT>_*`。
@@ -3204,11 +3462,11 @@ events:
 
 #### 社群擴充（分類精選）
 
-截至 v1.2.5，社群目錄有 **185 個擴充**，來自 112 位作者。以下依用途列出常見類型（**名稱以 Catalog 為準；本手冊不背書**）：
+截至 v1.5.1，社群目錄有 **214 個擴充**，來自 133 位作者。以下依用途列出常見類型（**名稱以 Catalog 為準；本手冊不背書**）：
 
 | 類別 | 代表擴充（Catalog ID） | 典型用途 |
 | --- | --- | --- |
-| 工單與文件整合 | `jira`、`azure-devops`、`confluence` | 把 spec／tasks 同步成工作項目或文件 |
+| 工單與文件整合 | `jira`、`azure-devops`、`gitlab`、`confluence` | 把 spec／tasks 同步成工作項目或文件 |
 | 實作後驗證 | `verify`、`verify-tasks`、`review`、`staff-review` | 偵測「幽靈完成」、規格符合度審查 |
 | 漂移調和 | `reconcile`、`sync` | 實作後調和工件（核心指令不做的部分） |
 | 品質閘門與 CI | `gates`、`ci-guard`、`plan-review-gate` | 在 CI 或流程中強制閘門 |
@@ -3284,6 +3542,7 @@ tags:
 | `prepend` | 放在較低層內容**之前** | 模板、指令 |
 | `append` | 放在較低層內容**之後** | 模板、指令 |
 | `wrap` | 以較低層內容替換 `{CORE_TEMPLATE}` 佔位符（腳本則使用 `$CORE_SCRIPT`） | 模板、指令、腳本 |
+| `replace-section`（v1.4.3 起） | 只替換一個 Markdown 章節的**內文**，標題與其他章節不動 | 模板、指令 |
 
 `templates/plan-security-gates.md` 的 wrap 範例：
 
@@ -3299,12 +3558,78 @@ tags:
 
 > 💡 以 `prepend`／`append`／`wrap` 只定義「差異」，核心模板升級時，自訂內容會自動疊加在新版之上，不需要每次升級都手動比對整份模板。這是官方建議取代「直接修改 `.specify/templates/`」的作法。
 
+#### 只替換一個章節：`replace-section`
+
+需求：公司要求 `spec.md` 的每一條假設都有負責人與確認日期，其餘章節沿用官方模板。
+
+```yaml
+# preset.yml
+schema_version: "1.0"
+preset:
+  id: "acme-assumptions"
+  name: "ACME Assumptions"
+  version: "1.0.0"
+  description: "Require an owner for every assumption"
+  author: "ACME Architecture Office"
+  repository: "https://git.acme.example/arch/acme-assumptions"
+  license: "Proprietary"
+requires:
+  speckit_version: ">=1.4.3"          # 使用此策略時必須提高下限
+provides:
+  templates:
+    - type: "template"
+      name: "spec-template"
+      file: "templates/assumptions.md"
+      description: "Assumptions with owners"
+      strategy: "replace-section"
+      selector: "assumptions"          # 對應 ## Assumptions
+tags:
+  - "governance"
+```
+
+`templates/assumptions.md` 只寫**內文**，不要再寫一次標題；前後的空行也要自己留：
+
+```markdown
+
+| Assumption | Owner | Confirmed on |
+| --- | --- | --- |
+| [assumption] | [role] | [YYYY-MM-DD or OPEN] |
+
+```
+
+**`selector` 規則**：把標題轉成 GitHub 風格的錨點（小寫、去掉標點、空白改為 `-`），開頭不加 `#`，而且必須**剛好比對到一個**標題。例如 `## Requirements *(mandatory)*` 要寫成 `requirements-mandatory`，寫 `requirements` 會比對不到。官方 Preset API 文件的範例正是用 `selector: requirements` 搭配 `spec-template`，實測套在 v1.5.1 的核心模板上會得到 `SECTION_NOT_FOUND`，不要直接照抄。
+
+安裝並驗證（v1.5.1 實際輸出，路徑已縮短）：
+
+```bash
+specify preset add --dev ./acme-assumptions
+specify preset resolve spec-template
+```
+
+```text
+  spec-template: …/.specify/presets/acme-assumptions/templates/assumptions.md
+    (top layer from: acme-assumptions v1.0.0)
+    Final output is composed from multiple preset layers; the path above is the highest-priority contributing layer.
+
+  Composition chain:
+    1. [base] core → …/.specify/templates/spec-template.md
+    2. [replace-section] acme-assumptions v1.0.0 → …/templates/assumptions.md
+```
+
+> ⚠️ **安裝成功不代表設定正確**。實測把 `selector` 改成不存在的 `no-such`：`specify preset add` 仍顯示已安裝、結束碼為 0；要到 `specify preset resolve` 或代理執行 `/speckit.specify` 時才失敗（結束碼 1）：
+>
+> ```text
+> Error: {"code": "SECTION_NOT_FOUND", "preset": "acme-bad", "selector": "no-such", "match_count": 0, …}
+> ```
+>
+> 所以每次安裝、更新預設或升級 CLI 之後，都要執行一次 `preset resolve`，並納入 CI。
+
 #### 其他能力
 
 - **`.presetignore`**：放在 `preset.yml` 旁邊，排除開發用檔案（`.gitignore` **不會**被用來過濾）。
 - **宣告相依擴充**：預設可以宣告必須先安裝的擴充（v1.0.4 起）。
 - **內附預設**（官方 Catalog 中標記為 bundled）：`constitution-sync`（恢復 `/constitution` 回寫模板的舊行為）、`lean`（精簡流程）。官方儲存庫中的 `presets/scaffold/` 是**撰寫預設用的範本**，不是可安裝的預設。
-- **社群預設**：截至 v1.2.5 共 42 個，例如 `pirate-speak` 示範深度改寫、各種治理預設，以及敘事寫作類預設。
+- **社群預設**：截至 v1.5.1 共 45 個，例如 `pirate-speak` 示範深度改寫、各種治理預設，以及敘事寫作類預設。
 
 #### 👀 驗證預設是否生效
 
@@ -3317,7 +3642,7 @@ specify artifact info template:spec-template --json
 
 - 預期的那一層位於 index 0，且 `active: true`（只有 index 0 會是 `true`）。
 - 第一個 `replace` 層以下的各層都是 `hidden: true`，代表已被切掉。
-- 使用 `wrap`／`prepend`／`append` 時，較低層為 `active: false`、`hidden: false`，代表**仍然參與組合**。
+- 使用 `wrap`／`prepend`／`append`／`replace-section` 時，較低層為 `active: false`、`hidden: false`，代表**仍然參與組合**。
 
 ---
 
@@ -3334,9 +3659,10 @@ specify workflow run ./my-pipeline.yml --json
 specify workflow status                       # 所有執行紀錄
 specify workflow status "$RUN_ID" --json     # RUN_ID 取自上一行的輸出
 specify workflow resume "$RUN_ID"            # 閘門審查後繼續
+specify workflow definition "$RUN_ID" --json # 這次執行「開始時」所用的定義（v1.2.6 起）
 specify workflow add acme-release             # 依 ID 從 Catalog 安裝（不是 install）
 specify workflow add --dev ./acme-release
-specify workflow info acme-release --versions
+specify workflow info acme-release --versions   # 只顯示摘要，不會顯示完整 shell 內容
 specify workflow update
 specify workflow remove acme-release
 ```
@@ -3348,7 +3674,7 @@ schema_version: "1.0"
 workflow:
   id: "speckit"
   name: "Full SDD Cycle"
-  version: "1.0.1"
+  version: "1.0.2"
 inputs:
   spec:
     type: string
@@ -3356,6 +3682,12 @@ inputs:
   integration:
     type: string
     default: "auto"
+  speckit_review_spec_verdict:
+    type: string
+    default: ""
+  speckit_review_plan_verdict:
+    type: string
+    default: ""
 steps:
   - id: specify
     command: speckit.specify
@@ -3367,6 +3699,7 @@ steps:
     message: "Review the generated spec before planning."
     options: [approve, reject]
     on_reject: abort
+    verdict_input: speckit_review_spec_verdict
   - id: plan
     command: speckit.plan
     input:
@@ -3376,6 +3709,7 @@ steps:
     message: "Review the plan before generating tasks."
     options: [approve, reject]
     on_reject: abort
+    verdict_input: speckit_review_plan_verdict
   - id: tasks
     command: speckit.tasks
   - id: implement
@@ -3423,30 +3757,209 @@ specify workflow resolve speckit          # 檢視疊加後的最終步驟
 specify workflow run speckit -i spec="對帳單下載支援企業戶"
 ```
 
-替換閘門，讓 CI 可以用參數傳入核准決定：
+#### 閘門：在 CI 或非互動環境中核准
 
-```yaml
-id: "ci-plan-verdict"
-extends: "speckit"
-priority: 5
-edits:
-  - replace: review-plan
-    step:
-      id: review-plan
-      type: gate
-      message: "Approve the plan?"
-      options: [approve, reject]
-      on_reject: abort
-      verdict_input: plan_verdict
+閘門以 `verdict_input` 指定「從哪個輸入讀取核准決定」。內建的 `speckit` 工作流自 1.0.2 版（v1.4.1 起）已經公開兩個輸入，**不需要**再用 overlay 替換閘門：
+
+```bash
+# 第一次執行：在 review-spec 閘門暫停
+specify workflow run speckit -i spec="對帳單下載支援企業戶" --json
+# 審查 spec.md 之後，帶入決定並繼續
+specify workflow resume "$RUN_ID" --input speckit_review_spec_verdict=approve --json
 ```
 
-> ⚠️ `verdict_input` 指向的輸入必須在工作流的 `inputs` 中宣告。若被擴充的工作流沒有這個輸入，就要在自訂工作流中定義。核准閘門的權限等同核准規格，請以 CI 權限與環境保護規則控管。
+自訂工作流則自行宣告輸入：
+
+```yaml
+schema_version: "1.0"
+workflow:
+  id: "verdict-demo"
+  name: "Verdict demo"
+  version: "1.0.0"
+inputs:
+  plan_verdict:
+    type: string
+    default: ""
+steps:
+  - id: review-plan
+    type: gate
+    message: "Approve the plan?"
+    options: [approve, reject]
+    on_reject: abort
+    verdict_input: plan_verdict
+  - id: done
+    type: shell
+    run: echo released
+```
+
+實際執行的狀態變化（只保留關鍵欄位）：
+
+```json
+{ "run_id": "ea2fbe61", "status": "paused", "current_step_id": "review-plan",
+  "gate": { "options": ["approve", "reject"], "choice": null } }
+```
+
+以 `--input plan_verdict=approve` 續跑後，`status` 變成 `completed`。
+
+> ⚠️ **非互動執行的兩個陷阱**
+>
+> 1. **結束碼不等於核准**：實測閘門被判為拒絕時，`workflow run --json` 回報 `"status": "aborted"`，結束碼卻是 **0**。CI 必須解析 `status`，只有 `completed` 才算通過。
+> 2. **Windows 的 `< /dev/null`**：在 Git Bash 中把標準輸入導向 `/dev/null`，實測會被當成互動終端機，閘門讀不到輸入後以 `reject` 中止；改用管線（例如 `echo | specify workflow run …`）則會正常暫停。
+>
+> 同一個 `run_id` 一次只能有一個 `resume` 在執行，重疊執行可能重複步驟或覆蓋進度。核准閘門的權限等同核准規格，請以 CI 權限與環境保護規則控管。
+
+CI 判斷範例：
+
+```bash
+status=$(specify workflow status "$RUN_ID" --json | python -c 'import json,sys; print(json.load(sys.stdin)["status"])')
+[ "$status" = "completed" ] || { echo "workflow status: $status"; exit 1; }
+```
 
 #### Slot：上游預留的擴充點
 
 工作流作者以 `type: slot` 預留位置（例如 `post-implement`）。下游以 overlay 的 `replace` 填入；沒有填入的 slot 會以 `skipped` 狀態完成，不影響後續步驟。
 
-#### 進階能力（v1.0.x–v1.2.x）
+#### 嚴格 shell：避免把輸入當成指令執行
+
+`{{ … }}` 是**純文字替換**，不會加引號或跳脫。`run: echo {{ inputs.title }}` 遇到 `Monthly Statement; echo INJECTED` 這種輸入，就會多執行一個指令（在 Windows 上實測，輸入 `x & echo INJECTED` 確實多輸出一行 `INJECTED`）。官方沒有提供跳脫用的 filter，正確作法是 `strict: true` 加上 `env`（v1.2.6 起）：
+
+```yaml
+# release-note.yml
+schema_version: "1.0"
+workflow:
+  id: "release-note"
+  name: "Release note check"
+  version: "1.0.0"
+inputs:
+  title:
+    type: string
+    required: true
+steps:
+  - id: show-title
+    type: shell
+    strict: true
+    output_encoding: utf-8
+    env:
+      TITLE: "{{ inputs.title }}"
+    run: python -c "import os; print(os.environ['TITLE'])"
+  - id: review
+    type: gate
+    message: "Release this change?"
+    options: [approve, reject]
+    on_reject: abort
+```
+
+若有人在 `run` 中直接寫 `{{ … }}`，執行前就會被擋下（實際輸出，結束碼 1）：
+
+```text
+Workflow validation failed:
+  • Shell step 'show-title': strict mode forbids expressions in 'run'; bind dynamic values through 'env' instead.
+```
+
+| 設定 | 說明 |
+| --- | --- |
+| `strict: true` | 禁止 `run` 出現 `{{`；**省略時為 `false`**，維持舊的替換行為 |
+| `env` | 值必須是字串；數字、布林值要先轉成字串，結構化資料用 `to_json` |
+| `output_encoding: utf-8` | 以指定編碼嚴格解碼輸出（v1.4.7 起）；繁體中文 Windows 上執行輸出 UTF-8 的工具時建議設定 |
+| `output_format: json` | 把 stdout 解析到 `output.data`；不是合法 JSON 時步驟失敗 |
+
+> ⚠️ 嚴格模式**不是沙箱**：它不檢查指令內容，也擋不住 `eval "$TITLE"` 或把不可信的值放進 `PATH`、`BASH_ENV`。shell 步驟永遠以**你的權限**執行。
+
+#### 運算式：容易寫錯的地方
+
+工作流運算式是專用語言，不是完整的 Jinja2 或 Python：
+
+| 想做的事 | ❌ 錯誤 | ✅ 正確 | 原因 |
+| --- | --- | --- | --- |
+| 預設值 | `{{ inputs.retries or 3 }}` | `{{ inputs.retries \| default(3) }}` | `or` 只回傳 `true`／`false` |
+| 比較數量 | `{{ inputs.items \| length > 0 }}` | `{{ (inputs.items \| length) > 0 }}` | 優先序不明，會報錯 |
+| 處理可能為空的 JSON | `{{ inputs.payload \| from_json }}` | `{{ inputs.payload != '' and (inputs.payload \| from_json \| length) }}` | `and` 會短路，空字串不會進入解析 |
+| 運算 | `{{ count + 1 }}` | 在 shell 或自訂 function 中計算 | 不支援算術 |
+
+`default` 只在值為 `None` 或空字串時生效；`0`、`false`、空清單會原樣保留。
+
+#### Workflow functions：自訂 filter
+
+內建 filter 不夠用時，可以安裝 Python 函式作為 filter（v1.4.0 起）：
+
+```yaml
+# function.yml
+id: acme-text
+name: ACME text helpers
+version: 1.0.0
+description: Text helpers for release workflows.
+functions:
+  - name: slugify
+    handler: slugify
+    min_args: 0
+    max_args: 1
+    description: Convert text to a lowercase, hyphenated slug.
+```
+
+```python
+# __init__.py
+import re
+
+
+def slugify(value, limit=40):
+    if not isinstance(value, str):
+        raise ValueError("slugify expects a string")
+    slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
+    return slug[:limit].rstrip("-")
+```
+
+```bash
+specify workflow function add acme-text --dev ./acme-text
+specify workflow function list --json
+```
+
+安裝後即可在任何工作流使用，例如 `SLUG: "{{ inputs.title | slugify(20) }}"`。
+
+**👀 審查與驗證**：
+
+- [ ] 逐行審查 `__init__.py`：安裝時不執行，但**每次**執行、續跑、加入或更新工作流時都會載入，等同在本機執行程式碼
+- [ ] 函式沒有狀態、沒有副作用；`fan-out` 可能同時呼叫，續跑也可能重複執行
+- [ ] `function list` 只列出有註冊的套件；手動複製到 `.specify/workflows/functions/` 的也會被載入，所以要另外 `ls` 該目錄核對
+
+#### 推理強度與上下文大小
+
+`command` 與 `prompt` 步驟可以指定 `reasoning_effort` 與 `context_size`，也可以在 `workflow:` 下設定預設值：
+
+```yaml
+workflow:
+  id: plan-and-review
+  name: Plan and review
+  version: "1.0.0"
+  reasoning_effort: "medium"
+steps:
+  - id: plan
+    command: speckit.plan
+    integration: codex
+    reasoning_effort: "high"
+    context_size: "200000"        # 必須加引號：值是字串
+```
+
+| 整合 | `reasoning_effort` | `context_size` |
+| --- | --- | --- |
+| GitHub Copilot | ✅ | ✅（`default`、`long_context`） |
+| Codex CLI | ✅ | ✅（token 數） |
+| Claude Code | ✅（`low`、`medium`、`high`、`xhigh`、`max`） | ❌ 設定後步驟會失敗，改用 `model` 選擇長上下文模型 |
+| 其他內建整合 | ❌ | ❌ |
+
+> ⚠️ 整合不支援時，步驟會在呼叫 CLI **之前**失敗，工作流層級的預設值也一樣。混用多種代理的工作流，請逐步驟設定，不要放在預設值。更早的 Spec-Kit 版本會**默默忽略**這些欄位，發布工作流時記得提高 `speckit_version` 下限。
+
+#### 稽核：這次執行到底跑了什麼
+
+`specify workflow definition <run_id> --json` 輸出該次執行**開始時**的定義（已套用 overlay）。事後修改或移除工作流，都不會影響輸出，適合作為稽核附件：
+
+```bash
+specify workflow definition "$RUN_ID" --json > evidence/workflow-definition.json
+specify workflow status "$RUN_ID" --json     > evidence/workflow-status.json
+```
+
+審查重點：定義中的閘門數量與已核准的版本一致、每個 `shell` 步驟的 `run` 與 `env` 都看過。執行期由自訂步驟動態產生的步驟**不會**出現在輸出中。
+
+#### 其他進階能力
 
 | 能力 | 說明 |
 | --- | --- |
@@ -3499,12 +4012,12 @@ specify bundle build --path ./acme-dev-bundle --output dist/
 
 ### 6.6 內附擴充：git、github、agent-context
 
-官方擴充 Catalog（v1.2.5）只收錄五個內附擴充：`agent-context`、`assess`、`bug`、`git`、`github`。CLI 套件內附這些擴充，安裝時**不需要網路**，但都必須**明確啟用**：
+官方擴充 Catalog（v1.5.1）只收錄五個內附擴充：`agent-context`、`assess`、`bug`、`git`、`github`。CLI 套件內附這些擴充，安裝時**不需要網路**，但都必須**明確啟用**：
 
 | 擴充 | 指令 | 用途 |
 | --- | --- | --- |
 | `git` | `speckit.git.initialize`、`feature`、`validate`、`remote`、`commit` | 分支編號、命名模板、自動提交（3.3 節） |
-| `github` | `speckit.github.taskstoissues` | 把 `tasks.md` 轉成 GitHub Issues（**取代已棄用的核心 `/speckit.taskstoissues`**） |
+| `github` | `speckit.github.taskstoissues` | 把 `tasks.md` 轉成 GitHub Issues（**取代 v1.3.0 移除的核心 `/speckit.taskstoissues`**） |
 | `agent-context` | 更新代理上下文檔（如 `AGENTS.md`、`CLAUDE.md`） | 讓代理感知專案技術棧（v0.12.0 起完全 opt-in） |
 | `bug`、`assess` | 見第五章 | Bug fixing、Idea assessment |
 
@@ -3528,7 +4041,7 @@ specify extension add github
 
 **呼叫寫法對照**：commands 版面為 `/speckit.github.taskstoissues`；skills 版面為 `/speckit-github-taskstoissues`；Codex、ZCode、Command Code 為 `$speckit-github-taskstoissues`；Kimi 為 `/skill:speckit-github-taskstoissues`。
 
-> ⚠️ 核心 `/speckit.taskstoissues` 在過渡期內仍可使用，但每次呼叫都會顯示警告，並將在未來的 minor 版本移除。請在團隊文件與 PR 範本中一併改為新寫法。
+> ⛔ 核心 `/speckit.taskstoissues` 已在 v1.3.0 **移除**。實測 v1.5.1 初始化後只有 9 個核心技能；安裝 `github` 擴充後，才會出現 `speckit-github-taskstoissues`。舊文件、PR 範本與 `extensions.yml` 中的寫法都要改掉（2.3 節有搜尋指令）。
 
 **👀 驗證**：先以 3–5 項任務的小功能試跑；確認 Issue 標題含任務 ID、沒有重複；大型功能（50 項以上任務）分批建立，避免汙染 Issue 列表。
 
@@ -3562,7 +4075,9 @@ Catalog 是讓 CLI 探索各類元件的索引。**每一種元件類型各有�
 2. Hook 依 YAML 順序列出，不依 priority 排序，目前也不評估 condition；這些實作細節會影響治理設計。
 3. 預設優先使用 `append`／`wrap` 組合策略，降低升級衝突。
 4. 工作流以 overlay 與 slot 客製化，不要 fork；用 `workflow add`，不是 `workflow install`。
-5. GitHub Issues 同步改用 `github` 擴充；核心 `taskstoissues` 已棄用。
+5. 只想改一個模板章節時用 `replace-section`；安裝後一定要執行 `preset resolve` 驗證。
+6. 工作流的 shell 步驟一律使用 `strict: true` 加 `env`；CI 以 `status` 判斷結果，不看結束碼。
+7. GitHub Issues 同步改用 `github` 擴充；核心 `taskstoissues` 已移除。
 
 ---
 
@@ -3621,6 +4136,29 @@ chmod 600 ~/.specify/auth.json        # 只允許擁有者讀寫
 - **Bitbucket Cloud**：Catalog 與 `download_url` 請指向 `api.bitbucket.org`，而不是 `bitbucket.org/.../raw/...`，否則憑證不會套用。App password 已在 2026-07-28 被 Atlassian 移除。
 - 取得憑證失敗時，該請求會直接失敗，**不會**退回到無憑證請求或其他憑證。
 
+#### URL 政策與內部憑證
+
+| 對象 | 規則（v1.4.0 起） |
+| --- | --- |
+| Catalog 來源 | **一律 HTTPS**，包含 localhost 與 loopback 位址 |
+| 一般下載網址 | HTTPS；HTTP 只允許明確的 loopback 主機（`localhost`、`127.0.0.1`、`::1`） |
+| 違反時 | 在取得憑證、發出請求**之前**就拒絕 |
+
+實測輸出（結束碼 1）：
+
+```text
+$ specify extension catalog add http://localhost:9/x.json --name t
+Error: Catalog URL must use HTTPS (got http://).
+```
+
+內部 CA 簽發的端點，用 `SSL_CERT_FILE` 指定 PEM 憑證包：
+
+```bash
+export SSL_CERT_FILE="/etc/ssl/acme/ca-bundle.pem"     # 絕對路徑；會「取代」預設憑證包
+```
+
+因為是取代，憑證包中也要包含存取公開 Catalog 所需的根憑證。遇到憑證錯誤時請修正信任鏈，**不要**關閉憑證驗證。
+
 **👀 驗證**：
 
 ```bash
@@ -3661,7 +4199,7 @@ specify self check                      # 失敗時應出現認證錯誤訊息�
 
 1. **審查**：檢視元件原始碼與發行封存檔，記錄審查結論與版本。
 2. **製作 Catalog JSON**：依元件類型的 schema 撰寫（每種元件類型一個檔案），`download_url` 必須釘選 tag（v1.0.7 起會拒絕指向 latest 的 URL），並附上 SHA256。
-3. **以 HTTPS 發布**：放在內部 HTTPS 端點（GHES、Artifactory 等）。除了 `localhost` 以外，不接受 HTTP；也不支援以 `file://` 作為 Catalog URL 來源。
+3. **以 HTTPS 發布**：放在內部 HTTPS 端點（GHES、Artifactory 等）。**完全不接受 HTTP**，v1.4.0 起連 `localhost` 也不例外；也不支援以 `file://` 作為 Catalog URL 來源。本機測試 Catalog 時，請準備開發用憑證並設定 `SSL_CERT_FILE`（7.1 節）。
 4. **註冊**：
 
 ```bash
@@ -3724,15 +4262,17 @@ specify mcp
 }
 ```
 
-#### 提供的工具（v1.2.5）
+#### 提供的工具（v1.5.1）
 
 | 工具 | 用途 | 主要參數 |
 | --- | --- | --- |
 | `specify_version` | CLI 版本、執行環境與功能 | 無 |
 | `specify_artifact_list` | 分頁列出工件清單（command、template、script、hook） | `project_directory`、`limit`（1–1000）、`cursor` |
-| `specify_artifact_info` | 單一工件與完整組合堆疊 | `identifier`、`kind` |
+| `specify_artifact_info` | 單一工件與完整組合堆疊 | `identifier`、`kind`、`project_directory` |
 | `specify_workflow_list` | 已安裝的工作流（依註冊順序） | `project_directory`、`limit` |
 | `specify_list_commands`／`specify_describe_command`／`specify_run_command` | 通用工具；**目前只支援 `version`** | — |
+
+上表已用 `tools/list` 對實際啟動的 v1.5.1 伺服器查證，共 7 個工具。
 
 **特性與限制**：
 
@@ -3816,6 +4356,7 @@ Hook 的識別格式為 `hook:{事件}:{目標指令}`。Hook 的堆疊是**疊�
 - Catalog 下載 URL 必須釘選 tag；封存檔以 SHA256 驗證；只接受 HTTPS 且主機名稱必須明確；所有下載都限制讀取上限。
 - **Symlink 政策**：`specify init` 預設**拒絕**受控的 symlink，需要時以 `--allow-symlinks` 記錄到 `.specify/init-options.json`；`.specify/` 與 `init-options.json` 本身在任何情況下都不可以是 symlink。
 - 子行程呼叫避免使用 `shell=True`。
+- `self upgrade` 的安裝子行程不會繼承 GitHub 憑證類的環境變數。
 
 #### 代理的無人值守權限
 
@@ -3824,9 +4365,22 @@ Hook 的識別格式為 `hook:{事件}:{目標指令}`。Hook 的堆疊是**疊�
 | 代理 | 預設行為 | 收斂方式 |
 | --- | --- | --- |
 | Copilot CLI | 無人值守分派時加上 `--yolo`（允許所有工具、路徑與 URL） | 設定 `SPECKIT_COPILOT_ALLOW_ALL_TOOLS=0` |
-| Claude、Vibe | 支援 `--no-model-invocation`（v1.2.0／v1.2.4），讓技能只能由使用者明確呼叫 | `--integration-options="--no-model-invocation"` |
+| Antigravity（`agy`） | 預設**不會**自動核准工具 | 不要設定 `SPECKIT_INTEGRATION_AGY_ALLOW_ALL_TOOLS` |
+| Claude、Copilot、Droid、Vibe | 支援 `--no-model-invocation`，降低模型自行啟動核心技能的機會（不是硬性封鎖，見 2.5 節） | `--integration-options="--no-model-invocation"` |
 
 > ⚠️ 在 CI 中執行代理型工作流時，請使用**最小權限**的 token、隔離的 runner，以及受保護的環境（environment protection rules）；閘門核准權限等同發布權限。
+
+#### 工作流元件的審查範圍
+
+安裝工作流、overlay、function 或 Bundle 前，要審查的不只是 YAML 摘要：
+
+- [ ] 每個 `shell` 步驟的 `run` **與** `env`，包含 `if`／`switch` 分支與 `fan-out` 模板內的步驟
+- [ ] 沒有 `strict: true` 的 shell 步驟，是否把 `inputs.*` 或代理輸出接進 `run`
+- [ ] 引用的腳本、被呼叫的子工作流，以及啟用中的 overlay 原始檔
+- [ ] 自訂 step 與 function 的 Python 原始碼（載入時就會執行）
+- [ ] 閘門的 `message` 沒有直接插入不可信內容，避免控制字元偽裝或遮蔽提示
+
+`specify workflow info` 與 `specify workflow resolve` 都不會顯示完整的 shell 內容，**不能**取代開檔審查。`requires` 區塊只是前置條件說明，不是權限控管。
 
 #### 提示注入（Prompt Injection）意識
 
@@ -3854,6 +4408,7 @@ Hook 的識別格式為 `hook:{事件}:{目標指令}`。Hook 的堆疊是**疊�
 - [ ] `auth.json` 使用 `token_env` 或 `github-cli`；CI 使用短期 token
 - [ ] CI 保存 `specify artifact list --json` 與 `specify integration status --json` 的輸出
 - [ ] 每季執行 `specify extension update`、`specify preset update`，並審查 CHANGELOG 中的行為變更
+- [ ] CI 對每個自訂模板執行 `specify preset resolve <name>`，組合失敗就擋下
 - [ ] 工作流在 CI 中執行時，設定 `SPECKIT_COPILOT_ALLOW_ALL_TOOLS=0` 或等效的最小權限設定
 
 ---
@@ -3865,12 +4420,13 @@ Hook 的識別格式為 `hook:{事件}:{目標指令}`。Hook 的堆疊是**疊�
 3. 加入專案層 Catalog 會取代內建 Catalog，可以用來實作白名單；但不要把優先序當作 fail-closed 的安全控制。
 4. `specify artifact` 與實驗性的 `specify mcp` 提供唯讀自省，是稽核「實際生效內容」的依據。
 5. 代理在無人值守模式下的權限，必須主動收斂。
+6. Catalog 一律使用 HTTPS；內部 CA 以 `SSL_CERT_FILE` 處理，不要關閉憑證驗證。
 
 ---
 
 ## 第八章：實務案例與應用指引
 
-前幾章說明了方法、工具與逐步操作。本章以貼近企業共用平台（多資料庫、微服務、批次整合）的情境，示範角色如何分工，以及 Greenfield、Brownfield、多人協作、Monorepo 與跨服務契約這幾種情境各自要注意什麼。案例中的工件格式都對齊 v1.2.5 官方模板。
+前幾章說明了方法、工具與逐步操作。本章以貼近企業共用平台（多資料庫、微服務、批次整合）的情境，示範角色如何分工，以及 Greenfield、Brownfield、多人協作、Monorepo 與跨服務契約這幾種情境各自要注意什麼。案例中的工件格式都對齊 v1.5.1 官方模板。
 
 ### 8.1 案例一：Greenfield 開發 - 新建交易記錄微服務
 
@@ -3985,7 +4541,7 @@ analyze 回報一項 HIGH：「SC-002 的對帳沒有對應任務」。後端工
 git switch -c adopt-spec-kit
 specify init --here --force --integration copilot --script ps
 git status                  # 只應新增 .specify/ 與 .github/skills/ 等檔案
-git add -A && git commit -m "chore: adopt spec-kit 1.2.5"
+git add -A && git commit -m "chore: adopt spec-kit 1.5.1"
 ```
 
 `--force` 只會覆蓋 Spec-Kit 管理的路徑，不會刪除應用程式，但仍然**必須先有可審查的基準**（乾淨的工作目錄或專用分支）。
@@ -4694,11 +5250,12 @@ specify workflow list
 - **中期回報**: 實作階段更快(方向清楚,減少返工)
 - **長期優勢**: 需求追溯性佳,維護容易,技術債務少
 
-**數據**(來自 GitHub 內部):
+**外部觀察**（均為作者或團隊的經驗，不是對照實驗）：
 
-- 需求變更減少 40%
-- 測試覆蓋率提升 35%
-- 生產 Bug 減少 50%
+- [Thoughtworks Technology Radar](https://www.thoughtworks.com/radar/languages-and-frameworks/github-spec-kit)（2026-04-15，評級 Assess）：棕地系統的許多返工來自意圖不清、隱藏假設與太晚發現限制，先寫規格有助於提早浮現；但也觀察到指令膨脹、過度冗長的 Markdown 與多餘的防禦性檢查，會增加審查負擔。
+- [Microsoft for Developers](https://developer.microsoft.com/blog/spec-driven-development-ai-native-engineering/)（2026-06-10）：建議從小型試點開始，並強調不是每個變更都需要完整流程。
+
+> ⚠️ 本手冊 v18.0 以前在此列出「需求變更減少 40%」等數據，並註明來自 GitHub 內部。本版查無任何出處，**已刪除**。評估效益時，請量測自己的團隊：例如從規格核准到合併的天數、合併後 30 天內的缺陷數、審查者花費的時間，並保留導入前的基準值。
 
 **建議**:
 
@@ -4782,12 +5339,7 @@ specify workflow list
 
 **流程**:
 
-1. **評估影響**:
-
-   ```bash
-   /speckit.analyze
-   # 檢查變更影響哪些 Plan 與 Tasks
-   ```
+1. **評估影響**：先決定變更屬於需求、設計還是任務，並依團隊的持久化模型（1.5 節）決定修改既有目錄或建立新功能。`/speckit.analyze` 只能檢查**目前工件之間**是否一致，不會預測變更影響。
 
 2. **更新 Spec**:
 
@@ -5006,7 +5558,30 @@ specify integration status                        # 檢視預設與已安裝清�
 
 #### Q16: `/speckit.taskstoissues` 還能用嗎?
 
-**A**: 過渡期內可以，但每次執行都會顯示棄用警告，並將在未來的 minor 版本移除。請改用 `specify extension add github`，再執行 `/speckit.github.taskstoissues`（6.6 節）。
+**A**: 不能。它在 v1.1.3 棄用，v1.3.0 自核心**移除**。請執行 `specify extension add github`，再使用 `/speckit.github.taskstoissues`（6.6 節）。升級後代理若仍看得到舊指令，通常是殘留檔案：先執行 `specify integration upgrade <key>`，再檢查代理目錄。
+
+---
+
+#### Q17: 公司電腦只有 Windows PowerShell 5.1，還能用嗎?
+
+**A**: v1.5.1 可以，但會顯示棄用通知；官方已預告下一個 minor 版本起需要 PowerShell 7+。兩條路擇一：申請派送 PowerShell 7，或改用 `--script py`（2.1 節）。在完成遷移前，請把 CLI **釘選在 1.5.x**，不要自動升級。
+
+---
+
+#### Q18: 工作流在 CI 顯示成功，為什麼其實沒有執行完?
+
+**A**: 結束碼 0 只代表 CLI 正常結束。閘門暫停（`paused`）或被拒絕（`aborted`）時，也可能是 0。請解析 `--json` 輸出的 `status`，只有 `completed` 才算成功（6.4 節）。
+
+---
+
+#### Q19: 安裝了公司的預設，產出卻沒有變化?
+
+**A**: 依序檢查：
+
+1. `specify preset resolve <模板名稱>`：有沒有錯誤？勝出的是不是專案覆寫？覆寫的優先序高於所有預設
+2. `specify preset list`：預設是否停用、優先序是否正確
+3. 使用 `replace-section` 時，`selector` 是否剛好對應一個標題（6.3 節）
+4. CLI 是否早於 v1.2.6：舊版 `/speckit.specify` 不會使用組合後的內容
 
 ---
 
@@ -5022,7 +5597,7 @@ specify integration status                        # 檢視預設與已安裝清�
 
 **避免方法**:
 
-1. 遵循 Constitution Article VIII (Anti-Abstraction)
+1. 在自己的守則中訂定簡潔原則（`spec-driven.md` 的示範條款中，Article VII 為 Simplicity、Article VIII 為 Anti-Abstraction）
 2. 問自己:「現在真的需要這個抽象嗎?」
 3. 使用 YAGNI 原則
 4. Code Review 時挑戰過度設計
@@ -5040,7 +5615,7 @@ specify integration status                        # 檢視預設與已安裝清�
 
 1. **文件與程式碼在同一個 PR**
 2. **PR Checklist 強制檢查**
-3. **定期執行 analyze** - CI Pipeline 中自動執行
+3. **定期執行 analyze**：由開發者在代理中執行，並把摘要貼到 PR；它的結果不具確定性，不要當成 CI 必要閘門（3.3 節）
 4. **文件 Review** - 文件變更也需要 Code Review
 
 ---
@@ -5115,16 +5690,16 @@ specify integration status                        # 檢視預設與已安裝清�
 
 - 團隊把 Spec → Plan → Tasks → Implement 理解成「規格凍結後不可變更」，一旦進入實作階段就拒絕回頭修正規格
 - 大型功能堅持一次寫完完整規格才開始實作，導致回饋週期拉長，喪失敏捷迭代的優勢
-- 對小型、探索性任務也套用完整的 SDD 四階段流程，投入的流程開銷超過任務本身的價值
+- 對小型、探索性任務也套用完整的 SDD 流程，投入的流程開銷超過任務本身的價值
 
 外部技術社群對 Spec-Kit 最常見的批評之一，正是質疑其「規格先行、階段分明」的結構容易被誤用成一種披著 AI 外衣的瀑布式開發，而非真正的迭代式協作。
 
 **避免方法**:
 
 1. 牢記 SDD 的規格是**可執行且可修訂**的工件——發現規格與現實脫節時，回頭更新 Spec 再重新產生 Plan/Tasks，而不是在實作階段硬凹
-2. 依任務規模調整流程重量：小型修正可以跳過完整四階段，直接進入實作並事後補充輕量規格；只有中大型、跨團隊功能才值得走完整流程（見 [3.7 節](#411-交付後的迭代與規格維護)迭代維護的做法）
+2. 依任務規模調整流程重量：小型修正可以跳過完整流程，直接進入實作並事後補充輕量規格；只有中大型、跨團隊功能才值得走完整流程（見 [4.11 節](#411-交付後的迭代與規格維護)迭代維護的做法）
 3. 把「規格 → 實作」視為可以來回的迭代循環，而非單向的階段關卡
-4. 定期以 [5.1 節 Q3](#91-常見問題faq) 的判斷原則，重新檢視 Spec/Plan 的詳細程度是否仍與任務規模相稱
+4. 定期以 [9.1 節 Q3](#91-常見問題faq) 的判斷原則，重新檢視 Spec/Plan 的詳細程度是否仍與任務規模相稱
 
 ---
 
@@ -5140,15 +5715,15 @@ specify integration status                        # 檢視預設與已安裝清�
 
 **避免方法**:
 
-1. 明確分工：Constitution 只放**團隊治理層級**的原則（見 [2.4 節](#31-建立團隊守則constitution)範本），技術棧細節（框架版本、目錄結構慣例）留給 Agent-Context 類檔案
+1. 明確分工：Constitution 只放**團隊治理層級**的原則（見 [3.1 節](#31-建立團隊守則constitution)範本），技術棧細節（框架版本、目錄結構慣例）留給 Agent-Context 類檔案
 2. 若某代理需要的上下文檔案內容本質上是 Constitution 的摘要，優先考慮讓該檔案**引用** `.specify/memory/constitution.md`，而非複製貼上一份獨立維護的副本
-3. Agent-Context 目前是 opt-in 擴充（見 [2.10 節](#d2-指令與旗標沿革)），未啟用時不會自動維護，團隊應明確決定是否需要，而非讓多份檔案各自漂移
+3. Agent-Context 目前是 opt-in 擴充（見 [附錄 D.2](#d2-指令與旗標沿革)），未啟用時不會自動維護，團隊應明確決定是否需要，而非讓多份檔案各自漂移
 
 ---
 
 #### 陷阱 9：照抄過時的旗標與指令
 
-**症狀**：`specify init --ai claude`、`--ai-skills`、`--no-git`、`--branch-numbering`、`--integration forgecode`、`specify doctor`、`specify workflow install`、`/speckit.implement T007 --test-only`。
+**症狀**：`specify init --ai claude`、`--ai-skills`、`--no-git`、`--branch-numbering`、`--integration forgecode`、`specify doctor`、`specify workflow install`、`/speckit.taskstoissues`、`/speckit.implement T007 --test-only`。
 
 **避免**：
 
@@ -5185,6 +5760,33 @@ specify integration status                        # 檢視預設與已安裝清�
 
 ---
 
+#### 陷阱 13：把不可信的內容接進 shell 步驟
+
+**症狀**：工作流寫成 `run: gh issue create --title "{{ steps.summary.output.stdout }}"`。加上引號看似安全，但內容只要包含引號就能跳出來執行其他指令；而代理輸出可能受到 Issue、網頁內容影響。
+
+**避免**：一律 `strict: true` 加 `env`，在程式中讀取環境變數；審查時搜尋所有直接插值的步驟（6.4 節）：
+
+```bash
+grep -rnE '^[[:space:]]*(- )?run:.*\{\{' .specify/workflows ./*.yml      # 每一筆都要說明理由或改寫
+```
+
+此搜尋找不到寫成多行區塊（`run: |`）的內容，那些要另外開檔確認。
+
+---
+
+#### 陷阱 14：規格愈寫愈長，審查者不再細看
+
+**症狀**：代理產出大量 Markdown，審查者只看標題就核准；守則不斷累加規則，代理反而開始忽略其中一部分。Thoughtworks 把這類現象描述為指令膨脹與 context rot。
+
+**避免**：
+
+1. 守則只放可檢查的原則；操作細節移到按需載入的技能或文件
+2. 以預設縮短模板：移除團隊從不使用的章節，並限制產生的檔案數
+3. 依風險選路徑：低風險走精簡路徑，不要每個變更都產生全套工件（1.4 節）
+4. 審查時優先看高風險處：Assumptions、Complexity Tracking、契約與授權，而不是平均分配時間
+
+---
+
 ### 第九章小結
 
 | 類別 | 最常見的問題 | 對策 |
@@ -5198,7 +5800,7 @@ specify integration status                        # 檢視預設與已安裝清�
 
 ## 附錄 A：官方模板逐段解讀
 
-本附錄逐段解讀 v1.2.5 的五份核心模板：每一段**是什麼、AI 應該填什麼、人要怎麼審查**。模板原文請以安裝後的 `.specify/templates/` 或官方 [templates/](https://github.com/github/spec-kit/tree/main/templates) 為準。本附錄不轉載全文，避免與上游版本脫節。
+本附錄逐段解讀 v1.5.1 的五份核心模板：每一段**是什麼、AI 應該填什麼、人要怎麼審查**。模板原文請以安裝後的 `.specify/templates/` 或官方 [templates/](https://github.com/github/spec-kit/tree/main/templates) 為準。本附錄不轉載全文，避免與上游版本脫節。
 
 ### A.1 spec-template.md
 
@@ -5216,7 +5818,7 @@ specify integration status                        # 檢視預設與已安裝清�
 
 | 區段 | AI 應填寫 | 👀 審查要點 |
 | --- | --- | --- |
-| 標頭（Branch、Date、Spec 連結、Input） | 對應的功能 | 連結正確 |
+| 標頭（Branch、Date、Spec 連結） | 對應的功能；Spec 固定為相對連結 `[spec.md](./spec.md)`（v1.5.1 起，不再有 Input 行） | 連結可以開啟同目錄的 `spec.md` |
 | Summary | 主要需求 + 研究得出的技術作法 | 一段話說得清楚 |
 | Technical Context | Language/Version、Primary Dependencies、Storage、Testing、Target Platform、Project Type、Performance Goals、Constraints、Scale/Scope | 不得殘留 `NEEDS CLARIFICATION`；版本符合公司標準 |
 | Constitution Check | 依守則逐條判定；Phase 0 前通過，Phase 1 後再檢查一次 | 每個違反都有 Complexity Tracking 列 |
@@ -5228,7 +5830,7 @@ specify integration status                        # 檢視預設與已安裝清�
 | 工件 | 階段 | 格式要點 |
 | --- | --- | --- |
 | `research.md` | Phase 0 | 每項：Decision／Rationale／Alternatives considered |
-| `data-model.md` | Phase 1 | 實體、欄位、關係、驗證規則、狀態轉換 |
+| `data-model.md` | Phase 1 | 實體、欄位、關係、驗證規則、狀態轉換；**欄位限制的唯一權威** |
 | `contracts/` | Phase 1 | 對外介面（API、CLI、事件、檔案格式） |
 | `quickstart.md` | Phase 1 | 可照著執行的驗證情境；引用契約，不重複其內容 |
 
@@ -5241,6 +5843,7 @@ specify integration status                        # 檢視預設與已安裝清�
 | `[USn]` | 故事階段**必須**標；Setup、Foundational、Polish **不**標 |
 | 階段 | Phase 1 Setup → Phase 2 Foundational（⚠️ 阻擋性前置）→ 每則故事一個 Phase（Goal、Independent Test、Checkpoint）→ Polish |
 | 測試 | 只有規格要求時才產生，放在該故事中、實作之前 |
+| 欄位限制 | 實作任務以 `Entity.field per data-model.md` 引用，不照抄；只寫該任務額外收窄的規則 |
 | 收斂 | `/speckit.converge` 會在末端附加 `## Phase N: Convergence`，延續任務編號 |
 
 **正確與錯誤的寫法**（取自官方指令定義）：
@@ -5304,7 +5907,7 @@ specify integration status                        # 檢視預設與已安裝清�
 - [ ] Technical Context 沒有 `NEEDS CLARIFICATION`，版本符合公司標準
 - [ ] Constitution Check 的違反都有 Complexity Tracking 說明
 - [ ] `research.md` 每項決策都有 Alternatives considered
-- [ ] `data-model.md` 與 Key Entities 一致
+- [ ] `data-model.md` 與 Key Entities 一致，欄位限制寫得明確（必填、長度、列舉值）
 - [ ] `contracts/` 涵蓋所有對外互動，並通過 lint
 - [ ] `quickstart.md` 可以照著執行
 - [ ] 沒有規格未要求的元件
@@ -5317,7 +5920,8 @@ specify integration status                        # 檢視預設與已安裝清�
 
 #### 任務（tasks.md）
 
-- [ ] `check_tasks.py` 沒有錯誤
+- [ ] `check_tasks.py --data-model …` 沒有錯誤
+- [ ] 任務中自行寫出的限制，與 `data-model.md` 沒有矛盾
 - [ ] Foundational 只放阻擋性前置工作
 - [ ] 每則故事的 Phase 都可以獨立驗收
 - [ ] 測試任務排在實作之前（守則要求 TDD 時）
@@ -5353,10 +5957,10 @@ specify integration status                        # 檢視預設與已安裝清�
 ## SDD Evidence
 
 **Feature**: specs/___-________/
-**Persistence model**: Flow-forward / Living spec / Flow-back
+**Persistence model**: Flow-forward / Living spec / Flow-back / Constitution-only
 
 - [ ] `python check_spec.py specs/<feature>/spec.md --ready` → 0 error
-- [ ] `python check_tasks.py specs/<feature>/tasks.md` → 0 error
+- [ ] `python check_tasks.py specs/<feature>/tasks.md --data-model specs/<feature>/data-model.md` → 0 error
 - [ ] Constitution Check：無未說明的違反（Complexity Tracking 共 __ 列）
 - [ ] Custom checklists reviewed by: @________
 - [ ] /speckit.analyze：CRITICAL 0 / HIGH __ / Coverage __%
@@ -5367,11 +5971,11 @@ specify integration status                        # 檢視預設與已安裝清�
 
 ### B.3 檢查腳本：check_spec.py
 
-用途：在進入 `/speckit.plan` 前，檢查 `spec.md` 是否符合 v1.2.5 模板規則。需要 Python 3.8 以上版本，只使用標準函式庫。
+用途：在進入 `/speckit.plan` 前，檢查 `spec.md` 是否符合 v1.5.1 模板規則。需要 Python 3.8 以上版本，只使用標準函式庫。
 
 ```python
 #!/usr/bin/env python3
-"""Check a Spec-Kit spec.md against the v1.2.5 spec-template rules.
+"""Check a Spec-Kit spec.md against the v1.5.1 spec-template rules.
 
 Usage: python check_spec.py specs/014-statement-download/spec.md [--ready]
   --ready  treat remaining [NEEDS CLARIFICATION] markers as errors (use before /speckit.plan)
@@ -5454,13 +6058,16 @@ python check_spec.py specs/014-statement-download/spec.md --ready   # 進入 pla
 
 ### B.4 檢查腳本：check_tasks.py
 
-用途：檢查 `tasks.md` 的任務格式、ID、故事標記、檔案路徑，以及 `[P]` 任務是否修改同一個檔案。
+用途：檢查 `tasks.md` 的任務格式、ID、故事標記、檔案路徑，以及 `[P]` 任務是否修改同一個檔案。加上 `--data-model` 時，另外檢查欄位限制的引用（4.7 節）。
 
 ```python
 #!/usr/bin/env python3
-"""Check a Spec-Kit tasks.md against the v1.2.5 task format rules.
+"""Check a Spec-Kit tasks.md against the v1.5.1 task format rules.
 
 Usage: python check_tasks.py specs/014-statement-download/tasks.md
+           [--data-model specs/014-statement-download/data-model.md]
+  --data-model  also require every constrained field to be cited as
+                `Entity.field` next to `data-model.md` in an implementing task
 Exit code 0 = no errors (warnings may still be printed), 1 = errors found.
 """
 import re
@@ -5472,9 +6079,55 @@ LOOSE = re.compile(r"^\s*(- \[[ xX]\]|T\d{3,}\b)")
 PHASE = re.compile(r"^##\s+Phase\s+\S+:\s*(?P<title>.+)$")
 PATH = re.compile(r"[\w.-]+/[\w./-]*[\w-]\.\w+|[\w-]+\.(py|java|ts|tsx|js|vue|go|cs|kt|sql|yaml|yml|json|md|xml|sh|ps1)\b")
 
+ENTITY = re.compile(r"^###\s+(?:Entity:\s*)?`?(?P<name>[A-Z]\w*)`?\s*$")
+ROW = re.compile(r"^\|\s*`?(?P<field>[A-Za-z_]\w*)`?\s*\|(?P<rest>.+)\|\s*$")
+CONSTRAINT = re.compile(r"required|not null|nullable|optional|max|min|length|enum|one of|unique|pattern|"
+                        r"range|between|\w\(\d+(,\s*\d+)?\)|[<>\u2264\u2265]|\u5fc5\u586b|\u6700\u5927|\u6700\u5c0f|\u9577\u5ea6", re.I)
+CITE = re.compile(r"\b([A-Z]\w*)\.([A-Za-z_]\w*)\b")
+TEST_TASK = re.compile(r"(^|[/\s])tests?/|\b(contract|integration|unit|e2e)\s+tests?\b", re.I)
 
-def main(path):
-    errors, warnings = [], []
+
+def load_fields(path):
+    """Return ({'Entity.field': constrained?}, entities) from '### Entity' + '| field | ... |' tables."""
+    fields, entities, entity = {}, set(), None
+    with open(path, encoding="utf-8-sig") as fh:
+        for line in fh:
+            if line.startswith("#"):
+                m = ENTITY.match(line.rstrip())
+                entity = m.group("name") if m else None
+                if entity:
+                    entities.add(entity)
+                continue
+            m = ROW.match(line.rstrip())
+            if entity and m and m.group("field").lower() not in ("field", "name"):
+                fields[f"{entity}.{m.group('field')}"] = bool(CONSTRAINT.search(m.group("rest")))
+    return fields, entities
+
+
+def check_citations(tasks, model_path):
+    errors = []
+    fields, entities = load_fields(model_path)
+    if not fields:
+        return [f"no '### Entity' field tables found in {model_path}; cannot check citations"], 0, 0
+    cited = set()
+    for no, tid, rest in tasks:
+        refs = {f"{e}.{f}" for e, f in CITE.findall(rest) if e in entities}
+        if not refs:
+            continue
+        for ref in sorted(refs - set(fields)):
+            errors.append(f"{no}: {tid} cites {ref}, which is not defined in data-model.md")
+        if "data-model.md" not in rest:
+            errors.append(f"{no}: {tid} names {', '.join(sorted(refs))} without citing data-model.md")
+        elif not TEST_TASK.search(rest):  # test-only citations do not count as coverage
+            cited |= refs
+    constrained = {k for k, v in fields.items() if v}
+    for ref in sorted(constrained - cited):
+        errors.append(f"constrained field {ref} is not cited by any implementing task")
+    return errors, len(constrained & cited), len(constrained)
+
+
+def main(path, model_path=None):
+    errors, warnings, tasks = [], [], []
     seen, files_parallel = set(), defaultdict(list)
     phase, last_num = "", 0
     with open(path, encoding="utf-8") as fh:
@@ -5490,6 +6143,7 @@ def main(path):
                 errors.append(f"{no}: malformed task line: {line.strip()}")
             continue
         tid, rest = t.group("id"), t.group("rest")
+        tasks.append((no, tid, rest))
         num = int(tid[1:])
         if tid in seen:
             errors.append(f"{no}: duplicate task ID {tid}")
@@ -5513,6 +6167,10 @@ def main(path):
     for f, ids in files_parallel.items():
         if len(ids) > 1:
             errors.append(f"[P] tasks {', '.join(ids)} touch the same file {f}")
+    if model_path:
+        found, covered, total = check_citations(tasks, model_path)
+        errors += found
+        print(f"constrained fields cited: {covered}/{total}")
     for w in warnings:
         print("WARN ", w)
     for e in errors:
@@ -5522,21 +6180,42 @@ def main(path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: check_tasks.py <tasks.md>")
-    sys.exit(main(sys.argv[1]))
+    args = sys.argv[1:]
+    model = None
+    if "--data-model" in args:
+        at = args.index("--data-model")
+        if at + 1 >= len(args):
+            sys.exit("--data-model needs a path")
+        model = args[at + 1]
+        del args[at:at + 2]
+    if len(args) != 1:
+        sys.exit("usage: check_tasks.py <tasks.md> [--data-model <data-model.md>]")
+    sys.exit(main(args[0], model))
 ```
 
 | 測試案例 | 結果 |
 | --- | --- |
-| 正確格式（含沒有路徑的 Setup 任務與 Convergence 任務） | exit 0，2 個警告（沒有路徑） |
-| ID 重複、故事階段缺 `[USn]`、故事任務缺路徑、缺 checkbox 或 ID、兩個 `[P]` 任務修改同一個檔案 | exit 1，6 個錯誤、1 個警告 |
+| 4.7 節的節錄，不加 `--data-model` | exit 0，2 個警告（節錄造成的編號跳號） |
+| 同上，T014 引用全部 4 個限制欄位 | exit 0，`constrained fields cited: 4/4` |
+| T014 完全沒有引用欄位 | exit 1，4 個錯誤 |
+| 引用不存在的 `DownloadAudit.fileFormat` | exit 1，2 個錯誤（未定義的欄位、原欄位沒有覆蓋） |
+| 寫了欄位但沒有註明 `data-model.md` | exit 1，5 個錯誤 |
+| 只在測試任務中引用 | exit 1，4 個錯誤 |
+| ID 重複、故事階段缺 `[USn]`、缺路徑、缺 ID、兩個 `[P]` 任務修改同一個檔案 | exit 1，5 個錯誤、1 個警告 |
+| `data-model.md` 沒有可辨識的欄位表 | exit 1，提示無法檢查引用（不會默默通過） |
+
+**`--data-model` 的使用前提與限制**：
+
+- 實體標題寫成 `### DownloadAudit`，欄位放在表格第一欄。官方沒有規定 `data-model.md` 的格式，若代理產生條列式內容，請在 `/speckit.plan` 的指示中要求使用表格，或調整腳本。
+- 以關鍵字與 `string(20)` 這類型別判斷「有沒有限制」，可能誤判；`note` 之類沒有限制的欄位不要求引用。
+- 只檢查**有沒有引用**，不檢查任務文字是否與限制矛盾；後者靠 `/speckit.analyze` 與人工審查。
 
 ### B.5 CI 整合建議
 
 | 檢查 | 放在哪裡 | 理由 |
 | --- | --- | --- |
-| `check_spec.py --ready`、`check_tasks.py` | CI 必要檢查 | 確定性 |
+| `check_spec.py --ready`、`check_tasks.py --data-model …` | CI 必要檢查 | 確定性 |
+| `specify preset resolve <模板>`（有自訂預設時） | CI 必要檢查 | 確定性；組合失敗時結束碼為 1 |
 | 守則佔位符與 Sync Impact Report | CI 必要檢查（3.3 節） | 確定性 |
 | 未完成的任務 | CI 必要檢查（3.3 節） | 確定性 |
 | `specify integration status --json` | CI 資訊性檢查 | 偵測被修改的 managed 檔 |
@@ -5547,7 +6226,7 @@ if __name__ == "__main__":
 
 ## 附錄 C：指令與旗標速查
 
-依 v1.2.5 原始碼與官方參考文件整理。完整選項請以 `specify <command> --help` 為準。
+依 v1.5.1 原始碼與官方參考文件整理，並以程式匯出 CLI 的全部子指令與旗標，逐一核對 C.2–C.9。完整選項請以 `specify <command> --help` 為準。
 
 ### C.1 代理指令（在聊天視窗執行）
 
@@ -5562,7 +6241,7 @@ if __name__ == "__main__":
 | `/speckit.analyze` | `/speckit-analyze` | 唯讀一致性分析 | — |
 | `/speckit.implement` | `/speckit-implement` | 執行任務 | `only execute tasks T001-T010` |
 | `/speckit.converge` | `/speckit-converge` | 收斂檢查 | — |
-| `/speckit.taskstoissues` ⚠️已棄用 | `/speckit-taskstoissues` | 改用 `/speckit.github.taskstoissues` | — |
+| `/speckit.github.taskstoissues` | `/speckit-github-taskstoissues` | 任務轉 GitHub Issues（需 `github` 擴充） | — |
 | `/speckit.bug.assess`／`.fix`／`.test` | `/speckit-bug-assess` 等 | Bug fixing（需 `bug` 擴充） | `"症狀…" slug=x` |
 | `/speckit.assess.intake`…`.decide` | `/speckit-assess-intake` 等 | Idea assessment（需 `assess` 擴充） | `slug=x` |
 | `/speckit.git.*` | `/speckit-git-feature` 等 | Git 自動化（需 `git` 擴充） | — |
@@ -5602,6 +6281,7 @@ specify integration use <key> [--force]
 specify integration switch <key> [--script] [--force] [--refresh-shared-infra] [--integration-options] [--trust-integration]
 specify integration upgrade [<key>] [--force] [--script] [--integration-options] [--trust-integration]
 specify integration uninstall [<key>] [--force]
+specify integration scaffold <key> [--type T]        # 供開發新整合使用
 specify integration status [--json]
 specify integration catalog list | add <url> [--name N] | remove <index>
 ```
@@ -5613,7 +6293,7 @@ specify extension search [query] [--tag T] [--author A] [--verified]
 specify extension info <id> [--versions] [--json]
 specify extension add <id> [--version V] [--force] [--priority N]
 specify extension add --dev <path>
-specify extension add <id> --from <url>
+specify extension add [<id>] --from <url>
 specify extension list [--available | --all] [--json]
 specify extension update [<id>]
 specify extension enable|disable <id>
@@ -5643,17 +6323,19 @@ specify preset catalog list | add <url> --name N [--priority N] [--install-allow
 specify workflow run <id|file.yml> [-i key=value ...] [--json]
 specify workflow status [<run_id>] [--json]
 specify workflow resume <run_id> [--input key=value ...] [--json]
+specify workflow definition <run_id> --json          # --json 必填，省略時結束碼為 2
 specify workflow list
 specify workflow add <id> [--version V] | --dev <path> | --from <url>
 specify workflow update [<id>]
 specify workflow enable|disable <id>
 specify workflow remove <id>
-specify workflow search [query] | info <id> [--versions]
+specify workflow search [query] [--tag T] [--author A] | info <id> [--versions]
 specify workflow resolve <id>
 specify workflow overlay add <file.yml> --priority N | list <wf> | set-priority <wf> <ov> N | enable|disable|remove <wf> <ov>
-specify workflow step add <id> [--dev <path> | --from <url>] [--version V] [--force] | list | info <id> | remove <id>
+specify workflow step add <id> [--dev <path> | --from <url>] [--version V] [--force] | list | search [query] | info <id> [--versions] | remove <id>
+specify workflow function add <id> (--dev <path> | --from <url>) [--force] | list [--json] | remove <id>
 specify workflow catalog list | add <url> [--name N] | remove <index>
-specify workflow step catalog list | add <url> | remove <index>
+specify workflow step catalog list | add <url> [--name N] | remove <index>
 ```
 
 ### C.8 Bundle
@@ -5662,10 +6344,10 @@ specify workflow step catalog list | add <url> | remove <index>
 specify bundle search [query] [--offline] [--json]
 specify bundle info <id> [--versions] [--offline] [--json]
 specify bundle install|add <id|path> [--integration K] [--offline] [--refresh] [--version V]
-specify bundle list
-specify bundle update [<id> | --all] [--offline]
+specify bundle list [--json]
+specify bundle update [<id> | --all] [--integration K] [--offline]
 specify bundle remove <id>
-specify bundle init [<id>]
+specify bundle init [<id>] [--integration K] [--offline]
 specify bundle validate [--path P] [--offline]
 specify bundle build [--path P] [--output DIR]
 specify bundle catalog list | add <url> [--id ID] [--priority N] [--policy install-allowed|discovery-only] | remove <id_or_url>
@@ -5681,17 +6363,53 @@ specify artifact lookup <lookupId> --json
 
 ### C.10 環境變數
 
+依 v1.4.8 新增的官方[環境變數參考](https://github.github.io/spec-kit/env-vars.html)整理。
+
+**專案與功能**：
+
 | 變數 | 作用 |
 | --- | --- |
-| `SPECKIT_INTEGRATION_DEFAULT` | 省略 `--integration` 時使用的預設整合 |
-| `SPECIFY_INIT_DIR` | 指定專案根目錄（monorepo） |
-| `SPECIFY_FEATURE_DIRECTORY` | 指定目前功能目錄 |
+| `SPECKIT_INTEGRATION_DEFAULT` | 省略 `--integration` 時使用的預設整合；key 不存在時警告並退回 `copilot` |
+| `SPECIFY_INIT_DIR` | 指定既有專案根目錄（monorepo）；路徑錯誤時報錯，不會退回目前目錄 |
+| `SPECIFY_FEATURE_DIRECTORY` | 指定目前功能目錄，優先於 `feature.json` |
 | `SPECIFY_FEATURE` | 覆寫功能標籤（不定位目錄） |
-| `SPECIFY_FEATURE_NO_PERSIST` | 不寫入 `.specify/feature.json` |
-| `SPECIFY_UPGRADE_TIMEOUT_SECS` | `self upgrade` 安裝子行程的逾時秒數 |
-| `SPECKIT_INTEGRATION_CATALOG_URL` | 覆寫整合 Catalog 堆疊 |
+| `SPECIFY_FEATURE_NO_PERSIST` | 設為 `1` 或 `true` 時，不寫入 `.specify/feature.json` |
+| `GIT_BRANCH_NAME` | 搭配 `git` 擴充，直接指定分支名稱（上限 244 個 UTF-8 位元組） |
+
+**Catalog 覆寫**（會**取代**該類元件的整個 Catalog 堆疊，而且來源視為可安裝，請只用於受信任的 URL）：
+
+| 變數 | 元件 |
+| --- | --- |
+| `SPECKIT_INTEGRATION_CATALOG_URL` | 整合 |
+| `SPECKIT_CATALOG_URL` | 擴充 |
+| `SPECKIT_PRESET_CATALOG_URL` | 預設 |
+| `SPECKIT_WORKFLOW_CATALOG_URL` | 工作流 |
+| `SPECKIT_STEP_CATALOG_URL` | 工作流步驟 |
+
+Bundle 沒有對應的環境變數。
+
+**代理分派與工作流**：
+
+| 變數 | 作用 |
+| --- | --- |
+| `SPECKIT_INTEGRATION_<KEY>_EXECUTABLE` | 指定代理執行檔；`<KEY>` 為大寫並把 `-` 換成 `_`，例如 `KIRO_CLI` |
+| `SPECKIT_INTEGRATION_<KEY>_EXTRA_ARGS` | 附加給代理 CLI 的參數 |
 | `SPECKIT_COPILOT_ALLOW_ALL_TOOLS` | 設為 `0` 時，無人值守分派不加 `--yolo` |
-| `SPECKIT_<EXT>_*` | 擴充設定覆寫 |
+| `SPECKIT_INTEGRATION_AGY_ALLOW_ALL_TOOLS` | 設為 `1`／`true` 時，Antigravity 會自動核准工具（預設關閉） |
+| `SPECKIT_WORKFLOW_RUN_ID` | 指定執行 ID；重複使用同一個 ID 會**覆寫**先前的紀錄 |
+| `SPECKIT_WORKFLOW_DIR` | 由 CLI 提供給 shell 步驟的工作流目錄，不可覆寫 |
+
+**工具與系統**：
+
+| 變數 | 作用 |
+| --- | --- |
+| `SPECKIT_PYTHON_EXECUTABLE` | 核心輔助腳本使用的 Python（需要 PyYAML）；舊名 `SPECKIT_PYTHON` 已棄用 |
+| `SPECIFY_UPGRADE_TIMEOUT_SECS` | `self upgrade` 安裝子行程的逾時秒數；預設不限時 |
+| `UV_TOOL_DIR`、`PIPX_HOME`、`XDG_DATA_HOME` | 偵測搬移過的安裝位置（2.3 節） |
+| `HTTPS_PROXY`、`NO_PROXY` | Proxy 設定 |
+| `SSL_CERT_FILE`、`SSL_CERT_DIR` | 信任的 CA（7.1 節） |
+| `NO_COLOR` | 關閉彩色輸出，適合 CI 日誌 |
+| `SPECKIT_<EXT>_*` | 擴充設定覆寫，例如 `SPECKIT_JIRA_PROJECT_KEY` 對應 `project.key` |
 
 ### C.11 已移除或已失效的寫法對照
 
@@ -5706,7 +6424,10 @@ specify artifact lookup <lookupId> --json
 | `specify doctor` | `specify self check`、`specify integration status`（或社群 `doctor` 擴充） |
 | `specify status` | `specify integration status [--json]` |
 | `specify workflow install <id>` | `specify workflow add <id>` |
-| `/speckit.taskstoissues` | `/speckit.github.taskstoissues`（`github` 擴充） |
+| `/speckit.taskstoissues`（v1.3.0 移除） | `/speckit.github.taskstoissues`（`github` 擴充） |
+| `powershell.exe -File .specify/scripts/…` | `pwsh -File .specify/scripts/…` |
+| 任務中照抄欄位限制 | `Entity.field per data-model.md` |
+| `http://localhost` 的 Catalog | HTTPS 端點加 `SSL_CERT_FILE` |
 | `--integration forgecode`／`kiro` | `--integration forge`／`kiro-cli` |
 | `/speckit.implement T007 --test-only` | `/speckit.implement only execute task T007`（沒有旗標，只接受自然語言） |
 
@@ -5714,7 +6435,7 @@ specify artifact lookup <lookupId> --json
 
 ## 附錄 D：版本沿革
 
-本附錄集中整理舊版手冊分散在第二章的版本沿革內容，並補上 v1.0.2–v1.2.5。權威紀錄請以 [CHANGELOG.md](https://github.com/github/spec-kit/blob/main/CHANGELOG.md) 為準。
+本附錄集中整理舊版手冊分散在第二章的版本沿革內容，並補上 v1.0.2–v1.5.1。權威紀錄請以 [CHANGELOG.md](https://github.com/github/spec-kit/blob/main/CHANGELOG.md) 為準。
 
 ### D.1 逐版重點（v0.0.1–v1.0.1）
 
@@ -5783,7 +6504,7 @@ specify artifact lookup <lookupId> --json
 | **v0.11.4** | 2026-06-22 | **新增 `specify bundle` 指令** — 全新的 Bundle 系統，可打包與分發「角色導向」的元件組合（擴充 + 預設 + 工作流程）。新增 `SPECIFY_INIT_DIR` 支援多專案目標 |
 | **v0.11.5** | 2026-06-22 | **新增 ZCode (Z.AI) 整合**。新增 **PyPI 發布工作流程**（為未來 `pip install` 安裝鋪路；目前仍以 `uv tool install --from git+...` 為主要安裝方式）。整合啟用/升級時自動註冊已啟用的擴充。**新增 SicarioSpec Core 預設** |
 | **v0.11.6** | 2026-06-23 | **新增 Firebender 整合**（Android Studio / IntelliJ）。澄清文件：constitution **Article IV-VI 為專案自定義條款**，非固定規範 |
-| **v0.11.7** | 2026-06-24 | **新增 OMP 整合**。Catalog archive **SHA256 驗證**強化供應鏈安全。`shell=True` hardening 防止 shell 注入。新增 [Monorepo 指南](https://github.com/github/spec-kit/blob/main/docs/guides/monorepo.md)。工作流 `requires` 鍵與幻影權限閘門驗證。TOML 反斜線跳脫修正。Golden Demo 與 Spec Roadmap 社群擴充 |
+| **v0.11.7** | 2026-06-24 | **新增 OMP 整合**。Catalog archive **SHA256 驗證**強化供應鏈安全。`shell=True` hardening 防止 shell 注入。新增 [Monorepo 指南](https://github.github.io/spec-kit/how-to/monorepo.html)。工作流 `requires` 鍵與幻影權限閘門驗證。TOML 反斜線跳脫修正。Golden Demo 與 Spec Roadmap 社群擴充 |
 | **v0.11.8** | 2026-06-24 | **Jira Integration (Sync Engine) v0.4.0**。Kimi Integration 更新。`/speckit.checklist` 建議前移至 plan 之後。工作流引號保留逗號修正。GitHub Actions SHA pinning。Spec Kit Preview v1.1.0 |
 | **v0.11.9** | 2026-06-26 | Cline/ZCode 列入 **multi-install-safe** 文件。`--force`/`--refresh-shared-infra` 旗標文件補全。GHES private release asset 下載修正。`/speckit-analyze` 長 session 凍結修正（Claude 整合）。**SicarioSpec Core 預設更新至 v0.5.1**。preset composition strategy 參考更新 |
 | **v0.11.10** | 2026-06-29 | **Community Bundle Submission Path** — `bundle_submission.yml` issue template。GHES auth 修正（`extension add --from`）。Catalog URL host-less 驗證拒絕。`/speckit.converge` 指令文件化。PowerShell 一致性修正（create-new-feature、git-extension 輸出） |
@@ -5821,7 +6542,7 @@ specify artifact lookup <lookupId> --json
 | **v0.16.2** | 2026-08-10 | **新增 Command Code 整合**。Constitution／Preset 範本改為指令執行時期解析。Extension manifest 新增 `provides.templates`／`provides.scripts` 欄位。新增 Keel Discovery、Model Routing Governance 等社群套件 |
 | **v0.16.3** | 2026-08-13 | **`specify preset list` 改依解析／優先權順序顯示**。Junie 整合格式修正。新增 SpecKit Grill Me 擴充。多項治理 Preset 版本更新（A11Y、iSAQB Architecture、Security Governance 等） |
 | **v0.16.4** | 2026-08-14 | **Mistral Vibe 新增 Claude-parity 模式**。修正 `taskstoissues` 任務 ID 正則以支援 4 位數以上編號。新增 SpecAssay、SpecAssay Check、SpecJudge、spec-kit-atlas、Architecture Governance 等社群擴充 |
-| **v1.0.0** | 2026-08-21 | **正式跨入 1.0 里程碑**。官方定調為方法論與工具鏈已趨於連貫成熟，而非功能凍結；詳見 [2.13 節](#d4-生態系規模快照) |
+| **v1.0.0** | 2026-08-21 | **正式跨入 1.0 里程碑**。官方定調為方法論與工具鏈已趨於連貫成熟，而非功能凍結；詳見 [附錄 D.4](#d4-生態系規模快照) |
 | **v1.0.1** | 2026-08-21 | 1.0.0 發布後同日修訂版（前一版手冊 v17.0 的對齊版本） |
 
 ### D.1a 逐版重點（v1.0.2–v1.2.5）
@@ -5851,13 +6572,37 @@ specify artifact lookup <lookupId> --json
 | **v1.2.2** | 2026-10-19 | 升級指南改以 `.github/skills` 檢查 Copilot；擴充更新時建立新的設定範本；整合切換前先驗證必要選項 |
 | **v1.2.3** | 2026-10-22 | **新增 `none` 整合（只產生共用骨架）**；**`.presetignore`**；MCP 工作流清單；整合文件依代理重新組織；說明擴充 events 與 hooks 的差異；Python helper 的 `--json` 輸出為 ASCII |
 | **v1.2.4** | 2026-10-27 | **GitHub CLI 認證（`github-cli`）**；**Bundle 可以引用其他 Bundle**；Vibe 新增 `--no-model-invocation`；重新初始化時保留功能編號；`.extensionignore`／`.presetignore` 不是檔案時報錯 |
-| **v1.2.5** | 2026-10-28 | MCP 新增 **`specify_workflow_list`**；官方文件站發布擴充開發與發布指南；從 `extension.yml` 載入頂層 `defaults`；拒絕非字串的 hook 指令；Bundle 拒絕沒有 id 的整合對應；**本手冊對齊版本** |
+| **v1.2.5** | 2026-10-28 | MCP 新增 **`specify_workflow_list`**；官方文件站發布擴充開發與發布指南；從 `extension.yml` 載入頂層 `defaults`；拒絕非字串的 hook 指令；Bundle 拒絕沒有 id 的整合對應（手冊 v18.0 的對齊版本） |
 
-> **升級到 v1.2.5**：`specify self upgrade --tag v1.2.5`（PyPI 安裝則用 `uv tool install --force specify-cli==1.2.5`），接著 `specify integration upgrade <key>` 與 `specify extension update`。從 v1.0.x 升級時，請特別檢查 `taskstoissues` 的棄用、Copilot 的 skills 版面，以及 `.specify/*-catalogs.yml` 的信任設定（2.3 節）。
+### D.1b 逐版重點（v1.2.6–v1.5.1）
+
+篩選標準同上：只列出影響使用方式、治理或安全的變更。
+
+| 版本 | 日期 | 重點變更 |
+| --- | --- | --- |
+| **v1.2.6** | 2026-11-02 | **`workflow definition`**；**嚴格 shell（`strict: true`）**；`spec.md` 改由組合後的模板產生；`extension add --from` 可省略名稱；Droid 新增 `--no-model-invocation`；拒絕 symlink 的整合狀態檔與不安全的自我升級路徑 |
+| **v1.3.0** | 2026-11-03 | ⛔ **破壞性變更：核心移除 `taskstoissues`**；Copilot 新增 `--no-model-invocation`；工作流運算式改用正式文法解析；可偵測搬移過的 uv／pipx 安裝；擴充與預設文件整併 |
+| **v1.3.1** | 2026-11-05 | **Windows 上的 uv 安裝不再自動升級**，改為印出指令；文件站重新編排（`how-to/`、`overview/` 等）；`from_json` 拒絕 `NaN` 等非標準常數 |
+| **v1.3.2** | 2026-11-06 | 文件更正：uvx 快取、離線 Windows 的 PowerShell 前置條件；CI 加入 Python 3.15 |
+| **v1.3.3** | 2026-11-09 | **逐步驟的 `reasoning_effort`、`context_size`**；文件新增 **Constitution-only** 持久化模型；移除預設時保留使用者檔案 |
+| **v1.4.0** | 2026-11-10 | **Workflow functions**；推理強度與上下文大小對應到 Copilot、Codex、Claude Code；**Catalog 來源一律 HTTPS** |
+| **v1.4.1** | 2026-11-16 | 內附工作流公開閘門裁決輸入；`integration switch` 對已安裝目標也會遵守 `--refresh-shared-infra` |
+| **v1.4.2** | 2026-11-17 | **`tasks` 改為引用欄位限制，`analyze` 檢查引用與矛盾**；產生的技能記錄 `metadata.version`；opencode 可選擇開啟隱藏檔案搜尋；`bundle` 初始化時遵守指定的整合 |
+| **v1.4.3** | 2026-11-19 | **預設新增 `replace-section`**；**擴充技能資源（`resources`）**；內建整合升級或初始化失敗時會還原 |
+| **v1.4.4** | 2026-11-23 | 修正工作流續跑卡在 running；沒有安裝整合時，`integration upgrade` 改以非 0 結束 |
+| **v1.4.5** | 2026-11-25 | 大量 UTF-8 與 BOM 修正（TOML 指令、擴充 frontmatter、憑證輸出）；`preset` 會回報被專案覆寫遮蔽的層 |
+| **v1.4.6** | 2026-12-01 | 重新初始化時**保留其他已安裝的整合**；文件站提供可搜尋的社群 Bundle、工作流與步驟目錄 |
+| **v1.4.7** | 2026-12-02 | 預告 PowerShell 5.1 棄用；shell 步驟新增 `output_encoding`；運算式支援鏈式比較 |
+| **v1.4.8** | 2026-12-04 | 官方**環境變數參考**與可列印**速查表**；assess 的 `needs-clarification` 改為重跑指定階段；布林值不再與數字字串互相轉型 |
+| **v1.4.9** | 2026-12-08 | 運算式的 `and`／`or` 固定回傳布林值，預設值請用 `default`；`git-config.yml` 的 YAML 註解不再被當成值 |
+| **v1.5.0** | 2026-12-09 | ⚠️ **棄用 Windows PowerShell 5.1**；`checklist` 必須先有規格；模板無法讀取時，`setup-plan` 會中止 |
+| **v1.5.1** | 2026-12-15 | 官方文件要求腳本使用 PowerShell 7；`plan.md` 連結到同目錄的 `spec.md`；`extension info` 顯示已安裝版本與停用狀態；`self upgrade` 可辨識搬移過的 uvx 快取；**本手冊對齊版本** |
+
+> **升級到 v1.5.1**：依 [2.3 節](#23-升級-cli-與專案檔)的「從 v1.2.x 升到 v1.5.x 的檢查順序」執行，重點是 `taskstoissues` 移除、PowerShell 7，以及 Windows 上需要自行執行升級指令。從 v1.0.x 升級時，另外檢查 Copilot 的 skills 版面與 `.specify/*-catalogs.yml` 的信任設定。
 
 ### D.2 指令與旗標沿革
 
-| 項目 | 演進 | 現況（v1.2.5） |
+| 項目 | 演進 | 現況（v1.5.1） |
 | --- | --- | --- |
 | `--ai` | v0.7.1 棄用 → v0.10.0 移除 | `--integration` |
 | `--ai-skills`、`--ai-commands-dir`、`--no-git` | v0.10.0 移除 | `--integration-options`；Git 改為擴充 |
@@ -5870,7 +6615,9 @@ specify artifact lookup <lookupId> --json
 | Agent context | v0.9.0 抽出為擴充 → v0.12.0 完全 opt-in | `specify extension add agent-context` |
 | `/constitution` 回寫模板 | v0.14.4 停止 | 需要時使用 `constitution-sync` 預設 |
 | Copilot 預設版面 | v0.16.0 改為 skills | `--integration-options="--commands"` 可切回 |
-| `/speckit.taskstoissues` | v0.7.1 加入 → v1.1.3 棄用 | `github` 擴充 |
+| `/speckit.taskstoissues` | v0.7.1 加入 → v1.1.3 棄用 → **v1.3.0 移除** | `github` 擴充 |
+| Windows PowerShell 5.1 | v1.4.7 預告 → v1.5.0 棄用 | PowerShell 7+ 或 `--script py` |
+| 欄位限制 | v1.0.5 帶入 tasks（逐字）→ v1.4.2 改為引用 | `Entity.field per data-model.md` |
 | 工作流安裝 | — | `specify workflow add`（沒有 `install`） |
 
 ### D.3 整合擴張與退場
@@ -5907,17 +6654,19 @@ specify artifact lookup <lookupId> --json
 
 ### D.4 生態系規模快照
 
-| 指標 | v1.0.1 快照（2026-08-21） | v1.2.5 快照（2026-10-30，本版查證） |
-| --- | --- | --- |
-| 整合選項 | 38 | **43**（41 個代理 + `none` + `generic`） |
-| 社群擴充 | 157 | **185**（112 位作者） |
-| 社群預設 | 33 | **42**（24 位作者） |
-| 官方內附擴充 | — | 5（agent-context、assess、bug、git、github） |
-| 官方 Bundle／社群 Bundle | — | 2／3 |
-| Community Friends | 7 | 11 |
-| GitHub Stars | 130K+ | 約 144K |
+| 指標 | v1.0.1（2026-08-21） | v1.2.5（2026-10-30） | v1.5.1（2026-12-22，本版查證） |
+| --- | --- | --- | --- |
+| 整合選項 | 38 | 43 | **43**（41 個代理 + `none` + `generic`） |
+| 社群整合 | — | 0 | 1（`codeneter`） |
+| 社群擴充 | 157 | 185（112 位作者） | **214**（133 位作者） |
+| 社群預設 | 33 | 42（24 位作者） | **45**（27 位作者） |
+| 官方內附擴充 | — | 5 | 5（agent-context、assess、bug、git、github） |
+| 官方工作流／社群工作流 | — | 3／2 | 3／5 |
+| 官方 Bundle／社群 Bundle | — | 2／3 | 2／6 |
+| Community Friends | 7 | 11 | 15 |
+| GitHub Stars | 130K+ | 約 144K | 約 156.5K |
 
-> 💡 數字以 v1.2.5 tag 中的 Catalog JSON 與文件統計，查詢當下的即時數字可能不同。統計口徑也可能隨官方改版而調整，不要把數字差異直接解讀為生態系的消長。
+> 💡 數字以各版 tag 中的 Catalog JSON 與文件統計；官方首頁文字標示的數量（v1.5.1 為 186 個擴充、42 個預設）更新較慢，與 Catalog 不一致時以 Catalog 為準，查詢當下的即時數字可能不同。統計口徑也可能隨官方改版而調整，不要把數字差異直接解讀為生態系的消長。
 
 ---
 
@@ -5935,23 +6684,29 @@ specify artifact lookup <lookupId> --json
 | 安裝指南 | [installation](https://github.github.io/spec-kit/installation.html) | PyPI、GitHub、pipx、uvx、離線 |
 | 升級指南 | [docs/upgrade.md](https://github.com/github/spec-kit/blob/main/docs/upgrade.md) | CLI 與專案檔升級 |
 | SDD Quickstart | [quickstart](https://github.github.io/spec-kit/quickstart.html) | 九步驟範例 |
+| 速查表 | [cheat-sheet](https://github.github.io/spec-kit/cheat-sheet.html) | 可列印的一頁式指令摘要 |
+| CLI 與環境變數 | [overview/core](https://github.github.io/spec-kit/overview/core.html)、[env-vars](https://github.github.io/spec-kit/env-vars.html) | 附錄 C |
+| 工作流細節 | [expressions](https://github.github.io/spec-kit/workflows/expressions.html)、[functions](https://github.github.io/spec-kit/workflows/functions.html)、[步驟類型](https://github.github.io/spec-kit/workflow-steps/types.html) | 6.4 節 |
+| 預設 API | [presets/api](https://github.github.io/spec-kit/presets/api.html) | 6.3 節的 `replace-section` |
 | Agentic SDD 參考 | [reference/agentic-sdd](https://github.github.io/spec-kit/reference/agentic-sdd.html) | 每個核心指令的細節 |
 | Bug fixing／Assessment | [guides/bugfix](https://github.github.io/spec-kit/guides/bugfix.html)、[guides/assessment](https://github.github.io/spec-kit/guides/assessment.html) | 第五章 |
-| 既有專案導入 | [guides/existing-projects](https://github.github.io/spec-kit/guides/existing-projects.html) | 8.2 節 |
-| 規格演進 | [guides/evolving-specs](https://github.github.io/spec-kit/guides/evolving-specs.html)、[concepts/spec-persistence](https://github.github.io/spec-kit/concepts/spec-persistence.html) | 1.5、4.11 節 |
-| 複雜功能 | [concepts/complex-features](https://github.github.io/spec-kit/concepts/complex-features.html)、[concepts/spec-of-specs](https://github.github.io/spec-kit/concepts/spec-of-specs.html) | 1.5 節 |
-| Monorepo／契約 | [guides/monorepo](https://github.github.io/spec-kit/guides/monorepo.html)、[guides/contract-driven-development](https://github.github.io/spec-kit/guides/contract-driven-development.html) | 8.6、8.7 節 |
+| 既有專案導入 | [how-to/existing-projects](https://github.github.io/spec-kit/how-to/existing-projects.html) | 8.2 節 |
+| 規格演進 | [how-to/evolving-specs](https://github.github.io/spec-kit/how-to/evolving-specs.html)、[how-to/persisting-specs](https://github.github.io/spec-kit/how-to/persisting-specs.html) | 1.5、4.11 節 |
+| 複雜功能 | [how-to/complex-features](https://github.github.io/spec-kit/how-to/complex-features.html)、[how-to/spec-of-specs](https://github.github.io/spec-kit/how-to/spec-of-specs.html) | 1.5 節 |
+| Monorepo／契約 | [how-to/monorepo](https://github.github.io/spec-kit/how-to/monorepo.html)、[how-to/contract-driven-development](https://github.github.io/spec-kit/how-to/contract-driven-development.html) | 8.6、8.7 節 |
 | Agentic SDLC | [guides/agentic-sdlc](https://github.github.io/spec-kit/guides/agentic-sdlc.html) | 1.5 節 |
 | 整合清單 | [integrations](https://github.github.io/spec-kit/integrations/index.html)、[CLI 參考](https://github.github.io/spec-kit/integrations/cli.html) | 2.5 節 |
-| 客製化 | [guides/customization](https://github.github.io/spec-kit/guides/customization.html) | 第六章 |
-| 參考文件 | [extensions](https://github.github.io/spec-kit/reference/extensions.html)、[presets](https://github.github.io/spec-kit/reference/presets.html)、[workflows](https://github.github.io/spec-kit/reference/workflows.html)、[bundles](https://github.github.io/spec-kit/reference/bundles.html)、[catalogs](https://github.github.io/spec-kit/reference/catalogs.html) | 第六章 |
-| 治理 | [authentication](https://github.github.io/spec-kit/reference/authentication.html)、[mcp](https://github.github.io/spec-kit/reference/mcp.html)、[artifacts](https://github.github.io/spec-kit/reference/artifacts.html)、[air-gapped](https://github.github.io/spec-kit/install/air-gapped.html) | 第七章 |
+| 客製化 | [how-to/customization](https://github.github.io/spec-kit/how-to/customization.html) | 第六章 |
+| 參考文件 | [extensions](https://github.github.io/spec-kit/extensions/overview.html)、[presets](https://github.github.io/spec-kit/presets/overview.html)、[workflows](https://github.github.io/spec-kit/workflows/overview.html)、[bundles](https://github.github.io/spec-kit/bundles/overview.html)、[catalogs](https://github.github.io/spec-kit/overview/catalogs.html) | 第六章 |
+| 治理 | [authentication](https://github.github.io/spec-kit/reference/authentication.html)、[mcp](https://github.github.io/spec-kit/overview/mcp.html)、[artifacts](https://github.github.io/spec-kit/overview/artifacts.html)、[air-gapped](https://github.github.io/spec-kit/install/air-gapped.html) | 第七章 |
 | 開發者 | [AGENTS.md](https://github.com/github/spec-kit/blob/main/AGENTS.md)、[DEVELOPMENT.md](https://github.com/github/spec-kit/blob/main/DEVELOPMENT.md)、[CONTRIBUTING.md](https://github.com/github/spec-kit/blob/main/CONTRIBUTING.md) | 撰寫整合或擴充 |
 | 版本紀錄 | [CHANGELOG.md](https://github.com/github/spec-kit/blob/main/CHANGELOG.md)、[Releases](https://github.com/github/spec-kit/releases) | 附錄 D |
 | 支援與安全 | [SUPPORT.md](https://github.com/github/spec-kit/blob/main/SUPPORT.md)、[SECURITY.md](https://github.com/github/spec-kit/blob/main/SECURITY.md) | 問題回報 |
 
 #### 延伸閱讀與第三方觀點
 
+- [Thoughtworks Technology Radar：GitHub Spec Kit](https://www.thoughtworks.com/radar/languages-and-frameworks/github-spec-kit)（2026-04-15）：指令膨脹、冗長產出與棕地經驗（9.1 Q1、9.2 陷阱 14）
+- [Microsoft for Developers：A Spec-First Approach to AI-Native Engineering](https://developer.microsoft.com/blog/spec-driven-development-ai-native-engineering/)（2026-06-10）：小型試點、依規模調整流程（9.1 Q1）
 - Martin Fowler 網站，"Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl"：spec-first、spec-anchored、spec-as-source 三種層級的分類（1.5 節）
 - Scott Logic Blog，"Putting Spec Kit Through Its Paces: Radical Idea or Reinvented Waterfall?"：關於流程負擔的批判觀點（9.2 陷阱 7）
 - GitHub Discussion #2476，"Constitution vs AGENTS.md, copilot-instructions.md, CLAUDE.md, etc."（9.2 陷阱 8）
@@ -5983,7 +6738,7 @@ specify artifact lookup <lookupId> --json
 
 ### E.3 社群工具生態系（Community Friends）
 
-官方文件站的 [community/friends](https://github.github.io/spec-kit/community/friends.html) 截至 v1.2.5 收錄 11 個周邊專案。這些專案由社群（或官方）各自維護，導入前請自行評估：
+官方文件站的 [community/friends](https://github.github.io/spec-kit/community/friends.html) 截至 v1.5.1 收錄 15 個周邊專案。這些專案由社群（或官方）各自維護，導入前請自行評估：
 
 | 專案 | 類型 | 說明 |
 | --- | --- | --- |
@@ -5998,6 +6753,10 @@ specify artifact lookup <lookupId> --json
 | [Specstride](https://specstride.ai/) | 服務 | 讀取 `tasks.md` 的實作編排器 |
 | [Raaghu Spec Kit](https://marketplace.visualstudio.com/items?itemName=Waiin.raaghu-speckit) | VS Code 擴充 | 規格驅動開發輔助（含 Azure DevOps） |
 | [Entalpa](https://entalpa.com/spec-kit) | Web 服務 | 讀取公開倉庫的 spec 與 tasks 並視覺化 |
+| [Project Room](https://github.com/OpenProjectRoom/desktop) | macOS App | 並列顯示規格、任務進度與本機服務、測試、API |
+| [spec-visualizer](https://github.com/josephleee/spec-visualizer) | 本機儀表板 | 以 `npx spec-visualizer` 執行的唯讀看板 |
+| [spec-kit-codec](https://github.com/dwrtz/spec-kit-codec) | 轉換工具 | Spekkr 與 Spec-Kit 功能目錄互轉 |
+| [kwant](https://github.com/alexsergivan/kwant) | 自架代理團隊 | AGPL-3.0；企業採用前須先評估授權義務 |
 
 ### E.4 術語表
 
@@ -6017,7 +6776,7 @@ specify artifact lookup <lookupId> --json
 | **Skills 版面／Commands 版面** | 以 `SKILL.md` 技能或指令檔安裝；呼叫寫法不同（2.5 節） |
 | **Extension** | 新增指令、hook、event 的套件 |
 | **Hook／Runtime event** | 核心指令前後的擴充指令／代理生命週期事件 |
-| **Preset** | 覆寫模板、指令、腳本的套件；支援 replace、prepend、append、wrap |
+| **Preset** | 覆寫模板、指令、腳本的套件；支援 replace、prepend、append、wrap、replace-section |
 | **Project-local override** | `.specify/templates/overrides/`，解析優先序最高 |
 | **Workflow／Overlay／Slot** | 多步驟流程定義／不 fork 的修改層／預留的擴充點 |
 | **Bundle** | 擴充、預設、工作流、步驟的版本化組合 |
@@ -6025,7 +6784,11 @@ specify artifact lookup <lookupId> --json
 | **Artifact** | 專案中可見的 command、template、script、hook 及其組合堆疊 |
 | **MCP Server** | `specify mcp`，實驗性、唯讀、只走 stdio 的查詢介面 |
 | **Slug** | bug 與 assess 流程的工件目錄鍵 |
-| **Flow-forward／Living spec／Flow-back** | 交付後的三種規格持久化模型 |
+| **Flow-forward／Living spec／Flow-back／Constitution-only** | 交付後的四種規格持久化模型 |
+| **Constrained field** | `data-model.md` 中有長度、必填、列舉等限制的欄位；實作任務以 `Entity.field` 引用 |
+| **Workflow function** | 以 Python 撰寫、安裝到專案的工作流 filter |
+| **Strict shell** | 禁止在 `run` 中插值的 shell 步驟；動態值改由 `env` 傳入 |
+| **Verdict input** | 提供閘門核准決定的工作流輸入 |
 | **Spec of specs** | 以 roadmap 把大型功能拆成多個獨立的子規格 |
 | **Characterization Test** | 特徵測試，記錄既有行為以保護重構 |
 | **Strangler Fig** | 以新模組逐步取代舊系統的模式 |
@@ -6035,17 +6798,42 @@ specify artifact lookup <lookupId> --json
 
 ## 附錄 F：本版修正與驗證紀錄
 
-### F.1 改版範圍（v17.0 → v18.0）
+### F.1 改版範圍（v18.0 → v19.0）
 
-| 項目 | v17.0 | v18.0 |
+| 項目 | v18.0 | v19.0 |
 | --- | --- | --- |
-| 版本基準 | Spec-Kit v1.0.1 | **v1.2.5**（涵蓋 v1.0.2–v1.2.5，共 24 個版本） |
-| 結構 | 6 章；版本沿革分散在 2.9–2.14；3.3a、3.4a 等非常規編號 | 9 章 + 附錄 A–F；沿革集中在附錄 D；編號連續 |
-| 新增章節 | — | 第五章 Bug fixing／Idea assessment、第七章企業治理、1.5 規格生命週期、2.5 整合與呼叫語法、4.10 收斂、6.4–6.7、8.6 Monorepo、8.7 契約、附錄 A、B 腳本、F |
-| 每一步的人工驗證 | 部分章節有 | 每個流程步驟都有「👀 審查與驗證」小節 |
-| 目錄 | 手動維護 | 由組裝腳本依 Hugo 錨點規則產生，並以 Hugo 輸出頁比對 |
+| 版本基準 | Spec-Kit v1.2.5 | **v1.5.1**（涵蓋 v1.2.6–v1.5.1，共 17 個版本） |
+| 結構 | 9 章 + 附錄 A–F | 不變；新增附錄 D.1b，各章以小節補充 |
+| 主要新增 | — | Constitution-only 模型、PowerShell 7 遷移、欄位限制引用、`replace-section`、技能資源、嚴格 shell、運算式、functions、推理強度、閘門裁決、完整環境變數、Q17–Q19、陷阱 13–14 |
+| 檢查腳本 | `check_tasks.py` 只查格式 | 新增 `--data-model`，檢查 `Entity.field` 引用 |
+| 查證方式 | 只比對原始檔 | 另外在暫存專案實跑 v1.5.1，範例輸出取自實際結果 |
+| 舊文 | `教學/分析與設計/` 另有 v1.0 同名文章 | 已刪除，舊網址轉址到本文 |
 
 ### F.2 修正紀錄（舊版內容 → 正確內容）
+
+#### v19.0 修正
+
+| # | 舊版內容 | 修正為 | 依據 |
+| --- | --- | --- | --- |
+| 36 | 核心 `/speckit.taskstoissues` 過渡期內仍可使用 | v1.3.0 起已移除 | CHANGELOG #5053；實跑初始化只有 9 個核心技能 |
+| 37 | 支援 Windows PowerShell 5.1 | v1.5.0 起棄用，下一個 minor 版本需要 7+ | CHANGELOG #5788、`docs/installation.md` |
+| 38 | `self upgrade` 會就地升級 uv 安裝 | Windows + uv 只印出指令，結束碼仍為 0 | `docs/upgrade.md`、CHANGELOG #5149 |
+| 39 | 持久化模型有三種 | 四種，新增 Constitution-only | `docs/how-to/persisting-specs.md` |
+| 40 | specify 複製解析出的模板檔 | 寫入組合後的完整內容 | `templates/commands/specify.md` |
+| 41 | checklist 沒有說明前置條件 | 必須先有 `spec.md` | CHANGELOG #5785；實跑 `check_prerequisites.py` |
+| 42 | plan 模板標頭有 Input 行 | 已移除，Spec 固定連到 `./spec.md` | `templates/plan-template.md` |
+| 43 | Catalog 接受 `http://localhost` | 一律 HTTPS | CHANGELOG #5355；實跑 `catalog add` |
+| 44 | 以 overlay 替換內建工作流的 `review-plan` 閘門，才能傳入核准決定 | 內建工作流已公開兩個 `verdict_input` | `workflows/speckit/workflow.yml` |
+| 45 | `needs-clarification` 直接編輯 Markdown，不要重跑階段 | 依 Revisit stage 以相同 slug 重跑該階段，再重跑 decide | `docs/guides/assessment.md` |
+| 46 | Goose、Kiro CLI 的呼叫寫法不明 | CLI 顯示為 `/speckit.specify` | 實跑兩種整合的初始化 |
+| 47 | `commit_style` 範例未註明預設值 | 預設為 `fixed` | 實際安裝的 `git-config.yml` |
+| 48 | 9.1 Q1 的「GitHub 內部數據」（減少 40%、提升 35%、減少 50%） | 查無出處，**刪除**；改列可查證的外部觀察 | 官方倉庫與文件均無此數據 |
+| 49 | 9.1 Q4 以 analyze 評估變更影響；9.2 陷阱 2 建議在 CI 自動執行 analyze | analyze 只檢查工件一致性，也不適合作為 CI 閘門 | `templates/commands/analyze.md`；與 3.3 節矛盾 |
+| 50 | 內文 5 處章節編號沿用舊版（如「3.7 節」「2.13 節」） | 更正為現行編號 | 逐一比對連結目標 |
+| 51 | 15 個官方文件站連結已失效（404） | 改為重新編排後的網址 | 逐一送出請求確認 |
+| 52 | 附錄 C 缺少 `integration scaffold`、`workflow step search`、`bundle list --json` 等 | 已補上 | 由 CLI 程式定義匯出全部子指令 |
+
+#### v18.0 修正（保留）
 
 | # | 舊版內容 | 修正為 | 依據 |
 | --- | --- | --- | --- |
@@ -6089,30 +6877,37 @@ specify artifact lookup <lookupId> --json
 
 | 驗證項目 | 方法 | 結果 |
 | --- | --- | --- |
-| 事實來源 | 以 `gh api` 下載 v1.2.5 tag 的 README、`spec-driven.md`、CHANGELOG、`docs/**`、`templates/**`、`extensions/**`、`workflows/**`、Catalog JSON，以及 `src/specify_cli` 的 init、self、artifact 等原始碼，逐節比對 | 修正 35 項（F.2） |
-| 指令與旗標 | 書中所有 `specify …` 子指令與選項，逐一對照 references 與 typer 定義 | 不一致者已修正；附錄 C 為最終對照 |
-| 檢查腳本 | `check_spec.py`、`check_tasks.py` 以正面與負面 fixture 執行，並以官方 `spec-template.md` 原檔測試 | 結果與附錄 B 的測試案例表一致 |
-| 目錄與錨點 | 組裝腳本依 Hugo 規則產生 `##`／`###` 目錄；以 `hugo` 建置後，比對輸出頁所有 `href="#…"` 與 `<h*>` 的 id | 359 個標題 ID、505 個頁內連結，**0 個無法解析**；目錄收錄 118 個 `##`／`###` 連結。重複的 H4 標題（如「何時使用」）由 Hugo 自動加上 `-1`、`-2` 後綴，沒有被連結引用 |
-| Markdown 格式 | 以 repo 內的 `check-md.ps1`、`check-toc.ps1` 檢查，並與改版前的數量比較 | v17.0 共 83 筆（MD009 23、MD022 5、MD032 55）；v18.0 為 **0 筆**。僅剩 1 筆 MD040，是 4 反引號巢狀區塊內層結尾的已知誤報。`check-toc.ps1`：TOC 連結全部可以對應，有編號的標題全部收錄 |
-| Mermaid | 以 repo 內的 `test-mermaid-syntax.ps1` 檢查，並以 mermaid-cli 11.x（與網站載入的 mermaid@11 相同主版本）實際渲染全部圖表 | 11 張圖表全部渲染成功（mermaid-cli 11.17.0）。gitGraph 以數字開頭的分支名稱必須加引號，否則會出現 Syntax error，本版已修正。另外，43 個 bash 區塊通過 `bash -n`，PowerShell 區塊通過 PowerShell Parser，10 個 YAML 與 3 個 JSON 區塊可以正確解析 |
+| 事實來源 | 下載 v1.2.5 與 v1.5.1 兩個 tag 的原始碼，比對 README、CHANGELOG、`docs/**`、`templates/**`、`extensions/**`、`workflows/**` 與 Catalog JSON | 修正 17 項（F.2 #36–#52） |
+| CLI 實跑 | 在暫存目錄以 `uvx` 執行 v1.5.1（Windows 11、Python 3.14、PowerShell 7） | 初始化 8 種整合、腳本類型切換、覆寫與預設組合、Catalog 政策、工作流執行／暫停／續跑／定義匯出、function、MCP `tools/list` 均已執行 |
+| 指令與旗標 | 由 CLI 程式定義匯出兩個版本的全部子指令並比較 | v1.5.1 共 94 個子指令；比 v1.2.5 多 4 個（`workflow definition` 與 `workflow function` 三項），沒有減少 |
+| 檢查腳本 | `check_tasks.py` 以附錄 B.4 的正反案例執行；`check_spec.py` 以官方 `spec-template.md` 原檔執行 | 與附錄 B 的結果表一致 |
+| 目錄與錨點 | 以 `hugo` 建置後，比對輸出頁所有 `href="#…"` 與元素 id | 383 個標題 ID、534 個頁內連結，**0 個無法解析**；目錄 119 個 `##`／`###` 連結全部對應 |
+| 外部連結 | 逐一送出請求；GitHub 倉庫另以 API 確認存在 | 官方文件站連結全部為 200；部分第三方網站在查證環境連不上，列入 F.4 #7 |
+| Markdown 格式 | `check-md.ps1`、`check-toc.ps1` | 0 筆格式問題；僅剩 1 筆 MD040，是 4 反引號巢狀區塊的已知誤報 |
+| 程式碼區塊 | bash 以 `bash -n`、PowerShell 以 Parser、YAML／JSON／Python 以解析器檢查 | 57 個 bash、4 個 PowerShell、15 個 YAML、5 個 JSON、3 個 Python 區塊全部通過 |
+| Mermaid | `test-mermaid-syntax.ps1`，並比對圖表原始碼 | 11 張圖表沒有修改，語法檢查通過；渲染結果沿用 v18.0 的驗證，本版沒有重新渲染 |
 
-**本版未實際執行 Spec-Kit CLI**：依改版決策，本版只以官方原始檔與原始碼比對，沒有安裝 v1.2.5 實際執行指令。書中的「預期產出」是依官方指令定義與模板撰寫的範例，不是實際執行的輸出擷取。
+**沒有實際執行的部分**：需要 AI 代理的 `/speckit.*` 指令、需要模型的 `command`／`prompt` 工作流步驟、`self upgrade`、需要憑證的私有 Catalog，以及 macOS／Linux 環境。第四、五章的「預期產出」仍是依官方指令定義與模板撰寫的範例，不是代理的實際輸出。
 
 ### F.4 待確認事項
 
 | # | 項目 | 原因 | 建議的確認方式 |
 | --- | --- | --- | --- |
-| 1 | 各代理實際顯示的指令名稱（尤其 Kiro CLI、Goose 的呼叫方式） | 官方文件只描述安裝路徑 | 以 uvx 執行 v1.2.5 初始化後觀察 |
-| 2 | `specify artifact info` 對專案本地覆寫顯示的實際 JSON | 本版沒有實際執行 | 建立 override 後執行一次並更新 3.2 節的預期結果 |
-| 3 | MCP 工具清單 | 實驗性介面，可能在下一版變動 | 每次升級時比對 `docs/reference/mcp.md` |
+| 1 | 各代理聊天視窗實際顯示的指令名稱 | 本版只確認 CLI 顯示的寫法與安裝檔名，沒有啟動代理 | 在實際使用的代理中輸入 `/speckit` 查看 |
+| 2 | PowerShell 7 成為必要條件的確切版本 | 官方只說「下一個 minor 版本」，v1.6.0 尚未發布 | 升級前閱讀該版 CHANGELOG |
+| 3 | MCP 工具清單 | 實驗性介面，可能變動 | 每次升級時以 `tools/list` 比對 |
 | 4 | 社群擴充 ID（6.2、9.1 Q9） | 社群 Catalog 變動頻繁 | 以 `specify extension info <id>` 確認 |
-| 5 | GitHub Actions 版本（3.3 節 CI 範例中的 `actions/checkout@v5`） | 以撰寫當下的版本為準 | 依組織的 Actions 釘選政策調整 |
+| 5 | GitHub Actions 版本（3.3 節的 `actions/checkout@v5`） | 沿用前版，本版沒有查證是否有新版 | 依組織的 Actions 釘選政策調整 |
+| 6 | `< /dev/null` 使閘門中止的行為（6.4 節） | 只在 Windows 的 Git Bash 觀察到，Linux 未測 | 在實際的 CI runner 上執行一次 |
+| 7 | 部分第三方網站連結（npm、Specstride、Entalpa 等） | 查證環境的網路連不上，無法判斷是否有效 | 從一般網路開啟確認 |
+
+v18.0 的待確認事項中，「`artifact info` 對覆寫顯示的實際 JSON」已實跑確認並更新 3.2 節；其餘併入上表。
 
 ---
 
 ## 結語
 
-Spec-Kit 從 v1.0 到 v1.2.5 的兩個月間，從「一套 SDD 指令」擴展為「讓 AI 代理遵循可稽核流程的工具組」：三條流程入口、可組合的擴充機制、私有 Catalog 與認證，以及唯讀的自省介面。然而，工具愈完整，愈要記得本書反覆強調的一件事：**Spec-Kit 提供的是檢查點，品質由人把關**。
+Spec-Kit 從 v1.0 到 v1.5.1 的四個月間，從「一套 SDD 指令」擴展為「讓 AI 代理遵循可稽核流程的工具組」：三條流程入口、可組合的擴充機制、私有 Catalog 與認證，以及唯讀的自省介面。然而，工具愈完整，愈要記得本書反覆強調的一件事：**Spec-Kit 提供的是檢查點，品質由人把關**。
 
 ### 核心要點回顧
 
@@ -6126,7 +6921,7 @@ Spec-Kit 從 v1.0 到 v1.2.5 的兩個月間，從「一套 SDD 指令」擴展�
 
 | 時程 | 行動 |
 | --- | --- |
-| 第 1 週 | 安裝 v1.2.5，選一個小功能走完完整路徑；把附錄 B 的 PR 範本加入倉庫 |
+| 第 1 週 | 安裝 v1.5.1（Windows 先備妥 PowerShell 7），選一個小功能走完完整路徑；把附錄 B 的 PR 範本加入倉庫 |
 | 第 1 個月 | 建立組織守則與第一個內部預設；CI 加入 `check_spec.py`、`check_tasks.py` |
 | 第 1 季 | 建立私有 Catalog 與組織 Bundle；導入 Bug fixing 流程；選定規格持久化模型 |
 | 持續 | 每次升級時閱讀 CHANGELOG 與附錄 D 的模式，更新附錄 F 的待確認事項 |
@@ -6142,5 +6937,5 @@ Spec-Kit 從 v1.0 到 v1.2.5 的兩個月間，從「一套 SDD 指令」擴展�
 
 **祝您在 Spec-Driven Development 的旅程中順利！** 🚀
 
-*文件版本：v18.0 | 適用 Spec-Kit v1.2.5*
-*最後更新：2026-10-30*
+*文件版本：v19.0 | 適用 Spec-Kit v1.5.1*
+*最後更新：2026-12-22*
