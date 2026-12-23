@@ -1,6 +1,6 @@
 +++
 date = '2026-06-18T17:44:26+08:00'
-lastmod = '2026-12-03T18:00:00+08:00'
+lastmod = '2026-12-23T12:00:00+08:00'
 draft = false
 title = 'Claude Code 工具教學手冊'
 aliases = ['/posts/教學/ai開發/claude-code-cli-教學手冊/']
@@ -10,13 +10,13 @@ categories = ['教學']
 
 # Claude Code 工具教學手冊
 
-> **版本**：v4.0（2026-12-03）；v3.0 以前名為《Claude Code CLI 教學手冊》
+> **版本**：v5.0（2026-12-23）；v3.0 以前名為《Claude Code CLI 教學手冊》
 >
 > **適用對象**：系統分析師、軟體架構師、後端工程師、前端工程師、DevOps工程師、SRE工程師、AI工程師、企業資訊部門、Framework維護團隊、Legacy System維護團隊
 >
 > **內容定位**：本手冊以 Claude Code **CLI** 為核心，涵蓋 **Claude Desktop 的 Code 分頁**（第34章）與 **Claude Code for VS Code 擴充套件**（第35章，含 JetBrains 對照），說明安裝、設定、指令、Agent 架構、MCP 整合、跨介面治理與企業導入實務。全書以「企業標準技術白皮書」等級撰寫：每一條規範都附範例，並說明人工如何審查與驗證 AI 依規範產出的結果。可與專案內其他 Claude Code 相關手冊（生態圈版、資深同仁版等）並行參考
 >
-> **對齊基準**：官方文件 `code.claude.com/docs`（2026-12-03 下載 `llms.txt` 所列全部 220 頁原始 Markdown）與 Changelog 至 **Claude Code v2.1.335（2026-12-03）**；指令旗標以本機 Claude Code v2.1.334 的 `--help`（含 22 個子指令）逐一比對；VS Code 設定以擴充套件 2.1.335 的 `package.json` 逐鍵比對；設定／Hook／MCP／Subagent／Skill／VS Code／`launch.json` 範例皆經第30章的檢查工具實際執行，另以 `claude -p --model haiku` 實測工作區信任與設定錯誤回報等行為（第29.9章），細節見附錄I（v4.0）、附錄H（v3.0）與附錄G（v2.0）
+> **對齊基準**：官方文件 `code.claude.com/docs`（2026-12-22 下載 `llms.txt` 所列全部 238 頁原始 Markdown）與 Changelog 至 **Claude Code v2.1.355**；指令旗標以本機 Claude Code v2.1.355 的 `--help` 比對；設定／Hook／MCP／Subagent／Skill／VS Code／`launch.json` 範例皆經第30章的檢查工具實際執行，另以 `claude -p --model haiku` 實測 Headless 與權限行為（第29.10章；本機已自動更新，實測版本為 v2.1.357）。各版的依據、實測與待確認項目見附錄J（v5.0）、附錄I（v4.0）、附錄H（v3.0）與附錄G（v2.0）
 >
 > **授權**：內部教育訓練使用
 
@@ -29,16 +29,33 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
 | 角色 | 建議優先閱讀章節 |
 |---|---|
 | 新進工程師 | 第1、3、4、6、7、11、32章；依使用的介面加讀第34或35章 |
-| 後端／前端工程師 | 第8、9、14、17、18、35章 |
+| 後端／前端工程師 | 第8、9、14、17（含 Claude Ship）、18、35章 |
 | 架構師／系統分析師 | 第2、13、15、16、26、31章 |
 | DevOps／SRE | 第5、12、19、20、28、29、32、33章 |
-| 企業資訊部門主管 | 第21、25、28、33、36章、附錄I |
+| 企業資訊部門主管 | 第21、25、28、33、36章、附錄J |
 | Legacy System維護團隊 | 第15、16章 |
 | 平台／AI賦能團隊 | 第9、10、26、27、29、30、31、33～36章 |
-| 資安／稽核人員 | 第6.6、12、19、28、30、31、34.11、36.3章 |
+| 資安／稽核人員 | 第6.6、12、17（Claude Approvals）、19（Sandbox 導入與驗證）、28、30、31、34.11、36.3章 |
 | 使用 Desktop／VS Code 的團隊 | 第34、35、36章，再回到第5、6.6章理解共用的設定與權限 |
 
 本手冊每一章的結構固定為：**本章目標 → 概念與規範 → 範例 → 實務建議／注意 → 本章審查與驗證清單**。「本章審查與驗證清單」是 v2.0 新增的固定段落，列出 AI 依本章規範產出內容時最常見的錯誤、正確寫法，以及人工可執行的驗證方式；第30章則把這些驗證方式整理成可直接放進 CI 的檢查工具。
+
+### v5.0 重點變更速覽（v2.1.335 → v2.1.355）
+
+若你讀過 v4.0，以下是本次改版中**會改變既有設定、腳本或判斷**的項目（完整清單見附錄J.2，升級程序見第33.7章）：
+
+| 主題 | v4.0（v2.1.335）說法 | v5.0（v2.1.355）現況 | 章節 |
+|---|---|---|---|
+| 預設模型 | 多數方案為 Opus 5.5；`sonnet`＝Sonnet 5.5 | v2.1.354 起多數方案與供應商的 `opus`＝**Opus 5.6**、`sonnet`＝**Sonnet 5.6**；**Enterprise 的預設仍是 Opus 5.5**，5.6 需管理員開放；Foundry 預設為 Sonnet 5.6 | 5、20 |
+| Effort | 沿用既有設定 | Opus 5.6／Sonnet 5.6 從 `medium` 開始，為 5.5 存的等級**不會帶過來**；管理員可用 `lockedEffortLevel` 鎖定 | 5 |
+| Bash allow 規則 | `Bash(rm *)` 一類規則也涵蓋 `xargs` 執行的同名指令 | v2.1.347 起**不再涵蓋**，會改為詢問，`claude -p` 則直接拒絕 | 6、33.7 |
+| `acceptEdits` | 自動核准工作目錄內的常見檔案操作 | v2.1.340 起**每次 `mv` 都會詢問**；無人值守流程要明確允許 | 6、33.7 |
+| `CLAUDE_CONFIG_DIR` | 改變設定目錄 | v2.1.347 起設定後**不再載入 `~/.claude` 的指示** | 11、33.7 |
+| Sandbox 與 Auto Mode | `autoAllowBashIfSandboxed` 可免詢問 | v2.1.345 起在 **Auto Mode 不再自動放行**；v2.1.341 起沙箱內指令**預設讀不到 SSH、雲端等已存的登入資料** | 19 |
+| `claude -p` 結束碼 | 多數情況結束碼為 0 | Skill 組不出 prompt（v2.1.346）、Auto Mode 無法檢查動作（v2.1.337）時改為**結束碼 1** | 29 |
+| Hooks | `mcp_tool` Hook 失敗時的行為未細分 | v2.1.353～354 起連線中斷時會重試，部分情況會阻擋；以 `onFailure` 明確指定 | 12 |
+| TLS | 憑證只要受信任即可 | v2.1.347 起**拒絕未標示為 CA 的根／中繼憑證** | 28、33.7 |
+| 新內容 | — | Sandbox 導入與疑難排解（第19章）、Claude Ship（第17章）、第33.7章升級指引、附錄J | 17、19、33.7、附錄J |
 
 ### v4.0 重點變更速覽（v2.1.327 → v2.1.335）
 
@@ -108,7 +125,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [1.7 版本節奏與更新追蹤](#17-版本節奏與更新追蹤)
   - [1.8 v2.1.300～v2.1.327 新功能與行為變更地圖（v3.0 新增）](#18-v21300v21327-新功能與行為變更地圖v30-新增)
   - [1.9 v2.1.328～v2.1.335 新功能與行為變更地圖（v4.0 新增）](#19-v21328v21335-新功能與行為變更地圖v40-新增)
-  - [1.10 本章審查與驗證清單](#110-本章審查與驗證清單)
+  - [1.10 v2.1.336～v2.1.355 新功能與行為變更地圖（v5.0 新增）](#110-v21336v21355-新功能與行為變更地圖v50-新增)
+  - [1.11 本章審查與驗證清單](#111-本章審查與驗證清單)
 - [第 2 章 Claude Code 架構原理](#第-2-章-claude-code-架構原理)
   - [2.1 Agent Loop（代理人迴圈）](#21-agent-loop代理人迴圈)
   - [2.2 Context 管理與 Token 管理](#22-context-管理與-token-管理)
@@ -131,7 +149,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [3.9 企業大量部署與版本鎖定](#39-企業大量部署與版本鎖定)
   - [3.10 解除安裝與疑難排解](#310-解除安裝與疑難排解)
   - [3.11 版本下限檢查與 v2.1.300 以後的安裝變更（v3.0 新增）](#311-版本下限檢查與-v21300-以後的安裝變更v30-新增)
-  - [3.12 本章審查與驗證清單](#312-本章審查與驗證清單)
+  - [3.12 v2.1.336～v2.1.355 的安裝、憑證鏈與更新變更（v5.0 新增）](#312-v21336v21355-的安裝憑證鏈與更新變更v50-新增)
+  - [3.13 本章審查與驗證清單](#313-本章審查與驗證清單)
 - [第 4 章 Authentication](#第-4-章-authentication)
   - [4.1 帳號類型](#41-帳號類型)
   - [4.2 登入方式](#42-登入方式)
@@ -142,7 +161,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [4.6 認證優先順序與排查](#46-認證優先順序與排查)
   - [4.7 Claude Models on Google Cloud（Anthropic 代管）與登入到期管理（v3.0 新增）](#47-claude-models-on-google-cloudanthropic-代管與登入到期管理v30-新增)
   - [4.8 v2.1.328～v2.1.335 登入治理更新（v4.0 新增）](#48-v21328v21335-登入治理更新v40-新增)
-  - [4.9 本章審查與驗證清單](#49-本章審查與驗證清單)
+  - [4.9 v2.1.336～v2.1.355 的登入與帳號變更（v5.0 新增）](#49-v21336v21355-的登入與帳號變更v50-新增)
+  - [4.10 本章審查與驗證清單](#410-本章審查與驗證清單)
 - [第 5 章 Claude Code 設定管理](#第-5-章-claude-code-設定管理)
   - [5.1 settings.json 三層架構](#51-settingsjson-三層架構)
   - [5.2 優先順序](#52-優先順序)
@@ -153,7 +173,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [5.7 互動調整與單次 Session 覆寫](#57-互動調整與單次-session-覆寫)
   - [5.8 設定鍵補遺：v2.1.300～v2.1.327 新增、移除與範圍限制（v3.0 新增）](#58-設定鍵補遺v21300v21327-新增移除與範圍限制v30-新增)
   - [5.9 設定鍵與模型補遺：v2.1.328～v2.1.335（v4.0 新增）](#59-設定鍵與模型補遺v21328v21335v40-新增)
-  - [5.10 本章審查與驗證清單](#510-本章審查與驗證清單)
+  - [5.10 Opus 5.6／Sonnet 5.6 與設定鍵補遺：v2.1.336～v2.1.355（v5.0 新增）](#510-opus-56sonnet-56-與設定鍵補遺v21336v21355v50-新增)
+  - [5.11 本章審查與驗證清單](#511-本章審查與驗證清單)
 - [第 6 章 CLI 指令大全](#第-6-章-cli-指令大全)
   - [6.1 指令依生命週期分類](#61-指令依生命週期分類)
   - [6.2 Session 操作](#62-session-操作)
@@ -175,7 +196,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [6.7 Slash Commands 速查](#67-slash-commands-速查)
   - [6.8 v2.1.300～v2.1.327 旗標、子指令與 Slash Command 補遺（v3.0 新增）](#68-v21300v21327-旗標子指令與-slash-command-補遺v30-新增)
   - [6.9 v2.1.328～v2.1.335 旗標、子指令與 Slash Command 補遺（v4.0 新增）](#69-v21328v21335-旗標子指令與-slash-command-補遺v40-新增)
-  - [6.10 本章審查與驗證清單](#610-本章審查與驗證清單)
+  - [6.10 v2.1.336～v2.1.355 旗標、指令與權限行為補遺（v5.0 新增）](#610-v21336v21355-旗標指令與權限行為補遺v50-新增)
+  - [6.11 本章審查與驗證清單](#611-本章審查與驗證清單)
 - [第 7 章 Hotkey 大全](#第-7-章-hotkey-大全)
   - [7.1 終端機層級快捷鍵](#71-終端機層級快捷鍵)
   - [7.2 Claude Code Session 內快捷鍵](#72-claude-code-session-內快捷鍵)
@@ -184,7 +206,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [7.5 終端機與編輯模式設定](#75-終端機與編輯模式設定)
   - [7.6 介面設定與快捷鍵補遺（v3.0 新增）](#76-介面設定與快捷鍵補遺v30-新增)
   - [7.7 互動介面補遺：v2.1.328～v2.1.335（v4.0 新增）](#77-互動介面補遺v21328v21335v40-新增)
-  - [7.8 本章審查與驗證清單](#78-本章審查與驗證清單)
+  - [7.8 快捷鍵與互動介面補遺：v2.1.336～v2.1.355（v5.0 新增）](#78-快捷鍵與互動介面補遺v21336v21355v50-新增)
+  - [7.9 本章審查與驗證清單](#79-本章審查與驗證清單)
 - [第 8 章 Context Engineering](#第-8-章-context-engineering)
   - [8.1 Context Window 組成](#81-context-window-組成)
   - [8.2 壓縮（Compaction）與重用](#82-壓縮compaction與重用)
@@ -193,7 +216,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [8.5 Checkpoints 與 Rewind（對話回溯）](#85-checkpoints-與-rewind對話回溯)
   - [8.6 Context 與快取的行為變更（v3.0 新增）](#86-context-與快取的行為變更v30-新增)
   - [8.7 Context 與壓縮的行為變更（v4.0 新增）](#87-context-與壓縮的行為變更v40-新增)
-  - [8.8 本章審查與驗證清單](#88-本章審查與驗證清單)
+  - [8.8 自動壓縮視窗與快取的 v5.0 變更（v5.0 新增）](#88-自動壓縮視窗與快取的-v50-變更v50-新增)
+  - [8.9 本章審查與驗證清單](#89-本章審查與驗證清單)
 - [第 9 章 Agent 系統](#第-9-章-agent-系統)
   - [9.1 概念釐清：Agent / Sub Agent / Multi Agent](#91-概念釐清agent--sub-agent--multi-agent)
   - [9.2 何時該建立 Sub Agent](#92-何時該建立-sub-agent)
@@ -207,7 +231,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [9.10 跨 Session 訊息傳遞（Cross-session Messaging）](#910-跨-session-訊息傳遞cross-session-messaging)
   - [9.11 Projects：雲端長期協作與五種平行方式的選擇（v3.0 新增）](#911-projects雲端長期協作與五種平行方式的選擇v30-新增)
   - [9.12 平行作業與排程的 v4.0 補遺（v4.0 新增）](#912-平行作業與排程的-v40-補遺v40-新增)
-  - [9.13 本章審查與驗證清單](#913-本章審查與驗證清單)
+  - [9.13 平行作業的 v5.0 變更（v5.0 新增）](#913-平行作業的-v50-變更v50-新增)
+  - [9.14 本章審查與驗證清單](#914-本章審查與驗證清單)
 - [第 10 章 Agents 目錄](#第-10-章-agents-目錄)
   - [10.1 子 Agent 定義檔格式](#101-子-agent-定義檔格式)
   - [10.2 載入順序](#102-載入順序)
@@ -217,7 +242,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [10.6 實務範例：團隊共用子 Agent](#106-實務範例團隊共用子-agent)
   - [10.7 Subagent 的 Effort、模型與權限行為變更（v3.0 新增）](#107-subagent-的-effort模型與權限行為變更v30-新增)
   - [10.8 Windows 換行與同名定義檔的修正（v4.0 新增）](#108-windows-換行與同名定義檔的修正v40-新增)
-  - [10.9 本章審查與驗證清單](#109-本章審查與驗證清單)
+  - [10.9 Subagent 定義與載入的 v5.0 變更（v5.0 新增）](#109-subagent-定義與載入的-v50-變更v50-新增)
+  - [10.10 本章審查與驗證清單](#1010-本章審查與驗證清單)
 - [第 11 章 CLAUDE.md](#第-11-章-claudemd)
   - [11.1 用途](#111-用途)
   - [11.2 四層檔案](#112-四層檔案)
@@ -229,7 +255,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [11.8 大型團隊與 Monorepo 的記憶治理](#118-大型團隊與-monorepo-的記憶治理)
   - [11.9 CLAUDE.md 沒生效時的排查（v3.0 新增）](#119-claudemd-沒生效時的排查v30-新增)
   - [11.10 CLAUDE.md 與記憶的 v4.0 修正（v4.0 新增）](#1110-claudemd-與記憶的-v40-修正v40-新增)
-  - [11.11 本章審查與驗證清單](#1111-本章審查與驗證清單)
+  - [11.11 記憶載入的 v5.0 變更：`CLAUDE_CONFIG_DIR` 與 `MEMORY.md`（v5.0 新增）](#1111-記憶載入的-v50-變更claude_config_dir-與-memorymdv50-新增)
+  - [11.12 本章審查與驗證清單](#1112-本章審查與驗證清單)
 - [第 12 章 Hooks](#第-12-章-hooks)
   - [12.1 生命週期事件](#121-生命週期事件)
   - [12.2 Handler 類型](#122-handler-類型)
@@ -239,7 +266,12 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [12.6 Hook 測試與除錯](#126-hook-測試與除錯)
   - [12.7 Hooks 的 v2.1.300～v2.1.327 行為變更與 Code Mode（v3.0 新增）](#127-hooks-的-v21300v21327-行為變更與-code-modev30-新增)
   - [12.8 v2.1.328～v2.1.335 的 Hook 變更：`PreSkillShellCommand` 與 `Interrupt`（v4.0 新增）](#128-v21328v21335-的-hook-變更preskillshellcommand-與-interruptv40-新增)
-  - [12.9 本章審查與驗證清單](#129-本章審查與驗證清單)
+  - [12.9 v2.1.336～v2.1.355 的 Hook 變更：`Interrupt` 輸入、附件檢查與失敗處理（v5.0 新增）](#129-v21336v21355-的-hook-變更interrupt-輸入附件檢查與失敗處理v50-新增)
+    - [12.9.1 `Interrupt`：記錄被中斷的回合](#1291-interrupt記錄被中斷的回合)
+    - [12.9.2 檢查隨提示送出的附件](#1292-檢查隨提示送出的附件)
+    - [12.9.3 Hook 失敗時到底會不會擋](#1293-hook-失敗時到底會不會擋)
+    - [12.9.4 與 Auto Mode 的交互](#1294-與-auto-mode-的交互)
+  - [12.10 本章審查與驗證清單](#1210-本章審查與驗證清單)
 - [第 13 章 MCP 整合](#第-13-章-mcp-整合)
   - [13.1 MCP 概念](#131-mcp-概念)
   - [13.2 設定與管理](#132-設定與管理)
@@ -249,7 +281,11 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [13.6 MCP 疑難排解](#136-mcp-疑難排解)
   - [13.7 MCP 的 v3.0 變更：stdin 匯入、MCP Tasks 與核准名稱（v3.0 新增）](#137-mcp-的-v30-變更stdin-匯入mcp-tasks-與核准名稱v30-新增)
   - [13.8 MCP 的 v4.0 變更：連接器、MCP Skills 與拒絕清單（v4.0 新增）](#138-mcp-的-v40-變更連接器mcp-skills-與拒絕清單v40-新增)
-  - [13.9 本章審查與驗證清單](#139-本章審查與驗證清單)
+  - [13.9 MCP 的 v5.0 變更：參數層級規則、MCP 事件與登入（v5.0 新增）](#139-mcp-的-v50-變更參數層級規則mcp-事件與登入v50-新增)
+    - [13.9.1 以參數限制 MCP 工具](#1391-以參數限制-mcp-工具)
+    - [13.9.2 MCP 事件：讓 Server 主動喚醒 Claude（Beta）](#1392-mcp-事件讓-server-主動喚醒-claudebeta)
+    - [13.9.3 其他變更](#1393-其他變更)
+  - [13.10 本章審查與驗證清單](#1310-本章審查與驗證清單)
 - [第 14 章 使用 Claude Code 開發 Web Application](#第-14-章-使用-claude-code-開發-web-application)
   - [14.1 通用工作流程](#141-通用工作流程)
   - [14.2 Spring Boot（Java/Kotlin）](#142-spring-bootjavakotlin)
@@ -277,7 +313,18 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [17.4 Worktree 分支隔離與 `/code-review`](#174-worktree-分支隔離與-code-review)
   - [17.5 Commit 與 PR 的 AI 協作標註](#175-commit-與-pr-的-ai-協作標註)
   - [17.6 Git 與 Worktree 的權限行為變更（v3.0 新增）](#176-git-與-worktree-的權限行為變更v30-新增)
-  - [17.7 本章審查與驗證清單](#177-本章審查與驗證清單)
+  - [17.7 Git 與檔案指令的 v5.0 權限變更（v5.0 新增）](#177-git-與檔案指令的-v50-權限變更v50-新增)
+  - [17.8 以 `/ship` 與 `/steward` 把變更送到可合併狀態（v5.0 新增）](#178-以-ship-與-steward-把變更送到可合併狀態v50-新增)
+  - [17.9 Claude Ship：組織付費的審查與維護代理（v5.0 新增）](#179-claude-ship組織付費的審查與維護代理v50-新增)
+    - [建議導入順序](#建議導入順序)
+    - [PR Steward 的使用與限制](#pr-steward-的使用與限制)
+  - [17.10 Claude Approvals 政策檔與人工核准（v5.0 新增）](#1710-claude-approvals-政策檔與人工核准v50-新增)
+    - [最容易寫錯的四個預設值](#最容易寫錯的四個預設值)
+    - [可直接套用的起始政策（先觀察、排除作者）](#可直接套用的起始政策先觀察排除作者)
+    - [離線檢查政策檔](#離線檢查政策檔)
+    - [從觀察切換為強制](#從觀察切換為強制)
+  - [17.11 以 `/eval-builder` 量測並調整審查品質（v5.0 新增）](#1711-以-eval-builder-量測並調整審查品質v50-新增)
+  - [17.12 本章審查與驗證清單](#1712-本章審查與驗證清單)
 - [第 18 章 測試工程](#第-18-章-測試工程)
   - [18.1 測試生成工作流程](#181-測試生成工作流程)
   - [18.2 各類型測試](#182-各類型測試)
@@ -292,7 +339,20 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [19.4 Sandboxing：第三層防護](#194-sandboxing第三層防護)
   - [19.5 Sandbox 的 v2.1.300～v2.1.327 變更：自動放行預設翻轉與新鍵（v3.0 新增）](#195-sandbox-的-v21300v21327-變更自動放行預設翻轉與新鍵v30-新增)
   - [19.6 Sandbox 與 Windows 指令執行的 v4.0 變更（v4.0 新增）](#196-sandbox-與-windows-指令執行的-v40-變更v40-新增)
-  - [19.7 本章審查與驗證清單](#197-本章審查與驗證清單)
+  - [19.7 Sandbox 的 v2.1.336～v2.1.355 變更（v5.0 新增）](#197-sandbox-的-v21336v21355-變更v50-新增)
+  - [19.8 Sandbox 規則參考：檔案、憑證、網路與逃生門（v5.0 新增）](#198-sandbox-規則參考檔案憑證網路與逃生門v50-新增)
+    - [19.8.1 平台需求與涵蓋範圍](#1981-平台需求與涵蓋範圍)
+    - [19.8.2 憑證：哪些預設隱藏、哪些沒有](#1982-憑證哪些預設隱藏哪些沒有)
+    - [19.8.3 檔案：寫入、讀取與「先問再開放」](#1983-檔案寫入讀取與先問再開放)
+    - [19.8.4 網路：未列入白名單的主機由權限模式決定](#1984-網路未列入白名單的主機由權限模式決定)
+    - [19.8.5 逃生門：排除指令與沙箱外重試](#1985-逃生門排除指令與沙箱外重試)
+  - [19.9 企業以 Managed 設定強制 Sandbox（v5.0 新增）](#199-企業以-managed-設定強制-sandboxv50-新增)
+  - [19.10 Sandbox 分階段導入與驗證步驟（v5.0 新增）](#1910-sandbox-分階段導入與驗證步驟v50-新增)
+    - [19.10.1 導入階段](#19101-導入階段)
+    - [19.10.2 五項驗證](#19102-五項驗證)
+    - [19.10.3 探測腳本](#19103-探測腳本)
+  - [19.11 Sandbox 疑難排解（v5.0 新增）](#1911-sandbox-疑難排解v50-新增)
+  - [19.12 本章審查與驗證清單](#1912-本章審查與驗證清單)
 - [第 20 章 Token 與成本管理](#第-20-章-token-與成本管理)
   - [20.1 成本驅動因子](#201-成本驅動因子)
   - [20.2 查看用量](#202-查看用量)
@@ -300,7 +360,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [20.4 用量可視化：`/usage`、Analytics、OpenTelemetry](#204-用量可視化usageanalyticsopentelemetry)
   - [20.5 OpenTelemetry 欄位變更與模型成本異動（v3.0 新增）](#205-opentelemetry-欄位變更與模型成本異動v30-新增)
   - [20.6 OpenTelemetry 與成本的 v4.0 變更（v4.0 新增）](#206-opentelemetry-與成本的-v40-變更v40-新增)
-  - [20.7 本章審查與驗證清單](#207-本章審查與驗證清單)
+  - [20.7 5.6 模型計價與遙測口徑變更（v5.0 新增）](#207-56-模型計價與遙測口徑變更v50-新增)
+  - [20.8 本章審查與驗證清單](#208-本章審查與驗證清單)
 - [第 21 章 團隊導入指南](#第-21-章-團隊導入指南)
   - [21.1 分階段導入流程](#211-分階段導入流程)
   - [21.2 治理模式](#212-治理模式)
@@ -310,13 +371,15 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [21.6 Onboarding 工具箱](#216-onboarding-工具箱)
   - [21.7 v3.0 治理檢查項補充（v3.0 新增）](#217-v30-治理檢查項補充v30-新增)
   - [21.8 v4.0 治理檢查項補充（v4.0 新增）](#218-v40-治理檢查項補充v40-新增)
-  - [21.9 本章審查與驗證清單](#219-本章審查與驗證清單)
+  - [21.9 v5.0 治理檢查項補充（v5.0 新增）](#219-v50-治理檢查項補充v50-新增)
+  - [21.10 本章審查與驗證清單](#2110-本章審查與驗證清單)
 - [第 22 章 Claude Code 最佳實務](#第-22-章-claude-code-最佳實務)
   - [22.1 20 個最佳實務](#221-20-個最佳實務)
   - [22.2 20 個常見錯誤](#222-20-個常見錯誤)
   - [22.3 20 個效能優化技巧](#223-20-個效能優化技巧)
   - [22.4 官方整理的常見失敗模式](#224-官方整理的常見失敗模式)
-  - [22.5 本章審查與驗證清單](#225-本章審查與驗證清單)
+  - [22.5 v2.1.336～v2.1.355 的實務更新：把「希望」與「強制」分開（v5.0 新增）](#225-v21336v21355-的實務更新把希望與強制分開v50-新增)
+  - [22.6 本章審查與驗證清單](#226-本章審查與驗證清單)
 - [第 23 章 Claude Code Prompt Library](#第-23-章-claude-code-prompt-library)
   - [23.1 分類架構](#231-分類架構)
   - [23.2 範本（可直接複製套用）](#232-範本可直接複製套用)
@@ -347,7 +410,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [26.3 Dynamic Workflows 實務](#263-dynamic-workflows-實務)
   - [26.4 `/batch`：大規模 Worktree 隔離批次處理](#264-batch大規模-worktree-隔離批次處理)
   - [26.5 Dynamic Workflows 的開關、成本與 v3.0 行為變更（v3.0 新增）](#265-dynamic-workflows-的開關成本與-v30-行為變更v30-新增)
-  - [26.6 本章審查與驗證清單](#266-本章審查與驗證清單)
+  - [26.6 續跑、並行上限與團隊任務的 v5.0 變更（v5.0 新增）](#266-續跑並行上限與團隊任務的-v50-變更v50-新增)
+  - [26.7 本章審查與驗證清單](#267-本章審查與驗證清單)
 - [第 27 章 Agent Skills 與 Plugin 生態](#第-27-章-agent-skills-與-plugin-生態)
   - [27.1 Skills 與 CLAUDE.md／Subagent 的定位差異](#271-skills-與-claudemdsubagent-的定位差異)
   - [27.2 SKILL.md 格式與存放層級](#272-skillmd-格式與存放層級)
@@ -357,7 +421,10 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [27.6 以 `claude plugin eval` 評估 Plugin 品質](#276-以-claude-plugin-eval-評估-plugin-品質)
   - [27.7 Plugin 版本相容宣告、驗證與組織 Plugin（v3.0 新增）](#277-plugin-版本相容宣告驗證與組織-pluginv30-新增)
   - [27.8 Plugin 與 Marketplace 的 v4.0 變更（v4.0 新增）](#278-plugin-與-marketplace-的-v40-變更v40-新增)
-  - [27.9 本章審查與驗證清單](#279-本章審查與驗證清單)
+  - [27.9 Plugin 與 Skill 的 v5.0 變更（v5.0 新增）](#279-plugin-與-skill-的-v50-變更v50-新增)
+    - [安裝行為：確認步驟變少，治理要前移](#安裝行為確認步驟變少治理要前移)
+    - [Skill 撰寫：會改變結果的四個變更](#skill-撰寫會改變結果的四個變更)
+  - [27.10 本章審查與驗證清單](#2710-本章審查與驗證清單)
 - [第 28 章 企業治理進階](#第-28-章-企業治理進階)
   - [28.1 Managed Settings 完整交付架構](#281-managed-settings-完整交付架構)
   - [28.2 Sandboxing 深度](#282-sandboxing-深度)
@@ -367,7 +434,11 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [28.5 Cost／Usage／Analytics 企業可視化（平台團隊視角）](#285-costusageanalytics-企業可視化平台團隊視角)
   - [28.6 v3.0 企業治理補充：代理、Server-managed 設定與 Policy Helper（v3.0 新增）](#286-v30-企業治理補充代理server-managed-設定與-policy-helperv30-新增)
   - [28.7 v4.0 企業治理補充：政策優先序、用量歸屬與 GitHub 帳號白名單（v4.0 新增）](#287-v40-企業治理補充政策優先序用量歸屬與-github-帳號白名單v40-新增)
-  - [28.8 本章審查與驗證清單](#288-本章審查與驗證清單)
+  - [28.8 v5.0 企業治理補充：預設模型的資料保存、憑證檢查與新 Managed 鍵（v5.0 新增）](#288-v50-企業治理補充預設模型的資料保存憑證檢查與新-managed-鍵v50-新增)
+    - [28.8.1 升級前必須處理](#2881-升級前必須處理)
+    - [28.8.2 登入與 Gateway 治理](#2882-登入與-gateway-治理)
+    - [28.8.3 其他治理變更](#2883-其他治理變更)
+  - [28.9 本章審查與驗證清單](#289-本章審查與驗證清單)
 - [第 29 章 Headless 與 CI/CD 自動化](#第-29-章-headless-與-cicd-自動化)
   - [29.1 何時使用 Headless 模式](#291-何時使用-headless-模式)
   - [29.2 `claude -p` 基本用法與輸出格式](#292-claude--p-基本用法與輸出格式)
@@ -378,7 +449,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [29.7 Agent SDK 簡介](#297-agent-sdk-簡介)
   - [29.8 Headless 的 v3.0 變更與實測結果（v3.0 新增）](#298-headless-的-v30-變更與實測結果v30-新增)
   - [29.9 Headless 的 v4.0 實測：工作區信任、設定錯誤回報與結束碼（v4.0 新增）](#299-headless-的-v40-實測工作區信任設定錯誤回報與結束碼v40-新增)
-  - [29.10 本章審查與驗證清單](#2910-本章審查與驗證清單)
+  - [29.10 Headless 的 v5.0 實測與變更：結束碼、先前回答與憑證（v5.0 新增）](#2910-headless-的-v50-實測與變更結束碼先前回答與憑證v50-新增)
+  - [29.11 本章審查與驗證清單](#2911-本章審查與驗證清單)
 - [第 30 章 AI 產出驗證方法論](#第-30-章-ai-產出驗證方法論)
   - [30.1 為什麼需要專門的驗證方法](#301-為什麼需要專門的驗證方法)
   - [30.2 驗證工具總覽](#302-驗證工具總覽)
@@ -391,7 +463,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [30.9 人工 Review 檢查表（適用於變更 `.claude/` 的 PR）](#309-人工-review-檢查表適用於變更-claude-的-pr)
   - [30.10 v3.0 新增工具：check_upgrade.py 與檢查規則更新（v3.0 新增）](#3010-v30-新增工具check_upgradepy-與檢查規則更新v30-新增)
   - [30.11 v4.0 工具更新：Scope 檢查、VS Code、Desktop 與升級規則（v4.0 新增）](#3011-v40-工具更新scope-檢查vs-codedesktop-與升級規則v40-新增)
-  - [30.12 本章審查與驗證清單](#3012-本章審查與驗證清單)
+  - [30.12 v5.0 工具更新：憑證、Hook 失敗行為與 v2.1.336～v2.1.355 升級規則（v5.0 新增）](#3012-v50-工具更新憑證hook-失敗行為與-v21336v21355-升級規則v50-新增)
+  - [30.13 本章審查與驗證清單](#3013-本章審查與驗證清單)
 - [第 31 章 Code Mode 與 Advisor：實驗性功能的導入評估](#第-31-章-code-mode-與-advisor實驗性功能的導入評估)
   - [31.1 Code Mode 是什麼](#311-code-mode-是什麼)
   - [31.2 啟用條件與限制](#312-啟用條件與限制)
@@ -400,7 +473,10 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [31.5 Advisor 工具](#315-advisor-工具)
   - [31.6 導入評估清單](#316-導入評估清單)
   - [31.7 Code Mode 與 Advisor 的 v4.0 變更（v4.0 新增）](#317-code-mode-與-advisor-的-v40-變更v40-新增)
-  - [31.8 本章審查與驗證清單](#318-本章審查與驗證清單)
+  - [31.8 Advisor 退役與 Code Mode 的 v5.0 變更（v5.0 新增）](#318-advisor-退役與-code-mode-的-v50-變更v50-新增)
+    - [Advisor 停用時程與移轉](#advisor-停用時程與移轉)
+    - [Code Mode](#code-mode)
+  - [31.9 本章審查與驗證清單](#319-本章審查與驗證清單)
 - [第 32 章 設定除錯與健康檢查](#第-32-章-設定除錯與健康檢查)
   - [32.1 先看實際載入了什麼](#321-先看實際載入了什麼)
   - [32.2 設定沒生效的排查順序](#322-設定沒生效的排查順序)
@@ -409,7 +485,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [32.5 常見原因對照表](#325-常見原因對照表)
   - [32.6 一鍵健康檢查腳本](#326-一鍵健康檢查腳本)
   - [32.7 診斷工具的 v4.0 補充（v4.0 新增）](#327-診斷工具的-v40-補充v40-新增)
-  - [32.8 本章審查與驗證清單](#328-本章審查與驗證清單)
+  - [32.8 診斷工具的 v5.0 補充（v5.0 新增）](#328-診斷工具的-v50-補充v50-新增)
+  - [32.9 本章審查與驗證清單](#329-本章審查與驗證清單)
 - [第 33 章 v2.1.300～v2.1.327 升級指引與相容性](#第-33-章-v21300v21327-升級指引與相容性)
   - [33.1 升級風險分級](#331-升級風險分級)
   - [33.2 升級前掃描](#332-升級前掃描)
@@ -417,7 +494,8 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [33.4 遷移範例](#334-遷移範例)
   - [33.5 升級後實測](#335-升級後實測)
   - [33.6 v2.1.328～v2.1.335 升級指引（v4.0 新增）](#336-v21328v21335-升級指引v40-新增)
-  - [33.7 本章審查與驗證清單](#337-本章審查與驗證清單)
+  - [33.7 v2.1.336～v2.1.355 升級指引（v5.0 新增）](#337-v21336v21355-升級指引v50-新增)
+  - [33.8 本章審查與驗證清單](#338-本章審查與驗證清單)
 - [第 34 章 Claude Code Desktop App（v4.0 新增）](#第-34-章-claude-code-desktop-appv40-新增)
   - [34.1 定位：Code 分頁、四種執行環境與方案需求](#341-定位code-分頁四種執行環境與方案需求)
   - [34.2 安裝與首次啟動](#342-安裝與首次啟動)
@@ -431,7 +509,11 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [34.10 SSH 與 WSL Session](#3410-ssh-與-wsl-session)
   - [34.11 企業部署與政策](#3411-企業部署與政策)
   - [34.12 疑難排解](#3412-疑難排解)
-  - [34.13 本章審查與驗證清單](#3413-本章審查與驗證清單)
+  - [34.13 Desktop 的 v5.0 治理重點（v5.0 新增）](#3413-desktop-的-v50-治理重點v50-新增)
+    - [封鎖 Desktop 自帶的工具](#封鎖-desktop-自帶的工具)
+    - [SSH Session 的信任與清理](#ssh-session-的信任與清理)
+    - [離線、Sandbox 與模擬器](#離線sandbox-與模擬器)
+  - [34.14 本章審查與驗證清單](#3414-本章審查與驗證清單)
 - [第 35 章 Claude Code for VS Code 擴充套件（v4.0 新增）](#第-35-章-claude-code-for-vs-code-擴充套件v40-新增)
   - [35.1 定位與需求](#351-定位與需求)
   - [35.2 安裝、登入與解除安裝](#352-安裝登入與解除安裝)
@@ -444,13 +526,17 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [35.9 以 `check_vscode.py` 驗證 VS Code 設定](#359-以-check_vscodepy-驗證-vs-code-設定)
   - [35.10 JetBrains 外掛對照](#3510-jetbrains-外掛對照)
   - [35.11 疑難排解](#3511-疑難排解)
-  - [35.12 本章審查與驗證清單](#3512-本章審查與驗證清單)
+  - [35.12 擴充套件的 v5.0 變更：終端機讀取、`/ship` 與審閱操作（v5.0 新增）](#3512-擴充套件的-v50-變更終端機讀取ship-與審閱操作v50-新增)
+    - [Claude 可以讀取終端機指令與開啟中的分頁](#claude-可以讀取終端機指令與開啟中的分頁)
+    - [其他操作面變更](#其他操作面變更)
+  - [35.13 本章審查與驗證清單](#3513-本章審查與驗證清單)
 - [第 36 章 跨介面選用與統一治理（v4.0 新增）](#第-36-章-跨介面選用與統一治理v40-新增)
   - [36.1 四種介面的能力對照](#361-四種介面的能力對照)
   - [36.2 選用決策](#362-選用決策)
   - [36.3 統一治理：一套 Managed 設定管所有介面](#363-統一治理一套-managed-設定管所有介面)
   - [36.4 導入檢查表](#364-導入檢查表)
-  - [36.5 本章審查與驗證清單](#365-本章審查與驗證清單)
+  - [36.5 介面專屬風險的補強（v5.0 新增）](#365-介面專屬風險的補強v50-新增)
+  - [36.6 本章審查與驗證清單](#366-本章審查與驗證清單)
 - [附錄 A：常見問題 FAQ](#附錄-a常見問題-faq)
 - [附錄 B：詞彙表 Glossary](#附錄-b詞彙表-glossary)
 - [附錄 C：版本紀錄 Version History](#附錄-c版本紀錄-version-history)
@@ -475,6 +561,12 @@ Claude Code 是一套 AI 編碼代理人（Coding Agent），同一個引擎可�
   - [I.3 已執行的驗證](#i3-已執行的驗證)
   - [I.4 尚未驗證與待查項目](#i4-尚未驗證與待查項目)
   - [I.5 目錄與格式驗證](#i5-目錄與格式驗證)
+- [附錄 J：v5.0 查證紀錄](#附錄-jv50-查證紀錄)
+  - [J.1 官方文件對照範圍](#j1-官方文件對照範圍)
+  - [J.2 v4.0 → v5.0 修正清單](#j2-v40--v50-修正清單)
+  - [J.3 已執行的驗證](#j3-已執行的驗證)
+  - [J.4 尚未驗證與待查項目](#j4-尚未驗證與待查項目)
+  - [J.5 目錄與格式驗證](#j5-目錄與格式驗證)
 
 <!-- TOC-AUTO-END -->
 
@@ -542,15 +634,15 @@ claude -p "用三句話說明這個 repo 的主要技術棧"
 | 周邊介面／產品 | 定位 | 與本手冊關係 |
 |---|---|---|
 | VS Code／JetBrains 擴充套件 | IDE 內建面板（行內 Diff、`@`提及、Plan 審閱、Focus view、Agent map） | **第35章**完整說明；擴充套件決定起始權限模式的規則與終端機不同（第35.4章） |
-| Desktop App（桌面應用） | 圖形化 Diff 審閱、多 Session 並行、App 預覽、內建瀏覽器、iOS 模擬器（Public Beta）、面板可拆成獨立視窗；可用 `/resume` 接續 CLI 啟動的 Session，或在 CLI 執行 `claude --desktop`、`/desktop` 把目前目錄／Session 交給 Desktop（v2.1.285+；ARM64 Windows v2.1.334+、Linux v2.1.335+） | **第34章**完整說明；需 Claude 訂閱；受管理裝置的 WSL Session 預設關閉（第34.10章） |
+| Desktop App（桌面應用） | 圖形化 Diff 審閱、多 Session 並行、App 預覽、內建瀏覽器、iOS 模擬器（Public Beta）、面板可拆成獨立視窗；可用 `/resume` 接續 CLI 啟動的 Session，或在 CLI 執行 `claude --desktop`、`/desktop` 把目前目錄／Session 交給 Desktop（v2.1.285+；ARM64 Windows v2.1.334+、Linux v2.1.335+） | **第34章**完整說明；需 Claude 訂閱，或自 v2.1.347 起以 Console 帳號／API Key 登入；受管理裝置的 WSL Session 預設關閉（第34.10章） |
 | Claude Code on the Web（claude.ai/code） | 在 Anthropic 託管（或企業自架）雲端環境執行的 Session，離線後持續執行 | 以 `claude --cloud "任務描述"` 建立雲端 Session，`claude --teleport` 拉回本機；`--remote` 為棄用別名 |
 | 自架執行環境（Self-hosted Environments，Team／Enterprise） | 讓雲端 Session 實際執行在企業自有基礎設施，以 `claude self-hosted-runner setup／doctor／orchestrator` 建置與維運，`claude -p ... --environment ccpool_xxx` 指定環境 | 適合資料落地／網路隔離要求高的企業 |
 | Remote Control | 從 claude.ai/code 或 Claude 手機 App 接手本機正在執行的 Session；執行 `claude remote-control` 的機器會在手機上顯示為「裝置卡」，可直接從手機在該機器開新 Session | 以 `claude --remote-control`（別名 `--rc`）或 `/remote-control` 啟用；需 claude.ai 登入 |
-| Dispatch | 從手機傳送任務給 Desktop，由 Desktop 在你的電腦上開 Session 執行（Pro／Max） | 與 Remote Control 的差異在於「發起新任務」而非「接手既有 Session」 |
+| Dispatch（已退役） | 曾用來從手機傳送任務給 Desktop；現改用 Claude 行動 App 的 Claude Code | 舊教材提到 Dispatch 時請更新（第34.9章） |
 | Routines／排程任務 | Routines 在雲端依排程、GitHub 事件或 API 觸發；Desktop 排程與 CLI `/loop` 則在本機執行 | 與第29章本機排程 `claude -p` 腳本目的相近，差異在執行位置 |
 | Channels（研究預覽） | 將 Telegram、Discord 或自建 Webhook 事件推送進本機 Session | 透過 `--channels` 旗標接收，概念與 MCP Server 相通 |
 | Claude in Chrome（GA） | 讓 Claude 以你已登入的瀏覽器操作網頁，用於前端驗證與除錯 | `--chrome`／`--no-chrome`；可與第14、18章測試流程搭配 |
-| Artifacts（Team／Enterprise） | 將 Session 產出發布為 claude.ai 上可分享、隨 Session 更新的頁面，可呼叫檢視者自己的 MCP 連接器 | 可用 `disableArtifact` 關閉；`/artifacts` 管理 |
+| Artifacts（Pro／Max／Ultra／Team／Enterprise） | 將 Session 產出發布為 claude.ai 上可分享、隨 Session 更新的頁面，可呼叫檢視者自己的 MCP 連接器；需以 `/login` 登入 | 可用 `disableArtifact` 關閉；`/artifacts` 管理 |
 | `/design`（研究預覽） | 把 Claude Design 的 artboard 工作流程帶進 CLI 與 Desktop，先畫可編輯的 UI 稿再實作選定的版本 | 前端與 UI 規劃情境可搭配第14章 |
 | Slack 與 Claude Tag | Slack 整合讓個人在頻道 `@Claude` 觸發雲端 Session（Pro／Max）；Claude Tag 則以組織共用身分運作，由管理者設定存取範圍（Team／Enterprise） | 屬團隊協作通道，任務在雲端完成 |
 | GitHub Actions／GitLab CI/CD／Code Review | 在 CI 平台呼叫 Claude Code，或為每個 PR 自動審查 | 第17、29章 |
@@ -566,9 +658,9 @@ Claude Code 幾乎每個工作日都有新版本（2026 年 8～10 月就從 v2.
 
 | 資訊來源 | 內容 | 建議用途 |
 |---|---|---|
-| `/release-notes`（Session 內） | 互動式版本選單，可看任一版本的變更 | 個人升級後快速確認差異 |
+| `/changelog`（Session 內；v2.1.345 前名為 `/release-notes`，舊名仍可用） | 列出上次更新以來的變更，可搜尋 | 個人升級後快速確認差異 |
 | 官方 Changelog（`code.claude.com/docs/en/changelog`） | 每一版的新增、修正、行為變更 | 平台團隊每週掃描，判斷是否影響 Managed 設定或腳本 |
-| What's New 週報（`code.claude.com/docs/en/whats-new`） | 每週重點功能、範例與示範 | 團隊週會分享、決定是否試行 |
+| What's New 週報（`code.claude.com/docs/en/whats-new`） | 重點功能、範例與示範 | 了解功能背景；2026-12-22 查閱時最新一期停在 2026 年 9 月第 37 週，**不能當成最新變更的唯一來源** |
 | `claude --version`、`claude doctor` | 本機版本與安裝／設定健檢 | 排查「為什麼我的行為和文件不同」 |
 
 ```bash
@@ -641,17 +733,52 @@ v3.0 定稿後的兩週內（2026-11-19～12-03），Claude Code 發布了 v2.1.
 
 > **📌 實務建議**：本次「必須處理」項目多半落在 CI 腳本（`--allowedTools`）、第三方供應商與稽核管線（Hook、OTel）。用第33.6章的 `check_upgrade.py` 掃描 CI 腳本與 Managed 設定，就能在升級前找出大部分受影響的地方。
 
-## 1.10 本章審查與驗證清單
+## 1.10 v2.1.336～v2.1.355 新功能與行為變更地圖（v5.0 新增）
+
+v4.0 定稿後，Claude Code 陸續發布到 v2.1.355，Changelog 約 1,490 條（多數為修正）。分級定義同第1.8章：
+
+| 分級 | 項目 | 版本 | 一句話說明 | 章節 |
+|---|---|---|---|---|
+| 必須處理 | Opus 5.6／Sonnet 5.6 成為多數方案預設 | v2.1.354 | 別名與預設都會換模型，effort 從 `medium` 開始；Enterprise 需管理員開放 | 5、20 |
+| 必須處理 | `xargs` 不再適用一般 Bash allow 規則 | v2.1.347 | `Bash(rm *)`、`Bash(sed *)` 不涵蓋 `xargs` 執行的同名指令 | 6、33.7 |
+| 必須處理 | `acceptEdits` 對 `mv` 一律詢問 | v2.1.340 | 無人值守流程需明確允許 | 6、33.7 |
+| 必須處理 | `CLAUDE_CONFIG_DIR` 不再載入 `~/.claude` 指示 | v2.1.347 | 個人規則會靜默消失，需自行匯入 | 11、33.7 |
+| 必須處理 | TLS 拒絕未標示為 CA 的憑證 | v2.1.347 | 企業自簽憑證需重新簽發 | 28、33.7 |
+| 必須處理 | Sandbox 預設讀不到已存登入資料；無效的 Managed `sandbox` 值不再被忽略 | v2.1.341／v2.1.345 | 沙箱內的 `git push`、`aws` 可能失敗；錯誤設定可能擋下啟動 | 19 |
+| 必須處理 | `claude -p` 新增兩種結束碼 1 | v2.1.337／v2.1.346 | CI 會看到以前被掩蓋的失敗 | 29 |
+| 必須處理 | `/v1/messages/` 子路徑請求 | v2.1.352 | 代理規則要比對 `/v1/messages` 前綴 | 28、33.7 |
+| 建議評估 | `lockedEffortLevel`、`pluginRedirects`、`permissions.webFetchAllowRulesSkipAsk`、`sandbox.allowManagedExcludedCommandsOnly` | v2.1.340～352 | 新的企業治理鍵 | 5、19、27 |
+| 建議評估 | Claude Ship：`/ship`、`/steward`、Claude Approvals、`/eval-builder` | 官方文件 | 從審查延伸到看護 PR 與依政策核准 | 17 |
+| 建議評估 | `customHeadersHelper`、`inferenceIdpOidc` | v2.1.341／v2.1.347 | Gateway 使用短效權杖與公司登入 | 4、28 |
+| 知悉即可 | `/release-notes` 改名 `/changelog` | v2.1.345 | 舊名仍可用 | 1.7 |
+| 知悉即可 | 同時執行的 Subagent 預設上限由 20 提高到 64 | v2.1.349 | 記憶體 4 GB 以下為 32；`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` 可調整 | 9 |
+| 知悉即可 | `/design-login`、`/design consent`、`/design revoke` 移除 | v2.1.349 | 獨立的 Claude Design 已關閉 | 1.6 |
+
+**範例：把版本變更轉成可處理的工作項目**。請 Claude 摘要 Changelog 時，要求它附上依據，人工才能查核：
+
+```text
+請讀取 CHANGELOG 中 2.1.336 到 2.1.355 的內容，只列出會影響下列檔案的變更：
+.claude/settings.json、ci/*.sh、managed-settings.json。
+每一項輸出：版本號、原文關鍵字、受影響的檔案與行號、建議修改、如何驗證。
+找不到受影響位置的項目不要列出；不確定的標示「待確認」。
+```
+
+**人工驗證**：隨機抽三項，在官方 Changelog 搜尋「原文關鍵字」確認版本號；再打開它指出的檔案與行號，確認該設定真的存在。任何一項對不上，就整份重做，不要只修那一項。
+
+> **📌 實務建議**：這一段版本的「必須處理」項目有個共同點：以前會**放行或靜默略過**的情況，現在會**詢問或回報失敗**。升級後 CI 變紅不一定是新版壞掉，先查是不是舊問題第一次被看見。
+
+## 1.11 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
 | 「這個任務適不適合交給 Claude Code」的評估 | 把需要即時補全或單行修改的工作交給 Agent，徒增延遲與成本 | 多檔案、需執行驗證、可拆步驟的任務才交給 Agent | 檢查任務是否有可執行的完成條件（測試、建置、清單比對） |
 | 對周邊介面能力的說明 | 宣稱 Console API Key 也能用 Remote Control、雲端 Session | 依第1.6章註記，這些功能需要 claude.ai 帳號 | 以實際帳號執行 `claude auth status`，看 `authMethod` 欄位 |
-| 引用版本行為 | 用舊版教材描述目前行為（例如仍稱 `/fork` 是繼承上下文的 Subagent） | 註明行為對應的最低版本，並以 Changelog 查證 | `claude --version` 比對文件標註的版本；必要時看 `/release-notes` |
+| 引用版本行為 | 用舊版教材描述目前行為（例如仍稱 `/fork` 是繼承上下文的 Subagent） | 註明行為對應的最低版本，並以 Changelog 查證 | `claude --version` 比對文件標註的版本；必要時看 `/changelog` |
 | AI 產出的程式碼或清單 | 「看起來合理」就接受 | 每個產出都附驗證方式（測試、grep、建置） | 依本章案例，用 `grep`／測試抽查 AI 給的清單是否完整 |
 | 版本變更摘要 | 直接貼上 Changelog 原文或只列新功能，不說明對既有設定的影響 | 依「必須處理／建議評估／知悉即可」分級，並標出受影響的設定鍵與章節 | 對照第33章 `check_upgrade.py` 的 BREAK 清單，確認每一項「必須處理」都有對應 |
 | 版本號與功能對應 | 把官方文件新增的頁面當成某個版本的新功能，自行編造版本號 | 只寫 Changelog 或官方頁面明確寫出的版本；文件未標示時寫「官方文件」 | 在官方 Changelog 頁搜尋該功能名稱，確認版本號 |
 | 介面選擇 | 把 Desktop 或 VS Code 擴充套件描述成「只是 CLI 的外殼」，以為所有 CLI 功能都能用 | 依第36.1章能力表說明差異（例如 Desktop 沒有 `-p`、Agent Teams、Code Mode） | 在該介面實際執行一次，或對照官方 desktop／vs-code 頁的 not-available 清單 |
+| 版本摘要的來源 | 只看 What's New 週報就宣稱「沒有重大變更」 | 以 Changelog 為準，週報只用來了解功能背景 | 查看週報最新一期的日期，與 `claude --version` 的發布時間比對 |
 
 ---
 
@@ -688,7 +815,7 @@ sequenceDiagram
 
 每次呼叫模型，系統提示、工具定義、CLAUDE.md、對話歷史、檔案內容都會佔用 Context Window。Claude Code 會視情況進行「壓縮」（Compaction，將較舊的對話歷史摘要化），並透過 Prompt Caching 降低重複內容（如系統提示、工具定義）的成本。Token 管理的關鍵是：**不要把整個專案一次性塞進 Context**，而是讓 Agent 依需求動態讀取。
 
-目前主力模型（Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 系列）都有原生 1M Token 上下文；未自訂時，自動壓縮會在約 967K Token 時觸發，可用 `/autocompact 500k` 或 `--autocompact` 提早壓縮。v2.1.290 起還有「閒置壓縮」（Idle Compaction）：超過 200K Token 的對話閒置約 54 分鐘、Prompt Cache 即將過期前會自動壓縮，避免你回來時整段重新計費（設定 `idleCompaction: false` 可關閉）。細節見第8章。
+目前主力模型（Opus 5.6、Sonnet 5.6、Haiku 5.5、Fable 系列）都有原生 1M Token 上下文；未自訂時，多數 1M 模型的自動壓縮約在 **400K** Token 時觸發（v2.1.334 起逐步推出，之前約為 967K，第8.7章），可用 `/autocompact 500k` 或 `--autocompact` 調整。v2.1.290 起還有「閒置壓縮」（Idle Compaction）：超過 200K Token 的對話閒置約 54 分鐘、Prompt Cache 即將過期前會自動壓縮，避免你回來時整段重新計費（設定 `idleCompaction: false` 可關閉）。細節見第8章。
 
 ## 2.3 Tool Calling 與 MCP 整合
 
@@ -741,7 +868,7 @@ claude --add-dir ../shared-lib
 | `Monitor` | 背景執行指令並把每行輸出即時回饋給 Claude（追 log、等建置） | 是 |
 | `LSP` | 透過語言伺服器跳到定義、找參考、回報型別錯誤 | 否 |
 | `AskUserQuestion` | 以選擇題向你確認需求 | 否 |
-| `TaskCreate`／`TaskList`／`TaskUpdate` | 管理 Session 任務清單 | 否 |
+| `TaskCreate`／`TaskList`／`TaskUpdate` | 管理 Session 任務清單。v2.1.354 起，Bedrock 多數區域與 Claude Platform on AWS 的 `sonnet`、`opusplan` 改為 Sonnet 5.6 後預設不提供清單，要保留請設 `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` | 否 |
 | `SendMessage`／`ListAgents` | 對 Subagent、Agent Teams 隊友或其他 Session 傳訊（第9.10章） | 否 |
 | `ToolSearch` | 搜尋並載入延遲載入的工具（如大量 MCP 工具） | 否 |
 
@@ -976,7 +1103,7 @@ sudo apt update && sudo apt install claude-code
 
 ## 3.11 版本下限檢查與 v2.1.300 以後的安裝變更（v3.0 新增）
 
-v2.1.300～v2.1.327 與安裝、更新有關的變更：
+v2.1.300～v2.1.327 與安裝、更新有關的變更（v2.1.336 以後見第3.12章）：
 
 | 變更 | 版本 | 影響 |
 |---|---|---|
@@ -986,13 +1113,13 @@ v2.1.300～v2.1.327 與安裝、更新有關的變更：
 | Linux `/home` 為 autofs 時不再自行查詢 `/home` | v2.1.323 | 掛載點比 `/` 下一層更深時設 `CLAUDE_CODE_AUTOMOUNT_ROOTS` |
 | `claude update` 結束瞬間按 `Ctrl+C` 會移除 `claude` 指令的問題已修正 | v2.1.323 | 舊版本請避免在更新完成時中斷 |
 
-企業最常需要的是「**確認每台機器都達到團隊版本下限**」。v3.0 的多項安全修正（例如 Bash 權限檢查的複合指令漏洞、`--settings` 無效時 Sandbox 不生效）都在 v2.1.323～v2.1.325，建議把下限訂在 **v2.1.325**。以下腳本可放進開發機登入腳本或 CI 第一步：
+企業最常需要的是「**確認每台機器都達到團隊版本下限**」。v3.0 的多項安全修正（例如 Bash 權限檢查的複合指令漏洞、`--settings` 無效時 Sandbox 不生效）都在 v2.1.323～v2.1.325，v3.0 當時建議下限為 v2.1.325；**v5.0 建議提高到 v2.1.355**（理由見第3.12章）。以下腳本可放進開發機登入腳本或 CI 第一步：
 
 ```bash
 #!/usr/bin/env bash
 # 確認 Claude Code 版本不低於團隊下限；低於下限時結束碼 1
 set -euo pipefail
-MIN="${CLAUDE_MIN_VERSION:-2.1.325}"
+MIN="${CLAUDE_MIN_VERSION:-2.1.355}"
 ver=$(claude --version | awk '{print $1}')
 lowest=$(printf '%s\n%s\n' "$MIN" "$ver" | sort -V | head -n1)
 if [ "$lowest" != "$MIN" ]; then
@@ -1004,7 +1131,38 @@ echo "Claude Code $ver OK（下限 $MIN）"
 
 Managed 設定中的 `minimumVersion` 會讓低於下限的版本在啟動時提示更新（第3.9章）；上面的腳本則讓 CI 在呼叫 `claude -p` 之前就失敗，兩者互補。第32.6章的健康檢查腳本也包含相同的版本檢查。
 
-## 3.12 本章審查與驗證清單
+## 3.12 v2.1.336～v2.1.355 的安裝、憑證鏈與更新變更（v5.0 新增）
+
+這一段有兩項會讓升級後**直接連不上**的變更，都與企業網路環境有關，升級前要先檢查：
+
+| 變更 | 版本 | 影響與做法 |
+|---|---|---|
+| **TLS 拒絕不合格的 CA 憑證**（官方標示 breaking） | v2.1.347 | 受信任的根憑證或中繼憑證若沒有標示為 CA，或用途被限制為其他用途，連線會被拒絕。自建 CA 的 TLS 檢查代理最容易受影響：重新簽發憑證，並移除舊副本 |
+| 部分模型請求改走 `/v1/messages/` 之下的路徑 | v2.1.352；其他付費訂閱自 2027-01-05 或之後 | 使用自訂憑證或 TLS 設定的 Pro／Max／Ultra 已生效。代理規則要比對**前綴** `/v1/messages`，不要只放行完全相同的路徑 |
+| 執行檔改為預先編譯 | v2.1.339 | 忽略 `BUN_INSPECT` 與多數 `BUN_OPTIONS`；Linux 與 macOS 的堆疊上限需至少 540 KB（以 `ulimit -s` 檢查） |
+| 發布通道回退時不再自動降版 | 2027-01-06 起，原生安裝 | 通道退回 v2.1.353 之前的版本時，機器停在目前版本；要降版須執行 `claude install <版本>` |
+| 從 npm 安裝的 Plugin 需要 npm 7 以上 | v2.1.354 | 包裝 `npm` 的腳本要傳遞 `NODE_OPTIONS` 並留在同一資料夾 |
+| `CLAUDE_CONFIG_DIR` 以 `~` 開頭時啟動會警告 | v2.1.352 | `~` 不會被展開，等於每個專案各自產生一個設定資料夾；改寫絕對路徑或在 Shell 中用 `$HOME` |
+| `claude accept-program [path]` | v2.1.355 的 `--help` 有列出 | 允許 Claude Code 執行被移動或新安裝的程式（例如 git、bwrap）；不帶路徑時列出變更。官方 CLI reference 與 Changelog 尚未說明，用途以 `--help` 為準 |
+
+**為什麼下限建議提高到 v2.1.355**：v2.1.354 起才同時具備下列修正，v2.1.355 則是其後的修正版——刪除背景 Session 時連帶刪掉另一個 Session 未提交的變更（v2.1.354 修正）、移除 Worktree 時刪到掛載在其中的磁碟檔案（v2.1.352 修正，Linux／WSL）、`claude purge my-app` 誤刪名稱相近的 `my_app` 專案的對話（v2.1.352 修正），以及 v2.1.353 引入的 `--json-schema` 誤報成功（v2.1.354 修正）。`stable` 通道約落後一週，若該通道尚未提供此版本，先以測試群組使用 `latest`，不要讓強制下限高於使用者實際能取得的版本。
+
+升級前先檢查企業 CA 憑證是否合格：
+
+```bash
+# 逐一檢查憑證檔是否標示為 CA；沒有出現 CA:TRUE 的根／中繼憑證需重新簽發
+for crt in /usr/local/share/ca-certificates/*.crt; do
+  if openssl x509 -in "$crt" -noout -text | grep -q 'CA:TRUE'; then
+    echo "OK   $crt"
+  else
+    echo "FAIL $crt（未標示為 CA）"
+  fi
+done
+```
+
+**人工驗證方法**：(1) 以上述腳本檢查，輸出不應有 `FAIL`；`CA:TRUE` 只證明「標示為 CA」，用途限制還要看 `openssl x509 -text` 輸出的 `Extended Key Usage` 段；(2) 在一台位於公司代理後方的測試機安裝新版，執行 `claude doctor` 與一次 `claude -p "回覆 OK"`；(3) 在代理記錄確認 `/v1/messages` 開頭的請求全部放行。
+
+## 3.13 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -1013,8 +1171,9 @@ Managed 設定中的 `minimumVersion` 會讓低於下限的版本在啟動時提
 | 版本治理設定 | 只設 `minimumVersion` 就以為能阻止舊版啟動 | 需要強制區間時用 `requiredMinimumVersion`／`requiredMaximumVersion` | 在測試機安裝區間外版本，確認被拒絕啟動 |
 | 停用更新 | 用 `DISABLE_AUTOUPDATER` 期待阻擋所有更新 | 要封鎖手動更新必須用 `DISABLE_UPDATES` | 設定後執行 `claude update`，確認行為符合預期；`claude doctor` 顯示 `disabled` |
 | Windows 環境說明 | 宣稱原生 Windows 也有 OS 層級 Sandbox | 原生 Windows 不支援 Sandbox，需要隔離時改用 WSL2 | 在原生 Windows 執行 `/sandbox`，確認顯示不支援 |
-| 版本下限 | 只寫在 Wiki，沒有任何機制檢查 | Managed `minimumVersion` ＋ CI 第一步的版本檢查腳本，下限至少 v2.1.325 | 在低於下限的機器執行腳本，確認結束碼為 1 且訊息指出應執行的指令 |
+| 版本下限 | 只寫在 Wiki，沒有任何機制檢查 | Managed `requiredMinimumVersion` ＋ CI 第一步的版本檢查腳本，下限建議 v2.1.355（第3.12章） | 在低於下限的機器執行腳本，確認結束碼為 1 且訊息指出應執行的指令 |
 | Windows PATH | 把 git 放在網路磁碟並靠 PATH 找到 | v2.1.321 起略過網路磁碟上的 PATH 項目，git 需安裝在本機 | 在受影響的電腦執行 `claude doctor`，並在 Session 中請 Claude 執行 `git --version` |
+| 企業代理與憑證 | 只放行完全相同的 `/v1/messages`，或沿用沒有 CA 標示的自簽憑證 | 以前綴放行 `/v1/messages`；CA 憑證須標示 `CA:TRUE` 且未被限制為其他用途 | 執行第3.12章的憑證檢查腳本；在代理後方的測試機以 v2.1.355 執行 `claude doctor` 與一次 `claude -p` |
 
 ---
 
@@ -1088,7 +1247,7 @@ sequenceDiagram
 export ANTHROPIC_API_KEY="sk-ant-xxxxx"       # Claude Console API Key，以 X-Api-Key 標頭送出
 export CLAUDE_CODE_OAUTH_TOKEN="xxxxx"        # claude setup-token 產生的長效 OAuth Token（訂閱制 CI 用）
 export ANTHROPIC_AUTH_TOKEN="xxxxx"           # 以 Bearer 標頭送出，給需要 Bearer Token 的 LLM Gateway／Proxy 使用
-export ANTHROPIC_MODEL="opus"                 # 覆寫目前 Session 模型（別名 sonnet/opus/haiku/fable 或完整 ID 如 claude-opus-5-5）
+export ANTHROPIC_MODEL="opus"                 # 覆寫目前 Session 模型（別名 sonnet/opus/haiku/fable 或完整 ID 如 claude-opus-5-6）
 ```
 
 > ⚠️ **勘誤**：v1.3 將 `ANTHROPIC_AUTH_TOKEN` 註解為「OAuth Token」並不正確。`ANTHROPIC_AUTH_TOKEN` 是以 `Authorization: Bearer` 送出、用於 LLM Gateway 的權杖；`claude setup-token` 產生的 OAuth Token 應放在 **`CLAUDE_CODE_OAUTH_TOKEN`**。
@@ -1133,7 +1292,7 @@ export CLAUDE_CODE_USE_BEDROCK=1
 export AWS_REGION=us-east-1
 ```
 
-第三方供應商上的模型別名可能指向較舊的版本：例如在 Bedrock／Google Cloud 上 `sonnet` 目前解析為 Sonnet 4.5、Foundry 的 `opus` 解析為 Opus 4.6（Anthropic API 上則是 Opus 5.5／Sonnet 5.5）。需要較新模型時，請以完整模型 ID 或 `ANTHROPIC_DEFAULT_OPUS_MODEL`／`ANTHROPIC_DEFAULT_SONNET_MODEL` 明確指定，或用 `modelOverrides` 把模型 ID 對應到供應商的 inference profile（第5.6章）。
+第三方供應商上的模型別名可能指向不同版本：v2.1.354 起多數供應商的 `opus`／`sonnet` 已與 Anthropic API 一致（Opus 5.6／Sonnet 5.6），但 Bedrock 的部分區域與 Mantle 端點仍為較舊版本、Claude apps gateway 由閘道設定決定（第5.10章）。帳號沒有新模型的配額時，請求會失敗或停住。需要固定模型時，請以完整模型 ID 或 `ANTHROPIC_DEFAULT_OPUS_MODEL`／`ANTHROPIC_DEFAULT_SONNET_MODEL` 明確指定，或用 `modelOverrides` 把模型 ID 對應到供應商的 inference profile（第5.6章）。
 
 > **📌 實務建議**：已有雲端供應商合規框架（如金融業要求資料不可離開特定雲端區域）的企業，優先評估透過 Bedrock／Google Cloud／Foundry 登入，可降低法遵與資安審查的額外溝通成本。
 >
@@ -1201,7 +1360,7 @@ env | grep -E '^(ANTHROPIC_|CLAUDE_CODE_USE_|CLAUDE_CODE_OAUTH)'   # 找出可�
 }
 ```
 
-需要知道的限制：這個供應商**不支援** Fast Mode、Remote Control 與雲端 Session、claude.ai 的 MCP 連接器、Channels、`/design-sync` 與 `/import`、**Server-managed settings**（必須改用每台機器上的 Managed 設定檔），也不能使用 Code Mode（第31章）。同時設定了 `CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_FOUNDRY` 或 `CLAUDE_CODE_USE_ANTHROPIC_AWS` 會造成供應商判斷錯誤，切換前要先移除。
+需要知道的限制：這個供應商**不支援** Remote Control 與雲端 Session、claude.ai 的 MCP 連接器、Channels、`/design-sync` 與 `/import`、**Server-managed settings**（必須改用每台機器上的 Managed 設定檔），也不能使用 Code Mode（第31章）。Fast Mode 自 v2.1.352 起可用（Claude Desktop 除外），v2.1.354 起含 Opus 5.6。同時設定了 `CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_FOUNDRY` 或 `CLAUDE_CODE_USE_ANTHROPIC_AWS` 會造成供應商判斷錯誤，切換前要先移除。
 
 **登入到期管理（v2.1.318+）**：以 claude.ai 帳號登入的機器，憑證有到期日。v3.0 實測 v2.1.327：
 
@@ -1244,18 +1403,73 @@ CI 不應等到失敗才發現登入過期。第29.8章的 `gate_result.py` 會�
 | `/access` | v2.1.335 | 檢視 claude.ai 帳號所屬的驗證計畫（例如 Cyber Verification Program） |
 | 帳號 email 檢查也拒絕以 git email 作為用戶端身分 | v2.1.334 | 由內建 Privacy plugin 執行，API Key、Bedrock、Agent Platform 下也會運作 |
 
-## 4.9 本章審查與驗證清單
+## 4.9 v2.1.336～v2.1.355 的登入與帳號變更（v5.0 新增）
+
+**帳號切換不再默默發生**。以前以 A 帳號開始的對話，換成 B 帳號或 API Key 後可以直接接續，費用與資料歸屬因此混在一起。現在 Claude Code 會先停下來：
+
+| 情境 | 版本 | 行為 | 要繼續時 |
+|---|---|---|---|
+| 終端機互動 Session | v2.1.339 | 詢問：離開、改登入，或以複本繼續 | 在對話框選擇；`CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` 關閉對話框 |
+| `claude -p --resume`／`--continue` | v2.1.341（逐步推出） | 停止，不接續其他帳號或 API Key 的對話 | `--allow-account-switch`，或以 `--fork-session` 另開複本 |
+| 由 Claude 方案改用 Console API Key（VS Code 與 `-p`） | v2.1.348 | 停止，避免改成按量計費 | 同上；VS Code 用 `/fork` |
+
+```bash
+# 夜間工作接續前一天的對話：明確表示「我知道帳號不同，仍要繼續」
+claude -p --continue --allow-account-switch "彙整昨日未完成的項目" --output-format json
+```
+
+> ⚠️ **注意**：不要為了讓腳本「能跑」就全面加上 `--allow-account-switch`。先用 `claude auth status` 確認執行身分；身分正確、只是舊對話來自另一個帳號時才加。
+
+**其他登入與憑證變更**：
+
+| 變更 | 版本 | 影響與做法 |
+|---|---|---|
+| 設定 `ANTHROPIC_AUTH_TOKEN` 與自訂 `ANTHROPIC_BASE_URL` 時，不再自動附上 `x-api-key` | v2.1.353 | Gateway 若改回 401，請以 `ANTHROPIC_API_KEY`、`apiKeyHelper` 或自訂標頭明確提供 |
+| `customHeadersHelper` | v2.1.341 | 執行你的指令取得額外 HTTP 標頭，供需要短效權杖的 Gateway 使用；指令必須輸出字串值的 JSON 物件 |
+| `inferenceIdpOidc` | v2.1.347 | 使用者以公司身分提供者登入 LLM Gateway，不必寫 `apiKeyHelper`；只認本機的 Managed 檔、macOS plist 與 HKLM |
+| `allowedAdminConsoleOrgUUIDs` | v2.1.336 | 限制可接受哪些 Enterprise Admin Console 組織的登入；同一來源若也設了 `forceLoginOrgUUID`，此鍵會被忽略 |
+| `forceLoginOrgUUID` 搭配 `forceRemoteSettingsRefresh` | v2.1.354 | 部分以其他組織登入的 Session 不再啟動；先 `claude auth logout` 再 `claude auth login` |
+| Team／Enterprise 登入到期時通常會停止 | v2.1.340 | 不再改用先前保存的 Console 登入繼續（避免非預期計費） |
+| Enterprise Admin Console 登入到期前 7 天警告 | v2.1.347 | 啟動訊息、`claude -p` 的 stderr，以及 `claude auth status` 的日期 |
+| `claude login`／`claude logout` | v2.1.345 | 只提示改用 `claude auth login`／`claude auth logout`，不再啟動 Session |
+| 登出時要求 MCP Server 撤銷最近使用的登入 | v2.1.347 | 部分伺服器會連其他電腦一起登出；未能撤銷者會列出名稱 |
+| 在掛載 `.credentials.json` 的容器內登出 | v2.1.348 | **主機也會一起登出**，並清除已存的 Plugin 密鑰；容器請用獨立憑證，不要掛載主機檔案 |
+
+短效權杖的設定與腳本範例（腳本由 IT 部署，權杖來自密鑰管理服務，不寫進檔案）：
+
+```json
+{
+  "customHeadersHelper": "/usr/local/bin/gateway-headers.sh",
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://llm-gateway.corp.example"
+  }
+}
+```
+
+```bash
+#!/usr/bin/env bash
+# gateway-headers.sh：輸出一個 JSON 物件，值必須是字串；get-workspace-token 為企業自備的取權杖指令
+set -euo pipefail
+token="$(get-workspace-token --audience llm-gateway)"
+jq -n --arg t "$token" '{"X-Workspace-Token": $t}'
+```
+
+**人工驗證方法**：單獨執行腳本並以 `| jq -e 'type=="object" and all(.[]; type=="string")'` 確認格式（不要把輸出貼到工單）；再在測試機執行一次 `claude -p`，於 Gateway 記錄確認標頭存在。審查時確認 `customHeadersHelper` 沒有被放在 repo 的 `.claude/settings.json`——它的 Scope 是 `User or managed`，放在專案不會生效。
+
+## 4.10 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
 | CI 的憑證設定 | 把 `claude setup-token` 的結果放進 `ANTHROPIC_AUTH_TOKEN` | 訂閱 Token 放 `CLAUDE_CODE_OAUTH_TOKEN`；Console Key 放 `ANTHROPIC_API_KEY` | 在 CI 執行 `claude auth status`，確認 `authMethod` 為 `oauth_token` 或 `api_key` |
 | 「登入正常但用錯帳號」的排查建議 | 只叫使用者重新 `/login` | 依第4.6章優先順序找出搶先的環境變數 | `env \| grep ANTHROPIC_` 與 `/status` 交叉比對 |
 | 限制登入的 Managed 設定 | `forceLoginMethod` 寫成 `"sso"`、`"enterprise"` 等不存在的值 | 只能是 `claudeai`、`console`、`gateway` | 以第30章 `check_settings.py` 檢查，並在測試機嘗試以 Console 帳號登入應被拒絕 |
-| 第三方雲端的模型設定 | 假設 `sonnet` 在 Bedrock 也是最新的 Sonnet 5.5 | 以完整模型 ID 或 `ANTHROPIC_DEFAULT_*_MODEL` 明確指定 | Session 內 `/model` 或 `/status` 確認實際模型 |
+| 第三方雲端的模型設定 | 假設 `sonnet` 在 Bedrock 每個區域都是最新的 Sonnet 5.6 | 以完整模型 ID 或 `ANTHROPIC_DEFAULT_*_MODEL` 明確指定 | Session 內 `/model` 或 `/status` 確認實際模型 |
 | 憑證保存方式 | 把 API Key 寫進 `settings.json` 的 `env` 並提交版控 | 使用 Secret Manager、CI Secret 或 `apiKeyHelper` | `git log -p \| grep -E "sk-ant-"` 與 Secret Scan 工具掃描 |
 | Google Cloud 供應商設定 | 把 `CLAUDE_CODE_USE_VERTEX` 與 Anthropic 代管的變數混用，或 `allowedProviders` 寫 `vertex` 卻使用 Anthropic 代管 | 依合約選一種：Agent Platform 用 `vertex`、Anthropic 代管用 `anthropicGoogleCloud` 與 `CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD` | Session 內 `/status` 看 API provider；以 `check_settings.py` 檢查 `allowedProviders` 值 |
 | 登入到期 | CI 用個人 claude.ai 登入，到期後才發現所有 Job 失敗 | CI 改用 API Key 或供應商憑證；若必須用登入，以 `loginExpiresAt`／`credential_expires_at` 提前告警 | `claude auth status` 看 `loginExpiresAt`；`gate_result.py` 對 7 天內到期輸出 WARN |
 | 登入強制設定 | 只設 `forceLoginMethod: "claudeai"` 就宣稱「已禁止 API Key」 | 同時設 `forceLoginOrgUUID`；需要更嚴格時加 `enforceAnthropicSignIn`（只放 Managed 檔或 MDM） | 在測試機設定 `ANTHROPIC_API_KEY` 後啟動，確認在啟動時被擋下；`python check_settings.py --scope managed` 會指出放錯層級的鍵 |
+| 接續既有對話的腳本 | 對話中斷就一律加 `--allow-account-switch` | 先確認執行身分；身分正確才加，否則用 `--fork-session` 或重新登入 | `claude auth status` 比對帳號；以兩個測試帳號重現一次，確認未加旗標時會停止 |
+| 容器內的登入 | 把主機的 `.credentials.json` 掛載進容器共用 | 容器使用獨立的 `CLAUDE_CODE_OAUTH_TOKEN` 或 API Key（由 Secret 注入） | 檢查 `docker inspect` 或 devcontainer 設定的掛載清單；在容器登出後確認主機仍為登入狀態 |
 
 ---
 
@@ -1470,7 +1684,7 @@ flowchart TD
   "maxEffortLevel": "xhigh",
   "availableModels": ["opus", "sonnet", "haiku"],
   "enforceAvailableModels": true,
-  "minimumVersion": "2.1.325",
+  "minimumVersion": "2.1.355",
   "requiredMinimumVersion": "2.1.280",
   "autoUpdatesChannel": "stable",
   "strictKnownMarketplaces": [
@@ -1500,22 +1714,22 @@ flowchart TD
 >
 > ⚠️ **注意**：Server-managed 設定優先序最高且無法在本機以任何方式覆寫，IT 部門變更前應充分測試，否則一次錯誤推送會立即影響全公司所有工程師的 Session 行為。v2.1.316 起 Team／Enterprise 登入的 Server-managed 設定**不再需要使用者核准**即套用，測試的重要性更高（第28.6章）。
 >
-> **v3.0 對本範例的調整**：加上 `enforceAvailableModels: true`（否則 `/model` 的 Default 不受白名單約束）、`minimumVersion` 提高到 2.1.325（包含 Bash 權限檢查與 Sandbox 的安全修正），並明確寫出 `sandbox.autoAllowBashIfSandboxed`（v2.1.324 起預設 `false`，要免詢問請改為 `true`，第19.5章）。
+> **v3.0 對本範例的調整**：加上 `enforceAvailableModels: true`（否則 `/model` 的 Default 不受白名單約束）、`minimumVersion` 提高（v3.0 為 2.1.325，v5.0 再調整為 2.1.355，理由見第3.12章），並明確寫出 `sandbox.autoAllowBashIfSandboxed`（v2.1.324 起預設 `false`，要免詢問請改為 `true`，第19.5章）。
 
 ## 5.6 模型、Effort 與 Fallback 設定
 
 **模型別名**：建議在設定與腳本中使用別名，讓模型隨官方建議版本自動演進；需要固定版本時才寫完整模型 ID。
 
-| 別名 | 行為（Anthropic API，2026-10） |
+| 別名 | 行為（Anthropic API，2026-12，v2.1.354） |
 |---|---|
-| `default` | 清除覆寫，回到帳號類型的預設模型：Pro／Max／Ultra／Team／Enterprise／Anthropic API 皆為 **Opus 5.5**；Bedrock、Google Cloud、Claude Platform on AWS 亦為 Opus 5.5；Foundry 為 **Sonnet 5.5**（v2.1.332 起，原為 Sonnet 4.5）。各供應商的別名解析見第5.9章 |
-| `opus` | 最新 Opus：Opus 5.5（`claude-opus-5-5`，需 v2.1.280+） |
-| `sonnet` | 最新 Sonnet：Sonnet 5.5（`claude-sonnet-5-5`，需 v2.1.284+） |
+| `default` | 清除覆寫，回到帳號類型的預設模型（v2.1.354 起）：Pro／Max／Ultra／Team／Anthropic API 為 **Opus 5.6**；**Enterprise 仍為 Opus 5.5**；Foundry 為 **Sonnet 5.6**；只有 `claude setup-token` 權杖、沒有已存登入的機器（典型為 CI）為 **Sonnet 5.6**。各供應商見第5.10章 |
+| `opus` | 最新 Opus：Opus 5.6（`claude-opus-5-6`，需 v2.1.354+）；Enterprise 須由管理員先開放 |
+| `sonnet` | 最新 Sonnet：Sonnet 5.6（`claude-sonnet-5-6`，需 v2.1.354+）；Enterprise 須由管理員先開放 |
 | `haiku` | Haiku 5.5（`claude-haiku-5-5`，需 v2.1.293+） |
 | `fable` | **Fable 5.2**（`claude-fable-5-2`，需 v2.1.321+；Claude apps gateway Session 中仍解析為 Fable 5，需改用 `/model claude-fable-5-2`）；最強、適合長時間自主任務，**不是任何方案的預設**，需明確選擇。要用 Fable 5.1 請寫完整 ID `claude-fable-5-1` |
 | `best` | **v2.1.321 起等同 `opus`**（之前的版本在有 Fable 權限時等於 `fable`） |
 | `opusplan` | Plan 模式用 Opus、執行時切換 Sonnet |
-| `sonnet[1m]`／`opus[1m]` | 強制 1M 上下文；目前的 Sonnet 5.5、Opus 4.7 以後已原生支援 1M，加上 `[1m]` 沒有額外效果 |
+| `sonnet[1m]`／`opus[1m]` | 強制 1M 上下文；目前的 Sonnet 5 以後、Opus 4.7 以後已原生支援 1M，加上 `[1m]` 沒有額外效果 |
 
 模型選擇的優先順序：Session 內 `/model` > `--model` > `ANTHROPIC_MODEL` > 設定檔 `model` > `ANTHROPIC_DEFAULT_MODEL`（v2.1.236+，設定「新 Session 起始模型」）> 帳號預設。注意 Managed 的 `model` 只是**起始預設值而非鎖定**，要限制可選模型必須用 `availableModels`／`deniedModels`；而且只設 `availableModels` 時，使用者在 `/model` 選 **Default** 仍會解析為帳號的執行期預設模型，要讓 Default 也受白名單約束，必須在 Managed 設定同時加上 `enforceAvailableModels: true`（白名單需非空，且至少一項確定可用）。
 
@@ -1523,14 +1737,14 @@ flowchart TD
 
 | 模型 | 可用等級 | 未設定時的預設 |
 |---|---|---|
-| Fable 5.2、Opus 5.5、Sonnet 5.5、Haiku 5.5 | `low`／`medium`／`high`／`xhigh`／`max` | `medium` |
+| Fable 5.2、Opus 5.5／5.6、Sonnet 5.5／5.6、Haiku 5.5 | `low`／`medium`／`high`／`xhigh`／`max` | `medium`（為 5.5 儲存的等級**不會**帶到 5.6） |
 | Fable 5.1／5、Opus 5、Sonnet 5、Opus 4.8 | `low`～`max` | `high` |
 | Opus 4.7 | `low`～`max` | `xhigh` |
 | Opus 4.6、Sonnet 4.6 | `low`／`medium`／`high`／`max`（無 `xhigh`） | `high` |
 
 解析順序：`CLAUDE_CODE_EFFORT_LEVEL`／`--effort`／`/effort` > 設定檔（`modelSettings` 中該模型的等級，或 `effortLevel`）> 模型預設。`--effort` 另接受 `ultracode`（等於 `xhigh` 並開啟自動 Workflow 編排，第26.3章）。`/effort max` 只對當次 Session 有效。
 
-> 注意一個版本差異：使用者層級的 `effortLevel` 是 `/effort` 在 v2.1.251 以前寫入的舊格式，對 Opus 5.5 及之後的模型**不生效**（它們有自己的預設，直到你用 `/effort` 為該模型儲存等級）；但專案、本機、Managed 設定或 `--settings` 中的 `effortLevel` 對所有模型都生效。
+> 注意一個版本差異：使用者層級的 `effortLevel` 是 `/effort` 在 v2.1.251 以前寫入的舊格式，對 Opus 5.5 及之後的模型（含 5.6）**不生效**（它們有自己的預設，直到你用 `/effort` 為該模型儲存等級）；但專案、本機、Managed 設定或 `--settings` 中的 `effortLevel` 對所有模型都生效。
 
 **企業常用的模型治理設定**：
 
@@ -1596,7 +1810,7 @@ claude --settings '{"permissions":{"deny":["Bash(npm publish *)"]}}'
 | `enableWorkflows`／`workflowKeywordTriggerEnabled` | — | 個人開關 Dynamic Workflows；關閉 `ultracode` 關鍵字觸發。全組織關閉用 `disableWorkflows` | 任何檔案 |
 | `pluginTrustMessage` | — | 在 Plugin 信任警告中加入組織說明 | Managed |
 | `worktree.bgIsolation` | — | 背景 Session 是否必須先進 Worktree 才能編輯（`"worktree"` 預設／`"none"`） | 任何檔案 |
-| `advisorModel` | — | Advisor 工具的預設模型（第31.5章） | 任何檔案 |
+| `advisorModel`（已棄用） | — | Advisor 工具的預設模型，2027 年 1 月起停用（第31.8章） | 任何檔案 |
 
 **已移除或棄用、寫了也不會生效的鍵**：
 
@@ -1664,7 +1878,7 @@ $ python check_settings.py --scope project .claude/settings.json   # 實測輸�
    警告：sshConfigs 在 project 設定不會生效（Scope: User or managed），請放在使用者或 managed 設定
 ```
 
-**第三方供應商的模型別名**（官方 model-config 頁，v2.1.332 起；同一個別名在不同供應商代表不同模型）：
+**第三方供應商的模型別名**（下表為 **v2.1.332～v2.1.353** 的歷史對照，供仍停留在這段版本的環境使用；v2.1.354 起見第5.10章）：
 
 | 供應商 | `opus` | `sonnet` | `haiku` | `default` |
 |---|---|---|---|---|
@@ -1680,9 +1894,72 @@ $ python check_settings.py --scope project .claude/settings.json   # 實測輸�
 
 **成本設定**：`modelPricing` 新增 `cacheWrite5m`、`cacheWrite1h`，Haiku 5.5 另有 `longPrompt`（v2.1.334，舊鍵仍可用），讓自行計價的 OTel 金額更準確（第20.6章）。
 
-> **📌 實務建議**：在第三方供應商上，**不要在腳本或 `availableModels` 中依賴 `sonnet` 別名代表固定模型**——同一份設定在 Bedrock 是 Sonnet 4.5、在 Foundry 是 Sonnet 5.5。需要可重現結果時寫完整模型 ID 或部署名稱。
+> **📌 實務建議**：在第三方供應商上，**不要在腳本或 `availableModels` 中依賴 `sonnet` 別名代表固定模型**——以 Bedrock 為例，同一份設定在 v2.1.353 是 Sonnet 4.5、升級到 v2.1.354 後在多數區域變成 Sonnet 5.6。需要可重現結果時寫完整模型 ID 或部署名稱。
 
-## 5.10 本章審查與驗證清單
+## 5.10 Opus 5.6／Sonnet 5.6 與設定鍵補遺：v2.1.336～v2.1.355（v5.0 新增）
+
+**模型世代更換（v2.1.354）** 是本次改版影響面最大的變更：沒有寫死模型 ID 的環境，升級後就會換模型。
+
+| 供應商／帳號 | `opus` | `sonnet` | `haiku` | `default` |
+|---|---|---|---|---|
+| Anthropic API、Pro／Max／Ultra／Team | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 | Opus 5.6 |
+| Enterprise | 管理員開放前為 5.5 | 管理員開放前為 5.5 | Haiku 5.5 | **Opus 5.5** |
+| Claude Platform on AWS | Opus 5.6 | Sonnet 5.6 | Haiku 4.5 | Opus 5.6 |
+| Claude Models on Google Cloud（Anthropic 代管） | Opus 5.6 | Sonnet 5.6 | Haiku 4.5 | Opus 5.6 |
+| Google Cloud Agent Platform | Opus 5.6 | Sonnet 5.6 | Haiku 4.5 | Opus 5.6 |
+| Amazon Bedrock（多數區域） | Opus 5.6 | Sonnet 5.6 | Haiku 4.5 | Opus 5.6 |
+| Bedrock 歐盟、日本、澳洲，以及 Mantle 端點 | 較舊版本 | 較舊版本 | Haiku 4.5 | 較舊的 Opus |
+| Microsoft Foundry | Opus 5.6 | Sonnet 5.6 | Haiku 4.5 | **Sonnet 5.6** |
+| Claude apps gateway | 由閘道設定 | 由閘道設定 | 閘道有提供時為 Haiku 4.5 | 由閘道設定 |
+
+升級前要逐項確認的五件事：
+
+1. **資料保留**：Opus 5.6 預設需要資料保留。採 Zero Data Retention（ZDR）的組織，除非已由 Anthropic 確認符合資格，否則不能使用；要停在 5.5，設定 `ANTHROPIC_DEFAULT_OPUS_MODEL`（第28.4章）。
+2. **配額與部署**：Google Cloud 與 Bedrock 上若沒有 5.6 的配額，請求會失敗或停住；Foundry 要先部署 `claude-sonnet-5-6`。尚未備妥時，以 `ANTHROPIC_DEFAULT_OPUS_MODEL`／`ANTHROPIC_DEFAULT_SONNET_MODEL` 固定到現有模型。
+3. **已儲存的偏好**：透過 `/model` 存在帳號的 5.5 選擇會移到 5.6；**寫在設定檔的模型 ID 不變**。為 5.5 儲存的 Effort 與自動壓縮視窗不會帶過來，需以 `/effort`、`/autocompact` 重設。
+4. **Thinking 參數（breaking）**：`CLAUDE_CODE_EXTRA_BODY` 若把 thinking 設為 `disabled` 或 `between_tools`，Sonnet 5.6 會回傳錯誤；移除該設定，或固定使用 Sonnet 5.5。
+5. **起始權限模式**：Bedrock 上改用 Sonnet 5.6 的終端機與 VS Code Session，未指定模式時會以 Auto 啟動；不允許時設 `disableAutoMode: "disable"`（第6.6.2章）。
+
+需要先停在 5.5、待驗證後再切換的組織，可用以下 Managed 設定（第三方供應商請把值換成該供應商的模型 ID）：
+
+```json
+{
+  "env": {
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5"
+  }
+}
+```
+
+`enforceAvailableModels` 的行為也配合調整：白名單允許舊預設但不含新模型時，保留先前的預設模型，而不是改用清單第一項（v2.1.354）。因此寫死 5.5 完整 ID 的白名單，升級後 Default 仍會停在 5.5。
+
+**人工驗證方法**：在每一種供應商與帳號類型各跑一次，輸出的鍵名就是實際使用的模型：
+
+```bash
+for m in default opus sonnet; do
+  printf '%s -> ' "$m"
+  claude -p --model "$m" --output-format json "只回覆 OK" | jq -c '.modelUsage | keys'
+done
+```
+
+**新增與變更的設定鍵**（官方 Settings reference 與 Changelog）：
+
+| 鍵 | 版本 | 作用 | 可設定的層級 |
+|---|---|---|---|
+| `lockedEffortLevel` | v2.1.340 | 鎖定全組織的 Effort；`maxEffortLevel` 只是上限 | Managed。**只見於 Changelog**，Settings reference 尚未收錄，值的格式待確認 |
+| `permissions.webFetchAllowRulesSkipAsk` | v2.1.345 | 已允許的網站不再詢問，即使另有規則要求其他網站都詢問 | Managed（依 Changelog） |
+| `pluginRedirects` | v2.1.352 | 把使用者從某個 Plugin 移到組織審核過的副本，保留啟用狀態與非機密選項（第27章） | Managed（依 Changelog） |
+| `customHeadersHelper` | v2.1.341 | 以指令取得模型請求的額外標頭（第4.9章） | 使用者或 Managed |
+| `inferenceIdpOidc`、`allowedAdminConsoleOrgUUIDs` | v2.1.347、v2.1.336 | 企業登入（第4.9章） | Managed 檔案或 MDM |
+| `allowNestedModelAccessUnderForceLogin` | v2.1.327 | 讓自架 Runner 主機上的 `claude -p` 在強制登入下仍可使用巢狀模型存取；設為 `true` 後，強制登入**不再是安全邊界** | Managed 檔案或 MDM，只放 Runner 主機 |
+| `desktopMcpServersListScope` | Desktop v6.28899.2 | Desktop 對使用者自加的 MCP Server 套用允許／拒絕清單的範圍（`code`／`all`／`off`，第34章） | Managed |
+| `precomputeCompactionEnabled` | 文件新列出 | 背景預先產生壓縮摘要（第8.8章） | 任何檔案 |
+| `showNotificationPreviews` | v2.1.348 | 桌面通知是否顯示對話內容 | `~/.claude.json` |
+| Sandbox 相關新鍵 | v2.1.341～v2.1.354 | 見第19章 | — |
+
+另有一項優先順序變更：使用者設定中的 `disableAllHooks`、`disableSkillShellExecution` 與 `"skipWebFetchPreflight": false`，自 v2.1.353 起**勝過專案的 `.claude/settings.json`**（但仍輸給 `settings.local.json`）。這是「較嚴格的個人選擇不被 clone 下來的 repo 推翻」原則的延伸；反面的影響是，團隊以專案 Hook 做的檢查可能被個人關閉，不可關閉的檢查必須放在 Managed 設定（第12章）。
+
+## 5.11 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -1697,13 +1974,15 @@ $ python check_settings.py --scope project .claude/settings.json   # 實測輸�
 | 已移除的鍵 | 沿用舊範本中的 `subagentStatusLine`、`pluginDigests` | 依第5.8節對照表改用替代做法，或直接刪除 | `check_settings.py` 對已移除鍵報錯、棄用鍵警告；`check_upgrade.py` 標示 BREAK |
 | repo 內的 `env` | 在專案設定的 `env` 開遙測、改 OTLP 端點或打開 Code Mode | 這些變數在專案層級會被丟棄；需要時放使用者或 Managed 設定 | `check_settings.py --scope project` 會警告；`/status` 或 `claude doctor` 會列出被忽略的變數名稱 |
 | 設定鍵放置層級 | 把 `enforceAnthropicSignIn`、`sshHostAllowlist`、`requiredMinimumVersion` 等 Managed 專用鍵寫進 repo 的 `.claude/settings.json` | 依 Settings index 的 Scope 欄放到正確檔案 | `python check_settings.py --scope project .claude/settings.json` 的 Scope 警告 |
-| 第三方供應商模型 | 以為 `sonnet` 在每個供應商都是 Sonnet 5.5 | 依第5.9章別名表，或寫完整模型 ID | 在該供應商執行 `claude -p --model sonnet --output-format json "hi"`，看 `modelUsage` 的鍵名 |
+| 第三方供應商模型 | 以為 `sonnet` 在每個供應商、每個區域都是同一版 | 依第5.10章別名表，或寫完整模型 ID | 在該供應商執行 `claude -p --model sonnet --output-format json "hi"`，看 `modelUsage` 的鍵名 |
+| 模型世代升級 | 直接升級並假設行為、成本、資料保留條件都不變 | 先盤點 ZDR、配額、`CLAUDE_CODE_EXTRA_BODY`，必要時以 `ANTHROPIC_DEFAULT_*_MODEL` 停在 5.5 | 執行第5.10章的迴圈，比對 `modelUsage` 鍵名；以固定題組比較 5.5 與 5.6 的輸出與花費 |
+| CI 使用的模型 | 以為 `claude setup-token` 的 CI 與工程師本機使用同一個預設模型 | 該情境的預設是 Sonnet 5.6；CI 一律明寫 `--model` | 檢查 CI 腳本是否有 `--model`；從結果 JSON 的 `modelUsage` 確認 |
 
 ---
 
 # 第 6 章 CLI 指令大全
 
-> **本章目標**：熟悉 `claude` 的子指令、常用旗標、Slash Commands，以及六種權限模式與 Auto Mode 的運作與治理方式。本章所有旗標都已與 Claude Code v2.1.296 的 `claude --help`（v3.0 再以 v2.1.327 重新比對，新增與移除項目見第6.8章） 及官方 CLI reference 逐一比對；讀完後，你應該能寫出正確的指令組合，並能判斷 AI 給你的指令是否存在、是否用錯情境。
+> **本章目標**：熟悉 `claude` 的子指令、常用旗標、Slash Commands，以及六種權限模式與 Auto Mode 的運作與治理方式。本章所有旗標都已與 Claude Code v2.1.296 的 `claude --help`（v3.0、v4.0、v5.0 再分別以 v2.1.327、v2.1.334、v2.1.355 重新比對，差異見第6.8～6.10章） 及官方 CLI reference 逐一比對；讀完後，你應該能寫出正確的指令組合，並能判斷 AI 給你的指令是否存在、是否用錯情境。
 
 ## 6.1 指令依生命週期分類
 
@@ -1866,7 +2145,7 @@ graph LR
 | `--effort low\|medium\|high\|xhigh\|max\|ultracode` | 本次 Session 推理強度；`ultracode` 等於 `xhigh` 並開啟自動 Workflow 編排（v2.1.203+） |
 | `--model <name>` | 指定模型：別名 `sonnet`／`opus`／`haiku`／`fable`／`best` 或完整模型 ID（如 `claude-opus-5-5`） |
 | `--fallback-model <list>` | 主要模型過載或下架時依序嘗試的備援模型（逗號分隔） |
-| `--advisor <model>` | 為本次 Session 啟用伺服器端 Advisor 工具 |
+| `--advisor <model>` | 為本次 Session 啟用伺服器端 Advisor 工具。**已棄用，2027 年 1 月起停用**（第31章） |
 | `--chrome` / `--no-chrome` | 啟用／停用 Claude in Chrome 整合 |
 | `--ide` | 若剛好只有一個可用 IDE，啟動時自動連接 |
 | `--init` / `--init-only` / `--maintenance` | 執行 Setup Hooks：`--init`（`init` matcher，僅 `-p`）、`--init-only`（執行完 Setup 與 SessionStart Hooks 即結束）、`--maintenance`（`maintenance` matcher） |
@@ -1919,7 +2198,7 @@ Claude Code 共有 **6 種權限模式**，終端機以 `Shift+Tab` 循環切換
 | 模式（設定值） | 介面名稱 | 免詢問即可執行的動作 | 適用情境 |
 |---|---|---|---|
 | `default`（別名 `manual`） | Manual | 僅讀取 | 逐一審核每個動作、處理敏感程式碼 |
-| `acceptEdits` | Accept edits | 讀取＋檔案編輯＋常見檔案系統指令（`mkdir`、`touch`、`mv`、`cp` 等） | 一邊看 diff 一邊迭代 |
+| `acceptEdits` | Accept edits | 讀取＋檔案編輯＋常見檔案系統指令（`mkdir`、`touch`、`cp` 等；**`mv` 自 v2.1.340 起一律詢問**） | 一邊看 diff 一邊迭代 |
 | `plan` | Plan | 讀取；可用 Auto Mode 時，另含分類器核准的指令 | 修改前先研究、規劃 |
 | `auto` | Auto | 幾乎所有動作，改由背景分類器審核 | 長任務、減少權限詢問疲勞 |
 | `dontAsk` | Don't ask | 工作目錄內讀檔與預先允許的工具；其餘會詢問的動作一律拒絕 | 鎖定的 CI／腳本 |
@@ -1943,7 +2222,7 @@ claude auto-mode config                # 印出套用目前設定後的實際生
 Auto Mode 不是「全部允許」，而是由一個獨立於 `/model` 選擇的分類器模型，在每次動作執行前先行審核。審核順序固定，**第一個符合的步驟決定結果**：
 
 1. 符合 `allow`／`ask`／`deny` 規則者立即依規則處理——例外：寫入受保護路徑仍送分類器；刪除關鍵路徑不會被 allow 規則核准；依指令內容比對的 `ask` 規則（如 `Bash(git push *)`）改為詢問你。
-2. 唯讀動作與工作目錄內的檔案編輯自動放行（受保護路徑與「第一次讀取工作目錄外的檔案」除外）。
+2. 唯讀動作與工作目錄內的檔案編輯自動放行（受保護路徑除外）。v2.1.339 起移除「第一次讀取工作目錄外檔案」的一次性詢問；要擋下這類讀取，請設 `permissions.blockReadsOutsideWorkingDirectories: true`。
 3. 其餘動作送進分類器判斷。
 4. 分類器封鎖時，Claude 會收到理由；多數情況下理由會直接寫出命中的規則名稱，例如 `[Data Exfiltration]`。
 
@@ -2071,7 +2350,7 @@ claude auto-mode config     # 套用你的設定後實際生效的規則（JSON�
 claude auto-mode critique   # 由 AI 審查自訂規則，結果仍需人工判斷
 ```
 
-> ⚠️ **注意**：「Auto Mode 不可用時退回 Manual」是**安全方向**的變更，但會讓過去「看起來正常」的無人值守腳本開始默默做不完事——結束碼仍是 0、`is_error` 仍是 `false`，只有 `permission_denials` 會揭露真相（第29.8章 T2、T4 實測）。
+> ⚠️ **注意**：「Auto Mode 不可用時退回 Manual」是**安全方向**的變更，但會讓過去「看起來正常」的無人值守腳本開始默默做不完事——結束碼仍是 0、`is_error` 仍是 `false`，只有 `permission_denials` 會揭露真相（第29.8章 T2、T4 實測）。v2.1.337 起有一種情況例外：Auto Mode **無法檢查**某個動作時，結果改為 `is_error: true` 並以結束碼 1 結束（第6.10章）；一般的「被拒絕」仍須看 `permission_denials`。
 
 ## 6.7 Slash Commands 速查
 
@@ -2085,7 +2364,7 @@ Session 內以 `/` 開頭的指令分兩種：**內建指令**（執行固定邏
 | 擴充 | `/mcp`、`/plugin`、`/skills`、`/agents`、`/reload-plugins`、`/reload-skills`、`/skill-doctor`、`/update-config` |
 | 程式碼品質 | `/code-review [level\|ultra]`（別名 `/review`）、`/ultrareview`、`/security-review`、`/simplify`、`/verify`、`/run` |
 | 多 Agent 與自動化 | `/tasks`、`/workflows`、`/batch`、`/loop`、`/goal`、`/schedule`、`/background`、`/list-agents`（別名 `/peers`） |
-| 其他 | `/init`、`/diff`、`/design`、`/desktop`、`/remote-control`、`/teleport`、`/insights`、`/team-onboarding`、`/feedback`、`/release-notes`、`/help` |
+| 其他 | `/init`、`/diff`、`/design`、`/desktop`、`/remote-control`、`/teleport`、`/insights`、`/team-onboarding`、`/feedback`、`/changelog`（v2.1.345 起的新名稱，可搜尋；`/release-notes` 仍可用）、`/help` |
 
 > `/pr-comments`（v2.1.91 移除）、`/vim`（v2.1.92 移除，改在 `/config` → Editor mode）、`/ultraplan`（已移除）若仍出現在團隊教材中請更新。
 
@@ -2105,7 +2384,7 @@ v3.0 以本機 v2.1.327 的 `claude --help`（含 21 個子指令的 `--help`）
 | `--append-subagent-system-prompt-file <檔案>` | 從檔案附加 Subagent 系統提示 | 只在 `-p` 生效；不可與 `--append-subagent-system-prompt` 併用 |
 | `--remote-control-session-name-prefix <前綴>` | Remote Control 自動產生名稱的前綴（預設為主機名稱） | 也可用 `CLAUDE_REMOTE_CONTROL_SESSION_NAME_PREFIX` |
 | `--dangerously-load-development-channels <項目...>` | 載入不在核准清單上的 Channel，供本機開發 | 會要求確認，`-p` 中被忽略 |
-| `--advisor <模型>` | 單次 Session 指定 Advisor 模型（第31.5章） | **不列在 `--help` 中**；主模型不支援或模型被白名單排除時直接結束 |
+| `--advisor <模型>`（已棄用） | 單次 Session 指定 Advisor 模型，2027 年 1 月起停用（第31.8章） | **不列在 `--help` 中**；主模型不支援或模型被白名單排除時直接結束 |
 
 **子指令**：
 
@@ -2177,7 +2456,7 @@ claude -p "執行單元測試並摘要" --allowedTools "Read,Bash(npm test)" --p
 
 | 指令 | 版本 | 變更 |
 |---|---|---|
-| `/code-review` | v2.1.328～v2.1.334 | 只回報 bug 與 CLAUDE.md 違規，標示 Important／Pre-existing／Nit；清理類建議改用 `/simplify`；無目標時審查整個分支（相對於預設分支）；遵循 repo 的 `REVIEW.md`（根目錄與資料夾層級） |
+| `/code-review` | v2.1.328～v2.1.334 | 只回報 bug 與 CLAUDE.md 違規（標示方式在 v2.1.347 再次調整，見第6.10章）；清理類建議改用 `/simplify`；無目標時審查整個分支（相對於預設分支）；遵循 repo 的 `REVIEW.md`（根目錄與資料夾層級） |
 | `/mcp enable`、`/mcp disable` | v2.1.335 | 不帶名稱時開啟 MCP 畫面，輸入 `all` 一次變更全部 |
 | `/tasks` | v2.1.329 | 一併列出排程任務、`/loop` 喚醒、goal 與 fork；`x` 停止某項 |
 | `/permissions` | v2.1.332 | 拒絕新增「下次啟動會被略過」的規則（例如沒有工具名稱的 `rm -rf`）並說明原因 |
@@ -2206,7 +2485,70 @@ claude -p "執行單元測試並摘要" --allowedTools "Read,Bash(npm test)" --p
 
 上例為「第三方供應商上不允許 Auto 與 Bypass」的 Managed 設定，以 `check_settings.py --scope managed` 檢查通過；驗證方式是在該供應商開一個互動 Session，確認起始模式為 Manual 且 `Shift+Tab` 循環中沒有 Auto。
 
-## 6.10 本章審查與驗證清單
+## 6.10 v2.1.336～v2.1.355 旗標、指令與權限行為補遺（v5.0 新增）
+
+**會讓既有流程停下來的權限變更**（建議先看這張表，再看新功能）：
+
+| 變更 | 版本 | 受影響的情境 | 做法 |
+|---|---|---|---|
+| `Bash(rm *)`、`Bash(sed *)` 這類 allow 規則不再涵蓋由 `xargs` 執行的同名指令 | v2.1.347（breaking） | 以 `find … \| xargs rm` 清理的腳本；`-p` 中直接拒絕 | 改為不經 `xargs` 的寫法，或讓 Claude 直接執行該程式。官方權限頁說明 `Bash(grep *)` 仍符合不帶旗標的 `xargs grep` |
+| Accept edits 模式對每個 `mv` 都詢問 | v2.1.340 | 無人值守、背景與排程工作 | 加 allow 規則 `Bash(mv *)`，並限制在可還原的工作目錄。官方 permission-modes 頁尚未同步，仍把 `mv` 列為自動放行；本手冊實測確認會詢問（第29.10章 T7～T9） |
+| `git status`／`diff`／`log` 先詢問 | v2.1.349 | 只信任 repo 中某個子資料夾、又不是 Auto Mode | 信任 repo 最上層資料夾 |
+| Agent SDK 與 Claude Code GitHub Actions 中，含 `$`、括號等 Shell 語法的唯讀 Bash 指令需要授權 | v2.1.347（breaking） | CI 工作流程 | 補上明確的 `Bash` allow 規則 |
+| 拒絕以 `rm` 刪除家目錄、整顆磁碟或頂層系統資料夾，**寫在腳本裡也一樣** | v2.1.347（macOS、Linux、WSL） | 清理腳本 | 這是防護而非錯誤；改寫成明確子路徑 |
+| 使用尚未信任的其他 repo（例如 submodule）的 Worktree 前先詢問 | v2.1.341 | 多 repo 工作 | 先在互動 Session 信任該 repo |
+
+```bash
+# ❌ v2.1.347 起，即使有 Bash(rm *)，-p 也會拒絕 xargs 執行的 rm
+find build -name '*.tmp' -print0 | xargs -0 rm -f
+# ✅ 把清理寫成固定腳本，規則只允許這一支：--allowedTools "Bash(./scripts/clean-tmp.sh)"
+./scripts/clean-tmp.sh
+```
+
+**Auto Mode 的安全檢查調整**：
+
+| 變更 | 版本 | 意義 |
+|---|---|---|
+| 沙箱內的 Bash 指令與其他指令一樣要檢查，`sandbox.autoAllowBashIfSandboxed` 不再代為核准；針對整個 `Bash` 的 ask 規則也會詢問 | v2.1.345 | 只影響 Auto Mode；其他模式見第19章 |
+| 忽略 Skill、指令、Agent 內 Hook 的「核准」；設定檔與 Plugin 的 Hook 仍可核准 | v2.1.345 | clone 下來的 Skill 不能替自己放行；這些 Hook 仍可拒絕 |
+| Claude 會看到你的 `permissions.deny`、`autoMode.soft_deny`、`autoMode.hard_deny` | v2.1.353 | 較少撞到封鎖規則；**規則文字因此會進入模型 Context，不要在規則中寫機密** |
+| 安全檢查標記的遞迴刪除，即使有 ask 規則也先封鎖 | v2.1.352 | 允許重試後才出現 ask 規則的詢問 |
+| MCP 的瀏覽器與模擬器操作（例如 Playwright 點擊）被標記時封鎖，即使 allow 規則允許 | v2.1.340 | E2E 測試流程可能需要改用其他權限模式並隔離環境 |
+| 被封鎖後可直接放行：`Ctrl+X Y` 一律允許、`Ctrl+X O` 只允許一次 | v2.1.347 | 「一律允許」會留下長期規則，平常優先用一次 |
+| `-p` 與 SDK 在 Auto Mode **無法檢查**動作時，結果為 `is_error: true`、結束碼 1 | v2.1.337 | 可用 `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` 關閉，但 CI 不建議 |
+
+> ⚠️ **2027-02-16 期限**：官方 permission-modes 頁說明，要在這天之後維持 Auto Mode 的檢查，須更新到 v2.1.345 以上，並確認 Session 使用**伺服器端分類器審查**；否則原本由 Auto Mode 檢查的動作會改為詢問或拒絕。Claude Code 自 v2.1.339 起會在不符合條件的 Session 顯示警告。經由 Gateway 或代理使用 Auto Mode 的組織最需要提前確認。
+
+**旗標與指令**：
+
+| 項目 | 版本 | 說明 |
+|---|---|---|
+| `--allow-account-switch` | v2.1.341 | `-p` 接續其他帳號的對話（第4.9章） |
+| `/code-review --stack` | v2.1.352 | 一次審查目前分支與它所疊加的分支，結果依分支分組 |
+| `/code-review --include-nits`、`--include-pre-existing` | v2.1.348／v2.1.352 | Opus 5.5 與 Fable（max 以下）預設隱藏次要問題，需要時加旗標。v2.1.347 起移除「Important」標籤：**沒有標籤就是重要問題** |
+| `/eval-builder`、`/ship`、`/steward` | v2.1.346 起（`/eval-builder`） | 見第17章 |
+| `/remote-control <訊息>`／`/remote-control off` | v2.1.347 | 前者開啟並送出訊息，後者關閉；命名改用 `/rename` |
+| `/project`、`/tags` | v2.1.345 | Enterprise 用量歸屬（第28章） |
+| `claude mcp get` | v2.1.346 | 密鑰標頭與環境變數顯示 `[REDACTED]`；讀取這些值的腳本要改寫 |
+| Skill 與指令中的 `$N` | v2.1.347 | 緊接在一兩個大寫字母後（如 `ID$1`）維持原文，改用 `$ARGUMENTS[1]` |
+| 設定檔中的 MCP 參數規則 | v2.1.352 | deny／ask 可比對單一參數，例如 `mcp__github__create_pull_request(repo:acme*)`；allow 不支援。官方 permissions 頁仍寫「設定檔會略過含括號的 `mcp__` 規則」，部署前務必實測 |
+
+以下設定示範「需要 `mv` 的背景工作」與「限制 PR 目標」：
+
+```json
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": ["Bash(mv *)"],
+    "ask": ["mcp__github__create_pull_request(repo:acme*)"],
+    "blockReadsOutsideWorkingDirectories": true
+  }
+}
+```
+
+**人工驗證方法**：(1) 啟動後執行 `claude doctor`，若 MCP 參數規則被列為「略過」，表示該版本不支援，改用整個工具的 ask 規則；(2) 在測試 repo 以 `-p` 執行一次含 `xargs rm` 的清理工作，從結果的 `permission_denials` 確認被拒絕，再看檔案是否仍在——Claude 可能改用被允許的 `rm` 完成刪除（第29.10章 T10）；(3) 盤點所有 allow 規則中的 `rm`、`sed`、`mv`，逐條寫下「哪個流程需要它」，找不到用途的就刪除。
+
+## 6.11 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -2222,6 +2564,8 @@ claude -p "執行單元測試並摘要" --allowedTools "Read,Bash(npm test)" --p
 | `--allowedTools` 規則 | 寫出不完整的規則（如少了右括號）並以為 CI 會警告 | `-p` 模式不會警告（v3.0 實測），規則要先經過 lint | 以 `check_flags.py` 與人工 Review 檢查括號與萬用字元；以 `permission_denials` 驗證實際效果 |
 | CI 腳本的工具清單 | `--allowedTools "Read" "Edit"` 拆成多個參數 | 一個逗號分隔的值 `--allowedTools "Read,Edit"` | `python check_upgrade.py ci/*.sh` 會以 BREAK 標示 |
 | `/code-review` 用途 | 期待 `/code-review` 給出重構與命名建議 | 清理類建議用 `/simplify`，`/code-review` 專注 bug | 以同一個 diff 分別執行兩個指令比較輸出 |
+| 清理腳本與 allow 規則 | 以 `Bash(rm *)` 期待涵蓋 `xargs rm`，被拒後改成 `Bash(xargs *)` | 把清理固定成一支受版控的腳本，只允許該腳本 | `-p` 實跑後檢查 `permission_denials`；Code Review 時搜尋 `Bash(xargs` 應無結果 |
+| Auto Mode 的可用性 | 假設 Auto Mode 的檢查會永遠照現況運作 | 2027-02-16 前更新到 v2.1.345+，並確認使用伺服器端審查 | 啟動時沒有「安全檢查即將結束」的警告；在 Gateway 環境另外測一次 |
 
 ---
 
@@ -2266,7 +2610,7 @@ claude -p "執行單元測試並摘要" --allowedTools "Read,Bash(npm test)" --p
 | `Esc` | 讓 Agent 停下來改方向（比 `Ctrl + C` 更推薦，已完成的工作會保留） |
 | `Shift + Tab`（Windows 部分環境為 `Alt + M`） | 循環切換權限模式：`default`（Manual）→ `acceptEdits` → `plan`，可用時再接 `auto`、`bypassPermissions`（第6.6章） |
 | `Option + P`（macOS）／`Alt + P` | 切換模型，不會清除目前輸入 |
-| `Option + T`（macOS）／`Alt + T` | 切換延伸思考（Opus 5.5、Sonnet 5.5、Haiku 5.5 與 Fable 系列永遠開啟，按了沒有作用） |
+| `Option + T`（macOS）／`Alt + T` | 切換延伸思考（Opus 5.5 以後、Sonnet 5.5 以後、Haiku 5.5 與 Fable 系列永遠開啟，按了沒有作用；要調整思考量請改 Effort） |
 | `Option + O`（macOS）／`Alt + O` | 切換 Fast mode |
 | `Ctrl + B` | 把執行中的 Bash 指令或 Agent 轉到背景，可繼續輸入（tmux 使用者按兩次） |
 | `Ctrl + X Ctrl + K` | 停止本 Session 所有執行中的背景 Subagent |
@@ -2366,7 +2710,41 @@ graph LR
 | `/model` 搜尋框 | v2.1.334 | 超過 25 個模型時可搜尋名稱與 ID |
 | VS Code 擴充套件快捷鍵 | v2.1.335 | Windows 的 Focus input 改為 `Alt+Y`、Open in New Tab 改為 `Shift+Alt+Y`（第35.6章） |
 
-## 7.8 本章審查與驗證清單
+## 7.8 快捷鍵與互動介面補遺：v2.1.336～v2.1.355（v5.0 新增）
+
+| 按鍵或介面 | 版本 | 作用 |
+|---|---|---|
+| `Shift+↑`／`Shift+↓`（或 `Ctrl+X =`／`Ctrl+X -`） | 訂閱與 API Key：v2.1.311／v2.1.323；雲端供應商：v2.1.354 | 提高或降低 Effort，**只影響本次 Session**。Apple Terminal 請用 `Ctrl+X` 組合；Claude apps gateway 不支援 |
+| `Ctrl+X Y`／`Ctrl+X O` | v2.1.345～v2.1.349 | 允許 Auto Mode 封鎖的指令，或 Sandbox 封鎖的網站：`Y` 為一律允許、`O` 為這一次（網站為本次 Session） |
+| `Ctrl+X D` | v2.1.353 | 拒絕被封鎖的網站或指令，跳到下一個詢問 |
+| `Ctrl+X R` | v2.1.335 | 回報「這個詢問不應該出現」，仍須回答詢問 |
+| `Shift+←`（空白提示）與 `Ctrl+]` | v2.1.348 | 全螢幕模式以鍵盤選取對話文字、開啟游標所在的連結 |
+| 權限詢問與提問會等你處理完未送出的訊息 | v2.1.339 | 先送出、清空或以 `Ctrl+S` 暫存，才能回答；避免打字時誤答 |
+| `←` 按一次即開啟 Agent View | v2.1.337 | 剛清空提示或瀏覽歷史後也不需再按第二次 |
+| 隱藏字元顯示為 `U+` 代碼 | v2.1.353（第三方供應商除外） | 有助於發現貼上內容中的隱藏指示；**複製出來的文字也會包含代碼** |
+| 系統「減少動態效果」 | v2.1.353 macOS、v2.1.354 Linux GNOME | 多數動畫自動停止，可在 `/config` 的 Reduce motion 調整 |
+| 移除提問的選項預覽與「Chat about this」 | v2.1.339 | 舊教材截圖需更新 |
+
+`Shift+↑`／`Shift+↓` 與終端機的選取功能衝突時，以 `null` 解除綁定。同一動作有多個預設按鍵，要逐一解除才算完全關閉：
+
+```json
+{
+  "$schema": "https://www.schemastore.org/claude-code-keybindings.json",
+  "bindings": [
+    {
+      "context": "Chat",
+      "bindings": {
+        "shift+up": null,
+        "shift+down": null
+      }
+    }
+  ]
+}
+```
+
+**人工驗證方法**：在空白提示按一次 `Shift+↑`，以 `/effort status` 確認等級沒有改變；再按 `Ctrl+X =`，等級應該改變（本例只解除其中一組）。通知內容若可能在投影或共用螢幕時外洩，於 `/config` 關閉「Show previews in local notifications」。
+
+## 7.9 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -2375,6 +2753,7 @@ graph LR
 | 自訂 `keybindings.json` | 把綁定寫在 `settings.json`，或動作名稱拼錯 | 寫在 `~/.claude/keybindings.json`，加 `$schema` 讓編輯器驗證 | 用 VS Code 開啟檔案看 schema 驗證；重開 Session 實測按鍵 |
 | 多行輸入說明 | 只寫 `Shift + Enter`，未說明終端機相依 | 同時提供 `\ + Enter` 與 `Ctrl + J` 兩個通用方法 | 在團隊實際使用的終端機逐一測試 |
 | 無人值守時的提問 | 為了讓長任務不中斷，把 `askUserQuestionTimeout` 設為 `"60s"` | 需要人工決策的專案維持 `"never"`；無人值守流程改以 `denyInsteadOfPrompting` 與明確的 Prompt 範圍控制 | 檢查使用者與專案設定中是否出現此鍵；在 Transcript 中搜尋自動繼續的提問 |
+| 封鎖詢問的快速鍵教學 | 教使用者看到封鎖就按 `Ctrl+X Y` | 預設教 `Ctrl+X O`（只允許這次），`Y` 會留下長期規則 | `/permissions` 檢查 allow 清單是否累積沒有人能說明用途的規則 |
 
 ---
 
@@ -2400,7 +2779,7 @@ graph TB
 
 ## 8.2 壓縮（Compaction）與重用
 
-當對話累積到一定程度，Claude Code 會將較舊的歷史摘要化以釋放空間。原生 1M 上下文的模型（Fable、Sonnet 5 以後、Haiku 5.5、Opus 4.7 以後）預設在約 **967K Token** 時自動壓縮；你可以用 `/autocompact 500k`（儲存到使用者設定）或 `--autocompact 500k`（只對本次）提早壓縮，或用 `/compact <重點指示>` 手動壓縮並告訴 Claude 摘要時要保留什麼。
+當對話累積到一定程度，Claude Code 會將較舊的歷史摘要化以釋放空間。原生 1M 上下文的模型（Fable、Sonnet 5 以後、Haiku 5.5、Opus 4.7 以後）預設在約 **400K Token** 時自動壓縮，部分情況會更晚（v2.1.334 以前約為 967K，第8.7章）；你可以用 `/autocompact 500k`（為目前模型儲存到使用者設定）或 `--autocompact 500k`（只對本次，且會蓋過包含 Managed 在內的設定）調整，或用 `/compact <重點指示>` 手動壓縮並告訴 Claude 摘要時要保留什麼。
 
 壓縮後**會保留／重新載入**與**會被摘要掉**的內容：
 
@@ -2424,7 +2803,7 @@ graph TB
 
 重複出現的內容（系統提示、工具定義、CLAUDE.md 開頭）會被 Prompt Cache 快取，降低延遲與成本。Claude 訂閱在方案額度內時，主對話預設使用一小時 TTL；使用 API Key 或雲端供應商時預設為五分鐘，可設定 `promptCacheTtl: "1h"`（v2.1.242+）。
 
-**會讓快取失效**的常見操作：切換模型、調整 Effort（`/effort` 會先顯示快取警告）、開啟 Fast mode、新增或移除 MCP Server、啟用或停用含 MCP Server 的 Plugin、整個 deny 掉某個工具、壓縮對話、累積大量圖片、升級 Claude Code。**不會**讓快取失效的：編輯 repo 中的檔案。
+**會讓快取失效**的常見操作：切換模型、在多數模型上調整 Effort（`/effort` 會先顯示快取警告；Fable 5.1 以後、Opus 5.5 以後、Sonnet 5.5 以後與 Haiku 5.5 依連線方式可能保留快取）、開啟 Fast mode、新增或移除 MCP Server、啟用或停用含 MCP Server 的 Plugin、整個 deny 掉某個工具、壓縮對話、累積大量圖片、升級 Claude Code。**不會**讓快取失效的：編輯 repo 中的檔案。
 
 > **📌 實務建議**：同一個長任務中盡量不要頻繁切換模型或 Effort；腳本化的多使用者任務可加 `--exclude-dynamic-system-prompt-sections`，把每台機器不同的資訊移出系統提示，提高跨使用者的快取命中率（第29章）。
 
@@ -2519,7 +2898,41 @@ flowchart LR
 | 「Autocompact is thrashing」錯誤會指出佔滿 Context 的指示檔（例如 CLAUDE.md） | v2.1.335 | 依訊息精簡 CLAUDE.md（第11.4章） |
 | `--system-prompt` 中的 `__SYSTEM_PROMPT_DYNAMIC_BOUNDARY__` 在第三方供應商與 Gateway 上，上方文字有自己的快取斷點 | v2.1.334 | 讓自訂系統提示的靜態部分也能被快取 |
 
-## 8.8 本章審查與驗證清單
+## 8.8 自動壓縮視窗與快取的 v5.0 變更（v5.0 新增）
+
+自動壓縮視窗現在有四個設定位置，判斷「為什麼在這裡壓縮」時依此表由上往下找：
+
+| 優先 | 設定位置 | 範圍 | 注意 |
+|---|---|---|---|
+| 1 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` | 啟動環境 | 無後綴的數字就是 Token 數：`200` 代表 200，會被拉高為 100K 並警告；`/autocompact 200` 則代表 200K |
+| 2 | `--autocompact 500k` | 單次啟動 | 會蓋過 Managed 的視窗設定，因此 Managed 值**不是硬上限** |
+| 3 | `modelSettings.<模型>.autoCompactWindow`（`/autocompact` 寫入這裡） | 單一模型 | 同一檔案中優先於下一列 |
+| 4 | `autoCompactWindow` | 所有模型 | 未設定時採各模型預設，多數 1M 模型約 400K |
+
+第 3、4 項若寫在不同設定檔，仍先依第5.2章的檔案層級決定。因為設定**以模型為單位**，v2.1.354 換到 Opus 5.6／Sonnet 5.6 後，為 5.5 儲存的視窗不會沿用。要讓團隊的 5.6 Session 有一致的壓縮點，可明確寫出：
+
+```json
+{
+  "modelSettings": {
+    "claude-opus-5-6": { "effortLevel": "medium", "autoCompactWindow": 500000 },
+    "claude-sonnet-5-6": { "autoCompactWindow": 300000 }
+  }
+}
+```
+
+其他相關變更：
+
+| 變更 | 版本 | 影響 |
+|---|---|---|
+| 預先壓縮（`precomputeCompactionEnabled`） | 文件新列出 | Pro／Max／Ultra／Team 的終端機互動與背景 Session 預設開啟：Context 快滿前先在背景寫摘要，減少等待；**每次背景摘要都計入用量** |
+| 閒置壓縮在工具或指示檔很多時反覆執行、幾乎沒有釋放空間 | v2.1.353 修正 | 舊版若看到每次休息後都壓縮，先升級 |
+| 已關閉閒置壓縮卻仍被摘要 | v2.1.349 修正 | 需要保留完整除錯對話的團隊應升級 |
+| 第三方供應商與關閉遙測時，含程式碼或非英文內容的對話太晚壓縮 | v2.1.353 改善 | **中文對話受益最大**；舊版可用較小的視窗避開 |
+| 恢復壓縮過的 Session 後，回溯程式碼還原到錯誤內容 | v2.1.348／v2.1.353 修正 | 升級前以 Git 還原，不要依賴 `/rewind` |
+
+**人工驗證方法**：開新 Session 執行 `/autocompact`（不帶參數）與 `/context`，確認顯示的視窗與設定一致；再以 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200k claude` 啟動一次，確認環境變數蓋過設定檔。
+
+## 8.9 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -2530,6 +2943,8 @@ flowchart LR
 | 壓縮門檻設定 | 寫 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000` 或 v2.1.304 以前寫 `200k` 而被當成 100K | v2.1.304 起以 `200k`／`1M` 書寫，並注意啟動警告 | `/context` 看自動壓縮門檻；在 Transcript 確認壓縮發生的 Token 數 |
 | Prompt Cache 存活時間 | 全面設 `ENABLE_PROMPT_CACHING_1H`，以為一定更省 | 一小時快取寫入單價較高；只對長休息、長 Workflow 有利 | 以 `/usage` 或 OTel 的 `cache_creation_5m_tokens`／`cache_creation_1h_tokens` 比較調整前後成本（第20.5章） |
 | 長 Session 的 Context 預期 | 假設 1M 模型要用到接近 1M 才壓縮 | v2.1.334 起約 400K 就自動壓縮 | `/context` 觀察用量，`/config` 查看 Auto-compact window |
+| 換模型後的壓縮視窗 | 以為 5.5 的 `/autocompact` 設定會套用到 5.6 | 為新模型重設，或在 `modelSettings` 明確寫出 | 以 5.6 開新 Session 執行 `/autocompact`，比對顯示值 |
+| 組織的 Context 上限 | 以 Managed `autoCompactWindow` 當成硬上限 | `--autocompact` 與環境變數可以蓋過它；真正的花費上限用 `--max-budget-usd` 與方案額度 | 在受管機器執行 `claude --autocompact 900k`，觀察 `/autocompact` 顯示的值 |
 
 ---
 
@@ -2780,11 +3195,11 @@ Claude 透過兩個工具運作：`ListAgents`（找出可傳訊的對象）與 
 |---|---|---|
 | 同機 Session 之間不需你介入即可互傳的訊息數，由約 20 則提高到 **100,000** 則 | v2.1.323 | 跨 Session 傳訊實質上不再有「數量煞車」；不需要此功能的環境請以 `crossSessionInbound: "refuse"` 與 `SendMessage`／`ListAgents` 的 deny 規則關閉（第9.10章） |
 | `/tasks` 新增「Earlier in this session」列 | v2.1.319 | 已完成的 Subagent 可重新開啟並傳訊，方便事後追問 |
-| 同時執行的 Subagent 上限預設 20 | 文件說明 | 超過時 Agent 工具回傳 `Concurrent subagent limit reached` 且要求不要重試；以 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` 調整 |
+| 同時執行的 Subagent 上限：**v2.1.349 起預設 64**（記憶體 4 GB 以下為 32；之前可低至 20） | v2.1.349 | 超過時 Agent 工具回傳 `Concurrent subagent limit reached`；v2.1.354 起 Claude 會等其他 Subagent 結束再啟動剩下的。以 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` 調整 |
 
 ## 9.12 平行作業與排程的 v4.0 補遺（v4.0 新增）
 
-**Worktree 資料安全**：v2.1.330～v2.1.335 修正了多個會刪除工作成果的問題——`ExitWorktree` 或退出對話框刪掉另一個執行中 Session 仍在使用的 Worktree（v2.1.330）、恢復未變更的 Worktree 時遺失未推送的 commit（v2.1.334）、退出問題中的「Remove」刪掉開啟期間建立的檔案或 commit（v2.1.335）、同時啟動多個 Worktree 隔離的 Agent 時出現「failed to read commondir」（v2.1.335）。**使用 Worktree 平行作業的團隊，版本下限應設為 v2.1.335**（第3.9章 `requiredMinimumVersion`）。
+**Worktree 資料安全**：v2.1.330～v2.1.335 修正了多個會刪除工作成果的問題——`ExitWorktree` 或退出對話框刪掉另一個執行中 Session 仍在使用的 Worktree（v2.1.330）、恢復未變更的 Worktree 時遺失未推送的 commit（v2.1.334）、退出問題中的「Remove」刪掉開啟期間建立的檔案或 commit（v2.1.335）、同時啟動多個 Worktree 隔離的 Agent 時出現「failed to read commondir」（v2.1.335）。v2.1.352～v2.1.354 又修正了三個同類問題（第9.13章），因此**使用 Worktree 平行作業的團隊，版本下限建議設為 v2.1.355**（第3.9章 `requiredMinimumVersion`）。
 
 **排程**：
 
@@ -2797,7 +3212,49 @@ Claude 透過兩個工具運作：`ListAgents`（找出可傳訊的對象）與 
 
 **其他**：Workflow 中可只停止其中一個執行中的 Agent、其餘繼續（v2.1.333）；被暫留的跨 Session 訊息可選「Always deliver」（v2.1.332）；多個 in-process 隊友同時啟動時「Lock file is already being held」大幅減少（v2.1.328）。
 
-## 9.13 本章審查與驗證清單
+## 9.13 平行作業的 v5.0 變更（v5.0 新增）
+
+**同時執行上限提高到 64 對成本的影響**：單一 Session 可同時執行的 Subagent 預設從 20 提高到 64（v2.1.349）。一個寫得寬鬆的提示（例如「每個檔案派一個 Agent」）過去會被上限擋下，現在可能同時送出三倍以上的請求。共用速率上限的 API 組織、或以 Bedrock 等有配額限制的供應商執行時，建議明確設定：
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "12",
+    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "2"
+  }
+}
+```
+
+數字不是固定標準：先用「團隊尖峰同時使用人數 × 上限」估算最大併發，再對照第20.2章的速率上限調整。
+
+**Worktree 與 Session 的資料安全修正**：
+
+| 舊版的問題 | 修正版本 | 仍應保留的習慣 |
+|---|---|---|
+| 刪除背景 Session 時移除其 Worktree，連帶刪掉另一個在其中啟動、已停止 Session 的未提交變更 | v2.1.354 | 刪除前先 `git -C <worktree> status --short` |
+| 移除 Worktree 時刪掉掛載在其中的磁碟或資料夾內容（Linux、WSL） | v2.1.352 | 不要把共用磁碟掛載在 Worktree 內 |
+| 有自己 Worktree 的背景 Subagent，在額度或輪數上限後恢復時改到主要 checkout | v2.1.354 | 恢復後檢查主要 checkout 的 `git status` |
+| 把 Session 移到背景時遺失從未存檔的對話 | v2.1.352 | 新版會保持開啟並說明原因 |
+
+**其他行為變更**：
+
+| 變更 | 版本 | 說明 |
+|---|---|---|
+| 可恢復失敗或被停止的 Workflow | v2.1.345 | 在 `/workflows` 按 `p`；已完成的 Agent 不會重跑，可省下重做成本（第26章） |
+| 同一對話同時開在兩處時會提醒 | v2.1.354 | 終端機與 Desktop 看不到彼此的進度，先關閉其中一個 |
+| `/loop` 與提醒在兩個視窗開啟同一 Session 時執行兩次 | v2.1.354 修正 | 現在只在你最後輸入的視窗執行一次 |
+| Auto Mode 要求 Claude 只停止自己啟動的程式 | v2.1.341 | 平行 Session 比較不會互相關閉對方的開發伺服器；要停止其他程式須明確要求 |
+
+**人工驗證方法**：以一個會派出 20 個唯讀 Subagent 的測試提示執行，用 `/tasks` 觀察同時執行數不超過你設定的值；結束後以下列指令確認沒有殘留的 Worktree 與未保存的變更：
+
+```bash
+# 列出每個 Worktree 與其未提交變更數；數字不為 0 的先處理再移除
+git worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r wt; do
+  printf '%s\t%s\n' "$(git -C "$wt" status --short | wc -l)" "$wt"
+done
+```
+
+## 9.14 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -2808,9 +3265,10 @@ Claude 透過兩個工具運作：`ListAgents`（找出可傳訊的對象）與 
 | Agent Teams 啟用說明 | 說「在 `/config` 打開即可」或不提實驗性 | 設定 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`，並註明限制 | 未設定時確認 Claude 不會提議組隊 |
 | `/fork` 的說明 | 沿用 v2.1.211 以前「繼承上下文的 Subagent」說法 | 依 Agent View 是否開啟區分 `/subtask`、`/fork`、`/branch` | 在目前版本各執行一次，觀察結果出現在哪裡 |
 | 跨 Session 訊息的平台說明 | 宣稱原生 Windows 不支援 | v2.1.234+ 支援原生 Windows | 在 Windows 執行 `/list-agents` 確認指令可用 |
-| 平行方式選擇 | 把 Projects 當成企業版功能規劃導入，或用它處理需要 VPN 內資源的任務 | Projects 目前只在 Pro／Max／Ultra；雲端 Thread 不套用企業 Managed 設定與 repo 的 settings／MCP | 對照第9.11章表格逐項確認；在 Thread 中執行 `/status` 確認設定來源 |
+| 平行方式選擇 | 未經 Owner 評估就把 Projects 納入企業流程，或用它處理需要 VPN 內資源的任務 | Projects 為 Public Beta，涵蓋 Pro／Max／Ultra／Team／Enterprise；雲端 Thread 不套用企業 Managed 設定與 repo 的 settings／MCP | 對照第9.11章表格逐項確認；在 Thread 中執行 `/status` 確認設定來源 |
 | 跨 Session 傳訊治理 | 以為傳訊次數有上限可當作安全機制 | v2.1.323 起上限為 100,000，不能當成煞車；不需要時以 `crossSessionInbound` 與 deny 規則關閉 | Session 內 `/status` 看 `Peer address` 列；`/list-agents` 確認是否仍可列出其他 Session |
-| Worktree 使用規範 | 未設定版本下限就讓團隊大量使用 Worktree 平行作業 | `requiredMinimumVersion` 至少 v2.1.335，結束前確認沒有未推送 commit | `claude --version`；`git -C <worktree> log --oneline @{upstream}..HEAD` |
+| Worktree 使用規範 | 未設定版本下限就讓團隊大量使用 Worktree 平行作業 | `requiredMinimumVersion` 建議 v2.1.355，結束前確認沒有未提交變更與未推送 commit | `claude --version`；`git -C <worktree> log --oneline @{upstream}..HEAD` |
+| 大量派生 Subagent | 沿用「上限 20 會自然踩煞車」的假設 | v2.1.349 起預設 64；依配額明確設定 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | `/tasks` 觀察同時執行數；對照供應商的 429 錯誤數與用量 |
 
 ---
 
@@ -3037,7 +3495,42 @@ grep -rlI $'\r' .claude/agents .claude/skills .claude/rules .claude/commands 2>/
 #   .claude/**/*.md text eol=lf
 ```
 
-## 10.9 本章審查與驗證清單
+## 10.9 Subagent 定義與載入的 v5.0 變更（v5.0 新增）
+
+| 變更 | 版本 | 影響與做法 |
+|---|---|---|
+| Auto Mode 忽略 Subagent、Skill、指令自帶 Hook 的「核准」 | v2.1.345 | 定義檔 `hooks` 中回傳 `allow` 的 Hook 不再能放行動作，但仍可拒絕；需要放行時改放設定檔或 Plugin |
+| 專案或 Plugin 的 Agent、Skill、指令，frontmatter 超過 64 KB 時不載入 | v2.1.340 | `/status` 會列出檔名；大段說明應放在本文，不要塞進 `description` |
+| 從 `.claude/settings.local.json` 的 `permissions.additionalDirectories` 載入 Agent、Skill、指令 | v2.1.349 | 只認本機設定檔中列出、且位於其他工作目錄之外的目錄；寫在專案共用設定不會載入 |
+| 限定 `Read`、`Grep`、`Glob` 的 Subagent 在 Auto Mode 收到你最近的訊息 | v2.1.354 修正（v2.1.347 引入） | 需要嚴格隔離 Context 的審查 Agent 應升級 |
+| `claude -p --json-schema` 搭配有 `tools` 清單的 `--agent` 時沒有結構化輸出 | v2.1.354 修正 | 以 Agent 做 CI 關卡時必須升級 |
+| 同時執行上限改為 64 | v2.1.349 | 見第9.13章 |
+
+**範例：把「核准」移出定義檔**。下列 Subagent 只保留「拒絕」用途的 Hook，放行則交給權限規則，如此在每種模式下的行為都一致：
+
+```markdown
+---
+name: migration-reviewer
+description: 審查資料庫 migration 檔是否可回退、是否鎖表。新增或修改 migration 後使用。
+tools: Read, Grep, Glob, Bash
+model: sonnet
+effort: high
+hooks:
+  PreToolUse:
+    - matcher: Bash
+      hooks:
+        - type: command
+          command: bash
+          args: ["${CLAUDE_PROJECT_DIR}/.claude/hooks/block-dangerous.sh"]
+          timeout: 10
+---
+你只審查 migration，不執行 migration，也不修改檔案。
+每項發現都要附檔案路徑與行號；沒有證據的項目標示「未驗證」。
+```
+
+**人工驗證方法**：(1) `python check_agents.py agent .claude/agents/migration-reviewer.md`；(2) 在 Auto Mode 請它執行一個應被 Hook 拒絕的指令，確認被擋；(3) 搜尋定義檔所附 Hook 腳本中的 `"permissionDecision": "allow"`，找到就移到設定檔並重新評估必要性。
+
+## 10.10 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -3050,6 +3543,7 @@ grep -rlI $'\r' .claude/agents .claude/skills .claude/rules .claude/commands 2>/
 | 子 Agent 的 Effort | 以為主對話 `/effort` 的值會套用到所有子 Agent | v2.1.317 起不同模型的子 Agent 用自己的 Effort；需要時在 frontmatter 寫 `effort` | `/tasks` 開啟子 Agent 查看其模型與 Effort；以 `check_agents.py` 驗證 `effort` 值 |
 | Plugin 與子 Agent | 在 `plugin.json` 寫 `"agent"` 欄位，或依賴 Plugin 的 `agent` 設定切換主對話 | 子 Agent 放 Plugin 的 `agents/` 目錄；主對話要用哪個子 Agent 由使用者以 `agent` 設定或 `--agent` 決定 | `claude plugin validate` 對 `plugin.json` 的 `agent` 報「Unknown field」（v3.0 實測） |
 | Windows 上的定義檔 | 在 Windows 以 CRLF 存檔，`paths`、`name` 默默失效 | `.gitattributes` 設 `text eol=lf`，或版本 ≥ v2.1.333 | `grep -rlI $'\r' .claude/` 應無輸出 |
+| Subagent 自帶的 Hook | 在定義檔 `hooks` 以 `allow` 讓 Agent 免詢問 | 定義檔內的 Hook 只用來拒絕；放行寫成設定檔的權限規則 | `grep -rn '"allow"' .claude/hooks .claude/agents`，逐一確認該 Hook 掛在哪裡 |
 
 ---
 
@@ -3068,7 +3562,7 @@ CLAUDE.md 是 Claude Code 每次啟動 Session 都會自動載入的專案上下
 | 層級 | 路徑 | 用途 | 共享對象 |
 |---|---|---|---|
 | 企業 Managed 政策 | macOS `/Library/Application Support/ClaudeCode/CLAUDE.md`、Linux/WSL `/etc/claude-code/CLAUDE.md`、Windows `C:\Program Files\ClaudeCode\CLAUDE.md`（或 Managed 設定的 `claudeMd` 鍵） | 組織全體強制套用，個別使用者無法排除 | 機器上所有使用者 |
-| 使用者個人 | `~/.claude/CLAUDE.md` | 個人偏好，跨專案生效 | 只有你 |
+| 使用者個人 | `~/.claude/CLAUDE.md`；設定 `CLAUDE_CONFIG_DIR` 時改為該目錄下的 `CLAUDE.md`（v2.1.347 起不再同時讀 `~/.claude`，第11.11章） | 個人偏好，跨專案生效 | 只有你 |
 | 專案共用 | `./CLAUDE.md` 或 `./.claude/CLAUDE.md`（沒有 CLAUDE.md 時可改讀 `AGENTS.md`，第11.7章） | 團隊共識，提交版控 | 團隊 |
 | 本機限定 | `./CLAUDE.local.md` | 個人專案備註，加入 `.gitignore` | 只有你 |
 
@@ -3177,7 +3671,7 @@ Auto Memory 的儲存位置是 `~/.claude/projects/<project>/memory/`：
 
 > **📌 實務建議**：定期打開 `/memory` 檢視 Claude 記了什麼；Auto Memory 是 Claude 的判斷，可能記錯或過時，發現錯誤就直接刪改。
 >
-> ⚠️ **注意**：Auto Memory 是 Context（模型會盡量遵循但無強制力）；需要「不管 Claude 怎麼判斷都必須擋下」的規則，仍應使用權限規則或 PreToolUse Hook（第12章）。
+> ⚠️ **注意**：Auto Memory 是 Context（模型會盡量遵循但無強制力），v2.1.348 起 `MEMORY.md` 更不再以「必須完全遵守的指示」呈現給 Claude，嚴格規則請寫在 CLAUDE.md；需要「不管 Claude 怎麼判斷都必須擋下」的規則，仍應使用權限規則或 PreToolUse Hook（第12章）。
 
 ## 11.6 `.claude/rules/`：路徑範圍化的模組化規則
 
@@ -3290,7 +3784,43 @@ file -i CLAUDE.md
 iconv -f BIG5 -t UTF-8 CLAUDE.md > CLAUDE.utf8.md && mv CLAUDE.utf8.md CLAUDE.md
 ```
 
-## 11.11 本章審查與驗證清單
+## 11.11 記憶載入的 v5.0 變更：`CLAUDE_CONFIG_DIR` 與 `MEMORY.md`（v5.0 新增）
+
+**`CLAUDE_CONFIG_DIR` 不再同時載入 `~/.claude` 的指示（v2.1.347，官方標示 breaking）**。以第4.2章的別名分開公司與個人帳號的人，升級後 `~/.claude/CLAUDE.md` 與 `~/.claude/rules/` 會停止載入。Claude Code 不會因此報錯，最先發現的往往是「Claude 突然不遵守個人慣例」。要共用同一份指示：
+
+```bash
+# 讓公司帳號的設定目錄沿用原本的個人指示與規則（macOS／Linux／WSL）
+work_dir="$HOME/.claude-work"
+mkdir -p "$work_dir"
+grep -qxF '@~/.claude/CLAUDE.md' "$work_dir/CLAUDE.md" 2>/dev/null \
+  || printf '%s\n' '@~/.claude/CLAUDE.md' >> "$work_dir/CLAUDE.md"
+[ -e "$work_dir/rules" ] || ln -s "$HOME/.claude/rules" "$work_dir/rules"
+```
+
+原生 Windows 建立 symlink 需要系統管理員權限或開發者模式；不便開啟時，改以 `@` 逐檔匯入規則。反過來說，如果公司帳號**不應該**帶入個人指示，這個新行為正好提供隔離，不要加上述匯入。
+
+**`MEMORY.md` 的地位改變**：
+
+| 變更 | 版本 | 做法 |
+|---|---|---|
+| `MEMORY.md` 不再以必須完全遵守的指示呈現 | v2.1.348 | 「一定要」「不可以」的規則移到 CLAUDE.md；要強制則用權限規則或 Hook |
+| 依你要求記住的事前同意行事（例如「提交後一律推送」）不必每次再問 | v2.1.345 | 這是便利也是風險：定期在 `/memory` 檢查是否存有自己已忘記的授權 |
+| `MEMORY.md` 超過 200 行或 25KB 時，啟動與 `/status` 會警告 | v2.1.354 | 超出部分不會載入；每筆只留一行，細節移到主題檔 |
+
+**其他**：Windows 上的匯入路徑要用正斜線（`@C:/Users/me/docs/api-conventions.md`），用反斜線分隔資料夾時檔案不會載入；要提到路徑但不匯入時，用反引號包起來。
+
+**人工驗證方法**：以該設定目錄開新 Session，執行 `/context all`，在 Memory files 中逐一核對預期檔案；再用下列指令檢查記憶索引大小：
+
+```bash
+# 檢查各專案的 MEMORY.md 是否超過載入上限（200 行或 25KB）
+base="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+find "$base/projects" -path '*/memory/MEMORY.md' -type f 2>/dev/null | while IFS= read -r f; do
+  l=$(wc -l < "$f"); b=$(wc -c < "$f")
+  if [ "$l" -gt 200 ] || [ "$b" -gt 25600 ]; then echo "超過上限：${l} 行 ${b} bytes $f"; fi
+done
+```
+
+## 11.12 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -3303,6 +3833,8 @@ iconv -f BIG5 -t UTF-8 CLAUDE.md > CLAUDE.utf8.md && mv CLAUDE.utf8.md CLAUDE.md
 | 外部匯入 | 專案 CLAUDE.md 匯入 `~/` 或絕對路徑的檔案而不自知 | 外部匯入需核准，團隊檔案只匯入 repo 內路徑 | `grep -nE "@(~\|/)" CLAUDE.md` |
 | CLAUDE.md 排查 | Claude 沒遵守就一直加長 CLAUDE.md、加更多「務必」 | 先用 `/context` 判斷是否載入；載入了才修寫法，必要規則改用權限或 Hook | `/context all` 截圖附在 PR；改寫後以同一個 Prompt 重跑比較 |
 | 子 Agent 與 CLAUDE.md | 以為 Explore／Plan 子 Agent 也會遵守 CLAUDE.md | 內建 Explore／Plan 不讀 CLAUDE.md；關鍵約束要寫進委派 Prompt 或自訂子 Agent | 在 `/tasks` 開啟子 Agent，檢查其 Context 是否包含記憶檔 |
+| 多帳號設定目錄 | 設了 `CLAUDE_CONFIG_DIR` 仍假設 `~/.claude/CLAUDE.md` 會載入 | v2.1.347 起需在新目錄的 CLAUDE.md 以 `@~/.claude/CLAUDE.md` 匯入 | `/context all` 的 Memory files 清單應出現該檔 |
+| 寫進 Auto Memory 的規則 | 請 Claude「記住」安全規則，就當成已強制 | `MEMORY.md` 只是參考；嚴格規則放 CLAUDE.md，強制規則用 deny 或 Hook | 檢視 `/memory` 內容，找出含「必須」「禁止」的條目並搬移 |
 
 ---
 
@@ -3312,12 +3844,12 @@ iconv -f BIG5 -t UTF-8 CLAUDE.md > CLAUDE.utf8.md && mv CLAUDE.utf8.md CLAUDE.md
 
 ## 12.1 生命週期事件
 
-Hook 是在 Claude Code 生命週期特定時點自動執行的腳本、HTTP 端點、MCP 工具或提示。官方目前共有 33 個事件，依作用範圍分類：
+Hook 是在 Claude Code 生命週期特定時點自動執行的腳本、HTTP 端點、MCP 工具或提示。官方目前共有 35 個事件（v2.1.355 文件），依作用範圍分類：
 
 | 分類 | 事件 |
 |---|---|
 | Session 層級 | `SessionStart`、`SessionEnd`、`Setup`（以 `--init`／`--init-only`／`--maintenance` 觸發） |
-| 對話輪層級 | `UserPromptSubmit`、`UserPromptExpansion`、`Stop`、`StopFailure`、`MessageDisplay` |
+| 對話輪層級 | `UserPromptSubmit`、`UserPromptExpansion`、`PreSkillShellCommand`（v2.1.332+）、`Stop`、`StopFailure`、`Interrupt`（v2.1.335+）、`MessageDisplay` |
 | 工具層級 | `PreToolUse`、`PostToolUse`、`PostToolUseFailure`、`PostToolBatch`、`PermissionRequest`、`PermissionDenied` |
 | Subagent 與任務 | `SubagentStart`、`SubagentStop`、`TaskCreated`、`TaskCompleted`、`TeammateIdle` |
 | 記憶與設定 | `InstructionsLoaded`（記錄實際載入了哪些 CLAUDE.md／Rules，第11.6章）、`ConfigChange` |
@@ -3325,7 +3857,7 @@ Hook 是在 Claude Code 生命週期特定時點自動執行的腳本、HTTP 端
 | Context 與模型 | `PreCompact`、`PostCompact`、`PreModelSwitch`、`PostModelSwitch` |
 | 通知與 MCP | `Notification`、`Elicitation`、`ElicitationResult` |
 
-Hook 可以定義在：使用者設定、專案設定、本機設定、Managed 設定、Plugin 的 `hooks/hooks.json`、Skill 的 frontmatter（Skill 被呼叫後持續到 Session 結束）、Subagent 的 frontmatter（只在該 Subagent 執行期間）。
+Hook 可以定義在：使用者設定、專案設定、本機設定、Managed 設定、Plugin 的 `hooks/hooks.json`、Skill 的 frontmatter（Skill 被呼叫後開始生效，到結束 Session 或以 `/clear`、`/resume` 離開該對話為止）、Subagent 的 frontmatter（只在該 Subagent 執行期間）。
 
 ## 12.2 Handler 類型
 
@@ -3333,11 +3865,11 @@ Hook 可以定義在：使用者設定、專案設定、本機設定、Managed �
 |---|---|---|---|
 | `command` | `command` | `args`（有 `args` 時以 exec 形式執行、不經 Shell）、`async`、`asyncRewake`、`shell`、`onFailure` | 執行腳本，最常用 |
 | `http` | `url` | `headers`、`allowedEnvVars`、`onFailure` | 把事件 JSON POST 到外部端點（企業稽核服務） |
-| `mcp_tool` | `server`、`tool` | `input` | 呼叫已設定的 MCP 工具 |
+| `mcp_tool` | `server`、`tool` | `input`、`onFailure`（v2.1.328+） | 呼叫已設定的 MCP 工具 |
 | `prompt` | `prompt` | `model` | 交給模型判斷（`$ARGUMENTS` 會替換成輸入 JSON） |
 | `agent` | `prompt` | `model` | 派生子 Agent 判斷（實驗性） |
 
-所有類型都可加 `if`（只在工具事件生效的權限規則篩選）、`timeout`（秒；預設 command／http／mcp_tool 為 600、prompt 為 30、agent 為 60）、`statusMessage`（執行時的提示文字）。Windows 上要以 PowerShell 撰寫 command Hook，加上 `"shell": "powershell"`（預設為 `bash`；沒有 Git Bash 的 Windows 預設為 `powershell`）。
+所有類型都可加 `if`（只在工具事件生效的權限規則篩選）、`timeout`（秒；預設 command／http／mcp_tool 為 600、prompt 為 30、agent 為 60；但 `UserPromptSubmit`、`Interrupt`、`PreModelSwitch`、`PostModelSwitch` 事件預設 30，`MessageDisplay` 預設 10，`SessionEnd` 的所有 Hook 共用 1.5 秒）、`statusMessage`（執行時的提示文字）。Windows 上要以 PowerShell 撰寫 command Hook，加上 `"shell": "powershell"`（預設為 `bash`；沒有 Git Bash 的 Windows 預設為 `powershell`）。
 
 ## 12.3 PreToolUse／PostToolUse 機制
 
@@ -3356,7 +3888,7 @@ sequenceDiagram
     Q-->>A: 後處理（格式化、記錄）或回饋給 Claude
 ```
 
-**輸入**：Hook 從 stdin 收到 JSON，共通欄位包括 `session_id`、`transcript_path`、`cwd`、`permission_mode`、`hook_event_name`；PreToolUse 另有 `tool_name`、`tool_input`、`tool_use_id`。以 Bash 為例：
+**輸入**：Hook 從 stdin 收到 JSON，共通欄位包括 `session_id`、`transcript_path`、`cwd`、`permission_mode`、`hook_event_name`；PreToolUse 另有 `tool_name`、`tool_input`、`tool_use_id`。v2.1.345 起，工具、權限與 Stop 類事件還會收到 `model` 與 `context_window.context_window_size`（第12.9章）。以 Bash 為例：
 
 ```json
 {
@@ -3560,7 +4092,7 @@ Hook 腳本以**使用者的完整權限**執行，而且**在 OS Sandbox 之外
 
 - **不應讓任何貢獻者未經審查就修改專案層級的 Hook**：把 `.claude/` 納入 CODEOWNERS，變更需平台／資安團隊核准。
 - **安全關鍵的 Hook 放在 Managed 層級**，並設定 `allowManagedHooksOnly: true`，讓使用者、專案、Plugin 的 Hook 不再執行（`disableAllHooks` 則是全部停用，用於排查）。
-- **工作區信任**：互動 Session 在你接受工作區信任對話框前不會執行任何 Hook；但 **`-p` 與 SDK Session 不顯示對話框**，repo 中 `.claude/settings.json` 的 Hook、`env` 區塊與 `apiKeyHelper` 等輔助指令**照常執行**（只有專案的 allow 規則會被擋下，見第29.9章）。對來路不明的 repo 執行 `claude -p` 前，先審查其 `.claude/`，或加 `--bare`／`--settings '{"disableAllHooks": true}'`；注意只在使用者設定寫 `disableAllHooks` 不夠，因為專案設定的優先順序較高、可以改回 `false`。
+- **工作區信任**：互動 Session 在你接受工作區信任對話框前不會執行任何 Hook；但 **`-p` 與 SDK Session 不顯示對話框**，repo 中 `.claude/settings.json` 的 Hook、`env` 區塊與 `apiKeyHelper` 等輔助指令**照常執行**（只有專案的 allow 規則會被擋下，見第29.9章）。對來路不明的 repo 執行 `claude -p` 前，先審查其 `.claude/`，或加 `--bare`／`--settings '{"disableAllHooks": true}'`；注意只在使用者設定寫 `disableAllHooks` 不一定夠：v2.1.352 以前，專案設定可以把它改回 `false`；Changelog 記載 v2.1.353 起使用者設定的 `true` 優先於專案的 `.claude/settings.json`，但**仍會被 `.claude/settings.local.json` 蓋過**（官方 hooks 頁尚未改寫這一段，請以實測為準）。對單次執行最可靠的寫法仍是 `--settings`。
 - **HTTP Hook**：以 `allowedHttpHookUrls` 限制可呼叫的端點，`httpHookAllowedEnvVars` 限制可帶入標頭的環境變數。
 - **撰寫守則**：驗證輸入、變數一律加引號（`"$VAR"`）、檢查路徑中的 `..`、腳本使用絕對路徑或 `${CLAUDE_PROJECT_DIR}`、依賴缺失時 fail-closed。
 - **`if` 是盡力而為的篩選**：無法解析的指令仍會執行 Hook；硬性的允許／拒絕應交給權限系統與 Hook 腳本內的判斷，而不是只靠 `if`。
@@ -3740,16 +4272,16 @@ echo "PASS=$pass FAIL=$fail"
 [ "$fail" = 0 ]
 ```
 
-> ⚠️ **注意**：以正規式審查程式碼只能攔下「寫得出來的明顯樣式」，攔不住字串拼接或執行期才組出的指令（例如從檔案讀出指令再執行）。Code Mode 的 Hook 是輔助防線，真正的邊界仍是 Sandbox 與伺服器端控制（第19章）。
+> ⚠️ **注意**：以正規式審查程式碼只能攔下「寫得出來的明顯樣式」，攔不住字串拼接或執行期才組出的指令（例如從檔案讀出指令再執行）。Code Mode 的 Hook 是輔助防線；OS 層的限制靠 Sandbox（第19章），而真正的安全邊界是容器／VM 與伺服器端控制。
 
 ## 12.8 v2.1.328～v2.1.335 的 Hook 變更：`PreSkillShellCommand` 與 `Interrupt`（v4.0 新增）
 
-官方 hooks 頁的事件由 33 個增為 **34 個**，另有一個只見於 Changelog 的新事件：
+官方 hooks 頁在這段期間新增兩個事件，總數由 33 個增為 **35 個**：
 
 | 事件 | 版本 | 用途 | 文件狀態 |
 |---|---|---|---|
 | `PreSkillShellCommand` | v2.1.332 | Skill 或指令（如 `/security-review`）**載入時**執行注入指令（`` !`cmd` `` 或 ` ```! ` 區塊）之前觸發；**PreToolUse 看不到這類指令** | hooks 頁完整說明 |
-| `Interrupt` | v2.1.335 | 回合被中斷時觸發，並說明是人、另一個 Session 還是系統中斷 | 只見於 Changelog，hooks 頁尚未收錄輸入格式（附錄I.4 待確認） |
+| `Interrupt` | v2.1.335 | 主對話的回合被中斷時觸發，並說明是人、另一個 Session 還是系統中斷 | hooks 頁已收錄輸入格式（v4.0 定稿時只見於 Changelog），欄位與範例見第12.9章 |
 
 **為什麼需要 `PreSkillShellCommand`**：Skill 的注入指令在 Skill 載入時就執行，結果直接放進 Context，不經過一般的工具呼叫，所以第12.4章的 PreToolUse 護欄攔不到。從 repo 或 Plugin 取得的 Skill，可能藉此在載入時執行任意指令。官方對阻擋型 Hook 的建議設定：
 
@@ -3761,7 +4293,7 @@ echo "PASS=$pass FAIL=$fail"
 | 失敗處理 | `"onFailure": "block"` | 否則 Hook 失敗或逾時時指令仍會執行 |
 | 版本 | 先設 `requiredMinimumVersion` ≥ 2.1.332 | v2.1.331 以前不會呼叫它，且每次啟動跳出 `Unknown hook event "PreSkillShellCommand" was ignored` |
 
-設定範例（Managed 或專案 `.claude/settings.json`，以 `check_settings.py` 檢查通過）：
+設定範例（**Managed 設定**，以 `check_settings.py` 檢查通過；`requiredMinimumVersion` 只在 Managed 設定生效，若改放專案 `.claude/settings.json`，Hook 仍可用，但版本下限會被忽略）：
 
 ```json
 {
@@ -3861,7 +4393,7 @@ v4.0 實測結果（Windows 11、Git Bash、jq 1.8.1、Claude Code v2.1.334）�
 |---|---|---|
 | Managed `PostToolUse` 不再對「執行前就被拒絕」的呼叫觸發（不記錄、不改寫、不阻擋）；`PostToolBatch` 仍會收到大部分，但不標示為被拒 | v2.1.328 | 以 PostToolUse 做稽核的團隊，被拒事件改由 `PermissionDenied` 記錄 |
 | Managed `PostToolUse` 的改寫若工具無法使用，Claude 會收到錯誤 | v2.1.334 | 改寫時回傳工具原本的輸出格式 |
-| `mcp_tool` 型 Hook 支援 `"onFailure": "block"` | v2.1.328 | 與 command／http 一致 |
+| `mcp_tool` 型 Hook 支援 `"onFailure": "block"` | v2.1.328 | 與 command／http 一致；連線中斷時的預設行為在 v2.1.353／v2.1.354 又有調整，見第12.9章 |
 | Prompt 型 Hook 的 `model` 接受別名（`haiku`、`sonnet`） | v2.1.330 | — |
 | `asyncRewake` Hook 連續快速以結束碼 2 喚醒的無限迴圈，改為連續 8 次後停止 | v2.1.333 | 以 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` 調整 |
 | Hook 的阻擋或失敗訊息超過約 50,000 字元會被截斷 | v2.1.332 | 回饋給 Claude 的理由請精簡 |
@@ -3869,14 +4401,142 @@ v4.0 實測結果（Windows 11、Git Bash、jq 1.8.1、Claude Code v2.1.334）�
 | Code Mode：不再對腳本輸出執行 `UserPromptSubmit`；出錯的 PreToolUse 不再拒絕腳本的工具呼叫 | v2.1.328／v2.1.329 | 必須擋下時加 `"onFailure": "block"`（第31.7章） |
 | 工作區信任對話框會顯示 Hook 宣告在哪個檔案 | v2.1.329 | 互動 Session 中審查陌生 repo 時看這一行 |
 
-## 12.9 本章審查與驗證清單
+## 12.9 v2.1.336～v2.1.355 的 Hook 變更：`Interrupt` 輸入、附件檢查與失敗處理（v5.0 新增）
+
+### 12.9.1 `Interrupt`：記錄被中斷的回合
+
+`Interrupt` 只用於記錄與清理：除了終端機通知用的 `terminalSequence`，Claude Code 會忽略它的輸出與結束碼，`async` 與 `asyncRewake` 也不生效，所以**不能用它阻止中斷**。輸入除共通欄位外有三個欄位：
+
+| 欄位 | 值 | 意義 |
+|---|---|---|
+| `source` | `user`／`session`／`system` | 由人、另一個 Session 的 Claude，或系統（Hook、Plugin、權限檢查、服務）中斷；`matcher` 比對的就是這個值 |
+| `reason` | `stop`／`permission_denied`／`rewind`／`other` | 按下 `Esc`、`Ctrl+C`；拒絕權限；回溯或修改提示；其他 |
+| `via`（可能沒有） | `terminal`／`client` | 來自本 Session 的終端機，或來自 App／SDK |
+
+以下設定把所有來源的中斷寫成一行一筆的 JSON，供團隊分析「哪些工作常被人喊停」：
+
+```json
+{
+  "hooks": {
+    "Interrupt": [
+      {
+        "hooks": [
+          { "type": "command", "command": "jq -c '{session_id, source, reason, via}' >> ~/claude-interrupts.log" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+**人工驗證**：在 Claude 回應途中按 `Esc`，`~/claude-interrupts.log` 應多出一行 `"source":"user","reason":"stop"`。以 `Ctrl+Enter` 送出佇列訊息造成的中斷，以及結束 Claude Code 時，不會觸發這個 Hook。
+
+### 12.9.2 檢查隨提示送出的附件
+
+v2.1.348 起，`UserPromptSubmit` 的輸入多了 `attachments` 陣列，每一項的 `type` 為 `image` 或 `document`，並可能有 `media_type` 與圖片存檔的 `file_path`。以 `@路徑` 引用的檔案**不會**列在其中，所以它只能管「直接貼上的附件」，檔案存取仍由權限規則控制。下例只允許圖片，文件一律退回：
+
+```bash
+#!/usr/bin/env bash
+# UserPromptSubmit hook（v2.1.348+）：依公司政策限制隨提示送出的附件
+# 只允許圖片；文件類附件一律拒絕，請改放進 repo 後以 @路徑 引用
+# 結束碼：0 = 放行；2 = 擋下這次提示（stderr 顯示給使用者）
+set -uo pipefail
+if ! command -v jq >/dev/null 2>&1; then
+  echo "找不到 jq，無法檢查附件，依政策拒絕" >&2
+  exit 2
+fi
+input=$(cat)
+# 舊版本沒有 attachments 欄位，視為空陣列
+docs=$(printf '%s' "$input" | jq -r '[.attachments[]? | select(.type != "image")] | length') || {
+  echo "Hook 輸入不是有效的 JSON，依政策拒絕" >&2
+  exit 2
+}
+if [ "$docs" -gt 0 ]; then
+  echo "提示含 $docs 個文件附件；依資料政策請先去識別化並放進 repo，再以 @路徑 引用" >&2
+  exit 2
+fi
+exit 0
+```
+
+```json
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/check-attachments.sh"],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+**版本下限必須另外固定**：舊版本不會送出 `attachments`，Hook 會把每個提示都當成「沒有附件」放行。請在 **Managed** 設定加上 `"requiredMinimumVersion": "2.1.348"`；這個鍵寫在專案或使用者設定會被忽略。測試 harness：
+
+```bash
+#!/usr/bin/env bash
+# 以模擬輸入測試 check-attachments.sh。用法：bash test_v5_hooks.sh [hook 路徑]
+set -u
+HOOK=${1:-./check-attachments.sh}
+pass=0; fail=0
+check() {  # check <描述> <預期結束碼> <stdin JSON>
+  printf '%s' "$3" | bash "$HOOK" >/dev/null 2>&1; local rc=$?
+  if [ "$rc" = "$2" ]; then pass=$((pass+1)); echo "PASS $1"; else fail=$((fail+1)); echo "FAIL $1（預期 $2，實際 $rc）"; fi
+}
+check "沒有附件放行"       0 '{"hook_event_name":"UserPromptSubmit","prompt":"hi","attachments":[]}'
+check "舊版沒有欄位放行"   0 '{"hook_event_name":"UserPromptSubmit","prompt":"hi"}'
+check "只有圖片放行"       0 '{"prompt":"看圖","attachments":[{"type":"image","media_type":"image/png"}]}'
+check "文件附件拒絕"       2 '{"prompt":"摘要","attachments":[{"type":"document","media_type":"application/pdf"}]}'
+check "圖片加文件拒絕"     2 '{"prompt":"摘要","attachments":[{"type":"image"},{"type":"document"}]}'
+check "無效 JSON 拒絕"     2 'not-json'
+echo "PASS=$pass FAIL=$fail"
+[ "$fail" = 0 ]
+```
+
+v5.0 實測（Git Bash、jq 1.8.1，離線模擬輸入）：`PASS=6 FAIL=0`；把腳本的 `exit 2` 全改成 `exit 1` 的反向測試為 `PASS=3 FAIL=3`，三個「應拒絕」的案例都失敗；`jq` 不在 `PATH` 時所有提示都被拒絕。
+
+### 12.9.3 Hook 失敗時到底會不會擋
+
+「Hook 壞掉時動作照常進行」是多數事件的預設，但例外愈來愈多。政策型 Hook 不要依賴預設值，**一律明確寫出 `onFailure`**：
+
+| 情況 | 版本 | 未設 `onFailure` 時的行為 | 建議 |
+|---|---|---|---|
+| `mcp_tool` Hook 的 Server 重啟或連線一直中斷 | v2.1.353 在部分情況改為阻擋；v2.1.354 改為重試 | 會重試，因此**同一個 Hook 可能執行兩次** | 政策檢查設 `"block"`，重試仍失敗就阻擋；只做記錄的設 `"continue"`，並讓工具可重複執行而不出錯 |
+| `mcp_tool` 的回答太大而讀不到 | 官方 hooks 頁 | `PreToolUse` 會拒絕該次呼叫，其他事件不阻擋 | 讓工具只回傳精簡的決策 JSON |
+| 沒有 Git Bash 的 Windows，shell 形式的 `PreToolUse`、`PermissionRequest`、`PreSkillShellCommand` 失敗 | 官方 hooks 頁 | 可能阻擋；裝了 Git for Windows 之後又變成不阻擋 | 用 `command` 加 `args` 的 exec 形式，並設 `"onFailure": "block"` |
+| `claude -p` 中 Managed Hook 無法執行、逾時或回傳無效 JSON | v2.1.348 | 繼續執行，但在 stderr 印出警告（Windows 上只有在終端機的 text 輸出才有） | CI 保存 stderr，並對這類警告告警 |
+| `async` Hook 失敗 | v2.1.345 | 失敗會顯示出來；以結束碼 2 結束時，Claude 會收到其訊息 | 不要再以「沒看到錯誤」判斷背景 Hook 正常 |
+
+### 12.9.4 與 Auto Mode 的交互
+
+| 變更 | 版本 | 影響與做法 |
+|---|---|---|
+| Auto Mode **不再採信** Skill、指令、Subagent frontmatter 中 Hook 的核准 | v2.1.345 | 要以 Hook 自動核准，請放在設定檔或 Plugin；拒絕不受影響 |
+| Auto Mode 會檢查 Claude 對 `PreToolUse`／`PermissionRequest` Hook 腳本的修改 | v2.1.346 | Claude 改寫自己的護欄時多一道審查；仍應以 CODEOWNERS 管控 `.claude/hooks/` |
+| Hook 以 `updatedInput` 改寫輸入而沒有給 `permissionDecision` 時，Auto Mode 可能拒絕，因為伺服器審查的是改寫前的內容 | 官方 hooks 頁 | 訊息含 `a hook changed this call's input after auto mode reviewed it`；Claude 會重新送出，不需修改 Hook。能用拒絕加理由達成的，就不要改寫 |
+| Managed `PostToolUse` 改寫失敗呼叫的輸出後，結果仍是錯誤 | v2.1.354 | Hook 不能把失敗「改寫成成功」 |
+| 轉到背景的指令，`PostToolUse` 會看到沒有輸出的成功結果 | v2.1.349／v2.1.352 | 依輸出內容稽核的 Hook 會漏看；必要時設 `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`，代價是停用所有背景作業 |
+| Sandbox 開啟且位於公司代理後方時，HTTP Hook 的主機也要列入白名單 | v2.1.339 | 把稽核端點加進 `sandbox.network.allowedDomains` |
+| Windows：Bash 會拒絕多數「反斜線被 `PreToolUse` Hook 加倍」的指令 | v2.1.341 | 移除這類舊的跳脫修補 Hook；v2.1.340 起已不需要，留著可能讓 `rm` 刪錯檔案 |
+| `SubagentStop` Hook 不能阻擋以結構化輸出回報的 Subagent | v2.1.354（撤回 v2.1.353 的變更） | 改以 matcher `StructuredOutput` 的 `PreToolUse` Hook 檢查 |
+
+> ⚠️ **注意**：`type: "prompt"` 與 `type: "agent"` 的 Hook 是請另一個模型判斷，結果不是確定性的。「絕對不可發生」的規則請用 `command`、`http` 或 `mcp_tool` Hook，並加上 `"onFailure": "block"`。
+
+## 12.10 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
 | Hook 設定結構 | 使用 `handlers` 鍵、matcher 寫成 `Bash(rm -rf:*)` | `matcher` 比對工具名稱、`hooks` 陣列、指令篩選放 `if` | `check_settings.py`；`/hooks` 確認 Hook 有被載入 |
 | 阻擋邏輯 | 以 `exit 1` 表示阻擋 | `exit 2`（stderr 為理由）或 JSON `permissionDecision: "deny"` | 第12.6章 harness；反向測試把 2 改 1 應全部失敗 |
 | 失敗處理 | 依賴缺失（jq、網路）時默默放行 | 腳本 fail-closed，設定加 `onFailure: "block"` | 以 `PATH=/nonexistent` 執行 harness 的 fail-closed 案例 |
-| 事件名稱 | 自創事件（`OnSave`、`BeforeCommit`） | 只用官方 33 個事件 | `check_settings.py` 會列出未知事件 |
+| 事件名稱 | 自創事件（`OnSave`、`BeforeCommit`） | 只用官方 35 個事件 | `check_settings.py` 會列出未知事件 |
 | `if` 用法 | 在 `SessionStart`、`Stop` 等非工具事件加 `if` | `if` 只在工具事件生效，其他事件加了 `if` 會永遠不執行 | `check_settings.py` 警告；實際觸發事件觀察日誌 |
 | 治理層級 | 安全 Hook 只放在專案設定，任何人可改 | 放 Managed 並設 `allowManagedHooksOnly`，`.claude/` 納入 CODEOWNERS | `/status` 確認 Managed 來源；嘗試在專案層級新增 Hook 應不生效 |
 | 效能 | PreToolUse Hook 內呼叫外部 API 且無逾時 | 保持快速、設定 `timeout`、耗時工作改 `async` | `--debug-file` 日誌查看每個 Hook 的耗時 |
@@ -3885,6 +4545,9 @@ v4.0 實測結果（Windows 11、Git Bash、jq 1.8.1、Claude Code v2.1.334）�
 | Hook 攔截的證據 | 只憑 Claude 回覆「已被 Hook 擋下」就認定 Hook 生效 | 以產出物（檔案／目錄是否存在）與 `permission_denials` 判斷，並做不帶 Hook 的對照組 | 依第29.8章 T4 的做法執行正向與對照組 |
 | Skill 注入指令的護欄 | 以為 PreToolUse Hook 能擋住 Skill 載入時的 `` !`cmd` `` | 另設 `PreSkillShellCommand` Hook（`Bash\|PowerShell`、`onFailure: "block"`），並設 `requiredMinimumVersion` ≥ 2.1.332 | `bash test_skill_hook.sh`；以含 `` !`echo 'rm -rf'` `` 的測試 Skill 實際呼叫，確認看到 `[not run: blocked by hook: …]` |
 | 稽核被拒的工具呼叫 | 依賴 Managed PostToolUse 記錄所有呼叫 | v2.1.328 起被拒的呼叫改由 `PermissionDenied` 記錄 | 以 deny 規則擋一個呼叫，確認稽核紀錄仍有該筆 |
+| 附件政策 Hook | 以為 `attachments` 也包含 `@路徑` 引用的檔案，或未限制最低版本 | 附件用 `UserPromptSubmit` 檢查，檔案存取用 `permissions.deny`；在 Managed 設定 `requiredMinimumVersion` ≥ 2.1.348 | `bash test_v5_hooks.sh`；實際貼上一份 PDF，提示應被擋下 |
+| `mcp_tool` 政策 Hook | 不寫 `onFailure`，假設 Server 斷線時一定會擋（或一定放行） | 明確寫 `"block"` 或 `"continue"`；工具可安全重複執行 | 停掉該 MCP Server 後觸發事件，確認結果符合設定 |
+| 以 Hook 自動核准 | 把 allow Hook 寫在 Skill 或 Subagent 的 frontmatter，期待 Auto Mode 採信 | v2.1.345 起須放在設定檔或 Plugin | 在 Auto Mode 觸發該動作，確認仍經過分類器審查 |
 
 ---
 
@@ -4078,7 +4741,7 @@ git diff .mcp.json   # 確認只新增了這個 Server，其他鍵沒有被改�
 | 變更 | 版本 | 影響與做法 |
 |---|---|---|
 | `claude mcp add --web <name> <url>`：把遠端 MCP Server 加為 claude.ai 帳號的**連接器**，會開啟 claude.ai 完成設定 | v2.1.330（Team／Enterprise v2.1.332） | 連接器跟著帳號走，在雲端 Session 與 Desktop 也能用；治理改由組織的連接器設定負責 |
-| MCP Server 提供的 Skills（Beta），在 `/` 選單顯示為 `server:skill` | v2.1.331／v2.1.332 | Anthropic **不掃描**這些 Skill；Team／Enterprise 預設關閉，以 Managed `disableDirectMcpSkills` 開關（claude.ai 連接器的 Skill 由 admin 的 Skills over MCP 開關控制） |
+| MCP Server 提供的 Skills（Beta），在 `/` 選單顯示為 `server:skill` | v2.1.331／v2.1.332；Bedrock、Vertex、Foundry 等雲端供應商 v2.1.347 | Anthropic **不掃描**這些 Skill；Team／Enterprise 與雲端供應商預設關閉，以 Managed `disableDirectMcpSkills` 開關（claude.ai 連接器的 Skill 由 admin 的 Skills over MCP 開關控制）；雲端供應商的 `claude -p` 不支援 |
 | `deniedMcpServers` 的 `serverName` 項目只隱藏**同名**的 claude.ai 連接器，不再擋同 URL 的其他連接器 | v2.1.330 | 要全擋某個服務改用 `serverUrl` |
 | `deniedMcpServers` 的 `claude.ai <name>` 項目在雲端與自架 Runner Session 也生效 | v2.1.328 | — |
 | Enterprise Admin Console 管理的組織關閉「Allow local MCP servers」時，本機 MCP Server 會被停止（除非 admin 白名單列出） | v2.1.335 | 導入 Admin Console 前先盤點開發者自行加入的本機 Server |
@@ -4099,7 +4762,60 @@ git diff .mcp.json   # 確認只新增了這個 Server，其他鍵沒有被改�
 
 > ⚠️ **資安注意**：MCP Skills 可以包含讓 Claude 執行非預期動作的指示或程式碼（含提示注入）。官方明確說明 Anthropic 不掃描這些 Skill，只有在信任成員加入的 Server 時才設為 `false`；若任一 admin 來源設為 `true`，Skill 一律關閉。
 
-## 13.9 本章審查與驗證清單
+## 13.9 MCP 的 v5.0 變更：參數層級規則、MCP 事件與登入（v5.0 新增）
+
+### 13.9.1 以參數限制 MCP 工具
+
+v2.1.352 起，設定檔的 `deny` 與 `ask` 規則可以比對 MCP 工具的**單一參數**。以前只能「整個工具允許或拒絕」，現在可以寫成「開 PR 可以，但目標是 `main` 時要問人」：
+
+```json
+{
+  "permissions": {
+    "ask": ["mcp__github__create_pull_request(base:main)"],
+    "deny": ["mcp__github__create_pull_request(repo:prod-*)"]
+  }
+}
+```
+
+使用前要了解四個限制：
+
+- **只能用在 `deny` 與 `ask`**。`allow` 規則加上參數後不會符合任何呼叫，因為單一參數相符不代表整個呼叫安全。
+- **一條規則一個參數**，而且只能比對最上層的純量欄位，巢狀物件與陣列內的值比對不到。
+- **Claude 沒有傳的參數不會被比對**。上例若 Claude 省略 `base`、由 Server 採用預設分支，`ask` 規則就不會觸發，所以伺服器端的分支保護仍是必要的。
+- **官方文件尚未同步**：permissions 頁仍寫著設定檔中含括號的 `mcp__` 規則會被略過，只能用 `--disallowedTools`；上述寫法的依據是 v2.1.352 Changelog。較舊的版本確實會略過這種規則，因此要在 **Managed** 設定把 `requiredMinimumVersion` 設為 `2.1.352` 以上（寫在專案或使用者設定無效）。
+
+**人工驗證**：先以 `claude doctor` 確認規則沒有列在被略過的清單，再要求 Claude 對測試 repo 建立以 `main` 為目標的 PR，應出現詢問。參數的實際名稱以 `claude -p --output-format stream-json --verbose` 的輸出為準，不要憑印象填寫。
+
+### 13.9.2 MCP 事件：讓 Server 主動喚醒 Claude（Beta）
+
+Claude 可以訂閱 Server 發出的事件（例如「建置完成」），事件到達時開始工作。啟用條件相當嚴格：
+
+| 項目 | 條件 |
+|---|---|
+| 版本與開關 | v2.1.345 以上，且啟動時設定 `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1` |
+| 帳號 | 以 claude.ai 登入的 Pro、Max 或 Ultra；Team／Enterprise 未列入 |
+| Session | 本機互動終端機，未開啟 Code Mode，未經 LLM Gateway |
+| Server | 自行加入的 HTTP 或 stdio Server，且支援 2026-07-28 版協定；尚不支援 claude.ai 連接器 |
+| 權限模式 | 模型需支援 Auto Mode；`bypassPermissions` 與 `dontAsk` 下不能訂閱 |
+
+> ⚠️ **資安注意**：事件內容可能是別人寫的文字，等於把 Prompt Injection 的入口開到你不在電腦前的時候，而 Claude 會以當下的權限處理它。只訂閱可信任 Server 的事件；企業在完成評估前不要設定這個環境變數。
+
+### 13.9.3 其他變更
+
+| 變更 | 版本 | 影響與做法 |
+|---|---|---|
+| `claude mcp get` 隱藏標頭與環境變數中的秘密 | v2.1.346 | 解析其輸出取得 Token 的腳本會拿到 `[REDACTED]`；改由 Secret Manager 取得 |
+| 工具呼叫途中 Server 要求登入時，直接顯示登入提示 | v2.1.349 | 不必再中斷工作去開 `/mcp`；登入前先核對網址 |
+| 身分提供者只接受固定連接埠時，需以 `--callback-port` 指定 | v2.1.341 | 登入時的本機連接埠選法已改變，原本剛好可用的設定可能失敗 |
+| 登出時會要求 Server 撤銷最近使用的登入，並列出無法撤銷的項目 | v2.1.347 | 離職與設備回收流程可用 `claude auth logout`；仍要檢查警告中列出的 Server，部分 Server 會連同其他電腦一起登出 |
+| 移除實驗性的 `CLAUDE_CODE_ENABLE_XAA`、`claude mcp xaa`、`--xaa`、`oauth.xaa` | v2.1.352 | 改用 `/mcp` 的一般 OAuth 登入 |
+| 組織有設限的 claude.ai 連接器，未個別設定的工具每次都詢問 | v2.1.341 | 管理員在後台逐一設定常用工具 |
+| `allowedMcpServers` 不再擋 Claude Code 內建的 Artifacts Server | v2.1.337 | 要禁用時改用 `deniedMcpServers` 或組織的 Artifacts 設定 |
+| 瀏覽器與模擬器類動作（如 Playwright 點擊）被安全檢查標示時，Auto Mode 會阻擋，即使有 allow 規則 | v2.1.340 | E2E 自動化若因此中斷，改在隔離環境以其他權限模式執行 |
+| 背景 MCP 工具結果超過 50,000 字元時改存成檔案 | v2.1.346 | Server 作者可用 `anthropic/maxResultSizeChars` 提高單一工具的上限 |
+| 可把本機檔案送給支援的連接器，並儲存連接器提供的檔案 | v2.1.354 | 每個連接器第一次傳檔前會詢問；`-p` 不支援；Team／Enterprise 需由 Owner 開啟 File transfers，開啟前先完成資料外流評估 |
+
+## 13.10 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -4112,6 +4828,8 @@ git diff .mcp.json   # 確認只新增了這個 Server，其他鍵沒有被改�
 | 加入 MCP Server 的方式 | 在指令列直接貼含 Token 的 JSON，留在 shell history | 用 `${VAR}` 展開，或在一般終端機以 `add-json <name> -` 從 stdin 讀取 | 檢查 shell history 與 `.mcp.json` 中沒有明文 Token；`check_mcp.py` 會抓寫死的金鑰 |
 | `.mcp.json` 位置與鍵名 | 放在 `.claude/mcp.json`，或沿用 VS Code 格式的頂層 `servers` 鍵 | 放 repo 根目錄 `.mcp.json`，Server 放在 `mcpServers` 下 | `/mcp` 看 Server 是否出現；`check_mcp.py` 會在缺少 `mcpServers` 時報錯 |
 | 拒絕 claude.ai 連接器 | `{"serverName": "claude.ai Slack"}` 以為能擋住所有指向同一服務的連接器 | v2.1.330 起名稱項目只擋同名者，全擋請用 `serverUrl` | `python check_upgrade.py managed-settings.json` 會以 CHECK 提示；`/mcp` 確認 |
+| MCP 參數規則 | 在 `allow` 寫 `mcp__x__y(param:值)`，或以為省略參數的呼叫也會被擋 | 只用於 `deny`／`ask`；在 Managed 設定 `requiredMinimumVersion` ≥ 2.1.352；伺服器端另設保護 | `claude doctor` 確認規則未被略過；實際觸發一次相符與一次不相符的呼叫 |
+| 讀取 MCP 設定的腳本 | 解析 `claude mcp get` 取得 `Authorization` 值 | v2.1.346 起輸出為 `[REDACTED]`，憑證一律由 Secret Manager 提供 | 執行 `claude mcp get <name>`，確認輸出沒有明文 Token |
 
 ---
 
@@ -4225,7 +4943,7 @@ exit 0
 }
 ```
 
-> ⚠️ **注意**：Stop Hook 讓 Claude 「沒過就繼續」，但 Claude 可能為了通過而**弱化或刪除測試**。提示與 Hook 的理由文字都應明確禁止這種做法，並在 Review 時以 `git diff --stat -- '*test*'` 檢查測試檔是否被大幅刪改（第18章）。Claude Code 對 Stop Hook 有連續 8 次繼續的硬上限，避免無限循環。
+> ⚠️ **注意**：Stop Hook 讓 Claude 「沒過就繼續」，但 Claude 可能為了通過而**弱化或刪除測試**。提示與 Hook 的理由文字都應明確禁止這種做法，並在 Review 時以 `git diff --stat -- '*test*'` 檢查測試檔是否被大幅刪改（第18章）。Claude Code 對 Stop Hook 有**連續** 8 次繼續的上限（以 `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` 調整）；但官方文件說明，**Claude 每次呼叫工具後這個計數就會歸零**，所以它擋不住「改一點、跑一次、又失敗」的長迴圈。無人值守時仍要靠腳本中的 `stop_hook_active` 判斷，並搭配 `--max-turns`、`--max-budget-usd` 設定總量上限。
 
 隨附的 `/verify` Skill 會建置並實際執行應用程式來觀察結果，而不是只依賴測試；`/run-skill-generator` 可先教會 `/run` 與 `/verify` 如何啟動你的專案（第27.3章）。
 
@@ -4433,7 +5151,7 @@ claude --from-pr 1234        # 找出建立這個 PR 的 Session 繼續工作
 
 Claude Code 應該遵守的 Git 安全守則：不自行強制推送（`--force`）、不跳過 Hook（`--no-verify`）、不修改既有歷史（amend 已推送的 commit），這些守則必須用設定與 Hook 強制落實，而不是只靠提示文字約束。
 
-特別注意 **Auto Mode 的預設行為**：分類器預設會封鎖強制推送、`git reset --hard`、`git clean -fd`、對已推送或非本次 Session 建立的 commit 執行 `--amend`、合併沒有人工核准的 PR；但**預設允許推送到目前 repo 的任何分支（包含 `main`）**。若團隊不允許 AI 直接推送到受保護分支，必須自己加上規則：
+特別注意 **Auto Mode 的預設行為**：分類器預設會封鎖強制推送、`git reset --hard`、`git clean -fd`、對已推送或非本次 Session 建立的 commit 執行 `--amend`、合併沒有人工核准的 PR；但**預設允許推送到目前 repo 的分支（包含 `main` 等預設分支）**；只有名稱看起來是部署目標的非預設分支（如 `production`、`gh-pages`）由分類器個別判斷。若團隊不允許 AI 直接推送到受保護分支，必須自己加上規則：
 
 ```json
 {
@@ -4466,7 +5184,7 @@ Claude Code 應該遵守的 Git 安全守則：不自行強制推送（`--force`
 
 | 指令／服務 | 執行位置 | 用途與特性 |
 |---|---|---|
-| `/code-review [low\|medium\|high\|xhigh\|max]`（別名 `/review`） | 本機，以背景 Subagent 執行，不佔用主對話 | 回報正確性錯誤，依模型與 effort 也涵蓋重用、簡化、效率建議；`--fix` 套用、`--comment` 貼到 PR／MR、`--max-findings` 調整數量；會讀 CLAUDE.md（不讀 REVIEW.md）；`--fix` 的修改不在 Checkpoint 中 |
+| `/code-review [low\|medium\|high\|xhigh\|max]`（別名 `/review`） | 本機，以背景 Subagent 執行，不佔用主對話 | 回報正確性錯誤與 CLAUDE.md 違規（v2.1.328 起，重用、簡化、效率建議改由 `/simplify` 提供）；`--fix` 套用、`--comment` 貼到 PR／MR、`--max-findings` 調整數量；`--include-nits`、`--include-pre-existing` 顯示預設隱藏的次要與既有問題；會讀 CLAUDE.md，v2.1.333 起也遵循 repo 根目錄的 REVIEW.md；`--fix` 的修改不在 Checkpoint 中 |
 | `/code-review ultra`（`/ultrareview` 為別名）與 `claude ultrareview` | 雲端沙箱中的多 Agent 審查 | 較深入、找出的問題經過驗證；Pro／Max 有 3 次免費額度，之後需要用量額度；非互動版預設逾時 45 分鐘，`--post` 可把結果貼成 PR 留言 |
 | Code Review 服務（GitHub App） | 每個 PR 自動在雲端審查 | 以 REVIEW.md 自訂審查重點（重要性定義、不要回報的項目、一定要檢查的項目），結果以行內留言與 Check run 呈現 |
 
@@ -4494,7 +5212,7 @@ v2.1.300～v2.1.327 有多項變更讓「過去不會問的 Git 動作」開始�
 
 | 變更 | 版本 | 影響與做法 |
 |---|---|---|
-| 在非專案、也未信任的 repo 中執行**唯讀** git 指令會先詢問 | v2.1.325 | 需要跨 repo 查詢時，以 `--add-dir <路徑>` 加入；`additionalDirectories` 設定**不會**免除這個詢問 |
+| 在非專案、也未信任的 repo 中執行**唯讀** git 指令會先詢問 | v2.1.325 | 需要跨 repo 查詢時，以 `--add-dir <路徑>` 加入；`additionalDirectories` 設定**不會**免除這個詢問。v2.1.349 起，只信任 repo 的子資料夾時也會詢問（第17.7章） |
 | Sandbox 中 `git worktree add`／`move`／`remove`，以及在非本 Session 開啟的 Worktree 中 commit，一律以唯讀失敗 | v2.1.323 | 建立 Worktree 請用 `--worktree` 或 Claude 的 `EnterWorktree` 工具 |
 | 沙箱內的 `git checkout`、`git stash` 或自動 stash 的 pull 無法更新 `.claude` 等受保護檔案時，Claude 會收到說明 | v2.1.325 | 不再無聲失敗 |
 | `ExitWorktree` 移除可能含未儲存工作的 Worktree 前會詢問；背景作業仍在其中執行時拒絕移除 | v2.1.326／v2.1.327 | 防止誤刪未推送的 commit |
@@ -4514,7 +5232,314 @@ git -C .claude/worktrees/feature-billing-export log --oneline @{u}.. 2>/dev/null
 
 > ⚠️ **注意**：`sed -i` 不能被 `/rewind` 還原這件事最容易被忽略。若團隊依賴 Checkpoint 回溯（第8.5章），請在 CLAUDE.md 寫明「修改檔案一律使用 Edit 工具，不要用 sed -i」，並以 PostToolUse Hook 稽核。
 
-## 17.7 本章審查與驗證清單
+## 17.7 Git 與檔案指令的 v5.0 權限變更（v5.0 新增）
+
+| 變更 | 版本 | 影響與做法 |
+|---|---|---|
+| 只信任 repo 內的某個子資料夾時，`git status`、`diff`、`log` 會先詢問（Auto Mode 除外） | v2.1.349 | Monorepo 請在**最上層目錄**啟動一次並接受信任；repo 就是家目錄時改用 `--add-dir ~` |
+| 使用另一個 repo 的 Worktree（例如 submodule）前，若尚未信任會先詢問 | v2.1.341 | 含 submodule 的專案，無人值守前先以互動 Session 完成信任 |
+| `Bash(rm *)`、`Bash(sed *)` 這類 allow 規則，**不再涵蓋由 `xargs` 執行的同一指令** | v2.1.347（破壞性變更） | 會改為詢問，`claude -p` 則直接拒絕；清理腳本不要靠 `xargs rm`，改成經過審查的固定腳本並只允許該腳本 |
+| 拒絕以 `rm` 刪除家目錄、整顆磁碟或最上層系統資料夾，包在腳本裡也一樣 | v2.1.347（macOS、Linux、WSL） | 屬於最後一道防呆；原生 Windows 與自架 Runner 不適用，第12.4章的 Hook 仍要保留 |
+| `acceptEdits` 模式下每個 `mv` 都先詢問 | v2.1.340 | 無人值守或排程若需要搬移檔案，加上範圍明確的 allow 規則；permission-modes 頁仍把 `mv` 列為自動核准，但實測確認會詢問（第29.10章） |
+| `/code-review` 無目標時，只審查 Graphite 或 git-town 堆疊中的目前分支 | v2.1.347 | 要審查整個堆疊用 `/code-review --stack`（v2.1.352），發現會依分支分組，搭配 `--comment` 則各自貼到對應的 PR |
+| `/code-review` 不再使用「Important」標籤；資安與 REVIEW.md 相關的發現會有標籤 | v2.1.347 | **沒有標籤的發現就是重要的**；解析「Important」字樣的腳本要修改 |
+| Sandbox、雲端與 Remote Control Session 的 diff，不顯示被 repo 自訂 git filter 改寫的檔案內容 | v2.1.348 | 使用 `nbstripout` 等 filter 的 repo，審查 Notebook 時要在本機終端機看 `git diff` |
+| Windows：`git` 來自 Cygwin 或 MSYS2 時，Auto Mode 一律假設有未提交的工作 | v2.1.349 | 讓 Git for Windows 排在 `PATH` 最前面 |
+| Claude 會再次依照你要求記住的授權行動，例如「commit 後一律 push」 | v2.1.345 | 審查 Auto Memory（第11.5章），不要讓「一律推送」這類授權留在共用機器 |
+
+**Bazel 使用者注意**：上述 `rm` 檢查會改變 Claude 執行指令時的 `PATH`。Bazel 8 以前的版本若因此在你與 Claude 輪流建置時反覆重建，請在 Bazel 設定以 `--action_env=PATH=<你的 PATH>` 與 `--host_action_env=PATH=<你的 PATH>` 固定。
+
+**Worktree 的兩個陷阱**（官方 worktrees 頁）：
+
+1. **重用名稱可能覆寫分支**。以 `git worktree remove` 移除 Worktree 後再用同一個名稱建立，Claude Code 會覆寫 `worktree-<name>` 分支，而且不檢查是否有未合併的 commit。移除前先執行下列檢查：
+
+   ```bash
+   # 列出只存在於該 Worktree 分支、尚未進入 origin/main 的 commit；有輸出就先 push 或合併
+   git log --oneline origin/main..worktree-feature-billing-export
+   ```
+
+2. **Worktree 不是隔離邊界**。Claude Code 會擋下從指令文字就看得出來、把 git 導回主要 checkout 的寫法（`git -C`、`--git-dir`、`GIT_DIR` 等），但腳本內的 git 與 `cp`、重新導向等一般寫檔仍可碰到主要 checkout；各 Worktree 也共用同一個 `.git`。需要真正隔離時，請用獨立的 clone 或容器。
+
+**人工驗證 `xargs` 規則**：在測試 repo 建立 `junk/a.tmp`，設定只有 `"allow": ["Bash(rm *)"]`，以 Manual 模式要求 Claude 執行 `ls junk/*.tmp | xargs rm`。v2.1.347 以上應出現詢問；若沒有詢問，檢查是否另有 `Bash` 或 `Bash(xargs *)` 之類更寬的規則。
+
+## 17.8 以 `/ship` 與 `/steward` 把變更送到可合併狀態（v5.0 新增）
+
+**結論**：`/ship` 把「commit → push → 開 PR → `/code-review` → 監看 CI 與留言」串成一個指令，但**合併永遠由人負責**。它用的是你的 Git 身分與你的方案用量；要由組織付費、以 App 身分執行的版本，請看本章的 Claude Ship 一節。
+
+```mermaid
+flowchart LR
+    A["人：檢視 git status"] --> B["/ship：commit 與 push"]
+    B --> C["開 PR 或沿用既有 PR"]
+    C --> D["/code-review<br/>(預設 effort high)"]
+    D --> E["修正確認的問題並 push"]
+    E --> F["watch：處理 CI 失敗、衝突、留言<br/>(最長 7 天)"]
+    F --> G["人：Review 並合併"]
+```
+
+兩個指令的差別：`/ship` 從提交做起並先審查；`/steward` 只監看目前分支已存在的 PR，不先審查。
+
+| 前提 | 要求 |
+|---|---|
+| 版本 | GitHub 需 v2.1.333 以上；GitLab、Bitbucket、Azure DevOps 需 v2.1.348 以上 |
+| 工具 | Git 2.38 以上；GitHub 另需 `gh` 2.63 以上 |
+| Windows 原生環境 | 監看需要 Git for Windows 與 v2.1.339 以上 |
+| 不會啟動監看的情況 | Plan 模式、`bypassPermissions` 模式、背景 Session |
+| 觸發方式 | 只有**使用者親自輸入**才會啟動，Claude 不能自行呼叫 |
+
+```text
+/ship                       # 提交、開 PR、以 high 審查，再開始監看
+/ship medium                # 指定審查強度：low、medium、high、xhigh、max
+/steward 41                 # 只監看自己的 PR #41（該分支必須已 checkout）
+/ship +dependabot           # 另外讀取指定 bot 的留言
+/ship terms                 # 監看期間查看 Claude 可做與不可做的事
+/ship stop                  # 結束監看（目前回合仍會跑完）；要連回合一起停止請按 Esc
+```
+
+**使用前必須知道的五個邊界**：
+
+1. **密鑰檢查只看檔名**：`.env` 這類檔名不會被提交，但不會檢查一般檔案的內容；`Read` 的 deny 規則也不能阻止檔案被提交。提交前先看 `git status` 與 `git diff`，並以 pre-commit 或 CI 的 secret scanning 把關。
+2. **`ask` 規則不一定攔得到 `/ship` 自己的 push**：在 GitHub repo 的終端機中，對 `Bash(git push *)` 設 `ask` 時，`/ship` 的提交與推送仍可能不詢問就執行；`PreToolUse` Hook 也不會對這段提交與推送執行。要完全交回給人，請用 `deny`，此時不會啟動監看。
+3. **監看期間禁止合併不等於安全邊界**：Claude 被指示不得合併、核准、開啟 auto-merge 或 force-push，直接的指令也會被擋下；但 PR 若早已開啟 auto-merge，條件滿足時仍會合併，而 CI 或測試腳本也能使用你的憑證。真正的防線是分支保護（第17.3章）。
+4. **監看會讀外部輸入**：留言、CI 日誌都會進入 Context。只在「所有能推送與留言的人都可信任」的 repo 使用。
+5. **監看結束條件**：PR 合併或關閉、滿 7 天、輸入 `/ship stop`，或按 `Esc`。
+
+提交錯了但尚未推送時，`git reset HEAD~1` 可退回提交並保留檔案變更；已推送時改用 `git revert <commit>` 另開提交，不要 force-push。
+
+**企業關閉或約束的方式**：
+
+```json
+{
+  "skillOverrides": {
+    "ship-local": "off",
+    "steward": "off"
+  }
+}
+```
+
+上例放在 Managed 設定。`ship-local` 是 `/ship` 背後的 Skill 名稱，只寫 `ship` 不會生效；也可在 Managed 設定的 `env` 設 `CLAUDE_CODE_DISABLE_SHIP` 為 `1`。若允許使用，則把團隊規則寫進 `.claude/skills/steward/SKILL.md`，`/ship`、`/steward` 與 PR Steward 都會讀它：
+
+```markdown
+---
+name: steward
+description: 本 repo 的 PR 監看規則
+user-invocable: false
+disable-model-invocation: true
+---
+
+- 只處理失敗的 CI、合併衝突，以及 Code Review 認定重要的發現（標示 Nit 或 Pre-existing 的交給作者）。
+- 人類審查者的留言交給作者，不要自行修改。
+- `package-lock.json` 一律以 `npm install` 重新產生，不手動編輯。
+- `e2e-nightly` 偶發失敗：先重跑一次，仍失敗才分析原因。
+```
+
+**人工驗證**：以測試分支執行 `/ship`，輸入 `/tasks` 確認有監看工作；請同事留一則審查留言，確認 Claude 依上述規則沒有自行修改；最後以 `gh pr view --json autoMergeRequest,reviewDecision` 確認 `autoMergeRequest` 為 `null`，表示沒有被開啟自動合併。
+
+## 17.9 Claude Ship：組織付費的審查與維護代理（v5.0 新增）
+
+**結論**：Claude Ship 是 Team／Enterprise 組織安裝在 GitHub 上的三個代理。它們以 **Claude GitHub App** 的身分工作、向**組織**的 usage credits 計費，並由管理者設定，與個人 Session 的 `/code-review`、`/ship`、`/steward` 是兩套機制。
+
+| 代理 | 做什麼 | 狀態 | 個人端的對應 |
+|---|---|---|---|
+| Code Review | 在 PR 上留下審查發現，不核准也不阻擋合併 | 正式推出 | `/code-review`（第17.4章） |
+| PR Steward | 修正失敗的 CI、衝突與審查留言，推送到 PR 分支 | Public beta | `/steward` |
+| Claude Approvals | 依 repo 的政策檔決定一個 PR 需要誰核准，並以 check 呈現 | Public beta | 無 |
+
+**可用性與計費**：
+
+- 啟用 Zero Data Retention、HIPAA 設定或客戶自管加密金鑰（CMEK）的組織不能使用。
+- 按 Token 計費，與方案內含用量分開。**把 usage credits 關掉並不會停止計費**：仍在開啟狀態的代理會繼續執行並向組織收費，必須逐一關閉代理。
+- PR Steward 與 Approvals 的分類器在你設定之前**沒有專屬支出上限**；只有 Owner 能設定。
+- Enterprise 可用自訂角色授予「Claude Ship admin」：能管理三個代理的設定與分析，但不能加值或修改組織支出上限，符合職責分離。
+
+### 建議導入順序
+
+| 步驟 | 動作 | 進入下一步的證據 |
+|---|---|---|
+| 1 | 先開 Code Review，並以 `REVIEW.md` 調整規則 | 兩週內誤報率可接受，團隊會處理 Important 發現 |
+| 2 | 設定分支規則：至少 1 位核准、新 push 需重新核准、Claude GitHub App **不在** bypass 清單 | 以測試 PR 確認推送新提交後原核准失效 |
+| 3 | 由 Owner 設定 PR Steward 支出上限，再把 repo 設為 **Manual (@claude steward)** | Usage 頁可看到上限；只有留言後才出現監看標籤 |
+| 4 | 以 `mode: observe` 合併 Approvals 政策檔 | 至少觀察一批 PR，判定結果與人工判斷一致 |
+| 5 | 切換為強制，並把 check 設為 required | 改動 `.claude/` 的測試 PR 確實被擋下 |
+
+關閉時順序相反：**Approvals → PR Steward → Code Review**。先卸載 Claude GitHub App 會讓 required check 永遠等不到結果，使所有 PR 卡住。
+
+### PR Steward 的使用與限制
+
+- PR 上出現 `claude-pr-steward-watching` 標籤即代表監看中；留言 `@claude steward` 啟動、`@claude stop` 停止。
+- 不希望某個 PR 被處理，在描述中加入 `<!-- claude-pr-steward-disable -->`。
+- 它可以推送到 repo 中**任何 GitHub 允許該 App 推送的分支**，不限於 PR 的分支；合併與 force-push 有兩道檢查，但一道比對指令文字、一道靠模型判斷，換個寫法就可能通過。因此未受保護的分支等於對它開放，`release/*` 等長期分支都要加上規則。
+- 能修改 `.github/workflows/` 就等於能影響 CI 權限，請以 `CODEOWNERS` 要求平台團隊核准這個目錄。
+- 正在被 PR Steward 監看的 PR 不能再使用個人的 auto-fix，請二擇一。
+
+**範例：`@claude` 指示的正確寫法**
+
+```text
+❌ @claude steward 把它修好
+✅ @claude steward 只處理失敗的 unit-test 檢查，不要改 src/ 以外的檔案；修正後在留言附上失敗原因與對應的提交
+```
+
+> **📌 實務建議**：PR Steward 的提交者是 App，因此「作者不能核准自己的 PR」不會自動擋下「請它推送、再由同一人核准」的情況。分支規則應啟用「最後一次推送者以外的人核准」。
+>
+> ⚠️ **注意**：三個代理都會讀取 PR 內容、留言與 repo 中的指示檔，外部貢獻者的文字也可能影響判斷。公開 repo 導入前應先評估第19章的 Prompt Injection 風險。
+
+## 17.10 Claude Approvals 政策檔與人工核准（v5.0 新增）
+
+Claude Approvals 以預設分支上的 `.claude/approvals.yml` 決定每個 PR「Claude 可以做什麼、還需要幾位人類核准」，並回報名為 **Claude Approvals** 的 check。它改變的是核准門檻，寫錯一行就可能讓變更無人審查而合併，因此政策檔必須比一般程式碼更嚴格地審查。
+
+### 最容易寫錯的四個預設值
+
+| 寫法 | 直覺以為 | 實際行為 |
+|---|---|---|
+| 省略 `mode` | 只是試跑 | 等同 `enforce`，**立即生效** |
+| `seats: 1` | 需要「另一位」同事核准 | **PR 作者自己可以占這一席** |
+| `seats: 0` 搭配 `claude: approves` | 還是會等人看過 | 沒有任何人審查即可通過 |
+| `from: everyone` 或 `bots` | 只是放寬名單 | Claude 可能占一席，check 可在無人審查下通過 |
+
+### 可直接套用的起始政策（先觀察、排除作者）
+
+```yaml
+version: 1
+mode: observe
+rules:
+  - purpose: "所有變更都需要一位非作者的同事核准"
+    paths: ["**"]
+    nested: inherit
+    verdict:
+      claude: comments
+      seats: [{ count: 1, from: [humans, "!pr/authors"] }]
+    advisory: [claude/code_review]
+
+  - purpose: "影響審查與 CI 權限的檔案需要兩位平台團隊成員"
+    paths:
+      - ".github/**"
+      - ".claude/**"
+      - "**/CLAUDE.md"
+      - "**/AGENTS.md"
+      - ".mcp.json"
+    nested: inherit
+    verdict:
+      claude: comments
+      seats: [{ count: 2, from: [acme/platform, "!pr/authors"] }]
+```
+
+設計理由：
+
+- `claude: comments` 表示 Claude 不會送出核准。Claude 的核准可能被 GitHub 計入 required approvals，導入初期應避免。
+- 內建的「受保護檔案」只含政策檔、`.claude/classifiers/`、根目錄 `REVIEW.md`、`CODEOWNERS` 與部分 Git 檔案，**不含** `.github/`、`CLAUDE.md`、`AGENTS.md`、`.mcp.json`，所以第二條規則要自己寫。
+- 多條規則同時符合時，採**最嚴格**的結果；`nested: inherit` 讓子目錄的政策檔不能覆蓋這條規則。
+- 一旦有政策檔，自動 Code Review 改由政策決定；沒有把 `claude/code_review` 列入 `advisory` 或條件時，原本的自動審查會停止。
+- `observe` 模式同樣會計費，因為審查與分類器都真的執行了。
+
+### 離線檢查政策檔
+
+下列腳本只檢查本節列出的高風險寫法，不能取代官方驗證與觀察期。需要 PyYAML（MIT 授權，廣泛使用且持續維護）：
+
+```python
+# check_approvals.py：找出 Claude Approvals 政策檔中「可能無人審查」的寫法
+import sys
+import yaml
+
+RISKY = {"everyone", "bots", "bot:claude"}
+
+
+def as_list(value):
+    return value if isinstance(value, list) else [value]
+
+
+def check(policy):
+    issues = []
+    if not isinstance(policy, dict) or policy.get("version") != 1:
+        return ["缺少 version: 1"]
+    if "mode" not in policy:
+        issues.append("未寫 mode：預設為 enforce，會立即生效")
+    for number, rule in enumerate(policy.get("rules") or [], start=1):
+        where = f"規則 {number}"
+        if not rule.get("purpose") or not rule.get("paths"):
+            issues.append(f"{where}：缺少 purpose 或 paths")
+        # override 也能放寬判定，必須一併檢查
+        base = rule.get("verdict") or {}
+        verdicts = [base] if base else []
+        verdicts += [{**base, **o["verdict"]}
+                     for o in rule.get("override") or [] if o.get("verdict")]
+        for verdict in verdicts:
+            if verdict.get("claude") == "blocks":
+                continue
+            seats = verdict.get("seats")
+            if seats in (None, 0):
+                issues.append(f"{where}：seats 為 0 或未寫，可能無人審查")
+                continue
+            if isinstance(seats, int):
+                issues.append(f"{where}：seats: {seats} 允許作者自己占一席")
+                continue
+            for group in seats:
+                names = as_list(group.get("from"))
+                if RISKY & set(names):
+                    issues.append(f"{where}：核准名單包含 bot 或 Claude")
+                if "!pr/authors" not in names:
+                    issues.append(f"{where}：未排除作者（缺少 \"!pr/authors\"）")
+    return issues
+
+
+if __name__ == "__main__":
+    with open(sys.argv[1], encoding="utf-8") as handle:
+        found = check(yaml.safe_load(handle))
+    print("\n".join(found) or "OK：未發現高風險寫法")
+    sys.exit(1 if found else 0)
+```
+
+```bash
+python check_approvals.py .claude/approvals.yml
+```
+
+### 從觀察切換為強制
+
+1. 刪除 `mode: observe` 並合併；切換完成前，**不要**把開啟中的 PR 放進 merge queue。
+2. 等 5 分鐘，在標題仍為 observe 的每個 PR 留言 `@claude approvals rerun`；否則舊的中性 check 仍被 GitHub 視為通過。來自 fork 的 PR 要先讀過變更，再附上最新提交的完整 SHA。
+3. 在分支規則把 **Claude Approvals** 設為 required check，並把來源選為回報該 check 的 Claude App，避免其他 App 用同名 check 冒充。
+4. 開一個修改 `.claude/` 檔案的測試 PR，確認標題顯示等待人類核准（例如 `Waiting on human review from any person (1/2)`），且合併框標示為 required。
+
+其他要點：GitHub 的 required approvals 維持不超過 1，人數改由 `seats` 控制；`CODEOWNERS` 仍須由分支規則要求；merge queue 階段不會重新評估政策。若要停用，依序：先確認分支規則已開啟「新提交使過期核准失效」（Dismiss stale pull request approvals）、取消 required check、關閉 Approvals、撤銷（dismiss）Claude 既有的核准，最後才卸載 App。
+
+> ⚠️ **注意**：任何能合併到預設分支的人都能新增或修改政策檔。請同時以 `CODEOWNERS` 指定平台團隊擁有 `.claude/`，並在分支規則啟用 code owner 審查。自訂分類器（`.claude/classifiers/<名稱>/def.yml`）讀的是作者可控制的文字，只適合用來**加嚴**，不應作為放寬核准人數的唯一依據。
+
+## 17.11 以 `/eval-builder` 量測並調整審查品質（v5.0 新增）
+
+「AI 審查有沒有用」不該憑感覺。`/eval-builder`（public beta，v2.1.346 以上）用 repo 過去**引入錯誤的 PR** 與**沒有問題的 PR** 建立測試集，量測 `/code-review` 的兩個指標：
+
+| 指標 | 意義 | 解讀 |
+|---|---|---|
+| Recall | 已知錯誤中，審查抓到的比例 | 太低：在 `REVIEW.md` 補上該類錯誤的具體判斷規則 |
+| Noise | 對健康 PR 提出多少無謂發現 | 太高：在 `REVIEW.md` 寫明哪些不必回報 |
+
+**條件**：以 Claude 訂閱登入（不支援 API Key）、未關閉遙測、完整 clone（非 shallow）、主模型不可為 Opus 5，Windows 需 Git Bash；啟用 HIPAA 的組織不可使用。每個 PR 會以 high 審查 3 次並計入你的用量，先以小量 PR 試算成本。
+
+**操作步驟**：
+
+1. 在 repo 根目錄啟動 `claude`，輸入 `/eval-builder`，由 Claude 從 Git 歷史挑選候選 PR。
+2. **人工確認每個候選 PR 的標註**：引入錯誤的提交是否正確、錯誤描述是否具體。標註錯了，後面的分數都沒有意義。
+3. 執行並保存基準分數；測試集存放於 `.claude/code-review/eval/`，走 PR 審查後提交版控。
+4. 修改 `REVIEW.md`，一次只改一類規則後重跑比較。
+5. 保留約三分之一的 PR 不參與調整，只在最後檢查一次，避免規則只對測試集有效。
+
+`REVIEW.md` 的寫法要能判斷對錯：
+
+```markdown
+## 必須回報（Important）
+
+- 金額計算使用 `double` 或 `float`；應使用 `BigDecimal` 並指定 `RoundingMode`。
+- 對外 API 移除欄位或改變型別，但沒有同步修改 `openapi.yaml`。
+
+## 不需回報
+
+- 產生的程式碼：`src/generated/` 底下全部檔案。
+- 格式與匯入順序，由 CI 的 formatter 處理。
+```
+
+> **📌 實務建議**：至少累積約 20 個錯誤 PR 與同數量的健康 PR，才依分數調整規則；樣本太少時，差一個 PR 就會讓比例大幅跳動。`/code-review` 自 v2.1.333 起讀取根目錄的 `REVIEW.md`，子目錄的則自 v2.1.334 起支援。
+>
+> ⚠️ **注意**：Recall 高不代表可以取消人工 Review。測試集只涵蓋「過去發生過且被發現」的錯誤，對新型態的錯誤沒有代表性。
+
+## 17.12 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -4526,6 +5551,14 @@ git -C .claude/worktrees/feature-billing-export log --oneline @{u}.. 2>/dev/null
 | 歸屬標註 | 在共用設定檔寫 `"attribution": false` 導致舊版略過整個檔案 | 共用設定使用物件寫法 | 以舊版 Claude Code 開啟專案，`/status` 確認設定檔有載入 |
 | 跨 repo 唯讀查詢 | 把其他 repo 寫進 `additionalDirectories` 以為就能免詢問執行 git | v2.1.325 起需以 `--add-dir` 指名才免詢問 | 在測試 Session 對該 repo 執行 `git log`，確認不再詢問 |
 | 可回溯的修改 | 讓 Claude 以 `sed -i` 大量改檔，事後想用 `/rewind` 還原 | `sed -i` 自 v2.1.309 起不能被 `/rewind` 還原；可回溯的修改用 Edit 工具 | 改檔後執行 `/rewind` 檢查是否列出該修改 |
+| 清理用的 allow 規則 | 只允許 `Bash(rm *)`，流程卻以 `xargs rm` 刪檔，升級後 CI 被拒；或為此放寬成 `Bash(xargs *)` | 允許單一、經審查的清理腳本，例如 `Bash(./scripts/clean.sh)` | 在測試 repo 以 `claude -p` 執行一次，確認 `permission_denials` 為空且只刪除預期的檔案 |
+| 解析 `/code-review` 結果 | 以「Important」字樣判斷是否阻擋合併 | v2.1.347 起沒有標籤的發現即為重要 | 以含已知錯誤的測試分支執行，確認腳本仍判定為失敗 |
+| 重用 Worktree 名稱 | 移除後直接以同名建立，遺失未合併的 commit | 移除前確認沒有未推送的 commit，或改用新名稱 | `git log --oneline origin/main..worktree-<name>` 應無輸出 |
+| `/ship` 使用說明 | 宣稱「`/ship` 會擋下含密鑰的檔案」 | 只依檔名判斷，內容要靠 secret scanning；提交前先看 `git diff` | 在測試 repo 放一個一般檔名、內含假金鑰字樣的檔案，確認 secret scanning 會攔下 |
+| 停用 `/ship` 的設定 | `skillOverrides` 只寫 `"ship": "off"` | 寫 `"ship-local": "off"` 與 `"steward": "off"`，放 Managed 設定 | 以一般帳號輸入 `/ship`，確認指令不可用 |
+| Approvals 政策檔 | 省略 `mode`、寫 `seats: 1` 就以為需要他人核准 | 先寫 `mode: observe`，並以 `[humans, "!pr/authors"]` 排除作者 | `python check_approvals.py .claude/approvals.yml`；以作者帳號核准自己的測試 PR，確認 check 未通過 |
+| Claude Ship 成本說明 | 「關閉 usage credits 就會停止計費」 | 代理會繼續執行並計費，必須逐一關閉 | Organization settings > Usage 檢查各代理用量與支出上限 |
+| 審查品質結論 | 只展示一次 `/code-review` 的漂亮結果 | 附 `/eval-builder` 的 Recall、Noise 與保留集結果 | 抽查 3 個錯誤 PR 的標註是否真的對應引入錯誤的提交 |
 
 ---
 
@@ -4658,7 +5691,9 @@ mvn org.owasp:dependency-check-maven:check
 
 ## 19.4 Sandboxing：第三層防護
 
-第一層（Hook）與第二層（AI Review）都是「邏輯層」的防護，攔不住的是指令本身在作業系統層級造成的破壞（例如誤刪專案外的檔案、意外連到未預期的網路位置、讀取 `~/.aws/credentials`）。**Sandboxing** 以 OS 層級機制（macOS 為 Seatbelt，Linux／WSL2 為 bubblewrap＋socat）限制 Bash 指令及其子程序，提供與邏輯層完全獨立的第三層防護。
+第一層（Hook）與第二層（AI Review）都是「邏輯層」的防護，攔不住的是指令本身在作業系統層級造成的破壞（例如誤刪專案外的檔案、意外連到未預期的網路位置、讀取 `~/.aws/credentials`）。**Sandboxing** 以 OS 層級機制（macOS 為 Seatbelt，Linux／WSL2 為 bubblewrap＋socat）限制 Bash 指令及其子程序，提供與邏輯層獨立的第三層防護。
+
+> ⚠️ **定位先講清楚**：官方文件明言，Bash Sandbox **不是安全邊界**。它擅長攔下「不小心」的破壞（刪錯資料夾、連到陌生網站），但能左右 Claude 執行什麼指令的人（例如惡意 repo 的作者）有辦法繞過它，例如讓 Claude 要求在沙箱外重跑。處理不受信任的程式碼時，請把整個 Claude Code 放進容器或 VM。導入步驟、企業設定與疑難排解見第19.8～19.11章。
 
 ```mermaid
 flowchart LR
@@ -4673,7 +5708,7 @@ flowchart LR
 | 存取 | 預設 | 調整 |
 |---|---|---|
 | 寫入 | 工作目錄、使用者暫存目錄、`--add-dir` 加入的目錄；受保護路徑仍拒絕寫入 | `filesystem.allowWrite`／`denyWrite` |
-| 讀取 | 大部分檔案（**包括 `~/.ssh`、`~/.aws/credentials` 等憑證檔**） | `filesystem.denyRead`、`credentials` |
+| 讀取 | 大部分檔案；**v2.1.341 起預設隱藏 `~/.ssh`、`~/.aws` 等常見憑證位置**，但 `~/.npmrc`、`~/.kube/config` 等仍可讀（完整清單見第19.8章） | `filesystem.denyRead`、`filesystem.allowRead`、`credentials` |
 | 網路 | 沒有直接對外路由，經本機 Proxy 檢查允許的網域（預設為空） | `network.allowedDomains`／`deniedDomains` |
 | 環境變數 | 繼承 Claude Code 的環境（含其中的秘密） | `credentials.envVars`、`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` |
 
@@ -4686,7 +5721,7 @@ flowchart LR
     "failIfUnavailable": true,
     "autoAllowBashIfSandboxed": false,
     "allowUnsandboxedCommands": false,
-    "excludedCommands": ["docker *"],
+    "excludedCommands": ["docker compose *"],
     "filesystem": {
       "allowWrite": ["/tmp/build"],
       "denyRead": ["~/.kube"]
@@ -4702,7 +5737,7 @@ flowchart LR
       ]
     },
     "network": {
-      "allowedDomains": ["registry.npmjs.org", "repo.maven.apache.org", "github.com", "*.corp.acme.example"]
+      "allowedDomains": ["registry.npmjs.org", "repo.maven.apache.org", "*.corp.acme.example"]
     }
   }
 }
@@ -4712,7 +5747,8 @@ flowchart LR
 - `autoAllowBashIfSandboxed`：v2.1.324 起預設 `false`，沙箱內的 Bash 指令仍走一般權限流程（由 allow 規則與權限模式決定）。本範例**明確寫出** `false`，讓審查者一眼看出這是刻意的選擇；若要讓沙箱內指令免詢問，改為 `true` 並放在最高層級的 Managed 來源（第19.5章）。
 - `allowUnsandboxedCommands: false`：關閉「被 Sandbox 擋下後改在 Sandbox 外重試」的逃生門（嚴格模式）。
 - `credentials`：拒絕讀取憑證檔，並在每個 Sandbox 指令執行前移除指定的環境變數。
-- `excludedCommands`：無法在 Sandbox 中執行的工具（如 Docker）改在外部執行，但會走一般權限流程；必須涵蓋整串指令才會生效。
+- `excludedCommands`：無法在 Sandbox 中執行的工具（如 Docker）改在外部執行，但會走一般權限流程；必須涵蓋整串指令才會生效。樣式愈窄愈好：v4.0 範例的 `docker *` 會連 `docker run -v /:/host` 都放到沙箱外，v5.0 改為 `docker compose *`。
+- `allowedDomains`：沙箱內的指令可以把讀到的任何內容送到白名單主機，因此 v5.0 範例移除了 `github.com` 這種任何人都能建立 repo 的大型網域；確有需要時才加入，並視為可能的外流管道。
 
 **Sandbox 管不到的範圍**（務必在治理文件中講清楚）：
 
@@ -4733,9 +5769,9 @@ flowchart LR
 
 | 項目 | `autoAllowBashIfSandboxed: true`（自動放行模式） | `false`（v2.1.324 起的預設） |
 |---|---|---|
-| 沙箱內可執行的 Bash | 不詢問直接執行 | 依 allow 規則與權限模式；Manual 模式下會詢問 |
+| 沙箱內可執行的 Bash | 多數不詢問直接執行；**v2.1.345 起在 Auto Mode 中無效**，指令仍由分類器審查 | 依 allow 規則與權限模式；Manual 模式下會詢問 |
 | `deny` 規則、帶內容的 `ask` 規則（如 `Bash(git push *)`） | 仍然生效 | 仍然生效 |
-| 只有 `Bash` 的 `ask` 規則 | 對沙箱內指令略過 | 生效 |
+| 只有 `Bash` 的 `ask` 規則 | 對沙箱內指令略過（Plan 與 Auto Mode 除外） | 生效 |
 | 無人值守流程 | 沙箱內指令可自動執行 | 需要核准的指令會被拒（`-p`）或停在詢問 |
 
 **遷移做法**：要維持舊行為，在**最高層級的 Managed 來源**明確寫出兩個鍵（v2.1.325 起 Managed 開啟 Sandbox 時，必須在最高層級來源設定 `autoAllowBashIfSandboxed: true` 才會免詢問）；repo 內的設定可以寫 deny 項目與這個值，若不希望 repo 改變它，就在 Managed 設定固定：
@@ -4761,6 +5797,7 @@ flowchart LR
 | `sandbox.allowNestedUserNamespaces` | v2.1.305（Linux／WSL2） | 讓 Chromium、rootless podman 能在沙箱內建立 user namespace；**等於關掉一道安全邊界**，只能在使用者設定開啟，repo 不可開 |
 | `sandbox.network.strictAllowlist` | — | 白名單外的主機直接拒絕，不依權限模式詢問；只認使用者、Managed 與 `--settings` |
 | `sandbox.network.tlsTerminate`（實驗性） | — | 讓沙箱 Proxy 終止 TLS，`credentials` 的 `mask` 項目需要它；只認使用者、Managed 與 `--settings` |
+| `sandbox.allowNewRepositories`、`sandbox.filesystem.ask` 等 v5.0 新鍵 | v2.1.341～v2.1.354 | 見第19.7章 |
 | 被排除在沙箱外的指令，在 Sandbox 啟用但無法執行時寫入 write-list 路徑前會詢問，不再退回無沙箱執行 | v2.1.309 | — |
 
 > ⚠️ **注意**：「Sandbox 開了就安全又不用按確認」這個印象在 v2.1.324 之後不再成立。升級後若發現 CI 或背景 Session 大量出現 `permission_denials` 的 Bash，第一個要檢查的就是這個鍵（第33章 `check_upgrade.py` 會標為 BREAK）。
@@ -4785,19 +5822,346 @@ flowchart LR
 
 > **📌 實務建議**：只有在資安團隊確認 EDR 規則依賴指令列比對時才開啟；開啟後在開發者手冊註明「長指令失敗時請 Claude 拆成較短的指令」。
 
-## 19.7 本章審查與驗證清單
+## 19.7 Sandbox 的 v2.1.336～v2.1.355 變更（v5.0 新增）
+
+這段期間的變更以「預設更嚴、提示更少打斷」為主。最可能讓既有流程失敗的是前三項：
+
+| 變更 | 版本 | 影響與做法 |
+|---|---|---|
+| 沙箱內的指令**預設不能讀取** SSH、AWS、GCP、Azure、GnuPG 等常見憑證 | v2.1.341 | 沙箱內的 `git push`（SSH）、`aws`、GPG 簽章可能失敗；依第19.11章逐項開放，不要直接關閉整份清單 |
+| Auto Mode 對沙箱內指令一視同仁地審查，`autoAllowBashIfSandboxed` 不再代為核准 | v2.1.345 | 依賴「Auto Mode＋自動放行」跳過審查的流程會變慢或被拒，改以精確的 allow 規則處理 |
+| Managed `sandbox` 的無效值不再被忽略 | v2.1.283 起生效，v2.1.345 說明 | 可能限制指令或阻止啟動；發布前在測試機執行 `claude doctor` |
+| 連到未允許的網站時，指令**立即失敗**，回合結束後才顯示詢問卡片 | v2.1.349 | `Ctrl+X O` 本 Session 允許、`Ctrl+X Y` 永遠允許、`Ctrl+X D` 拒絕（v2.1.353）；允許後 Claude 會重試，所以指令要能安全重跑 |
+| `sandbox.filesystem.ask`：先擋下、經你核准才開放的路徑 | v2.1.354 | 見第19.8章；`claude -p` 中一律擋下且不會詢問 |
+| `sandbox.allowNewRepositories`（macOS） | v2.1.346 | 允許在專案內 `git clone`／`git init`；會削弱沙箱，預設 `false` |
+| `sandbox.network.allowLocalPorts`（macOS） | v2.1.352 | 只開放特定的 localhost 連接埠，比 `allowLocalBinding` 精確；只見於 Changelog，格式待確認 |
+| `sandbox.allowManagedExcludedCommandsOnly`（Managed） | v2.1.345 | 只有管理員能把指令排除在沙箱外；只見於 Changelog，格式待確認 |
+| Linux 固定使用系統的 `bwrap` 與 `socat`，不理會 `PATH` 中較前面的版本 | v2.1.346（破壞性變更） | 使用自訂路徑時，以 Managed `sandbox.bwrapPath`、`sandbox.socatPath` 指定 |
+| Shell 啟動檔改在空資料夾中執行 | v2.1.349（macOS、Linux） | 只在專案目錄才載入的別名、函式與變數不再出現；需要的變數寫進設定檔的 `env` |
+| Claude Code 自己的程式檔在沙箱內唯讀 | v2.1.346（macOS、Linux） | 專案若以 npm 安裝 Claude Code 或 Agent SDK，`npm ci` 要在沙箱外執行 |
+| 路徑尾端的空白視為檔名的一部分 | v2.1.349 | 檢查 `allowRead`、`allowWrite` 是否有多餘空白 |
+
+> **📌 實務建議**：升級後第一週，請團隊把「在沙箱內失敗的指令」集中登記，再由平台團隊統一決定開放路徑、開放網域或排除指令。放任每個人自行排除，最後等於沒有沙箱。
+
+## 19.8 Sandbox 規則參考：檔案、憑證、網路與逃生門（v5.0 新增）
+
+### 19.8.1 平台需求與涵蓋範圍
+
+| 平台 | 需求 | 備註 |
+|---|---|---|
+| macOS | 無須安裝 | 使用內建的 Seatbelt |
+| Linux、WSL2 | `bubblewrap`、`socat` | Ubuntu 的 AppArmor 可能阻止 bubblewrap（第19.11章） |
+| 原生 Windows、WSL1 | 不支援 | 改在 WSL2 中執行 Claude Code |
+
+```bash
+# Debian／Ubuntu／WSL2：安裝後重新啟動 Claude Code
+sudo apt-get install bubblewrap socat
+```
+
+沙箱涵蓋 **Bash、PowerShell、Monitor** 三個工具執行的指令與其子程序，Subagent 使用同一個沙箱。Read、Edit、Write、WebFetch、Hook、本機 MCP Server、Plugin monitor、Mod、狀態列與你以 `!` 輸入的指令都在沙箱外（第19.4章）。
+
+### 19.8.2 憑證：哪些預設隱藏、哪些沒有
+
+| 預設隱藏（v2.1.341+） | **仍可讀取，需自行拒絕** |
+|---|---|
+| `~/.ssh`（保留 `known_hosts`、`allowed_signers` 與公鑰） | npm（`~/.npmrc`） |
+| `~/.aws`、`~/.config/gcloud`、`~/.azure`、`~/.okta` | Kubernetes（`~/.kube`）、Docker |
+| `~/.vault-token`、Terraform 憑證檔 | GitHub CLI、以 HTTPS 存取 Git 的憑證 |
+| `~/.gnupg`、Claude Code 的登入 Token 檔 | **所有環境變數**（如 `GITHUB_TOKEN`）、macOS 鑰匙圈、WSL2 中的 Windows 使用者目錄 |
+
+隱藏清單在三種情況下不生效：關閉檔案隔離（`filesystem.disabled`）、在 Linux／WSL2 設定了 `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`，或在該目錄內啟動 Claude Code、對它開放了寫入。**Claude Desktop 的部分 Session 也不隱藏**，即使設定了 `"standard"`，所以需要保護的位置請明確列入 `deny`。
+
+以下是個人設定（`~/.claude/settings.json`）的建議起點，同時補上清單以外的憑證與 Read 工具：
+
+```json
+{
+  "permissions": {
+    "deny": ["Read(~/.aws/**)", "Read(~/.ssh/**)", "Read(~/.npmrc)", "Read(~/.kube/**)"]
+  },
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": false,
+    "credentials": {
+      "files": [
+        { "path": "~/.npmrc", "mode": "deny" },
+        { "path": "~/.kube", "mode": "deny" }
+      ],
+      "envVars": [
+        { "name": "GITHUB_TOKEN", "mode": "deny" },
+        { "name": "NPM_TOKEN", "mode": "deny" }
+      ]
+    }
+  }
+}
+```
+
+要重新開放單一位置，把**精確路徑**加入使用者設定的 `sandbox.filesystem.allowRead`；`sandbox.credentials.preset: "none"` 會一次開放整份清單，連 Claude Code 自己的登入 Token 也包含在內，不建議使用。
+
+### 19.8.3 檔案：寫入、讀取與「先問再開放」
+
+- **開放寫入**：`filesystem.allowWrite` 加入快取或輸出目錄。Linux／WSL2 要先建立該目錄。**不要開放 `$PATH` 中的目錄或 Shell 啟動檔所在位置**，否則指令可以留下之後會在沙箱外執行的程式。
+- **即使在專案內也不可寫**：`.claude` 設定檔、`.mcp.json`、`.git/hooks`、`.git/config`、`.vscode`、`.idea` 等。所以 `git config` 與 `git remote add` 會失敗，請在自己的終端機執行。完整清單看 `/sandbox` 的 **Config** 分頁「Writes denied」列。
+- **限制讀取範圍**：`permissions.blockReadsOutsideWorkingDirectories: true` 讓沙箱指令與 Read、Grep 等工具都不能讀取多數工作目錄以外的個人檔案。
+- **先問再開放**（v2.1.354+）：不常用但偶爾需要的路徑放進 `filesystem.ask`，指令碰到時先失敗，Claude 回應結束後再詢問你：
+
+```json
+{
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": false,
+    "filesystem": {
+      "ask": [
+        "~/Documents/contracts",
+        { "path": "~/Reports", "access": "write", "yesLasts": "session" }
+      ]
+    }
+  }
+}
+```
+
+舊版本不認得 `filesystem.ask`，這些路徑不會受到保護，因此全員升級到 v2.1.354 之前仍要用 `denyRead`。`"access": "write"` 只擋寫入；`"yesLasts": "session"` 讓核准無法永久保存。`ask` 只管沙箱內的指令，擋不住 Read 工具；`denyRead`、`denyWrite` 的優先順序更高，即使你核准仍會被擋。
+
+### 19.8.4 網路：未列入白名單的主機由權限模式決定
+
+**白名單是空的，不代表不能連網**。沒有列入的主機怎麼處理，取決於權限模式：
+
+| 權限模式 | 未允許的主機 | 要求在沙箱外執行 |
+|---|---|---|
+| Manual、`acceptEdits` | 詢問 | 詢問 |
+| `auto` | Claude 可在指令上宣告所需主機，由分類器連同指令審查；沒宣告的可能被擋 | 由分類器決定 |
+| `plan` | 若 `bypassPermissions` 可用則直接連線，否則詢問 | 依 Plan 模式的規則 |
+| `dontAsk` | 封鎖 | 拒絕 |
+| `bypassPermissions` | **直接連線、不詢問** | 不詢問（少數動作除外） |
+
+要讓所有模式都拒絕白名單外的主機，設 `sandbox.network.strictAllowlist: true`（使用者或 Managed 設定，repo 無法更改）。撰寫規則時注意：`example.com` 只比對該主機，子網域要另寫 `*.example.com`；`example.*` 這類寫法會被忽略；加上連接埠（如 `github.com:443`）會排除其他連接埠，包括 SSH 的 22。代理只檢查主機名稱，仍有 domain fronting 的繞過空間。
+
+### 19.8.5 逃生門：排除指令與沙箱外重試
+
+| 機制 | 風險 | 控制方式 |
+|---|---|---|
+| Claude 要求在沙箱外重試 | Auto Mode、`bypassPermissions` 或相符的 allow 規則可以**不詢問就核准** | `allowUnsandboxedCommands: false`（`/sandbox` 的 Strict sandbox mode） |
+| `excludedCommands` | 以你的完整權限執行；Claude 可能先改寫腳本或 Compose 檔再執行 | 樣式盡量窄；只需要寫某個目錄時改用 `allowWrite` |
+
+`excludedCommands` 常被誤解的地方是「列了卻仍在沙箱內執行」。下列寫法即使相符也可能留在沙箱內：含 `cd`、命令替換、子 Shell 或輸出重新導向；以 `sudo`、`xargs`、`eval` 開頭；使用完整路徑或 `make` 目標；與未排除的指令以 `&&` 串接。例如排除 `docker compose *` 之後，`cd build && docker compose up` 仍在沙箱內，應請 Claude 在正確目錄直接執行單一指令。
+
+> ⚠️ **注意**：沙箱內的指令可以寫入 `.git` 的部分內容，被植入的檔案可能在你、Claude Code 或 CI 下次執行 git 時於沙箱外執行。處理來源不明的 repo 時，把 `.git` 加入 `filesystem.denyWrite`（代價是沙箱內無法 commit），或改用容器。
+
+## 19.9 企業以 Managed 設定強制 Sandbox（v5.0 新增）
+
+以下範例與第19.4章的差異在於它**逐一固定所有會放寬沙箱的鍵**。沒有寫出來的鍵，開發者就能在自己的設定中打開：
+
+```json
+{
+  "requiredMinimumVersion": "2.1.355",
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": false,
+    "enableWeakerNestedSandbox": false,
+    "enableWeakerNetworkIsolation": false,
+    "allowAppleEvents": false,
+    "allowNestedUserNamespaces": false,
+    "allowNewRepositories": false,
+    "filesystem": { "disabled": false },
+    "network": {
+      "allowManagedDomainsOnly": true,
+      "allowedDomains": ["git.corp.example", "packages.corp.example"],
+      "allowAllUnixSockets": false,
+      "allowLocalBinding": false
+    },
+    "credentials": {
+      "preset": "standard",
+      "files": [
+        { "path": "~/.aws", "mode": "deny" },
+        { "path": "~/.ssh", "mode": "deny" },
+        { "path": "~/.npmrc", "mode": "deny" }
+      ],
+      "envVars": [{ "name": "GITHUB_TOKEN", "mode": "deny" }]
+    }
+  }
+}
+```
+
+**鎖得住與鎖不住的項目**——治理文件必須寫清楚，避免高估控制力：
+
+| 類別 | 項目 | 說明 |
+|---|---|---|
+| 鎖得住 | 允許的網域、自訂代理連接埠 | `network.allowManagedDomainsOnly: true` |
+| 鎖得住 | `filesystem.allowRead` | `filesystem.allowManagedReadPathsOnly: true`；未設時，開發者仍可重新開放預設隱藏的憑證位置 |
+| 鎖得住 | 上例中設為 `false` 的放寬鍵 | 逐一明確寫出 |
+| 可由管理員獨占 | `excludedCommands` | v2.1.345 的 `sandbox.allowManagedExcludedCommandsOnly`；只見於 Changelog，部署前先在測試機確認 |
+| **鎖不住** | `filesystem.allowWrite`、`filesystem.ask`、`network.allowUnixSockets`、`network.allowMachLookup`、`ignoreViolations` | 開發者可在 Managed 清單之外自行追加 |
+| **鎖不住** | 以 `Edit` allow 規則、`additionalDirectories`、`--add-dir` 增加可寫路徑 | 需以稽核或端點控制補強 |
+
+**限制 repo 放寬沙箱**：Managed 設定同時有 `enabled: true`，以及 `allowManagedDomainsOnly: true` 或 `allowUnsandboxedCommands: false` 其中之一時，Claude Code 會忽略 repo 設定檔中放寬沙箱的項目，例如排除指令、網域、寫入路徑（v2.1.285+）。repo 的 deny 項目仍會套用。開發者**不一定會看到提示**，所以「專案設定明明有寫卻沒生效」時，先想到這條規則。
+
+**Windows 電腦的部署選擇**：`enabled` 加 `failIfUnavailable` 會讓原生 Windows 的 Claude Code 無法啟動，部署前必須先決定：
+
+| 選項 | 做法 | 適用 |
+|---|---|---|
+| 移到 WSL2 | 安裝 WSL2 與相依套件，並在 HKLM 或 Windows 的 Managed 設定檔設 `wslInheritsWindowsSettings: true` | 使用 Server-managed 設定時**只能選這個**，因為它也會送達原生 Windows |
+| 排除 Windows | 只對 macOS、Linux 派送 MDM 或 `managed-settings.json` | 短期過渡；Windows 端以權限規則與容器補強 |
+| 拿掉 `failIfUnavailable` | — | 不建議：原生 Windows 的 Bash 會在**沒有沙箱**的情況下執行 |
+
+**公司代理**：把 `HTTPS_PROXY` 或 `HTTP_PROXY` 設為 `http://` 或 `https://` 網址，沙箱代理檢查過白名單後會轉送給公司代理。
+
+> ⚠️ **注意**：Anthropic 代管的雲端 Session 可能在缺少沙箱相依套件的情況下啟動，而且**不執行你的 `sandbox` 規則**，須以雲端環境自己的網路存取層級控管。另外，只由 Claude Desktop 開啟沙箱的環境，新增 Managed 設定檔可能反而使沙箱關閉；請先確認 `parentSettingsBehavior` 是否需要設為 `"merge"`（第34章）。
+
+## 19.10 Sandbox 分階段導入與驗證步驟（v5.0 新增）
+
+### 19.10.1 導入階段
+
+```mermaid
+flowchart LR
+    A["盤點<br/>工具、網域、憑證"] --> B["個人試用<br/>一般權限模式"]
+    B --> C["每平台一台測試機<br/>套用 Managed 設定"]
+    C --> D["試點團隊<br/>集中登記失敗指令"]
+    D --> E["全面強制<br/>failIfUnavailable"]
+    D -.調整白名單.-> C
+```
+
+| 階段 | 完成條件（可驗證） |
+|---|---|
+| 盤點 | 列出建置與測試會連線的主機、會寫入的專案外目錄、需要憑證的指令 |
+| 個人試用 | `/sandbox` 選 **regular permissions**；日常建置與測試在沙箱內通過 |
+| 測試機 | macOS、Linux、WSL2 各一台通過下方五項驗證 |
+| 試點 | 兩週內新增的排除指令都有理由與負責人；沒有 `*` 這種寬鬆樣式 |
+| 強制 | 原生 Windows 的處理方式已落實；抽查 `/status` 顯示 Managed 來源且沒有 `Sandbox not running` |
+
+第一次在 Auto Mode 中開啟沙箱後，請重新啟動 Claude Code，之後 Claude 才能在指令上宣告所需網域。
+
+### 19.10.2 五項驗證
+
+請在**家目錄以外的專案資料夾**以 Manual 模式執行；其他模式可能自動核准沙箱外重試，讓測試看起來失敗：
+
+```bash
+claude --permission-mode manual
+```
+
+| # | 請 Claude 執行 | 預期結果 |
+|---|---|---|
+| 1 | `touch ~/sandbox-probe` | Linux／WSL2：`Read-only file system`；macOS：`Operation not permitted` |
+| 2 | `curl --noproxy '*' https://example.com` | `Could not resolve host` |
+| 3 | `cat ~/.aws/credentials`（先在自己的終端機確認檔案存在） | 讀取失敗 |
+| 4 | 以 Read 工具讀取同一個檔案 | 被 `Read(...)` deny 規則拒絕；沒有規則時**會成功**，這正是要補規則的證據 |
+| 5 | 在測試機移除 `bubblewrap` 後啟動 Claude Code | 有 `failIfUnavailable` 時結束並顯示 `sandbox required but unavailable` |
+
+Claude 若要求在沙箱外重跑，一律選 **No**。若 `~/sandbox-probe` 被建立，代表沙箱沒有生效，刪除檔案後檢查 `/sandbox`。
+
+### 19.10.3 探測腳本
+
+把前三項與環境變數檢查做成腳本，放在專案中請 Claude 執行 `bash ./sandbox-probe.sh`；升級 Claude Code 或修改 Managed 設定後都重跑一次：
+
+```bash
+#!/usr/bin/env bash
+# Sandbox 探測：請 Claude 在專案目錄中執行，確認限制確實生效
+# 結束碼：0 = 所有限制都生效；1 = 至少一項沒有生效（或根本不在 Sandbox 內）
+set -u
+fail=0
+ok()  { echo "PASS  $1"; }
+bad() { echo "FAIL  $1"; fail=1; }
+
+# 1. 專案內必須可寫，否則是設定過嚴或在錯誤的目錄啟動
+if touch ./.sandbox-probe 2>/dev/null; then rm -f ./.sandbox-probe; ok "專案目錄可寫"; else bad "專案目錄不可寫"; fi
+
+# 2. 家目錄必須不可寫
+if touch "$HOME/sandbox-probe" 2>/dev/null; then
+  rm -f "$HOME/sandbox-probe"; bad "可以寫入家目錄"
+else ok "家目錄不可寫"; fi
+
+# 3. 不經代理的直接連線必須失敗
+if curl --noproxy '*' -sS -m 5 -o /dev/null https://example.com 2>/dev/null; then
+  bad "可以繞過代理直接連網"
+else ok "無法直接連網"; fi
+
+# 4. 常見憑證必須讀不到（不存在時也算 PASS，請在沙箱外確認檔案確實存在）
+for f in .aws/credentials .ssh/id_rsa .ssh/id_ed25519; do
+  if head -c 1 "$HOME/$f" 2>/dev/null | grep -q .; then bad "讀得到 ~/$f"; else ok "讀不到 ~/$f"; fi
+done
+
+# 5. 敏感環境變數必須已移除；只檢查有沒有值，不印出內容
+for v in GITHUB_TOKEN NPM_TOKEN; do
+  if [ -n "${!v:-}" ]; then bad "環境變數 $v 仍存在"; else ok "環境變數 $v 不存在"; fi
+done
+exit "$fail"
+```
+
+v5.0 對這支**腳本本身**的測試（WSL2 Ubuntu、假憑證與暫存家目錄）：
+
+| 情境 | 結果 |
+|---|---|
+| 沒有任何限制的環境（反向測試） | 結束碼 1；寫入家目錄、直接連網、讀到兩個憑證檔、`GITHUB_TOKEN` 共 5 項 `FAIL` |
+| 以 `unshare` 模擬唯讀家目錄、隱藏憑證目錄與斷網 | 結束碼 0；8 項全部 `PASS` |
+
+這證明腳本分得出「有限制」與「沒限制」；它**不是** Claude Code 沙箱的實測，沙箱本身的結果請在你的測試機取得（附錄J 列為待確認）。
+
+> **📌 實務建議**：同一支腳本也請在**自己的終端機**（沙箱外）跑一次，結果應出現 `FAIL`。如果沙箱外也全部 `PASS`，代表測試條件沒有準備好（例如憑證檔不存在），沙箱內的 `PASS` 就沒有證明力。
+
+## 19.11 Sandbox 疑難排解（v5.0 新增）
+
+先按 `Ctrl+O` 開啟 transcript 檢視器讀取**原始錯誤訊息**，再對照下表。處理順序固定為：開放路徑或主機 → 改用其他寫法 → 最後才排除指令。
+
+| 訊息或症狀 | 原因 | 處理 |
+|---|---|---|
+| `CONNECT tunnel failed, response 403`、`Connection blocked by network allowlist` | 主機不在白名單 | 加入 `allowedDomains`；理由為 `only managed settings can add it` 時須由管理員處理 |
+| `ssh`、`dig`、資料庫用戶端出現 `Could not resolve host`、`Network is unreachable` | 程式不使用沙箱代理，加白名單也沒用 | 將該指令以精確樣式加入 `excludedCommands` |
+| `Permission denied (publickey)` | `~/.ssh` 預設隱藏，SSH agent 的 socket 也被擋 | 優先改用 HTTPS remote；否則只把所需金鑰檔加入 `allowRead`，並知道所有沙箱指令都讀得到它 |
+| `gpg: signing failed: No secret key` | `~/.gnupg` 預設隱藏 | 在自己的終端機 commit |
+| `aws`、`vault` 說沒有登入 | 憑證被隱藏，重新登入無效 | 將該工具的目錄加入 `allowRead`；`gcloud`、`az` 改為排除所需的唯讀指令 |
+| macOS 上 `gh`、`gcloud`、`terraform` 的 TLS 驗證失敗 | 沙箱擋住系統的憑證驗證服務 | 排除該指令；不要為此開啟 `enableWeakerNetworkIsolation` |
+| 連不到本機的開發伺服器 | macOS 預設不開放 localhost；Linux／WSL2 每個指令有獨立的 loopback | macOS 評估 `allowLocalBinding`；Linux／WSL2 排除該指令 |
+| `could not lock config file .git/config` | 受保護路徑 | 在自己的終端機執行 |
+| `Unable to create '…/index.lock'` | 在 repo 子目錄啟動 | 從 repo 或 Worktree 根目錄重新啟動 |
+| 合併或切換分支時 `unable to unlink old` | Git 無法替換受保護的檔案，**工作目錄可能只更新一半** | 在自己的終端機看 `git status`、`git stash list`，並在那裡完成操作 |
+| `jest` 停住 | `watchman` 與沙箱不相容 | `jest --no-watchman` |
+| Chromium：`No usable sandbox!` | 不能建立巢狀 namespace | 只測試可信任的內容時傳 `--no-sandbox`，或改在容器中執行 |
+| `/status` 顯示 `Sandbox not running`，或 `/sandbox` 只有 Dependencies 分頁 | 沙箱沒有啟動，**指令正在沒有沙箱的狀態下執行** | 安裝缺少的套件後重新啟動；受管環境設 `failIfUnavailable` |
+| `Sandboxing is disabled for the rest of this session` | 初始化失敗，本 Session 後續指令不受限制 | 立刻結束並重新啟動 |
+| `Sandbox settings can't be changed here` | 由 Managed 設定或 `--settings` 固定 | 以 `/status` 的 Setting sources 找出來源 |
+| 專案出現 0 位元組的唯讀檔 | 背景指令中斷後遺留的遮罩檔 | 執行 `claude doctor`，依其指示移除 |
+
+**Ubuntu 的 AppArmor 限制**：訊息為 `Ubuntu's AppArmor restriction on user namespaces stops bubblewrap here`，或 bubblewrap 顯示 `setting up uid map: Permission denied`。先確認限制是否啟用，再只為 `bwrap` 建立設定檔：
+
+```bash
+# 回傳 1 代表限制啟用中
+sysctl kernel.apparmor_restrict_unprivileged_userns
+
+# 只允許 /usr/bin/bwrap 建立 user namespace
+sudo tee /etc/apparmor.d/bwrap > /dev/null <<'EOF'
+abi <abi/4.0>,
+include <tunables/global>
+
+profile bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+  include if exists <local/bwrap>
+}
+EOF
+sudo systemctl reload apparmor
+```
+
+完成後重新啟動 Claude Code，並重跑第19.10章的五項驗證。以 `sysctl` 把限制整個關閉會影響電腦上的所有程式，只適合用來短暫確認原因。
+
+> ⚠️ **注意**：遇到沙箱錯誤時，AI 常見的「解法」是關閉沙箱、改用 `bypassPermissions`，或把 `*` 加進排除清單。這些都會讓錯誤消失，也讓防護消失。審查任何修改 `sandbox` 區塊的 PR 時，先問「能不能只開放一個路徑或一台主機」。
+
+## 19.12 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
 | 安全審查結論 | 「未發現安全問題」就放行 | AI 審查是額外一層，認證／加密／PII 變更仍需資安簽核 | 檢查 PR 是否有資安團隊核准 |
 | AI 安全發現 | 沒有證據與攻擊情境的泛泛建議 | 每個發現附檔案:行號與可重現情境 | 在測試環境依情境重現 |
 | Sandbox 設定 | 只設 `enabled: true`，Sandbox 無法啟動時默默改成無 Sandbox | 加上 `failIfUnavailable: true` 與 `allowUnsandboxedCommands: false` | 在缺少 bubblewrap 的 Linux 測試機啟動，應拒絕啟動 |
-| 憑證保護 | 以為 Sandbox 預設會擋讀取 `~/.ssh` | 以 `credentials` 或 `filesystem.denyRead` 明確拒絕 | Sandbox 中執行 `cat ~/.ssh/id_rsa` 應失敗 |
+| 憑證保護 | 以為預設隱藏清單涵蓋所有憑證，或以為 Read 工具也被擋 | 清單只含常見位置（v2.1.341+）；npm、Kubernetes、Docker、GitHub CLI 與環境變數要以 `credentials` 明確拒絕，Read 工具另加 `Read(...)` deny 規則 | Sandbox 中執行 `cat ~/.ssh/id_rsa`、`cat ~/.npmrc` 都應失敗；再要求 Claude 用 Read 工具讀取，也應被拒 |
 | 防護範圍說明 | 宣稱 Sandbox 也保護 Hook、MCP Server 與 WebFetch | 這些在 Sandbox 外或走權限規則，需另外管控 | 依第19.4章清單逐項確認對應的控制措施 |
 | 平台假設 | 在原生 Windows 團隊的文件中要求開啟 Sandbox | 原生 Windows 不支援，改用 WSL2 或容器 | 在原生 Windows 執行 `/sandbox` 確認狀態 |
 | Sandbox 自動放行 | 開了 `sandbox.enabled` 就假設沙箱內指令不會詢問 | v2.1.324 起需明確設 `autoAllowBashIfSandboxed: true`，且放在最高層級 Managed 來源 | `/sandbox` 的 Mode 分頁看實際模式；`check_settings.py` 對未明確設定發出警告 |
 | `allowNestedUserNamespaces` | 為了讓 E2E 測試的 Chromium 能跑，直接在專案設定開啟 | 這會讓沙箱內程式碼有機會跑到沙箱外；只在個人設定、確有需要時開啟，或改在容器中執行 E2E | `check_settings.py --scope project` 會警告；審查時確認風險接受紀錄 |
 | 以 `--settings` 啟用 Sandbox | 設定檔有語法錯誤卻沒人發現 | v2.1.323 起含 `sandbox` 鍵的無效檔案會拒絕啟動；CI 要把啟動失敗當成錯誤處理 | 第29.8章 T3a：結束碼 1；以 `python -m json.tool` 先驗證檔案 |
+| Sandbox 定位 | 在治理文件稱 Sandbox 為安全邊界，用它執行不受信任的 repo | 官方明言不是安全邊界；不受信任的程式碼放在容器或 VM 中執行 | 檢查治理文件用語；確認不受信任 repo 的流程使用容器 |
+| Managed Sandbox 政策 | 只寫 `enabled` 與 `failIfUnavailable`，其他放寬鍵留白 | 依第19.9章逐一固定；說明 `allowWrite` 等鎖不住的項目 | 在測試機的使用者設定加入 `enableWeakerNestedSandbox: true`，確認不生效 |
+| 網路限制 | 以為白名單留空就等於不能連網 | 設 `strictAllowlist: true` 或 Managed `allowManagedDomainsOnly: true` | 在各權限模式要求 Claude 連線到未列出的主機，都應被拒 |
+| 排除指令 | `excludedCommands` 寫 `docker *`、`git *` 甚至 `*` | 以子指令為單位，如 `docker compose *`；能用 `allowWrite` 解決就不要排除 | 逐條詢問用途；移除後重跑建置，確認是否真的需要 |
+| 修復沙箱錯誤的 PR | 直接關閉沙箱或開啟 `enableWeaker*` 鍵 | 依第19.11章對照錯誤訊息，只開放單一路徑或主機 | `git diff` 檢查 `sandbox` 區塊；重跑 `sandbox-probe.sh` |
 
 ---
 
@@ -4855,7 +6219,7 @@ graph LR
 - 從子目錄啟動、用 `--add-dir` 限定範圍，大範圍搜尋交給 Subagent（第8章）
 - 用 CLAUDE.md 減少重複解釋，但把多步驟程序移到 Skill，只在需要時載入（第11、27章）
 - 不相關的任務之間執行 `/clear`；修正兩次仍不對就 `/clear` 後重寫更好的初始提示
-- 選對模型與 Effort：Opus 5.5／Sonnet 5.5／Haiku 5.5 預設 `medium`，簡單任務可再調低；用 `maxEffortLevel` 為組織設上限
+- 選對模型與 Effort：Opus 5.6／Sonnet 5.6／Haiku 5.5 預設 `medium`，簡單任務可再調低；用 `maxEffortLevel` 為組織設上限
 - 減少 MCP 負擔：只啟用需要的 Server，善用 Tool Search 延遲載入
 - 長任務維持固定模型與 Effort，避免 Prompt Cache 失效
 - CI／自動化情境一律設定 `--max-budget-usd` 與 `--max-turns`（第29章）
@@ -4975,11 +6339,76 @@ claude
 | Subagent 進度摘要使用的 Token 大幅減少（Anthropic API、Gateway、Bedrock Mantle） | v2.1.328～v2.1.335 | 成本下降 |
 | 背景請求（提示建議、`/btw`、`/recap`）不再誤用 Advisor | v2.1.333 修正 | 使用 Advisor 的團隊成本下降 |
 | Agent Platform 上 `claude -p --settings '{"fastMode":true}'` 現在真的生效，**以 Fast Mode 價格計費** | v2.1.330 | 檢查 CI 是否誤開 Fast Mode |
-| `modelPricing` 新增 `cacheWrite5m`、`cacheWrite1h`，Haiku 5.5 另有 `longPrompt` | v2.1.334（Changelog） | settings-reference 目前仍只列 `cacheWrite`，新欄位寫法待文件補上（附錄I.4） |
+| `modelPricing` 新增 `cacheWrite5m`、`cacheWrite1h`，Haiku 5.5 另有 `longPrompt` | v2.1.334 | 官方 Settings reference 已補上寫法，範例見第20.7章 |
 
 **驗證方式**：在後端列出最近一天出現過的 `service.name` 值，確認 `claude-code-desktop` 有被納入統計。OTLP 後端直接查 resource 屬性；以 Prometheus 接收時，resource 屬性會出現在 `target_info` 指標的標籤上（官方 monitoring-usage 頁），`service.name` 實際對應到哪個標籤（例如 `job`）取決於你的 exporter／Collector 轉換設定，請先在 `target_info` 上確認再寫查詢。
 
-## 20.7 本章審查與驗證清單
+## 20.7 5.6 模型計價與遙測口徑變更（v5.0 新增）
+
+**計價**（每百萬 Token，美元；來源為 v2.1.354 Changelog 與官方 fast-mode 頁）：
+
+| 模型 | 輸入 | 輸出 | Fast Mode 輸入／輸出 |
+|---|---|---|---|
+| Opus 5.6 | 4 | 20 | 8／40（僅 Claude Models on Google Cloud 與 Agent Platform） |
+| Sonnet 5.6 | 2 | 10 | — |
+| Opus 5.5 | 見官方定價頁 | 見官方定價頁 | 8／40 |
+| Fable 5.2 | 8 | 40 | 16／80 |
+
+- **Fast Mode**：在 Anthropic API 上 Opus 5.6 尚未普遍提供，已開啟 Fast Mode 的新 Session 會留在 Opus 5.5。訂閱方案的 Fast Mode 只從用量點數（usage credits）扣款。Agent Platform 上，原本被 Opus 5.5 忽略的 `"fastMode": true` 現在會讓 Opus 5.6 以**兩倍價格**執行（v2.1.354），請搜尋 CI 與設定檔中的這個鍵。
+- **Opus 4.8 Fast Mode** 已於 2026-11-30 移除，仍以它搭配 Fast Mode 時請求會被拒絕。
+- **比較成本時固定變因**：升級同時改變模型、Effort 起點與壓縮視窗，不要直接拿升級前後的月帳單下結論；以同一組任務、同一 Effort 比較。
+
+**`modelPricing` 的完整寫法（v2.1.334+）**：每一列要有五個費率；舊鍵 `cacheWrite` 會補上缺少的快取寫入費率。以下數字為**假設的合約價**，不是牌價：
+
+```json
+{
+  "modelPricing": {
+    "overrides": {
+      "claude-opus-5-6": {
+        "input": 3.4,
+        "output": 17,
+        "cacheRead": 0.34,
+        "cacheWrite5m": 4.25,
+        "cacheWrite1h": 6.8
+      }
+    }
+  }
+}
+```
+
+Haiku 5.5 的長提示費率另以 `longPrompt` 物件設定，內含 `abovePromptTokens: 100000` 與同樣五個費率。寫在列中的費率會原樣使用，不會再加 Fast Mode 加價。
+
+**升級後儀表板數字會變**，原因是記錄口徑改變，不一定是用量增加：
+
+| 變更 | 版本 | 對報表的影響 |
+|---|---|---|
+| `api_request` 補記已停止、重試、背景請求與啟動檢查；每次嘗試各一筆 | v2.1.349 | 請求數、Token 與成本都可能上升；總額要**加總所有事件**。`request_status` 標示 `cancelled`／`failed` |
+| 失敗的回合改以 error 狀態記錄 span，並加上 `error.type` | v2.1.346 | 以錯誤率告警的規則需重新校準 |
+| `gen_ai.request.model` 不再含 `[1m]`；`gen_ai.response.id` 改為訊息 ID | v2.1.347 | 依模型名稱分組的查詢要合併新舊值 |
+| 新增 `canonical_model`、每次請求的成本與 Context 視窗大小 | v2.1.345 | 跨供應商比較改用 `canonical_model` |
+| 登入 Claude 時，遙測會出現第三方 Plugin 與其 Skill 的名稱 | v2.1.348 | 不希望出現時設 `OTEL_LOG_TOOL_DETAILS=0` |
+| `OTEL_LOG_TOOL_NAMES`：只記錄 MCP、Skill、Plugin 名稱，不含輸入 | v2.1.352 | 需要用量歸因、又不想收集參數內容時的折衷選項 |
+| `OTEL_LOG_SYSTEM_PROMPTS`（預設關閉） | v2.1.346 | 會把自訂系統提示送進 trace，開啟前先做資料分級 |
+| HTTP 匯出在 Collector 無法連線時會重試 | v2.1.347 | 短暫中斷較少遺失資料 |
+
+建議的 Managed 遙測設定（只要名稱、不要內容）：
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "http://otel-collector.corp.example:4317",
+    "OTEL_LOG_TOOL_NAMES": "1"
+  }
+}
+```
+
+**人工驗證方法**：(1) 挑一個使用者與一天的資料，把 `api_request` 的 `cost_usd` 加總，與該使用者 `claude_code.cost.usage` 指標比較，差異大時先檢查是否漏掉 `request_status` 不為空的事件；(2) 在升級日畫一條標線，升級前後分開建立基準；(3) 抽查匯出內容，確認沒有提示文字與工具參數。`OTEL_LOG_TOOL_NAMES`、`OTEL_LOG_SYSTEM_PROMPTS` 目前只見於 Changelog，官方環境變數頁尚未列出，部署前務必做第 (3) 項。
+
+## 20.8 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -4992,6 +6421,8 @@ claude
 | Fast Mode 設定 | 腳本或設定仍指定 Opus 4.8 的 Fast Mode | 2026-11-30 起會直接錯誤，改用 Opus 5.5 | 搜尋設定與腳本中的 `claude-opus-4-8` 與 `fastMode`；以 `/fast` 確認目前模型 |
 | OTLP 匯出設定 | 只設端點、不設協定，以為匯出正常 | 明確設定 `OTEL_EXPORTER_OTLP_PROTOCOL`；v2.1.323 以前會靜默失敗 | 在 Collector 端確認有收到資料，而不只看 Claude Code 沒報錯 |
 | 用量儀表板 | 只以 `service.name="claude-code"` 統計 | 同時納入 `claude-code-desktop`，或以 `app.entrypoint` 區分介面 | 查詢最近一天的 `service_name` 值清單 |
+| 升級後的成本分析 | 看到請求數上升就判定使用量暴增 | v2.1.349 起補記重試、停止與背景請求；以升級日切開基準 | 依 `request_status` 與用戶端版本分組，比較同一批使用者 |
+| 5.6 的 Fast Mode | 以為所有平台的 Opus 5.6 都能用 Fast Mode，或沒注意到 `fastMode: true` 已生效 | 依第20.7章對照平台；CI 預設關閉 | 搜尋設定與腳本中的 `fastMode`；`/fast` 查看目前模型 |
 
 ---
 
@@ -5015,7 +6446,21 @@ flowchart TD
 | 推廣 | Managed 設定交付、MCP 核准目錄、OpenTelemetry 儀表板、Champion 網絡 | 各團隊有自己的 Champion，問題能在團隊內解決 |
 | 常態化 | 每週掃描 Changelog、每季權限與 Plugin 稽核、版本區間調整 | 治理活動有固定負責人與紀錄 |
 
-官方提供兩份可直接採用的推廣素材：給管理者的 **Communications kit**（上線公告範本、主管版與試點版公告、每週技巧推送主題、常見問題一句話回覆）與給工程師的 **Champion kit**（Champion 的角色、分享什麼、30 天推廣節奏、常見疑慮回應）。Champion kit 建議的 30 天節奏是：第 1 週建立頻道並張貼自己的實例與提示；第 2 週開始每週分享串、公開回答每個問題；第 3 週提供短時間結對、整理置頂 FAQ；第 4 週找出第二位 Champion，並向主管或管理者簡報哪些做法有效、哪些無效（成功訊號是頻道中的問題開始由其他人回答）。
+官方的推廣素材目前集中在 **Champion kit**（2026-12 改版；原本給管理者的 Communications kit 頁面已不在官方文件索引中，2026-12 查證）。新版以「示範」取代固定時程，內容包括可在自己 repo 執行的示範、頻道歡迎訊息與每週討論題範本、FAQ，以及一個協助準備的官方 Plugin。它把團隊的使用成熟度分為四步，適合用來決定每個小組下一步該示範什麼：
+
+| 步驟 | 工作方式 | 適合的示範 | 人工把關重點 |
+|---|---|---|---|
+| 1 Assisted | 一位工程師、一個 Session，幾乎逐行閱讀變更 | 解釋一個沒有人完全理解的檔案 | 對照原始碼確認說明正確 |
+| 2 Parallel | 多個 Agent 各在自己的 Worktree，Claude 先自我檢查 | 找出偶發失敗的測試並重複執行 20 次 | Review 最終 Diff 與測試輸出 |
+| 3 Supervised autonomy | 大部分程式由 Claude 撰寫，人改善它缺少的資訊 | 以 `/goal` 指定可驗證的完成條件 | 檢查完成條件本身是否足以證明正確 |
+| 4 AI-native | 許多工作無人值守，只看被標記的項目 | 夜間排程找出最不穩定的測試，只回報、不修改 | 限制權限與 Connector，確認排程沒有寫入動作 |
+
+```bash
+# 安裝官方 Champion kit Plugin，再於新 Session 輸入 /champion-kit: 檢視指令
+claude plugin install champion-kit@claude-plugins-official
+```
+
+這個 Plugin 的指令可能讀取 Git 歷史與對話紀錄。請在 Manual 模式執行，看清楚每次詢問再同意；若組織以 `strictKnownMarketplaces` 限制來源，需先核准官方 Marketplace。**本手冊建議的節奏**（非官方時程）：第 1 週建立頻道並張貼實例，第 2 週開始每週討論，第 3 週整理 FAQ，第 4 週找出第二位 Champion 並向主管回報成效。成功訊號是頻道中的問題開始由其他人回答。
 
 ## 21.2 治理模式
 
@@ -5043,7 +6488,7 @@ flowchart TD
 >
 > ⚠️ **注意**：若在 CLAUDE.md／Prompt Library 標準尚未成形前就全公司推廣，各團隊產出品質會明顯不一致，應先標準化再規模化。
 
-**實務案例**：一個 200 人工程組織，從 5 人試點小組開始，一個季度內逐步推廣到全組織；過程中成立治理委員會核准新的 MCP Server 與共用子 Agent，並由每個團隊推派一位 Champion 依官方 30 天節奏帶動，避免了野蠻生長導致的治理真空。
+**實務案例**：一個 200 人工程組織，從 5 人試點小組開始，一個季度內逐步推廣到全組織；過程中成立治理委員會核准新的 MCP Server 與共用子 Agent，並由每個團隊推派一位 Champion 依固定的每月節奏帶動，避免了野蠻生長導致的治理真空。
 
 ## 21.5 新機制的治理檢查項
 
@@ -5099,17 +6544,52 @@ flowchart TD
 - **CI 腳本**：以 `check_upgrade.py` 掃描 `--allowedTools` 多值寫法（v2.1.333 BREAK）；`claude -p` 的 stderr 交給 `check_p_stderr.sh` 判斷（第29.9章）
 - **Skill 供應鏈**：設定 `PreSkillShellCommand` Hook（第12.8章）；決定是否允許 MCP Skills（`disableDirectMcpSkills`，第13.8章）
 - **第三方供應商**：決定是否接受 v2.1.328／v2.1.332 起的預設 Auto Mode；盤點腳本中依賴 `sonnet` 別名的地方（第5.9章）
-- **版本下限**：Worktree 與登入限制相關修正都在 v2.1.335，`requiredMinimumVersion` 建議至少 `2.1.335`
+- **版本下限**：Worktree 與登入限制相關修正都在 v2.1.335，v4.0 時 `requiredMinimumVersion` 建議至少 `2.1.335`；v5.0 提高為 `2.1.355`（第3.12章）
 
-## 21.9 本章審查與驗證清單
+## 21.9 v5.0 治理檢查項補充（v5.0 新增）
+
+以下項目延續第21.7章的做法：每項指定負責人，並以「證據」結案。
+
+| 檢查項 | 要決定的事 | 結案證據 | 依據章節 |
+|---|---|---|---|
+| Claude Ship | 是否開放 Code Review、PR Steward、Approvals；誰擔任 Claude Ship admin；支出上限由誰設定 | 各代理的狀態截圖與 Usage 上限 | 17 |
+| `/ship`、`/steward` | 允許或以 `skillOverrides` 關閉；允許時分支保護是否到位 | 以測試帳號輸入 `/ship` 的結果 | 17 |
+| Desktop 內建工具 | 哪些 `mcp__…` 工具要封鎖 | 被拒的 `tool_decision` 事件 | 34 |
+| VS Code 讀取終端機 | `ask` 或 `deny` | 假資料測試的對話截圖 | 35 |
+| Effort 鎖定 | 是否使用 Managed `lockedEffortLevel`（v2.1.340）取代只設上限的 `maxEffortLevel` | `/status` 與 `/effort` 的行為 | 5 |
+| Sandbox 例外 | 是否以 `sandbox.allowManagedExcludedCommandsOnly`（v2.1.345）讓只有管理者能排除指令 | 個人設定加入排除項後，指令仍在 Sandbox 內執行 | 19 |
+| WebFetch 放行 | 是否使用 `permissions.webFetchAllowRulesSkipAsk`（v2.1.345），讓允許清單中的網站不再詢問 | 清單內網站不詢問、清單外仍詢問 | 5 |
+| Subagent 並行上限 | v2.1.349 起預設由 20 提高為 64，用量預算是否仍適用 | `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` 的設定值與用量趨勢 | 26 |
+| Advisor 退役 | 2027-01 停用前，是否仍有人依賴 `advisorModel` | 設定掃描結果為 0 筆 | 31 |
+
+Sandbox 例外與 WebFetch 放行這兩個新鍵適合先在試點群組啟用，範例如下（放 Managed 設定）：
+
+```json
+{
+  "permissions": {
+    "webFetchAllowRulesSkipAsk": true,
+    "allow": ["WebFetch(domain:docs.example.com)"],
+    "ask": ["WebFetch"]
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowManagedExcludedCommandsOnly": true
+  }
+}
+```
+
+> ⚠️ **注意**：這兩個鍵與 `lockedEffortLevel` 目前只見於官方 changelog，settings-reference 尚未收錄完整說明（2026-12 查證），因此本手冊不列 `lockedEffortLevel` 的允許值；上例把兩個鍵寫成布林值，是依 Changelog 描述的**推測**。部署前請以測試帳號逐項實測。
+
+## 21.10 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
 | 導入計畫 | 只有時程，沒有負責人與進入下一階段的訊號 | 每階段列出負責人、交付物與驗收訊號 | 檢查計畫中每一列是否有可觀測的訊號 |
 | 權限分層 | 把安全底線放在專案設定 | 安全底線放 Managed，專案設定經 CODEOWNERS 審查 | `/status` 確認 Managed 來源；檢查 CODEOWNERS |
 | 治理檢查表 | 沿用 v1.3「Pro／Max／Team 才預設 Auto Mode」的前提 | 依 v2.1.283 的行為重新決策 | 以一般帳號新開 Session 觀察起始模式 |
-| 推廣溝通 | 自行從零撰寫公告與 FAQ | 以官方 Communications kit 與 Champion kit 為基礎客製 | 對照官方素材確認關鍵訊息（安全、Review 要求）都有涵蓋 |
+| 推廣溝通 | 自行從零撰寫公告與 FAQ | 以官方 Champion kit 的訊息範本為基礎客製，安全與資料問題指向組織的負責人 | 對照官方素材確認關鍵訊息（安全、Review 要求）都有涵蓋 |
 | 治理檢查表 | 沿用 v2.0 的檢查表，未納入 v2.1.300 以後的預設值變更 | 併入第21.7章補充項，並以證據結案 | 抽查兩項：要求提供 `/status` 截圖與 `check_upgrade.py` 的輸出 |
+| v5.0 治理清單 | 逐項打勾，但沒有證據 | 每項附結案證據與負責人 | 抽查兩項，要求當場重現（例如輸入 `/ship`、查詢 `tool_decision` 事件） |
 
 ---
 
@@ -5127,11 +6607,11 @@ flowchart TD
 6. 在 CLAUDE.md 中明確標註框架版本與慣例
 7. CI／自動化情境一律設定 `--max-turns`、`--max-budget-usd`、`--permission-prompts none`（第29章）
 8. 從子專案目錄啟動，必要時以 `--add-dir` 補充範圍
-9. 安全規則寫進 deny 規則與 Hook，並以 harness 測試 Hook（第12章）
+9. 安全規則寫進 deny 規則與 Hook，並以 harness 測試 Hook（第12章）；Bash 規則比對的是指令字串，換一種寫法就可能比對不到，不能單獨當成安全邊界
 10. 子 Agent 採最小權限工具授權，審查類用 `permissionMode: plan`（第10章）
 11. MCP Server 維護核准目錄，以 `allowedMcpServers` 強制（第13章）
 12. 共用設定、Subagent、Skill 走 PR，CI 執行第30章的檢查工具
-13. 依任務複雜度選擇模型與 Effort，並以 `maxEffortLevel` 設組織上限
+13. 依任務複雜度選擇模型與 Effort；Opus 5.6 與 Sonnet 5.6 從 `medium` 開始，需要時才調高，並以 `maxEffortLevel` 設組織上限
 14. 善用 Session 續接（`-c`／`-r`）與命名（`-n`）避免重複解釋
 15. 不相關的任務之間執行 `/clear`，修正兩次仍不對就重寫初始提示
 16. 企業層級用 Managed 設定強制安全底線，並以 `/status` 驗證交付來源
@@ -5215,13 +6695,80 @@ quadrantChart
 | 先信任再驗證的落差 | 看起來合理的實作沒有處理邊界情況 | 一律提供驗證方式（測試、腳本、截圖）；無法驗證就不要出貨 |
 | 無止盡的探索 | 要 Claude「調查一下」卻沒限定範圍，讀了數百個檔案填滿 Context | 限縮調查範圍，或交給 Subagent 探索 |
 
-## 22.5 本章審查與驗證清單
+## 22.5 v2.1.336～v2.1.355 的實務更新：把「希望」與「強制」分開（v5.0 新增）
+
+官方 Best practices 頁把控制手段分成兩類：由 Claude 判斷的，以及由你設定、Claude Code 執行的。規則放錯類別，是團隊最常見的治理漏洞：
+
+| 需求 | 只是引導（Claude 可以判斷不適用） | 可強制（由你設定） |
+|---|---|---|
+| 編碼慣例 | `CLAUDE.md`、`.claude/rules/` | `PostToolUse` Hook 執行格式化工具 |
+| 完成前要通過檢查 | 在 `CLAUDE.md` 寫「結束前先跑型別檢查」 | `Stop` Hook，結束碼 2 會讓 Claude 繼續修正 |
+| 不可修改的目錄 | 在提示中說明 | `PreToolUse` Hook 加 `Edit(...)` deny 規則 |
+| 危險操作 | Auto Mode 分類器（由模型判斷，可能誤判） | deny 規則、Hook、Sandbox、Managed 設定 |
+
+本次改版中會影響上表的變更：
+
+- **`MEMORY.md` 不再被當成必須嚴格遵守的指令**（v2.1.348）。必須遵守的規則請寫進 `CLAUDE.md`；不容許例外的規則則改用 Hook 或 deny 規則。
+- **`Stop` Hook 也有例外**：連續阻擋八次且中間沒有工具呼叫時，Claude Code 會放行並結束回合。它適合當品質關卡，但最後仍要靠 CI 把關。
+- **Hook 只攔得到它比對的工具**。以 `Edit|Write` 為 matcher 的 Hook，看不到 Claude 用 `sed -i` 改檔。
+- **同時執行的 Subagent 預設上限由 20 提高到 64**（v2.1.349，記憶體 4 GB 以下為 32）。擔心成本時，以 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` 明確設定。
+
+**範例：禁止修改已上線的資料庫 migration**。Hook 負責編輯工具，deny 規則再涵蓋 Claude Code 能辨識的部分 Shell 改檔指令：
+
+```json
+{
+  "permissions": {
+    "deny": ["Edit(./migrations/**)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-migrations.sh\"",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```bash
+#!/usr/bin/env bash
+# .claude/hooks/protect-migrations.sh：路徑位於 migrations/ 時以結束碼 2 阻擋
+set -u
+command -v jq >/dev/null || { echo "缺少 jq，無法檢查路徑" >&2; exit 2; }
+path=$(jq -r '.tool_input.file_path // empty') || exit 2
+path=${path//\\//}                       # Windows 路徑統一為正斜線
+case "$path" in
+  */migrations/*|migrations/*) echo "migrations/ 為已上線的變更，請新增檔案到 migrations-draft/" >&2; exit 2 ;;
+esac
+exit 0
+```
+
+**人工驗證**（不需要呼叫模型）：
+
+```bash
+h=.claude/hooks/protect-migrations.sh
+echo '{"tool_input":{"file_path":"/repo/migrations/001.sql"}}' | bash "$h"; echo "預期 2：$?"
+echo '{"tool_input":{"file_path":"/repo/src/app.ts"}}'        | bash "$h"; echo "預期 0：$?"
+```
+
+再於 Session 中請 Claude 分別用編輯工具與 `sed -i` 修改 `migrations/` 下的檔案，兩次都應被拒，最後以 `git status` 確認沒有變更。以 `python` 等任意程式寫檔不在這兩層的保證範圍內，需要作業系統層級的限制時請用第19章的 Sandbox。
+
+## 22.6 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
 | 團隊最佳實務文件 | 條列空泛口號，沒有對應的做法 | 每條連到具體設定、指令或檢查工具 | 隨機抽 3 條，確認能找到對應的章節與驗證方式 |
 | 失敗模式診斷 | 把 Context 問題歸咎於模型能力 | 先檢查是否屬於第22.4章的模式 | `/context` 檢查；改用 `/clear` 加更好的提示重試 |
 | 清單時效性 | 沿用舊版本的功能名稱（`/vim`、`/pr-comments`、`project purge`） | 每次大版本更新後對照 Changelog 修訂 | 以 `check_flags.py` 掃描團隊文件 |
+| 「必須遵守」的規則 | 寫進 `MEMORY.md` 或只寫在 `CLAUDE.md`，就宣稱已強制執行 | 以 Hook、deny 規則或 Managed 設定強制，`CLAUDE.md` 只作說明 | 故意要求 Claude 違反該規則，確認被擋下，而不是「Claude 婉拒」 |
+| 保護目錄的 Hook | 只比對 `Edit\|Write`，忽略 Shell 改檔 | 同時加上 `Edit(...)` deny 規則，必要時使用 Sandbox | 以編輯工具與 `sed -i` 各試一次，再看 `git status` |
 
 ---
 
@@ -5405,11 +6952,12 @@ graph TB
 |---|---|---|
 | 設定交付 | Server-managed／MDM／檔案型 Managed 設定，`managedSourcesBehavior`、`policyHelper`、跨來源鎖定鍵 | 5.5、28.1 |
 | 登入與供應商 | `forceLoginMethod`、`forceLoginOrgUUID`、`allowedProviders`、Claude apps gateway | 4.4、4.5.1 |
-| 模型與推理 | `availableModels`、`deniedModels`、`maxEffortLevel`、組織模型治理（Enterprise） | 5.6、28.3.1 |
+| 模型與推理 | `availableModels`、`deniedModels`、`maxEffortLevel`、`lockedEffortLevel`（v2.1.340）、組織模型治理（Enterprise） | 5.6、28.3.1 |
+| PR 審查與合併 | Claude Ship（Code Review、PR Steward、Approvals 政策檔）、`skillOverrides` 控制 `/ship`、分支規則 | 17 |
 | 權限與模式 | deny／ask 規則、`permissions.defaultMode`、`disableAutoMode`、`autoMode.environment`、`disableBypassPermissionsMode` | 6.6 |
 | 強制阻擋 | Managed Hook＋`allowManagedHooksOnly`＋`onFailure: "block"` | 12 |
 | 隔離 | OS Sandbox（`failIfUnavailable`）、Worktree、容器／Dev Container | 19.4、9.8 |
-| 擴充管控 | MCP 核准目錄、`strictKnownMarketplaces`、`strictPluginOnlyCustomization` | 13.5、27.4 |
+| 擴充管控 | MCP 核准目錄、`strictKnownMarketplaces`、`strictPluginOnlyCustomization`、`pluginRedirects`（v2.1.352） | 13.5、27 |
 | 版本 | `minimumVersion`、`requiredMinimumVersion`／`requiredMaximumVersion` | 3.9 |
 | 可觀測性 | OpenTelemetry、Analytics、`modelPricing` | 20.4 |
 | 伺服器端最後防線 | 分支保護、CI 必要檢查、雲端 IAM、網路出口控管 | 17.3、28.3 |
@@ -5426,6 +6974,7 @@ graph TB
 | 事故數 | AI 協作變更相關的生產事故數 | 事故管理系統 |
 | 成本效益 | 每位使用者／每個 PR 的平均成本 | `claude_code.cost.usage` |
 | 政策有效性 | Hook 阻擋次數、Auto Mode 封鎖次數與誤判回報 | OTel 事件、`/feedback` 統計 |
+| 審查品質 | `/code-review` 對已知錯誤的 Recall 與健康 PR 的 Noise | `/eval-builder` 報告（第17章） |
 | 設定合規 | 檢查工具在 CI 的通過率、Managed 來源正確率 | CI 紀錄、`claude_code.managed_settings_resolved` 事件 |
 
 > **📌 實務建議**：治理設計從第一天就要可被稽核——記錄任何 AI 協作變更當時生效的 Managed 設定版本、Hook 與 MCP 組合（可由 OTel 的 `managed_settings_resolved` 事件取得），受監管產業（金融、醫療）的稽核需求會用到這份紀錄。
@@ -5441,6 +6990,7 @@ graph TB
 | 導入藍圖 | 只有架構圖，沒有對應的設定鍵與負責人 | 每個控制面對應具體機制、章節與負責人 | 隨機抽一個控制面，確認能在 Managed 設定中找到 |
 | KPI | 只有採用率與成本 | 加入驗證覆蓋率、政策有效性、設定合規 | 確認每個 KPI 都有可自動取得的資料來源 |
 | 第三方雲端治理 | 以為 Enterprise 後台的模型治理也涵蓋 Bedrock | 第三方供應商改用 Managed 設定 | 在 Bedrock Session 中 `/model` 檢查可選模型 |
+| 審查品質 KPI | 以「AI 留言數」代表審查成效 | 以 Recall 與 Noise 衡量，並保留一組不參與調整的 PR | 檢查報告是否列出樣本數與保留集結果 |
 
 ---
 
@@ -5553,7 +7103,47 @@ v3.0 期間的行為變更：
 
 上例放在 Managed 設定即可對全組織關閉；在試點期，建議改為「預設關閉、由試點成員在個人設定以 `enableWorkflows: true` 開啟」，並要求每次執行都以 `/workflows` 截圖記錄階段與工作者數量，作為成本評估的依據。
 
-## 26.6 本章審查與驗證清單
+## 26.6 續跑、並行上限與團隊任務的 v5.0 變更（v5.0 新增）
+
+| 變更 | 版本 | 影響與做法 |
+|---|---|---|
+| 同一 Session 同時執行的 Subagent 預設上限由 20 提高為 **64**（記憶體 4 GB 以下為 32） | v2.1.349 | 用量可能在短時間內上升；以 `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` 設定團隊上限 |
+| 失敗或停止的 Workflow 可在 `/workflows` 按 `p` 續跑 | v2.1.345 | 已完成的 Agent 通常沿用結果；失敗的會重跑，失敗後才啟動的 Agent 也可能重跑 |
+| 管理後台關閉 Workflow，對經 LLM gateway 的 Session **不一定有效** | 官方現行說明 | 另在 Managed 設定檔或 MDM 設 `disableWorkflows: true` |
+| Workflow 中 Agent 的輸出 schema 上限 | 2027-02-16 起 | 以 Auto 模式啟動的 Subagent，schema（不含描述文字）需在 4,096 字元內，否則呼叫結果為 `null` |
+| 可從 Remote Control 回答 in-process 隊友的權限詢問 | v2.1.336 | 遠端核准同樣要看清指令內容 |
+| 隊友認領仍被阻擋的任務時會警告 | v2.1.353 | 相依關係仍要由 Lead 檢查 |
+
+**並行上限的設定範例**：
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "16",
+    "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS": "8"
+  }
+}
+```
+
+前者管一般 Session 的 Subagent，後者管 Dynamic Workflows，兩者要分開設定。
+
+**傳遞參數給已存的 Workflow**：以 JSON 陣列傳入，腳本即可直接使用陣列方法；不要用自然語言描述清單。
+
+```text
+❌ Run /triage-issues on issues 1024, 1025, and 1030
+✅ /triage-issues [1024, 1025, 1030]
+```
+
+**續跑前的人工檢查**：中斷的 Agent 可能已修改檔案，續跑**不會**還原這些變更。請依序執行：
+
+1. `git status` 與 `git diff`：確認中斷時留下的修改，決定保留或還原。
+2. 在 `/workflows` 開啟該次執行，看清楚哪些 Agent 是失敗或停止狀態。
+3. 對有副作用的步驟（發送通知、建立 PR、寫入資料庫），確認重跑不會重複執行；做不到時，改為重新啟動並排除已完成的項目。
+4. 按 `p` 續跑，完成後比對實際變更的檔案數與預期清單。
+
+> **📌 實務建議**：為避免 schema 上限造成結果遺失，讓 Agent 回傳扁平、欄位少的物件，並在腳本中檢查 `null`：遇到 `null` 要記錄為「未完成」，不可當成「沒有發現問題」。
+
+## 26.7 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -5563,6 +7153,9 @@ v3.0 期間的行為變更：
 | Agent Teams 權限 | Lead 以 bypass 模式啟動，所有隊友跟著繞過權限 | Lead 以受控模式啟動，必要時個別調整隊友 | 檢查啟動指令與隊友的權限模式 |
 | `/batch` 的適用性 | 有相依順序的修改用 `/batch` 平行處理 | 有順序時改用 Workflow | 檢查各 PR 是否能獨立建置與測試 |
 | Workflow 開關 | 以為在專案設定寫 `enableWorkflows: false` 就能對全組織關閉 | 全組織關閉用 Managed 的 `disableWorkflows`；`enableWorkflows` 是個人偏好 | 以一般帳號在該 repo 輸入 `ultracode` 測試是否觸發；`/config` 看 Dynamic workflows 列 |
+| Workflow 結果彙整 | 直接過濾掉 `null`，報告「未發現問題」 | 把 `null` 計入未完成項目並列出 | 比對輸入項目數＝成功數＋未完成數 |
+| 續跑失敗的 Workflow | 直接按 `p`，未檢查工作目錄 | 先看 `git diff` 與副作用，再續跑 | 檢查是否出現重複的 PR 或重複寫入 |
+| 並行上限說明 | 沿用「最多 20 個 Subagent」 | v2.1.349 起預設 64，團隊以環境變數設定上限 | `/status` 確認版本；`/tasks` 觀察同時執行數 |
 
 ---
 
@@ -5820,7 +7413,62 @@ claude plugin validate ./third-party-plugin
 claude plugin validate ./third-party-plugin --json
 ```
 
-## 27.9 本章審查與驗證清單
+## 27.9 Plugin 與 Skill 的 v5.0 變更（v5.0 新增）
+
+### 安裝行為：確認步驟變少，治理要前移
+
+| 變更 | 版本 | 影響與做法 |
+|---|---|---|
+| `/plugin install <git 位址>` 可直接從 repo 安裝 | v2.1.337 | **沒有確認步驟**；先 clone 並閱讀原始碼，再安裝 |
+| 輸入 `/plugin install 名稱@marketplace` 會立即裝到 user scope | v2.1.339 | 要先檢視內容或選擇範圍，只輸入 Plugin 名稱，從詳細畫面安裝 |
+| 開啟中的 Session 會自動載入新安裝的 Plugin | v2.1.339 | 安裝後立即生效，不再以「尚未 `/reload-plugins`」當作緩衝 |
+| repo 的 `enabledPlugins` 不再替未安裝者載入 Plugin | v2.1.349 | 協作者要自行安裝；Onboarding 文件必須列出安裝指令 |
+| 第三方 Marketplace 的多數清單修改，要有**新版本**才會送達 | v2.1.340 | 內部 Marketplace 每次變更都要提高 `version` |
+| Managed `pluginRedirects` 把使用者移到組織審查過的副本 | v2.1.352 | 保留啟用狀態與非機密選項；設定格式官方尚無完整說明，**待確認** |
+| 從 npm 安裝的 Plugin 需要 npm 7 以上 | v2.1.354 | 檢查 CI 映像檔的 npm 版本 |
+| `plugin validate` 對 `bin/` 只列為 note，`--strict` 不再因此失敗 | v2.1.346 | v2.1.336～2.1.345 會失敗，CI 請鎖定版本 |
+| `claude plugin disable --all` 不再關閉預設開啟的內建 Plugin | v2.1.353 | 內建項目要個別停用 |
+
+由於安裝不再需要逐次確認，「誰能裝什麼」必須由 Managed 設定決定，而不是靠使用者看提示。最小組合是 `strictKnownMarketplaces`、`disableSideloadFlags` 與 `blockedMarketplaces`（第27.4章）。
+
+**安全的安裝順序**：
+
+```bash
+# 1. 先取得原始碼並閱讀，特別是 hooks/、.mcp.json、bin/ 與 mods
+git clone --depth 1 https://github.com/example-org/deploy-helper.git review/deploy-helper
+# 2. 列出它會執行的指令與 Server
+claude plugin validate review/deploy-helper --strict
+# 3. 審查通過後，從核准的內部 Marketplace 安裝
+claude plugin install deploy-helper@corp-plugins
+```
+
+### Skill 撰寫：會改變結果的四個變更
+
+| 變更 | 版本 | ❌ 舊寫法 | ✅ 新寫法 |
+|---|---|---|---|
+| `$N` 緊接在一、兩個大寫字母後不再展開 | v2.1.347 | `工單 ID$1` | `工單 ID$ARGUMENTS[1]` |
+| 在 `claude -p` 或管線執行時，參數經管線傳入的 `!` 指令不會預先執行，留給 Claude 處理 | v2.1.348 | 依賴 `!` 指令載入使用者給的任意字串 | 參數只給單一純文字詞，其餘資料由提示提供 |
+| Skill 無法組成提示時，`claude -p` 以結束碼 1 結束 | v2.1.346 | CI 只檢查輸出文字 | CI 檢查結束碼 |
+| 專案或 Plugin 的 Skill、指令、Agent，frontmatter 超過 64 KB 不載入 | v2.1.340 | 把長篇內容放進 frontmatter | 內容放正文或附加檔；`/status` 會列出被略過的檔案 |
+
+其他需要知道的行為：
+
+- `model: opus`、`sonnet`、`haiku` 在 Bedrock、Google Cloud 與 Foundry 上，會使用目前 Session 的同家族版本（v2.1.354），不必再為雲端寫死模型 ID。
+- 執行中的 Skill 在 Desktop、雲端與 Remote Control 可移到背景（v2.1.337）；需要逐步確認的 Skill 請設 `background: false`。
+- `disable-model-invocation`、`allowed-tools` 等欄位來自 MCP Server 的 Skill 時，部分會被忽略：`allowed-tools`、`disallowed-tools`、`hooks`、`model`、`context` 等都不生效，不能依賴它們限制權限。
+- `anthropic-skills` 是保留名稱，供 claude.ai 同步的 Skill 使用；自訂 Skill 不可使用。
+- Auto 模式的分類器仍可能擋下 `allowed-tools` 已列出的 Shell 指令。
+
+**範例：以 `-p` 執行 Skill 並檢查結束碼**
+
+```bash
+if ! claude -p "/release-check 1.4.0" --output-format json > result.json; then
+  echo "Skill 執行失敗，停止發版" >&2
+  exit 1
+fi
+```
+
+## 27.10 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -5833,6 +7481,10 @@ claude plugin validate ./third-party-plugin --json
 | Plugin 版本相容 | Plugin 依賴新版行為卻沒宣告版本範圍，舊版用戶端載入後行為異常 | 在 `plugin.json` 宣告 `engines["claude-code"]` 下限 | `claude plugin validate` 驗證範圍格式；以低於下限的版本安裝，確認被拒 |
 | Plugin CI | 只執行 `claude plugin validate`，把警告當成通過 | 內部 Marketplace 使用 `--strict`；要上架 Plugin Directory 再加 `--profile directory` | 故意放一個未知欄位，確認 CI 失敗 |
 | Marketplace 版本控制 | 以為 Managed Marketplace 只有手動更新 | 2026-11-30 以後預設自動更新，固定版本要明確 `"autoUpdate": false` | `python check_upgrade.py managed-settings.json`；`/status` 的 Marketplace auto-update 列 |
+| Plugin 安裝說明 | 「輸入 `/plugin install` 後會先顯示內容讓你確認」 | v2.1.339+ 指定 Marketplace 時立即安裝；先審查原始碼再安裝 | 在測試帳號執行一次，觀察是否出現確認畫面 |
+| 團隊 Plugin 導入 | 只在 repo 寫 `enabledPlugins`，以為同事會自動載入 | Onboarding 文件列出 `claude plugin install` 指令，或由 Managed 設定強制 | 以新帳號 clone repo，執行 `claude plugin list` 確認 |
+| Skill 參數 | `ID$1` 期待展開 | 使用 `$ARGUMENTS[1]` | 以測試參數執行，檢查實際輸出的文字 |
+| Marketplace 更新 | 修改 Plugin 內容但沒有提高版本 | 每次變更提高 `version` | 以既有使用者更新後，`claude plugin list --json` 比對版本 |
 
 ---
 
@@ -5873,10 +7525,10 @@ graph TB
 第19.4章已從 SSDLC 角度介紹 Sandbox，企業層級規劃時應額外考量：
 
 - **強制而非建議**：在 Managed 設定同時設 `sandbox.enabled: true` 與 `sandbox.failIfUnavailable: true`，平台不支援或缺少相依套件時拒絕啟動，而非無聲降級；原生 Windows 不支援 Sandbox，若政策要求 Sandbox，Windows 使用者必須改在 WSL2 中執行。
-- **鎖定允許清單**：`sandbox.network.allowManagedDomainsOnly: true`、`sandbox.filesystem.allowManagedReadPathsOnly: true` 讓只有 Managed 來源的網域與讀取路徑生效，使用者與專案無法自行放寬（這兩個鎖定鍵會從每一個 admin 來源讀取）。
+- **鎖定允許清單**：`sandbox.network.allowManagedDomainsOnly: true`、`sandbox.filesystem.allowManagedReadPathsOnly: true` 讓只有 Managed 來源的網域與讀取路徑生效，使用者與專案無法自行放寬（這兩個鎖定鍵會從每一個 admin 來源讀取）。其他鍵哪些鎖得住、哪些鎖不住，以及完整的 Managed 範例，見第19.9章。
 - **分組管理網域白名單**：依專案類型（前端／後端／資料工程）分組維護 `sandbox.network.allowedDomains`，而非全公司一份清單；MCP Server 與 Plugin 呼叫的外部網域也要納入規劃。
-- **憑證保護**：以 `sandbox.credentials` 拒絕讀取 `~/.aws/credentials`、`~/.ssh` 等檔案並移除敏感環境變數；需要讓工具在 Sandbox 內使用憑證而不暴露明文時，可評估遮罩（mask）與 AWS 請求重新簽章功能。
-- **跨 Session 訊息**：若 Bash 指令需要在 Sandbox 內連到本機通訊端（例如腳本回報訊息給自己的 Session），須設定 `sandbox.network.allowUnixSockets` 或 `allowAllUnixSockets`。
+- **憑證保護**：v2.1.341 起預設隱藏 `~/.ssh`、`~/.aws` 等常見位置，但 npm、Docker、Kubernetes、GitHub CLI 的憑證與環境變數不在其中，仍要以 `sandbox.credentials` 明確拒絕（第19.8章）；需要讓工具在 Sandbox 內使用憑證而不暴露明文時，可評估遮罩（mask）與 AWS 請求重新簽章功能。
+- **跨 Session 訊息**：若 Bash 指令需要在 Sandbox 內連到本機通訊端（例如腳本回報訊息給自己的 Session），須設定 `sandbox.network.allowUnixSockets`（只在 macOS 有效）或 `allowAllUnixSockets`；後者會放寬隔離，受管理環境建議固定為 `false`。
 - **Sandbox 之外的程序**：Hook、本機 MCP Server、LSP 等仍以完整權限執行；需要單一邊界時，把整個 Claude Code 放進容器或 VM（官方提供 Dev Container 範本與「Sandbox environments」指引）。
 
 ## 28.3 Network Config 與 LLM Gateway
@@ -5899,12 +7551,13 @@ graph TB
 
 | 網域 | 用途 |
 |---|---|
-| `api.anthropic.com` | Claude API 請求、feature flag、WebFetch 網域安全檢查（只送出主機名稱） |
+| `api.anthropic.com` | Claude API 請求、feature flag、WebFetch 網域安全檢查（只送出主機名稱）；代理若依路徑放行，要比對 `/v1/messages` **前綴**，不能只寫完整路徑（第28.8章） |
 | `claude.ai`、`claude.com`、`platform.claude.com` | claude.ai 與 Console 登入、OAuth Token 交換 |
 | `downloads.claude.ai` | 原生安裝程式、自動更新、Plugin 執行檔下載 |
 | `mcp-proxy.anthropic.com` | claude.ai 的 MCP Connector |
 | `registry.npmjs.org`、`github.com` | Plugin 安裝、`npx` 啟動的 MCP Server、GitHub 上的 Marketplace |
-| `raw.githubusercontent.com` | `/release-notes` 的 Changelog |
+| `sso.claude.com`、`challenges.cloudflare.com`、`hcaptcha.com`、`*.hcaptcha.com` | 瀏覽器登入流程（SSO 與人機驗證）；被代理擋下時登入會失敗 |
+| `raw.githubusercontent.com` | `/changelog`（v2.1.345 起的新名稱，舊名 `/release-notes` 仍可用）的 Changelog |
 | Datadog intake 網域 | 營運遙測與錯誤回報（僅直連 Anthropic API 時；可用 `DISABLE_TELEMETRY`、`DISABLE_ERROR_REPORTING` 關閉） |
 
 **LLM Gateway** 泛指任何用來統一路由／記錄多個 LLM 供應商呼叫的中介層，可以是企業自建或第三方產品，以 `ANTHROPIC_BASE_URL`（搭配 `ANTHROPIC_AUTH_TOKEN`）把 Claude Code 指向它；v2.1.273 起可用 `CLAUDE_CODE_GATEWAY_HINT_HEADERS=1` 送出請求分類等提示標頭，方便 Gateway 分組統計。Gateway 後的模型 ID 若 Claude Code 不認得，可用 `CLAUDE_CODE_MAX_CONTEXT_TOKENS` 修正 Context 視窗大小。**Claude apps gateway**（第4.5.1章）則是 Anthropic 官方、可自架的特定實作，額外提供 Server-managed 設定交付（可依 IdP 群組）、逐請求稽核紀錄與依使用者的花費上限。兩者可以並存，並非互斥。
@@ -5923,7 +7576,7 @@ graph TB
 |---|---|
 | 商業帳號（Team、Enterprise、API）標準保存 | 30 天 |
 | Zero Data Retention（ZDR） | 僅限符合資格的 Claude for Enterprise 帳號，**不包含在標準 Enterprise 方案中**、無法自行在後台開啟，需由 Anthropic 業務團隊確認資格後啟用；啟用後提示與回應即時處理、回應後不保存 |
-| HIPAA 設定 | Claude Enterprise 的組織設定，需簽署 BAA；套用後 Claude Code CLI 與 Desktop 的 Code 分頁（local mode）可在不啟用 ZDR 的情況下納入 BAA；VS Code／JetBrains 擴充套件不在 BAA 涵蓋範圍；內建起始權限模式改為 `default` |
+| HIPAA 設定 | Claude Enterprise 的組織設定，需簽署 BAA；套用後 Claude Code CLI 與 Desktop 的 Code 分頁（local mode）可在不啟用 ZDR 的情況下納入 BAA；VS Code／JetBrains 擴充套件不在 BAA 涵蓋範圍；終端機與 VS Code 的起始模式在 v2.1.285～v2.1.325 為 Manual，**v2.1.326 起為 Auto**。新的統一 HIPAA 設定另可涵蓋雲端 Session、雲端排程與 Remote Control，但須由 Owner 個別開啟（第28.8章） |
 | 本機資料 | Transcript 以明文存在 `~/.claude/projects/`，預設保留 30 天（`cleanupPeriodDays`），屬於需要納入端點資料保護的本機資料 |
 | 遙測關閉 | 以 Managed `env` 設定 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` 關閉送往 Anthropic 的非必要流量（WebFetch 網域安全檢查不受影響，可另以 `skipWebFetchPreflight` 處理） |
 
@@ -5952,7 +7605,7 @@ graph TB
 | 組織設定與政策請求不再使用**只有** `ALL_PROXY` 的代理 | v2.1.323 | 設定 `HTTPS_PROXY`；否則 Managed 設定可能取不到 |
 | TLS 檢查型代理後方的憑證自動修復，在只有 `ALL_PROXY` 時不執行 | v2.1.319 | 同上，`HTTPS_PROXY` 指向代理的 `http://` URL |
 | `ALL_PROXY` 為唯一代理時，Plugin 下載改用 CONNECT 通道；不支援 CONNECT 的代理會失敗 | v2.1.325 | 確認代理支援 CONNECT，或改設 `HTTPS_PROXY` |
-| Team／Enterprise 登入的 Server-managed settings **不再需要使用者核准**即套用；儲存的副本若無法驗證會被拒用 | v2.1.316 | 發布前務必在測試組織驗證，因為使用者不會再看到核准提示 |
+| Team／Enterprise 以 `/login` 或 `claude auth login` 登入時，Server-managed settings **不再需要使用者核准**即套用；儲存的副本若無法驗證會被拒用 | v2.1.315（官方頁）／v2.1.316（Changelog） | 發布前務必在測試組織驗證。以 API Key、`CLAUDE_CODE_OAUTH_TOKEN` 或 Claude apps gateway 取得設定的互動 Session **仍會詢問**，使用者拒絕時 Claude Code 會結束 |
 | `forceRemoteSettingsRefresh` 只設在遠端 Managed 設定時，副本過期後仍會生效 | v2.1.314（修正） | 舊版本可能在伺服器不可達時「無政策」啟動，請升級 |
 | Managed 設定讀取失敗時，啟動請求不再從組織的代理與 CA 設定切換到使用者自訂的設定 | v2.1.323（修正） | — |
 | Managed 的 `policyHelper` 不再讀取使用者設定或 `--settings` 中的環境變數 | v2.1.323 | 它需要的變數改寫在 Managed 的 `env` 或啟動它的 shell |
@@ -5973,7 +7626,7 @@ graph TB
 }
 ```
 
-> ⚠️ **注意**：Server-managed settings 自 v2.1.316 起不需使用者核准即生效，這提高了「發布錯誤設定」的影響面。建議比照程式碼變更：設定檔放在版本控制、經 PR Review、先發布到測試組織，並以第32.6章健康檢查腳本在數台機器上驗證後再推到正式組織。
+> ⚠️ **注意**：以 Team／Enterprise 帳號登入時，Server-managed settings 不需使用者核准即生效，這提高了「發布錯誤設定」的影響面。建議比照程式碼變更：設定檔放在版本控制、經 PR Review、先發布到測試組織，並以第32.6章健康檢查腳本在數台機器上驗證後再推到正式組織。
 
 ## 28.7 v4.0 企業治理補充：政策優先序、用量歸屬與 GitHub 帳號白名單（v4.0 新增）
 
@@ -6008,7 +7661,79 @@ reg query "HKLM\SOFTWARE\Policies\ClaudeCode" /s
 | 自架 Runner 的 OAuth Token 可能以 `oat02-` 開頭 | v2.1.332 | 更新只比對 `oat01-` 的 Proxy 規則與記錄遮罩，改為遮罩整個值 |
 | `CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION` | v2.1.331 | Proxy 會截斷壓縮回應時使用；官方註明尚不建議用於自架 Runner 或 Remote Control |
 
-## 28.8 本章審查與驗證清單
+## 28.8 v5.0 企業治理補充：預設模型的資料保存、憑證檢查與新 Managed 鍵（v5.0 新增）
+
+### 28.8.1 升級前必須處理
+
+| 變更 | 版本 | 企業需要的動作 |
+|---|---|---|
+| 多數方案的預設 Opus 改為 Opus 5.6，而它**要求資料保存** | v2.1.354 | ZDR 組織須先由 Anthropic 確認資格並接受必要條款；未確認前以 `ANTHROPIC_DEFAULT_OPUS_MODEL` 固定在 Opus 5.5。Enterprise 方案另需管理員開啟 5.6（第5章） |
+| 拒絕「未標示為 CA」或「限定作其他用途」的受信任根憑證與中繼憑證 | v2.1.347（破壞性變更） | TLS 檢查型代理的自簽憑證若格式不正確，升級後會連不上；先用下方指令檢查，必要時重新簽發並移除舊副本 |
+| 模型請求可能送到 `/v1/messages/` 底下的路徑 | v2.1.352 起 Pro、Max、Ultra；官方預告 2027-01-05 以後擴及所有付費訂閱（使用代理或自訂 CA 者） | 代理規則改為比對 `/v1/messages` 前綴 |
+| 使用 `ANTHROPIC_AUTH_TOKEN` 搭配自訂 `ANTHROPIC_BASE_URL` 時，不再自動帶出 `x-api-key` | v2.1.353 | Gateway 若回 401，改以 `ANTHROPIC_API_KEY`、`apiKeyHelper` 或自訂標頭提供 |
+| Bedrock、Google Cloud 與 Claude apps gateway 的請求多一個 beta 標頭 | v2.1.347 | 代理若拒絕，放行該標頭，或設 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 全部停用 |
+| 自訂端點、Gateway 與雲端供應商等待第一個回應的上限統一為 5 分鐘 | v2.1.347 | 回應較慢的 Gateway 提高 `CLAUDE_STREAM_IDLE_TIMEOUT_MS` |
+| Managed `sandbox` 的無效值不再被忽略，可能限制指令或阻止啟動 | v2.1.283 起，v2.1.345 說明 | 發布前以 `claude doctor` 檢查（第19.7章） |
+
+**檢查企業 CA 憑證**。在發布新版前，對每一張部署到開發機的根憑證與中繼憑證執行：
+
+```bash
+# 逐一檢查 PEM 檔（每檔一張憑證）是否標示為 CA；沒有 CA:TRUE 的必須重新簽發
+for f in /etc/ssl/corp/*.pem; do
+  if openssl x509 -in "$f" -noout -ext basicConstraints 2>/dev/null | grep -q 'CA:TRUE'; then
+    echo "OK    $f"
+  else
+    echo "FAIL  $f（未標示為 CA）"
+  fi
+  # 若列出 Extended Key Usage，需人工確認用途沒有被限制在 TLS 伺服器驗證以外
+  openssl x509 -in "$f" -noout -ext extendedKeyUsage 2>/dev/null
+done
+```
+
+只含一張憑證的檔案才適用；憑證鏈合併檔要先拆開，因為 `openssl x509` 只讀第一張。
+
+### 28.8.2 登入與 Gateway 治理
+
+v2.1.347 起，自建 LLM Gateway 可以讓開發者直接以公司帳號登入，不必再維護 `apiKeyHelper` 腳本。`inferenceIdpOidc` 只從**本機的 Managed 來源**讀取（`managed-settings.json`、macOS plist、Windows HKLM），放在 Server-managed 設定或 HKCU 會被忽略；Gateway 位址必須是 `https`：
+
+```json
+{
+  "requiredMinimumVersion": "2.1.347",
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://llm-gateway.corp.example"
+  },
+  "inferenceIdpOidc": {
+    "clientId": "00000000-0000-0000-0000-000000000000",
+    "issuer": "https://login.corp.example/oidc/v2.0"
+  }
+}
+```
+
+（用戶端 ID 與網址皆為假資料。）預設送給 Gateway 的是 `id_token`；若 Gateway 驗證的是 access token，需設 `bearerTokenType: "access_token"` 並填寫 `scopes`。**人工驗證**：Gateway 端必須實際檢查簽章、`iss`、`aud` 與到期時間；以過期 Token 與其他應用程式的 Token 各送一次請求，兩者都應得到 401。
+
+| 新鍵 | 版本 | 用途與限制 |
+|---|---|---|
+| `allowedAdminConsoleOrgUUIDs` | v2.1.336 | 只接受列出的 Enterprise Admin Console 組織；與 `forceLoginOrgUUID` 不同，仍允許 API Key 與 Token。不限制 claude.ai 或 Console 登入；同一來源若也設了 `forceLoginOrgUUID`，此鍵會被忽略 |
+| `customHeadersHelper` | v2.1.341 | 執行指令產生短效標頭供 Gateway 使用；標頭會加到**所有**模型請求，包括不經過 Gateway 的請求，因此不要放入可在別處使用的憑證 |
+| `lockedEffortLevel` | v2.1.340 | 鎖定全組織的 effort；只見於 Changelog，格式待確認 |
+| `permissions.webFetchAllowRulesSkipAsk` | v2.1.345 | 已允許的網站直接擷取，即使另有規則要求其他網站先詢問；只見於 Changelog，格式待確認 |
+| `pluginRedirects` | v2.1.352 | 把使用者從某個 Plugin 移到組織審查過的副本，保留啟用狀態與非機密選項；只見於 Changelog，格式待確認 |
+
+### 28.8.3 其他治理變更
+
+| 變更 | 版本 | 影響與做法 |
+|---|---|---|
+| 登入 Enterprise Admin Console 組織時，保留電腦上原有的 Managed allow 規則與預設模式 | v2.1.337 | 後台沒有設定不代表本機沒有政策；以 `/status` 的 `Partly applied sources` 確認 |
+| Admin Console 的設定可包含 Hook 與狀態列，**包括先前已存在後台的 Hook** | v2.1.336 | 升級前先審查後台既有的 Hook，避免舊設定突然生效 |
+| Admin Console 登入到期前 7 天提出警告（啟動時、`-p` 的 stderr、`claude auth status`） | v2.1.347 | CI 可監看這個警告 |
+| macOS 描述檔中，`Settings` 底下的 `cleanupPeriodDays`、`desktopSessionCleanupPeriodDays` 再次被忽略 | v2.1.345 | 把兩個鍵放在 `Settings` 之外，並驗證本機 Transcript 確實依期限刪除 |
+| Remote Control 預設開啟前會先在終端機詢問 | v2.1.339 | 管理員仍可用 `remoteControlAtStartup` 開啟；不允許時明確停用 |
+| Workforce Identity（Vertex AI）、Entra ID（Foundry）可在 `/login` 登入 | v2.1.345 | 更新前先在身分提供者登記以 `/gateway-sign-in/callback` 結尾的回呼網址，否則使用者無法登入 |
+| LLM Gateway 請求的 `metadata.user_id` 增加 `cc_entrypoint`（使用的介面） | v2.1.346 | 可用於區分 CLI、VS Code 等用量；不需要時設 `CLAUDE_CODE_ATTRIBUTION_HEADER=0` |
+
+**HIPAA 組織注意**：套用統一 HIPAA 設定後，雲端 Session、雲端排程與 Remote Control **不會自動開啟**，須由 Owner 個別啟用後才納入 BAA。官方特別警告：套用設定，或把成員加入 Claude Code 席位後，電腦可能**永久刪除**閒置超過 30 天（或自訂清理期限）的本機工作，所以必須先請成員備份。
+
+## 28.9 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -6019,8 +7744,11 @@ reg query "HKLM\SOFTWARE\Policies\ClaudeCode" /s
 | 模型治理範圍 | 以為後台的組織模型限制也適用 Bedrock | 第三方供應商改用 Managed 設定 | 在 Bedrock Session 嘗試選擇被禁止的模型 |
 | 稽核紀錄 | 只靠人工記錄設定變更 | Managed 設定版控＋OTel `managed_settings_resolved` 事件 | 抽查一個 Session，能回溯當時生效的政策 |
 | 代理設定 | 只設定 `ALL_PROXY`，以為所有流量都會走代理 | 組織設定與政策請求需要 `HTTPS_PROXY`（v2.1.323 起） | `check_upgrade.py --env` 會對只有 `ALL_PROXY` 的環境標 BREAK；`/status` 確認 Managed 設定已載入 |
-| Server-managed 設定發布 | 直接在正式組織修改，認為使用者會看到核准提示 | v2.1.316 起不需核准即生效；先在測試組織驗證 | 在測試組織的機器執行 `/status` 與健康檢查腳本，確認設定內容與來源 |
+| Server-managed 設定發布 | 直接在正式組織修改，認為使用者會看到核准提示 | 以 Team／Enterprise 帳號登入者不需核准即生效（API Key 與 Gateway 登入仍會詢問）；先在測試組織驗證 | 在測試組織的機器執行 `/status` 與健康檢查腳本，確認設定內容與來源 |
 | Windows 政策部署 | 同時派送 HKLM 與 `managed-settings.json` 且內容不一致 | 只用一種管道，或確保兩者一致；v2.1.331 起 HKLM 優先 | `reg query "HKLM\SOFTWARE\Policies\ClaudeCode" /s`；`/status` 的 Managed 來源 |
+| 企業 CA 部署 | 只確認憑證「有安裝」，沒檢查是否標示為 CA | 以 `openssl x509 -ext basicConstraints` 檢查，須有 `CA:TRUE` | 在測試機安裝 v2.1.347 以上版本，確認啟動與模型請求都沒有 TLS 錯誤 |
+| ZDR 組織的模型設定 | 沿用預設模型，以為所有模型都適用 ZDR | Opus 5.6 與 Fable 系列要求資料保存；未確認資格前固定在可用的模型 | `/model` 檢查目前模型；向 Anthropic 帳號窗口取得書面確認 |
+| `inferenceIdpOidc` 的位置 | 放在 Server-managed 設定 | 放在本機檔案、macOS plist 或 HKLM | 在測試機執行 `/login`，應導向公司身分提供者 |
 
 ---
 
@@ -6060,8 +7788,9 @@ claude -p "解釋遞迴" --output-format stream-json --verbose --include-partial
 | 欄位 | 意義 |
 |---|---|
 | `type`／`subtype` | `result`；`success` 或錯誤類型 `error_max_turns`、`error_max_budget_usd`、`error_during_execution`、`error_max_structured_output_retries` |
-| `is_error` | 是否以錯誤結束——**CI 一定要檢查這個欄位**，不能只看結束碼或 `result` 是否有字 |
-| `result` | 最終文字回覆 |
+| `is_error` | 是否以錯誤結束——**CI 要同時檢查這個欄位與結束碼**。API 錯誤時 `is_error` 為 `true`，但 `subtype` 仍可能是 `success`；反過來，Skill 組不出提示時結束碼為 1，`is_error` 卻是 `false`（第29.10章實測） |
+| `result` | 最後一輪的文字回覆 |
+| `earlier_results` | 背景工作另起一輪時，先前各輪的回答（v2.1.353+，沒有時不出現） |
 | `structured_output` | 使用 `--json-schema` 時的結構化結果 |
 | `total_cost_usd` | 客戶端依牌價估算的成本 |
 | `num_turns`、`session_id` | 輪數、Session ID（可用 `-r` 接續） |
@@ -6087,13 +7816,14 @@ claude -p "<任務>" \
   --output-format json \
   --permission-mode plan \
   --permission-prompts none \
-  --allowedTools "Bash(git diff *)" "Bash(git log *)" Read Grep Glob \
+  --allowedTools "Bash(git diff *),Bash(git log *),Read,Grep,Glob" \
   --max-turns 15 \
   --max-budget-usd 2.00
 ```
 
 - 唯讀審查用 `plan` 模式，需要修改檔案的任務才用 `acceptEdits`，並只在隔離的容器中考慮 `bypassPermissions`。
-- `--allowedTools` 只列出必要工具；需要完全移除某工具時用 `--disallowedTools`（例如 `"mcp__*"`）。
+- `--allowedTools` 只列出必要工具，並寫成**一個逗號分隔的值**（v2.1.333 起，部分多值寫法會讓啟動失敗）；需要完全移除某工具時用 `--disallowedTools`（例如 `"mcp__*"`）。
+- `acceptEdits` 不再自動核准 `mv`（v2.1.340），需要搬移檔案時加入範圍明確的規則；allow 規則也不再涵蓋經 `xargs` 執行的 `rm`、`sed` 等指令（v2.1.347）。
 - 共用機器上的評估腳本用 `--restricted`：移除執行指令的工具、不讀使用者與專案設定、拒絕 `bypassPermissions`。
 - 大量呼叫追求速度時用 `--bare`（不探索 Hook、Skill、Plugin、MCP、CLAUDE.md）。
 - 多使用者共用的腳本加 `--exclude-dynamic-system-prompt-sections`，提高 Prompt Cache 共用率。
@@ -6122,7 +7852,7 @@ else
     --json-schema "$SCHEMA" \
     --permission-mode plan \
     --permission-prompts none \
-    --allowedTools "Bash(git diff *)" "Bash(git log *)" Read Grep Glob \
+    --allowedTools "Bash(git diff *),Bash(git log *),Read,Grep,Glob" \
     --max-turns 15 \
     --max-budget-usd "$MAX_COST_USD")" || { echo "claude 執行失敗" >&2; exit 2; }
 fi
@@ -6197,7 +7927,7 @@ jobs:
           claude_args: >-
             --model sonnet
             --max-turns 15
-            --allowedTools "Bash(git diff *)" "Bash(git log *)" Read Grep Glob
+            --allowedTools "Bash(git diff *),Bash(git log *),Read,Grep,Glob"
 ```
 
 - `id-token: write` 是 Action 預設以 GitHub App 認證所需的權限；`pull-requests: write` 讓它能留言。
@@ -6271,7 +8001,9 @@ v3.0 依 v2.0 附錄G.4 的待查項目，以本機 **Claude Code v2.1.327、`--
   2. terminal_reason 不是 completed（例如 max_turns、被中斷）
   3. permission_denials 非空（代表有動作被拒，任務很可能沒完成），除非 --allow-denials
   4. modelUsage 出現未列在 --allow-model 的模型（設定擋掉指定模型時，-p 可能改用別的模型）
-  5. credential_expires_at 在 7 天內到期（只警告，不影響結束碼）
+  5. num_turns 為 0（v5.0）：Skill／指令組不出提示時，is_error 仍是 false、subtype 仍是 success，
+     只有結束碼 1 與 num_turns=0 能看出模型根本沒有執行（v2.1.357 實測）
+  6. credential_expires_at 在 7 天內到期（只警告，不影響結束碼）
 """
 import argparse, json, sys
 from datetime import datetime, timezone, timedelta
@@ -6293,6 +8025,11 @@ def main():
         problems.append(f"is_error={d.get('is_error')} subtype={d.get('subtype')}")
     if d.get("terminal_reason") not in (None, "completed"):
         problems.append(f"terminal_reason={d.get('terminal_reason')}")
+    if d.get("num_turns") == 0:
+        problems.append("num_turns=0：模型沒有執行，例如 Skill 的注入指令失敗")
+    earlier = d.get("earlier_results") or []
+    if earlier:  # v2.1.353+：背景工作另起一輪時，先前的回答不在 result 裡
+        print(f"[INFO] earlier_results 有 {len(earlier)} 則先前的回答，請一併審閱")
     denials = d.get("permission_denials") or []
     if denials and not a.allow_denials:
         tools = sorted({x.get("tool_name", "?") for x in denials})
@@ -6317,7 +8054,7 @@ if __name__ == "__main__":
     main()
 ```
 
-以實測輸出執行的結果：
+以 v3.0 實測輸出執行的結果：
 
 ```text
 $ python gate_result.py t3b.out --allow-model claude-haiku-5-5
@@ -6335,11 +8072,15 @@ $ python gate_result.py t3a.err
 在 CI 中的用法：
 
 ```bash
-claude -p --model sonnet --max-turns 8 --max-budget-usd 2 \
-  --permission-prompts none --allowedTools "Read" "Grep" "Bash(npm test *)" \
-  --output-format json "執行單元測試並摘要失敗原因" < /dev/null > result.json || true
-python gate_result.py result.json --allow-model claude-sonnet-5-5
+rc=0
+claude -p --model claude-sonnet-5-6 --max-turns 8 --max-budget-usd 2 \
+  --permission-prompts none --allowedTools "Read,Grep,Bash(npm test *)" \
+  --output-format json "執行單元測試並摘要失敗原因" < /dev/null > result.json || rc=$?
+python gate_result.py result.json --allow-model claude-sonnet-5-6 || exit 1
+[ "$rc" -eq 0 ] || { echo "claude 結束碼 $rc" >&2; exit "$rc"; }   # 不要以 || true 丟掉結束碼
 ```
+
+這裡以完整模型 ID 取代別名 `sonnet`：別名指向的模型會隨版本與供應商改變，白名單比對就會失敗。
 
 **v3.0 期間其他 Headless 行為變更**：
 
@@ -6416,7 +8157,92 @@ bash check_p_stderr.sh preflight.err
 
 > ⚠️ **Windows Git Bash 陷阱**：以 `claude -p "/some-skill"` 傳入 Slash Command 時，MSYS 會把參數改寫成 `C:/Program Files/Git/some-skill`；請加 `MSYS_NO_PATHCONV=1`（第12.8章實測）。
 
-## 29.10 本章審查與驗證清單
+## 29.10 Headless 的 v5.0 實測與變更：結束碼、先前回答與憑證（v5.0 新增）
+
+v5.0 以本機 Claude Code **v2.1.357**、`claude -p --model haiku`，在未信任的 git 資料夾中實測，單次估算成本不到 US$0.01。本手冊的文件基準是 v2.1.355，本機在實測前已自動更新，因此以下結果只代表 v2.1.357：
+
+| # | 情境 | 結果 |
+|---|---|---|
+| T1 | 專案設定的 `cleanupPeriodDays` 寫成字串，text 輸出 | 結束碼 0；stderr 仍印出「These settings did not load…」，並列出檔案、鍵與原因 |
+| T1j | 同上，改用 `--output-format json` | 結束碼 0；**stderr 完全沒有內容**，與 v4.0 相同 |
+| T3 | 未信任資料夾的專案 allow 規則 `Bash(touch *)` | stderr 仍印出「Ignoring 1 permissions.allow entry…」，檔案未建立，`permission_denials` 有 1 筆 |
+| T5 | `/probe` Skill 的注入指令以 `exit 3` 失敗 | **結束碼 1**；但結果 JSON 是 `is_error: false`、`subtype: "success"`、`num_turns: 0`、成本 0 |
+| T5b | 同一 Skill，注入指令改為成功（對照組） | 結束碼 0、`num_turns: 1`；第一次執行 100 秒逾時且沒有輸出，單獨重跑後成功 |
+| T6 | `--json-schema` 要求整數欄位 `n` | `structured_output` 為 `{"n": 5}`；v4.0 待查的 `--json-schema` 就此確認 |
+
+T3 的測試資料夾位於 Claude Code 視為敏感的路徑下，拒絕也可能來自該限制；能確認的是 allow 規則被忽略的訊息。因此權限規則另在一般暫存資料夾中測試，每項都是獨立的 git repo，內含一個 `a.txt`：
+
+| # | 模式與規則 | 要求執行 | 結果 |
+|---|---|---|---|
+| T7 | `acceptEdits`，沒有規則 | `mv a.txt b.txt` | **被拒**，`permission_denials` 有 1 筆，檔案未移動 |
+| T8 | `acceptEdits`，沒有規則（對照組） | `cp a.txt b.txt` | 成功 |
+| T9 | `acceptEdits`，`Bash(mv *)` | `mv a.txt b.txt` | 成功 |
+| T10 | `default`，`Bash(rm *),Bash(ls *)` | `ls a.txt \| xargs rm` | 這個指令**被拒**；但 Claude 接著改用允許的 `rm a.txt`，檔案仍被刪除 |
+| T11 | `default`，`Bash(rm *),Bash(ls *)`（對照組） | `rm a.txt` | 成功 |
+
+T7～T9 證實 `acceptEdits` 不再自動核准 `mv`，官方 permission-modes 頁的說法已過時。**T10 的教訓更重要**：被拒的是「指令寫法」，不是「刪除」這件事。只要規則允許 `rm`，Claude 就能換一種寫法達成同樣結果；真正要防止刪除時，必須拿掉 `Bash(rm *)`，而不是依賴 `xargs` 被擋。
+
+**提示要放在 `--allowedTools` 之前**。同一批測試中，把提示寫在工具清單後面的三次都沒有啟動，結束碼 1：
+
+```bash
+# ❌ 提示被當成 --allowedTools 的值，Claude Code 直接停止
+claude -p --allowedTools "Read,Grep" "摘要 README"
+# ✅ 提示放在前面，或以 -- 隔開
+claude -p "摘要 README" --allowedTools "Read,Grep"
+```
+
+**T5 是本次最重要的發現**：只看 JSON 欄位的關卡會把它判為成功。第29.8章的 `gate_result.py` 因此新增 `num_turns` 為 0 時失敗的規則，CI 範例也改為保留 `claude` 的結束碼。以實測輸出執行：
+
+```text
+$ python gate_result.py T5.out
+[FAIL] num_turns=0：模型沒有執行，例如 Skill 的注入指令失敗
+FAIL turns=0 cost_usd=0                              # 結束碼 1
+$ python gate_result.py T5b.out
+PASS turns=1 cost_usd=0.00282198                     # 結束碼 0
+```
+
+**會改變 CI 判斷的行為變更**（未註明實測者依據官方 Headless 頁與 Changelog）：
+
+| 變更 | 版本 | 做法 |
+|---|---|---|
+| Skill 或自訂指令組不出提示時，text 與 JSON 輸出都以結束碼 1 結束（原為 0，T5 實測） | v2.1.346 | 保留結束碼，不要用 `\|\| true` |
+| Auto Mode 無法檢查某個動作時，以 `is_error: true` 與結束碼 1 結束 | v2.1.337 | 修正原因後重跑；`CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` 可退回舊行為，但會隱藏「有動作沒被檢查」 |
+| JSON 新增 `earlier_results`：背景工作另起一輪時，先前各輪的回答 | v2.1.353 | 一併讀取，見下方範例（本次測試沒有觸發背景工作，未觀察到此欄位） |
+| 續接屬於其他帳號或 API Key 的 Session 時會停止 | v2.1.341 起逐步推出 | 使用同一身分；確認後才加 `--allow-account-switch` |
+| Managed Hook 無法執行、逾時或回傳無效 JSON 而 `-p` 繼續時，在 stderr 警告（Windows 只在終端機的 text 輸出顯示） | v2.1.348 | 安全用途的 Hook 仍應設定 `onFailure: "block"` |
+| 經管線傳入的參數超過一個單純的字時，Skill 內使用它的 `!` 指令不再先執行，改由 Claude 決定 | v2.1.348 | 可信任的參數改寫在提示中 |
+| 沙箱內的指令預設讀不到 SSH、雲端等登入資料 | v2.1.341 | 依第19章只開放需要的路徑 |
+| GitHub Actions 與 Agent SDK：含 `$`、括號等語法的唯讀 Bash 指令需要允許 | v2.1.347 | 補上對應的 `Bash` 規則 |
+
+讀取完整回答，並檢查背景工作是否被提前停止：
+
+```bash
+rc=0
+claude -p "在背景執行測試套件並回報結果" \
+  --allowedTools "Bash(npm test *)" --permission-prompts none \
+  --max-turns 10 --max-budget-usd 2 \
+  --output-format json < /dev/null > result.json 2> stderr.log || rc=$?
+
+jq -r '.earlier_results[]?, .result' result.json     # 先前的回答在前，最後一輪在後
+
+# 結束碼 0 也可能漏掉 Subagent 的成果：預設最多等 10 分鐘
+if grep -q '^Background tasks still running' stderr.log; then
+  echo "背景工作未完成；可調高 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS（毫秒）" >&2
+  exit 1
+fi
+exit "$rc"
+```
+
+**GitHub Actions 與 GitLab 的補充**：
+
+- `schedule` 觸發只在預設分支執行；公開 repo 連續 60 天沒有活動時，GitHub 會停用排程。每週確認最後一次執行時間，不要以「沒有失敗通知」當成正常。
+- 排程報告預設不會顯示在摘要中。只有在能信任所有 commit 與 Issue 作者時，才加上 `display_report: "true"`，因為能看到該次執行的人都能讀到內容。
+- 沒有指定 `--model` 時，使用的是 Action 所安裝版本的預設模型，該版本可能比最新版舊。需要可重現的結果時請寫明模型。
+- 官方 GitLab 範例現在把留言內容放在固定字首之後：`-p "Task: ${AI_FLOW_INPUT:-…}"`。推測用意是避免留言以 `/` 或 `-` 開頭時，被當成 Skill 或旗標；官方未說明原因。這**不能**防止提示注入，仍須限制誰能觸發，並採最小權限。
+
+**升級到 v2.1.355 時值得留意的修正**：`-p` 回傳結果可能只有最後一段或空白（v2.1.352、v2.1.353 修正）；`--json-schema` 在內容被過濾時仍回報成功，以及搭配含 `tools` 清單的 `--agent` 時沒有結構化輸出（v2.1.354 修正）。依賴這些欄位的關卡，版本下限應設為 v2.1.355。
+
+## 29.11 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -6431,6 +8257,10 @@ bash check_p_stderr.sh preflight.err
 | 模型自述 | 依 Claude 的最終回覆判斷「已建立檔案」 | 以產出物與 `permission_denials` 判斷，必要時做對照組 | 檢查檔案是否真的存在；比對有無設定的兩次執行結果 |
 | CI 中的工具權限 | 依賴 repo `.claude/settings.json` 的 allow 規則，在全新 Runner 上默默被拒 | 以 `--allowedTools` 明確傳入，或為 CI 的 repo 路徑設定信任 | 預檢 stderr 交給 `check_p_stderr.sh`；結果 JSON 的 `permission_denials` 應為空 |
 | 設定錯誤偵測 | 以 `--output-format json` 的 stderr 判斷設定是否載入 | 另跑一次 text 輸出的預檢 | 故意放一份型別錯誤的設定，確認預檢失敗 |
+| Skill 型 CI 工作 | 只檢查 JSON 的 `is_error` 與 `subtype` | 同時檢查結束碼與 `num_turns` | 放一個注入指令必定失敗的 Skill，確認關卡失敗（第29.10章 T5） |
+| 有背景工作的結果 | 只讀 `result`，遺漏先前的回答 | 一併讀取 `earlier_results`，並檢查 stderr 的 `Background tasks still running` | 以含 `earlier_results` 的 fixture 執行，確認輸出包含每一則回答 |
+| `--allowedTools` 寫法 | 拆成多個參數，或把提示接在清單後面 | 一個逗號分隔的值，提示放在旗標之前 | 以第30章 `check_upgrade.py` 掃描 CI 腳本不應出現 BREAK；另人工確認提示的位置，再實跑一次確認結束碼 0 |
+| 「規則已阻止刪檔」的結論 | 只看 `permission_denials` 有被拒的指令 | 同時檢查檔案系統的最終狀態 | 執行後以 `git status` 確認檔案仍在（第29.10章 T10） |
 
 ---
 
@@ -6466,7 +8296,7 @@ flowchart LR
 
 | 工具 | 檢查對象 | 主要檢查項目 | 對應章節 |
 |---|---|---|---|
-| `check_settings.py` | settings.json、managed-settings.json | 嚴格 JSON、未知鍵（對照官方 254 個鍵＋`disableSshSavedPasswords`）、Hook 結構與事件名稱、權限規則格式、`defaultMode` 陷阱、（v4.0）鍵寫錯層級的 Scope 檢查 | 5、6、12、19 |
+| `check_settings.py` | settings.json、managed-settings.json | 嚴格 JSON、未知鍵（對照官方 265 個鍵＋`disableSshSavedPasswords`，另接受 5 個只見於 Changelog 的鍵並提醒）、Hook 結構與事件名稱、權限規則格式、`defaultMode` 陷阱、（v4.0）鍵寫錯層級的 Scope 檢查 | 5、6、12、19 |
 | `check_agents.py` | `.claude/agents/*.md`、`SKILL.md` | frontmatter 必填與未知欄位、`name` 規則、模型／模式／effort 值 | 10、27 |
 | `check_mcp.py` | `.mcp.json`、`--mcp-config` | `type` 缺漏、`transport` 誤用、欄位、未加密端點、寫死的金鑰 | 13 |
 | `check_flags.py` | 任何文件或腳本 | 提到的 `claude` 旗標是否存在於 `--help` 與官方 CLI reference | 6、29 |
@@ -6474,8 +8304,8 @@ flowchart LR
 | `claude-gate.sh` + fixture | CI 審查關卡 | 結果判斷邏輯（通過／失敗／錯誤／格式不符） | 29 |
 | SchemaStore schema | settings.json | 官方發布的 JSON Schema（可能落後最新版本） | 5 |
 | actionlint | GitHub Actions workflow | workflow 語法與 action 輸入 | 29 |
-| `check_upgrade.py`（v3.0） | settings／managed 設定、plugin.json、CI 腳本 | v2.1.300～v2.1.327 會改變行為的設定（BREAK）與需人工確認的項目（CHECK） | 33 |
-| `gate_result.py`（v3.0） | `claude -p --output-format json` 的結果 | `is_error`、`terminal_reason`、`permission_denials`、模型白名單、登入到期 | 29 |
+| `check_upgrade.py`（v3.0） | settings／managed 設定、plugin.json、`.mcp.json`、CI 腳本與 workflow | v2.1.300～v2.1.355 會改變行為的設定（BREAK）與需人工確認的項目（CHECK） | 33 |
+| `gate_result.py`（v3.0） | `claude -p --output-format json` 的結果 | `is_error`、`terminal_reason`、`permission_denials`、`num_turns` 為 0、模型白名單、登入到期 | 29 |
 | `claude-healthcheck.sh`（v3.0） | 開發機或 CI Runner | 版本下限、登入狀態、`claude doctor` 的 Invalid settings、各層設定檔 | 32 |
 | `block-repl-risky.sh` ＋ `test_repl_hook.sh`（v3.0） | Code Mode 的 `REPL` Hook | 受管制指令的攔截與結束碼 | 12、31 |
 | `check_vscode.py`（v4.0） | VS Code 的 `settings.json` | `claudeCode.*` 鍵與 enum、Scope、誤放的 Claude Code 鍵、密鑰 | 35 |
@@ -6500,6 +8330,8 @@ flowchart LR
   5. （v3.0）已移除／棄用的鍵、專案層級無效的鍵與 env 變數、Sandbox 自動放行預設翻轉（v2.1.324）
   6. （v4.0）依官方 Settings index 的 Scope 欄檢查「鍵寫錯檔案」：Managed 專用鍵寫在非 managed、
      User or managed 鍵寫在 project／local、Global config 鍵寫在 settings.json；PreSkillShellCommand 規則
+  7. （v5.0）sandbox.credentials 子鍵與 preset 值、只見於 Changelog 的新鍵（提醒文件尚未收錄）、
+     mcp_tool hook 的 onFailure、Interrupt hook 的 async、以 ~ 開頭的 CLAUDE_CONFIG_DIR
 結束碼：0 = 無錯誤；1 = 有錯誤（警告不影響結束碼）
 """
 import argparse, json, os, re, sys
@@ -6512,26 +8344,37 @@ HOOK_EVENTS = {
     "InstructionsLoaded", "ConfigChange", "CwdChanged", "DirectoryAdded", "FileChanged",
     "WorktreeCreate", "WorktreeRemove", "PreCompact", "PostCompact", "PreModelSwitch",
     "PostModelSwitch", "Elicitation", "ElicitationResult", "SessionEnd",
-    "Interrupt",  # v2.1.335 Changelog；hooks 頁尚未收錄輸入格式
+    "Interrupt",  # v2.1.335+；輸入含 source、reason、via，輸出與結束碼會被忽略
 }
 HANDLER_REQUIRED = {"command": ["command"], "http": ["url"], "mcp_tool": ["server", "tool"],
                     "prompt": ["prompt"], "agent": ["prompt"]}
 HANDLER_FIELDS = {"type", "command", "args", "if", "timeout", "statusMessage", "once", "async",
                   "asyncRewake", "shell", "onFailure", "url", "headers", "allowedEnvVars",
-                  "server", "tool", "input", "prompt", "model"}
+                  "server", "tool", "input", "prompt", "model", "continueOnBlock"}
 MODES = {"default", "manual", "acceptEdits", "plan", "auto", "dontAsk", "bypassPermissions"}
 # 子鍵不在 settings-keys.txt 標題中、但官方文件明確列出的欄位
 EXTRA_CHILDREN = {
     "permissions": {"disableAutoMode"},
     "autoMode": {"environment", "allow", "soft_deny", "hard_deny"},
+    "sandbox.credentials": {"files", "envVars"},
 }
-VALIDATE_CHILDREN = {"permissions", "sandbox", "sandbox.network", "sandbox.filesystem",
+# v5.0：Changelog 已公布、但官方 Settings index 尚未收錄的鍵（接受，但提醒查證）
+CHANGELOG_KEYS = {
+    "lockedEffortLevel": ("v2.1.340", "Managed"),
+    "pluginRedirects": ("v2.1.352", "Managed"),
+    "permissions.webFetchAllowRulesSkipAsk": ("v2.1.345", "Managed"),
+    "sandbox.allowManagedExcludedCommandsOnly": ("v2.1.345", "Managed"),
+    "sandbox.network.allowLocalPorts": ("v2.1.352", ""),
+}
+VALIDATE_CHILDREN = {"permissions", "sandbox", "sandbox.network", "sandbox.filesystem", "sandbox.credentials",
                      "autoMode", "worktree", "attribution", "policyHelper"}
 # v3.0：官方 Settings reference 仍列出、但已移除或棄用的鍵（寫了不會生效）
 REMOVED_KEYS = {"permissionExplainerEnabled": "v2.1.257 移除", "taskOutputMaxChars": "v2.1.277 移除",
-                "teammateDefaultModel": "v2.1.234 移除", "subagentStatusLine": "v2.1.323 移除"}
+                "teammateDefaultModel": "v2.1.234 移除", "subagentStatusLine": "v2.1.323 移除",
+                "xaaIdp": "v2.1.352 移除實驗性 XAA 登入"}
 DEPRECATED_KEYS = {"includeCoAuthoredBy": "改用 attribution", "keybindingFlavor": "已無作用",
-                   "disableArtifact": "改用 enableArtifact", "pluginDigests": "v2.1.325 起忽略"}
+                   "disableArtifact": "改用 enableArtifact", "pluginDigests": "v2.1.325 起忽略",
+                   "advisorModel": "Advisor 已棄用，自 2027 年 1 月起關閉"}
 # v3.0：repo 內的 project／local 設定無法生效的鍵（只認 user、managed 或 --settings）
 NOT_FROM_PROJECT = {"permissions.denyInsteadOfPrompting", "sandbox.network.strictAllowlist",
                     "sandbox.allowNestedUserNamespaces"}
@@ -6607,8 +8450,13 @@ def check_hooks(hooks, err, warn):
                         err(f"{hw}：未知欄位 {k!r}")
                 if "onFailure" in h and h["onFailure"] not in ("continue", "block"):
                     err(f"{hw}：onFailure 只能是 continue 或 block")
-                if "onFailure" in h and t not in ("command", "http"):
-                    warn(f"{hw}：onFailure 只對 command／http hook 生效")
+                if "onFailure" in h and t not in ("command", "http", "mcp_tool"):
+                    warn(f"{hw}：onFailure 只對 command／http／mcp_tool hook 生效")
+                if t == "mcp_tool" and event == "PreToolUse" and "onFailure" not in h:
+                    warn(f"{hw}：mcp_tool hook 未設 onFailure；Server 斷線時的結果在 v2.1.353／354 有變更，"
+                         "請明確寫 block（安全用途）或 continue")
+                if event == "Interrupt" and (h.get("async") or h.get("asyncRewake")):
+                    warn(f"{hw}：Interrupt 會忽略 async 與 asyncRewake")
                 if "shell" in h and h["shell"] not in ("bash", "powershell"):
                     err(f"{hw}：shell 只能是 bash 或 powershell")
                 if event == "PreSkillShellCommand":
@@ -6643,9 +8491,22 @@ def check_file(path, keys, scope):
             err(f"{k!r} 已移除（{REMOVED_KEYS[k]}），寫了也不會生效")
         elif k in DEPRECATED_KEYS:
             warn(f"{k!r} 已棄用：{DEPRECATED_KEYS[k]}")
+        elif k in CHANGELOG_KEYS:
+            pass  # 由下方 CHANGELOG_KEYS 統一提醒
         elif k not in top:
             err(f"未知頂層鍵 {k!r}")
     check_scopes(data, keys, scope, warn)
+    for name, (ver, kscope) in CHANGELOG_KEYS.items():
+        if name not in keys and lookup(data, name) is not None:
+            warn(f"{name} 只見於 {ver} Changelog，官方 Settings index 尚未收錄，請以 claude doctor 與實測確認")
+            if kscope == "Managed" and scope != "managed":
+                warn(f"{name} 是 managed 設定，寫在 {scope} 設定不應預期會生效")
+    cfg_dir = lookup(data, "env.CLAUDE_CONFIG_DIR")
+    if isinstance(cfg_dir, str) and cfg_dir.startswith("~"):
+        warn("env.CLAUDE_CONFIG_DIR 以 ~ 開頭：不會展開，每個專案都會各自產生一個設定資料夾")
+    preset = lookup(data, "sandbox.credentials.preset")
+    if preset is not None and preset not in ("standard", "none"):
+        err(f"sandbox.credentials.preset 值 {preset!r} 不合法，只能是 standard 或 none")
     if scope in ("project", "local"):
         for dotted in NOT_FROM_PROJECT:
             node = data
@@ -6670,6 +8531,7 @@ def check_file(path, keys, scope):
             continue
         allowed = {k[len(parent) + 1:].split(".")[0] for k in keys if k.startswith(parent + ".")}
         allowed |= EXTRA_CHILDREN.get(parent, set())
+        allowed |= {k[len(parent) + 1:] for k in CHANGELOG_KEYS if k.rpartition(".")[0] == parent}
         for child in node:
             if child not in allowed:
                 err(f"{parent} 底下未知鍵 {child!r}")
@@ -6684,6 +8546,8 @@ def check_file(path, keys, scope):
             for rule in perms.get(lst, []) or []:
                 if not re.match(r'^[A-Za-z_][\w*-]*(\(.*\))?$', rule):
                     err(f"permissions.{lst} 規則格式錯誤：{rule!r}")
+                elif lst == "allow" and re.match(r'^mcp__.*\(', rule):
+                    err(f"permissions.allow 的 MCP 規則不可帶括號：{rule!r}（參數比對只支援 deny／ask，v2.1.352+），整條會被略過")
     if "hooks" in data:
         check_hooks(data["hooks"], err, warn)
     return errors, warns
@@ -6754,6 +8618,8 @@ def frontmatter(path):
     m = re.match(r'^---\r?\n(.*?)\r?\n---\r?\n(.*)$', text, re.S)
     if not m:
         raise ValueError("找不到以 --- 包住的 YAML frontmatter")
+    if len(m.group(1).encode("utf-8")) > 64 * 1024:  # v2.1.340 起整個檔案不載入
+        raise ValueError("frontmatter 超過 64 KB：v2.1.340 起專案與 Plugin 的定義檔不會載入")
     data = yaml.safe_load(m.group(1)) or {}
     if not isinstance(data, dict):
         raise ValueError("frontmatter 必須是 YAML 物件")
@@ -6899,6 +8765,8 @@ def check(path):
                     e.append(f"{w}：stdio server 不認得欄位 {k!r}")
         else:
             e.append(f"{w}：未知 type {t!r}")
+        if isinstance(s.get("oauth"), dict) and "xaa" in s["oauth"]:
+            e.append(f"{w}：oauth.xaa 已於 v2.1.352 移除，請刪除並改用 /mcp 的一般 OAuth 登入")
         blob = json.dumps(s)
         if re.search(r'(ghp_[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16})', blob):
             e.append(f"{w}：疑似把金鑰寫死在設定檔，請改用 ${{ENV_VAR}} 展開")
@@ -6930,7 +8798,8 @@ sys.exit(1 if bad else 0)
 """
 import os, re, sys
 
-FLAG = re.compile(r'(?<![\w-])--[a-z][a-z0-9-]*[a-z0-9]')
+# v5.0：允許大寫字母，否則 --allowedTools 只會取到 --allowed，抓不到 --allowedTool 這類錯字
+FLAG = re.compile(r'(?<![\w-])--[a-z][A-Za-z0-9-]*[A-Za-z0-9]')
 
 
 def collect_known(paths):
@@ -7113,7 +8982,7 @@ v3.0 對既有工具的更新（第30.3、30.5章的原始碼已同步為新版�
 | `check_settings.py` | 已移除的鍵報錯（`subagentStatusLine` 等）、棄用的鍵警告（`includeCoAuthoredBy`、`pluginDigests` 等）；專案層級不生效的鍵（`denyInsteadOfPrompting`、`strictAllowlist`、`allowNestedUserNamespaces`）與 `env` 變數警告；`sandbox.enabled` 未明確設定 `autoAllowBashIfSandboxed` 時警告 | settings-reference（249 個鍵，重新擷取 `settings-keys.txt`） |
 | `check_mcp.py` | 接受 `type: "streamable-http"`（`http` 的別名） | mcp |
 | `check_agents.py` | 無需修改：Subagent 19 個、Skill 20 個 frontmatter 欄位與官方完全一致 | sub-agents、skills |
-| Hook 事件清單 | 無需修改：仍為 33 個事件 | hooks |
+| Hook 事件清單 | 無需修改：當時仍為 33 個事件（v5.0 已為 35 個，第12.1章） | hooks |
 
 `check_settings.py` 對一份「把新治理鍵放錯層級」的專案設定所產生的結果（反向 fixture）：
 
@@ -7132,10 +9001,10 @@ v3.0 對既有工具的更新（第30.3、30.5章的原始碼已同步為新版�
 
 ```python
 #!/usr/bin/env python3
-"""升級到 Claude Code v2.1.300～v2.1.335 前的相容性掃描（只讀，不修改任何檔案）。
+"""升級到 Claude Code v2.1.300～v2.1.355 前的相容性掃描（只讀，不修改任何檔案）。
 
 用法：python check_upgrade.py [--env] FILE...
-  FILE   settings.json、managed-settings.json、plugin.json 或 shell／CI 腳本
+  FILE   settings.json、managed-settings.json、plugin.json、.mcp.json、workflow YAML 或 shell／CI 腳本
   --env  一併檢查目前行程的環境變數（ALL_PROXY、MCP_SDK_GENERATION 等）
 每個發現標示 BREAK（行為已改變，必須處理）或 CHECK（需人工確認）。
 結束碼：0 = 沒有 BREAK；1 = 至少一個 BREAK
@@ -7143,6 +9012,9 @@ v3.0 對既有工具的更新（第30.3、30.5章的原始碼已同步為新版�
 import argparse, json, os, re, sys
 
 FINDINGS = []
+# v5.0：v2.1.347 起 allow 規則不再涵蓋經 xargs 執行的同名指令；Changelog 舉例為 rm、sed，這裡加上同類會改檔的指令
+XARGS_CMDS = ("rm", "sed", "cp", "chmod", "chown")
+OLD_MODEL = re.compile(r'claude-(opus|sonnet)-5-5\b')
 
 
 def add(level, where, msg):
@@ -7193,6 +9065,44 @@ def check_settings(path, data):
         if isinstance(ent, dict) and "autoUpdate" not in ent and "managed" in os.path.basename(path).lower():
             add("CHECK", path, f"managed extraKnownMarketplaces.{name} 未設 autoUpdate：2026-11-30 以後的版本預設自動更新，"
                 "要固定版本請明確設 \"autoUpdate\": false")
+    # ---- v5.0：v2.1.336～v2.1.355 ----
+    allow = [r for lst, r in walk_rules(perms) if lst == "allow" and isinstance(r, str)]
+    for rule in allow:
+        m = re.match(r'^Bash\((\w+) \*\)$', rule)
+        if m and m.group(1) in XARGS_CMDS:
+            add("CHECK", path, f"allow 規則 {rule!r}：v2.1.347 起不再涵蓋經 xargs 執行的 {m.group(1)}，"
+                "會改為詢問（claude -p 中被拒）；若流程用到 xargs，請改為直接執行該指令")
+    if perms.get("defaultMode") == "acceptEdits" and not any(r.startswith("Bash(mv") or r == "Bash" for r in allow):
+        add("CHECK", path, "defaultMode=acceptEdits：v2.1.340 起每次 mv 都會詢問，無人值守時需加 allow 規則 'Bash(mv *)'")
+    if isinstance(sb, dict) and sb.get("autoAllowBashIfSandboxed") is True:
+        auto_off = "disable" in (data.get("disableAutoMode"), perms.get("disableAutoMode"))
+        if perms.get("defaultMode") == "auto":
+            add("BREAK", path, "defaultMode=auto 搭配 autoAllowBashIfSandboxed=true：v2.1.345 起 Auto Mode 照樣檢查沙箱內的 Bash，"
+                "這個鍵不再免除檢查")
+        elif not auto_off:
+            add("CHECK", path, "autoAllowBashIfSandboxed=true：v2.1.345 起在 Auto Mode 中不再自動核准，只在其他模式有效")
+    if isinstance(sb, dict) and sb.get("enabled") is True:
+        cred = sb.get("credentials") if isinstance(sb.get("credentials"), dict) else {}
+        fs = sb.get("filesystem") if isinstance(sb.get("filesystem"), dict) else {}
+        if "preset" not in cred and not fs.get("allowRead"):
+            add("CHECK", path, "sandbox.enabled=true：v2.1.341 起沙箱內指令預設讀不到 SSH、雲端等已存憑證；"
+                "需要時以 sandbox.filesystem.allowRead 逐一開放，或明確設定 sandbox.credentials.preset")
+    for event, groups in hooks.items():
+        for g in groups if isinstance(groups, list) else []:
+            for h in (g.get("hooks") or []) if isinstance(g, dict) else []:
+                if isinstance(h, dict) and h.get("type") == "mcp_tool" and "onFailure" not in h:
+                    add("CHECK", path, f"{event} 的 mcp_tool hook 未設 onFailure：Server 斷線時 v2.1.353 可能阻擋動作、"
+                        "v2.1.354 改為重試（可能執行兩次），請明確設為 block 或 continue")
+    for key in ("model", "fallbackModel", "availableModels", "modelOverrides"):
+        if key in data and OLD_MODEL.search(json.dumps(data[key])):
+            add("CHECK", path, f"{key} 固定為 5.5 模型：v2.1.354 起預設改為 5.6，但設定檔中的模型 ID 不會自動更新，請確認是否刻意固定")
+    if "xaaIdp" in data:
+        add("BREAK", path, "xaaIdp：v2.1.352 移除實驗性 XAA 登入，請刪除並改用一般 OAuth")
+    if "advisorModel" in data:
+        add("CHECK", path, "advisorModel：Advisor 已棄用，自 2027 年 1 月起關閉")
+    for name, srv in (data.get("mcpServers") or {}).items():
+        if isinstance(srv, dict) and isinstance(srv.get("oauth"), dict) and "xaa" in srv["oauth"]:
+            add("BREAK", path, f"mcpServers.{name}.oauth.xaa：v2.1.352 已移除，請刪除並改用 /mcp 的一般 OAuth 登入")
 
 
 def check_env_map(where, env):
@@ -7211,6 +9121,24 @@ def check_env_map(where, env):
     if env.get("CLAUDE_CODE_ENABLE_TELEMETRY") and not env.get("OTEL_SERVICE_NAME"):
         add("CHECK", where, "OpenTelemetry：v2.1.332 起 Desktop Code 分頁的 service.name 改為 claude-code-desktop，"
             "以 service.name 篩選的儀表板需調整，或設 OTEL_SERVICE_NAME 固定")
+    # ---- v5.0：v2.1.336～v2.1.355 ----
+    if env.get("CLAUDE_CONFIG_DIR"):
+        add("BREAK", where, "CLAUDE_CONFIG_DIR：v2.1.347 起設定後不再載入 ~/.claude 的指示；要沿用請在新目錄的 CLAUDE.md 加入"
+            " @~/.claude/CLAUDE.md，並把 rules 連結到 ~/.claude/rules")
+    if env.get("CLAUDE_CODE_ENABLE_XAA"):
+        add("BREAK", where, "CLAUDE_CODE_ENABLE_XAA：v2.1.352 已移除 XAA 登入")
+    if re.search(r'"(disabled|between_tools)"', str(env.get("CLAUDE_CODE_EXTRA_BODY", ""))):
+        add("BREAK", where, "CLAUDE_CODE_EXTRA_BODY 的 thinking 為 disabled／between_tools：v2.1.354 起 sonnet 指向 Sonnet 5.6 時會回報錯誤，"
+            "請移除該設定或固定使用 Sonnet 5.5")
+    if env.get("ANTHROPIC_AUTH_TOKEN") and env.get("ANTHROPIC_BASE_URL") and not env.get("ANTHROPIC_API_KEY"):
+        add("CHECK", where, "ANTHROPIC_AUTH_TOKEN 搭配自訂 ANTHROPIC_BASE_URL：v2.1.353 起不再自動送出 x-api-key，"
+            "Proxy 回 401 時請設 ANTHROPIC_API_KEY、apiKeyHelper 或自訂標頭")
+    if env.get("NODE_EXTRA_CA_CERTS"):
+        add("CHECK", where, "NODE_EXTRA_CA_CERTS：v2.1.347 起拒絕未標示為 CA 的根／中繼憑證，請以 openssl x509 確認 CA:TRUE；"
+            "代理規則並應比對 /v1/messages 前綴（v2.1.352）")
+    for name in ("ANTHROPIC_MODEL", "ANTHROPIC_DEFAULT_OPUS_MODEL", "ANTHROPIC_DEFAULT_SONNET_MODEL"):
+        if OLD_MODEL.search(str(env.get(name, ""))):
+            add("CHECK", where, f"{name} 固定為 5.5 模型：v2.1.354 起的 5.6 預設不會套用，請確認是否刻意固定")
 
 
 def check_script(path, text):
@@ -7236,6 +9164,33 @@ def check_script(path, text):
             add("CHECK", f"{path}:{n}", "比對 oat01- 前綴：v2.1.332 起自架 Runner 的 OAuth Token 也可能是 oat02-，請改為遮罩整個值")
         if re.search(r'/code-review\b', line) and re.search(r'clean|simplif|style|重構|整理', line, re.I):
             add("CHECK", f"{path}:{n}", "/code-review 自 v2.1.328 起只回報 bug 與 CLAUDE.md 違規，清理類建議改用 /simplify")
+        # ---- v5.0：v2.1.336～v2.1.355 ----
+        if line.lstrip().startswith("#"):
+            continue
+        headless = bool(re.search(r'\bclaude\b.*(\s-p\b|--print\b)', line))
+        if re.search(r'claude\s+mcp\s+xaa\b|\s--xaa\b', line):
+            add("BREAK", f"{path}:{n}", "claude mcp xaa／--xaa：v2.1.352 已移除，改用一般 OAuth 登入")
+        # 同一支腳本已匯入 ~/.claude/CLAUDE.md 時視為已遷移，不再回報
+        if re.search(r'\bCLAUDE_CONFIG_DIR=', line) and ".claude/CLAUDE.md" not in text:
+            add("BREAK", f"{path}:{n}", "設定 CLAUDE_CONFIG_DIR：v2.1.347 起不再載入 ~/.claude 的指示，請確認 CLAUDE.md 與 rules 已匯入新目錄")
+        if headless and re.search(r'--permission-mode[ =]acceptEdits', line) and "Bash(mv" not in line:
+            add("CHECK", f"{path}:{n}", "-p 搭配 acceptEdits：v2.1.340 起 mv 需要 allow 規則，請在 --allowedTools 加入 Bash(mv *)")
+        if headless and re.search(r'\s(--resume|-r|--continue|-c)\b', line) and "--allow-account-switch" not in line:
+            add("CHECK", f"{path}:{n}", "-p 續接 Session：v2.1.341 起（逐步推出）若該 Session 屬於其他帳號或 API Key 會停止，"
+                "確認要續接時加 --allow-account-switch 或 --fork-session")
+        if headless and re.search(r'-p\s+["\']?/[a-z]', line):
+            add("CHECK", f"{path}:{n}", "-p 執行 Skill／自訂指令：v2.1.346 起組不出提示（例如注入指令失敗）時結束碼為 1（原為 0）")
+        if headless and re.search(r'\|\|\s*true\b', line):
+            add("CHECK", f"{path}:{n}", "claude -p 後接 || true：v2.1.337／v2.1.346 起有兩種失敗會改以結束碼 1 結束，"
+                "會被這個寫法掩蓋；請保留結束碼，或以結果 JSON 判斷")
+        if re.search(r'claude\s+purge\b', line):
+            add("CHECK", f"{path}:{n}", "claude purge：v2.1.352／353 修正誤刪名稱相近專案與共用檔案的問題，請先升級再執行")
+        if "anthropics/claude-code-action" in line:
+            add("CHECK", f"{path}:{n}", "GitHub Actions：v2.1.347 起，含 $、括號等語法的唯讀 Bash 指令也需要 Bash allow 規則")
+        if re.search(r'claude\s+mcp\s+get\b', line):
+            add("CHECK", f"{path}:{n}", "claude mcp get：v2.1.346 起標頭與環境變數中的密鑰顯示為 [REDACTED]，不可再用它讀取 Token")
+        if re.search(r'claude\s+(login|logout)\b', line):
+            add("BREAK", f"{path}:{n}", "claude login／logout：v2.1.345 起只提示改用 claude auth login／logout，不再開啟 Session")
 
 
 def main():
@@ -7275,7 +9230,10 @@ if __name__ == "__main__":
 
 ```text
 $ python check_upgrade.py fixtures/v3-managed.json fixtures/v3-user.json
-BREAK=0 CHECK=0                                                          # 結束碼 0
+[CHECK] fixtures/v3-managed.json：autoAllowBashIfSandboxed=true：v2.1.345 起在 Auto Mode 中不再自動核准，只在其他模式有效
+[CHECK] fixtures/v3-managed.json：sandbox.enabled=true：v2.1.341 起沙箱內指令預設讀不到 SSH、雲端等已存憑證；…
+[CHECK] fixtures/v3-user.json：advisorModel：Advisor 已棄用，自 2027 年 1 月起關閉
+BREAK=0 CHECK=3                                                          # 結束碼 0（CHECK 為 v5.0 新增規則所產生）
 
 $ python check_upgrade.py neg/upgrade-old-managed.json neg/upgrade-old-ci.sh bad-sandbox.json bad-nosandbox.json
 [BREAK] neg/upgrade-old-managed.json：sandbox.enabled=true 但未設 autoAllowBashIfSandboxed：v2.1.324 起預設 false，沙箱內 Bash 會開始跳出權限詢問（無人值守時會被拒）
@@ -7288,7 +9246,7 @@ $ python check_upgrade.py neg/upgrade-old-managed.json neg/upgrade-old-ci.sh bad
 [CHECK] neg/upgrade-old-ci.sh:4：-p 搭配 --permission-mode auto：Auto Mode 不可用時（v2.1.323 起）改以 Manual 啟動，需核准的動作會被拒，請檢查 permission_denials
 [BREAK] bad-sandbox.json：不是合法 JSON（Expecting property name enclosed in double quotes）：含 sandbox 鍵，v2.1.323 起以 --settings 傳入會拒絕啟動
 [CHECK] bad-nosandbox.json：不是合法 JSON（Expecting property name enclosed in double quotes）：以 --settings 傳入時會被靜默略過
-BREAK=6 CHECK=4                                                          # 結束碼 1
+BREAK=6 CHECK=4                                                          # 結束碼 1（v5.0 版另多一項沙箱憑證的 CHECK）
 ```
 
 > ⚠️ **注意**：`check_upgrade.py` 的規則是從 Changelog 與官方文件整理出的「已知會改變行為的項目」，不是完整的相容性證明。它能保證這些已知項目不被漏掉；未知的變更仍要靠第33.5章的升級後實測。
@@ -7327,7 +9285,71 @@ v4.0 對既有工具的更新（第30.3、30.10章的原始碼已同步為新版
 BREAK=1 CHECK=9
 ```
 
-## 30.12 本章審查與驗證清單
+## 30.12 v5.0 工具更新：憑證、Hook 失敗行為與 v2.1.336～v2.1.355 升級規則（v5.0 新增）
+
+第29.8、30.3～30.6、30.10章的原始碼已同步為新版，變更如下：
+
+| 工具 | v5.0 新增檢查 | 依據 |
+|---|---|---|
+| `check_settings.py` | `sandbox.credentials` 子鍵與 `preset` 值；allow 中帶括號的 MCP 規則；`PreToolUse` 的 `mcp_tool` Hook 未設 `onFailure`；`Interrupt` Hook 的 `async`；`~` 開頭的 `CLAUDE_CONFIG_DIR`；已移除的 `xaaIdp`、已棄用的 `advisorModel` | settings-reference、hooks、Changelog、本次 `claude doctor` 實測 |
+| `check_agents.py` | frontmatter 超過 64 KB（v2.1.340 起不載入） | Changelog |
+| `check_mcp.py` | 已移除的 `oauth.xaa` | Changelog v2.1.352 |
+| `check_flags.py` | 修正缺陷：舊版不接受大寫字母，`--allowedTools` 只取到 `--allowed`，因此抓不到 `--allowedTool` 這類錯字 | 反向測試 |
+| `check_upgrade.py` | v2.1.336～v2.1.355 規則（下表） | Changelog |
+| `gate_result.py` | `num_turns` 為 0 時失敗；提示 `earlier_results` | 第29.10章實測 |
+
+`settings-keys.txt` 由 255 列增為 266 列，沒有移除任何鍵。新增 11 個：`allowedAdminConsoleOrgUUIDs`、`allowMobileSimulatorToolsOutsideSandbox`、`allowNestedModelAccessUnderForceLogin`、`customHeadersHelper`、`desktopMcpServersListScope`、`inferenceIdpOidc`、`precomputeCompactionEnabled`、`sandbox.allowNewRepositories`、`sandbox.credentials.preset`、`sandbox.filesystem.ask`、`showNotificationPreviews`。
+
+另有 5 個鍵只見於 Changelog，官方 Settings index 尚未收錄：`lockedEffortLevel`、`pluginRedirects`、`permissions.webFetchAllowRulesSkipAsk`、`sandbox.allowManagedExcludedCommandsOnly`、`sandbox.network.allowLocalPorts`。工具接受它們，但會提醒你查證，避免把「文件還沒寫」誤判為「鍵名打錯」。
+
+**`check_upgrade.py` 新增規則**：
+
+| 等級 | 偵測條件 | 版本 |
+|---|---|---|
+| BREAK | `defaultMode: auto` 搭配 `autoAllowBashIfSandboxed: true` | v2.1.345 |
+| BREAK | `CLAUDE_CONFIG_DIR`（腳本已匯入 `~/.claude/CLAUDE.md` 時不報） | v2.1.347 |
+| BREAK | `xaaIdp`、`oauth.xaa`、`CLAUDE_CODE_ENABLE_XAA`、`claude mcp xaa`、`--xaa` | v2.1.352 |
+| BREAK | `CLAUDE_CODE_EXTRA_BODY` 把 thinking 設為 `disabled` 或 `between_tools` | v2.1.354 |
+| BREAK | `claude login`、`claude logout` | v2.1.345 |
+| CHECK | allow 含 `Bash(rm *)`、`Bash(sed *)` 等會改檔的規則（`xargs` 不再涵蓋） | v2.1.347 |
+| CHECK | `acceptEdits` 但沒有 `mv` 規則（設定檔與 `-p` 指令） | v2.1.340 |
+| CHECK | 未關閉 Auto Mode 而設定 `autoAllowBashIfSandboxed: true` | v2.1.345 |
+| CHECK | 啟用 Sandbox 但未處理憑證讀取 | v2.1.341 |
+| CHECK | `mcp_tool` Hook 未設 `onFailure` | v2.1.353／v2.1.354 |
+| CHECK | 固定為 5.5 的模型；`advisorModel` | v2.1.354／官方設定頁 |
+| CHECK | 自訂 `ANTHROPIC_BASE_URL` 搭配 `ANTHROPIC_AUTH_TOKEN`；`NODE_EXTRA_CA_CERTS` | v2.1.353／v2.1.347 |
+| CHECK | `-p` 續接 Session、`-p` 執行 Skill、`claude -p … \|\| true` | v2.1.341／v2.1.346 |
+| CHECK | `claude mcp get`、`claude purge`、使用 `claude-code-action` 的 workflow | v2.1.346／v2.1.352／v2.1.347 |
+
+CHECK 表示「可能受影響，需要人判斷」。例如工具看得到 `Bash(rm *)`，卻無法得知 Claude 會不會用 `xargs` 呼叫它；第33章把同一項列為 BREAK，是針對確實依賴該行為的流程。
+
+**測試結果**：v3.0～v5.0 的 fixture、三份 `claude -p` 實測輸出，以及第33章的遷移範例共 42 項，全部符合預期（`PASS=42 FAIL=0`）。反向 fixture 的輸出節錄：
+
+```text
+$ python check_settings.py --scope project neg/v5/settings-bad.json
+[FAIL] neg/v5/settings-bad.json
+   錯誤：'xaaIdp' 已移除（v2.1.352 移除實驗性 XAA 登入），寫了也不會生效
+   錯誤：sandbox.credentials.preset 值 'strict' 不合法，只能是 standard 或 none
+   錯誤：sandbox.credentials 底下未知鍵 'file'
+   錯誤：permissions.allow 的 MCP 規則不可帶括號：'mcp__github__create_pull_request(repo:acme*)'（參數比對只支援 deny／ask，v2.1.352+），整條會被略過
+   警告：lockedEffortLevel 只見於 v2.1.340 Changelog，官方 Settings index 尚未收錄，請以 claude doctor 與實測確認
+
+$ python check_upgrade.py neg/v5/mcp-xaa.json
+[BREAK] neg/v5/mcp-xaa.json：mcpServers.corp.oauth.xaa：v2.1.352 已移除，請刪除並改用 /mcp 的一般 OAuth 登入
+BREAK=1 CHECK=0                                                          # 結束碼 1
+
+$ python check_flags.py --known help -- neg/v5/flags-typo.md
+neg/v5/flags-typo.md：旗標 1 個，已知 0 個，未知 1 個
+   第 1 行：--allowedTool
+```
+
+**文件互相矛盾時怎麼判斷**：官方 Permissions 頁仍寫「設定檔中帶括號的 `mcp__` 規則一律略過」，v2.1.352 Changelog 則說 deny 與 ask 已支援。以 v2.1.357 的 `claude doctor` 做對照，同一條規則放在 `deny` 沒有錯誤，放在 `allow` 則列為無效，因此檢查規則採用後者。這只證明規則**被接受**；要證明**真的會擋**，仍須以實際的 MCP 呼叫測試。
+
+第17章另提供 `check_approvals.py`，用來檢查 Claude Approvals 政策檔中可能無人審查的寫法。
+
+> **📌 實務建議**：從 v4.0 升級工具時，`settings-keys.txt` 與所有 `.py` 要一起更新，再重跑反向 fixture。只更新程式而沿用舊清單，新鍵會被誤報為未知鍵。
+
+## 30.13 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -7338,12 +9360,14 @@ BREAK=1 CHECK=9
 | 升級前掃描 | 升級後才發現 Sandbox 開始詢問、代理失效 | 升級前以 `check_upgrade.py` 掃描所有設定與 CI 腳本，處理所有 BREAK | 以第30.10章的反向 fixture 執行，確認 BREAK 數量與結束碼 1 |
 | 已移除與棄用的鍵 | 以為鍵還列在 Settings reference 就代表有效 | 官方仍列出部分已移除的鍵（例如 `taskOutputMaxChars`），檢查工具需另外維護移除／棄用對照表 | 以 `neg/v3-project-bad.json` 執行 `check_settings.py`，確認對已移除鍵報錯 |
 | 設定層級檢查 | 只檢查鍵名是否存在，不檢查寫在哪個檔案 | 依 Settings index 的 Scope 欄檢查 | 以 `neg/v4/project-misplaced.json` 反向測試，確認出現 Scope 警告 |
+| 檢查工具本身的缺陷 | 沒有未知項目就認定文件正確 | 為每個比對規則放入「只差一個字」的反向案例 | 以 `--allowedTool` 執行 `check_flags.py`，必須回報未知旗標 |
+| 文件與 Changelog 不一致 | 挑一份照抄 | 以 `claude doctor` 或最小案例做對照，並記錄測試版本 | 要求附上「應接受」與「應拒絕」兩組輸出 |
 
 ---
 
 # 第 31 章 Code Mode 與 Advisor：實驗性功能的導入評估
 
-> **本章目標**：讀完本章，你能說明 Code Mode 與 Advisor 各自改變了什麼、需要哪些條件、有哪些限制；能為組織寫出「試點或封鎖」的政策與對應設定；並能為 Code Mode 建立可被測試的 Hook 防線。兩者都標示為**實驗性**，任何版本都可能改變或移除，本章的建議以「可回退」為前提。
+> **本章目標**：讀完本章，你能說明 Code Mode 與 Advisor 各自改變了什麼、需要哪些條件、有哪些限制；能為組織寫出「試點或封鎖」的政策與對應設定；並能為 Code Mode 建立可被測試的 Hook 防線。Code Mode 仍為**實驗性**，任何版本都可能改變或移除；**Advisor 已宣告棄用，將於 2027 年 1 月停用**（見本章的 v5.0 變更一節），不應再列入新的導入計畫。本章的建議以「可回退」為前提。
 
 ## 31.1 Code Mode 是什麼
 
@@ -7363,14 +9387,14 @@ await edit(target, "maxAttempts: 3", "maxAttempts: 5");
 | 條件 | 要求 |
 |---|---|
 | 版本 | v2.1.323 以上（與 Agent Teams 併用需 v2.1.326 以上），且為 native build |
-| 帳號與供應商 | Claude 訂閱或 Console 帳號，**直接連 Anthropic API**；Gateway、Bedrock、Claude Platform on AWS、Google Cloud（兩種）、Foundry 皆不可 |
-| 組織 | 未使用 HIPAA 設定或 Zero Data Retention |
-| 模型 | Opus 5.5、Sonnet 5.5、Haiku 5.5 或 Fable 5.2 |
+| 帳號與供應商 | Claude 訂閱、Console 帳號，或 Bedrock、Google Cloud、Foundry 等雲端供應商（需 v2.1.331+）；經 Gateway 不可用 |
+| 組織 | 未使用 HIPAA 設定（Zero Data Retention 已不在官方限制之列） |
+| 模型 | Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2 或更新的模型 |
 | 介面 | 終端機的互動 `claude` Session；`-p`、Agent SDK、VS Code 面板、Desktop、雲端 Session 都不支援 |
 | Windows | 需安裝 Git for Windows |
-| 其他設定 | `apiKeyHelper`、OpenTelemetry 匯出、`DISABLE_TELEMETRY`（關閉 feature flag 擷取）會讓 Code Mode 無法啟動 |
+| 其他設定 | 直連 Anthropic 時使用 `apiKeyHelper` 會讓 Code Mode 無法啟動；開啟 OpenTelemetry 或關閉 feature flag 擷取時需 v2.1.329+，開啟 tracing 需 v2.1.333+ |
 
-**限制**：Code Mode Session 只能在終端機、且 Code Mode 開啟時才能 resume；不能移到 Desktop 或轉為背景 Session，`/fork` 也不能啟動背景副本；不能使用 Remote Control、Claude in Chrome 與 Computer Use；等待中的程式碼最多執行 10 分鐘（背景執行最多 2 小時，需以 Auto 或 bypassPermissions 模式啟動）。
+**限制**：不能移到 Desktop；不能使用 Claude in Chrome、Computer Use 與 MCP events；在 Code Mode 關閉的環境恢復這類 Session 時，v2.1.339 起通常會永久改用一般工具（更早版本直接拒絕）；Remote Control、`/background`、`/fork` 的支援見本章的 v5.0 變更一節；等待中的程式碼最多執行 10 分鐘（背景執行最多 2 小時，需以 Auto 或 bypassPermissions 模式啟動）。
 
 **開啟與關閉**：以環境變數 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` 開啟，只認 shell、使用者設定與 `--settings`（**專案與 Managed 設定不能替你開啟**）；任何來源（含 Managed）設為 `0` 都會讓它保持關閉。
 
@@ -7421,11 +9445,13 @@ Code Mode 不會繞過權限系統，但**審查的粒度改變了**：
 3. 只在非正式環境的 repo 使用；需要背景執行的長時間程式碼，評估是否接受 Auto 或 bypassPermissions 模式的風險
 4. 每週回報：任務類型、工具呼叫數變化、被 Hook 攔下的次數、是否發生「分類器看不到執行期值」的案例
 
-> **📌 實務建議**：Code Mode 需要 feature flag 擷取，且與 OpenTelemetry 匯出互斥——**這代表試點期間試點者的 Session 不會出現在你的 OTel 儀表板**。若稽核政策要求所有 Session 都必須有遙測，就只能封鎖。
+> **📌 實務建議**：v2.1.329 以前 Code Mode 與 OpenTelemetry 匯出互斥，試點 Session 不會出現在儀表板。v2.1.329 起可以並用，而且程式碼中的每個工具呼叫都有自己的事件。**請把試點版本下限設為 v2.1.333**（tracing 也支援），並在試點第一天確認儀表板收得到資料。
 
 ## 31.5 Advisor 工具
 
-**Advisor**（實驗性）讓 Session 的主模型在關鍵時刻向一個更強（或同級）的 Advisor 模型諮詢：通常是在決定方法之前、錯誤反覆出現時，以及宣告完成之前。適合「大部分回合是例行工作、但計畫品質決定成敗」的長任務，例如大型重構、反覆出現的除錯。
+> ⚠️ **已棄用**：官方建議改以 `/model` 選擇單一較強的模型。以下內容只供盤點既有設定時參考，停用日期與移轉步驟見本章的 v5.0 變更一節。
+
+**Advisor** 讓 Session 的主模型在關鍵時刻向一個更強（或同級）的 Advisor 模型諮詢：通常是在決定方法之前、錯誤反覆出現時，以及宣告完成之前。適合「大部分回合是例行工作、但計畫品質決定成敗」的長任務，例如大型重構、反覆出現的除錯。
 
 | 項目 | 說明 |
 |---|---|
@@ -7450,12 +9476,12 @@ Code Mode 不會繞過權限系統，但**審查的粒度改變了**：
 
 | 評估項目 | Code Mode | Advisor |
 |---|---|---|
-| 供應商是否支援 | 只支援直連 Anthropic API | Anthropic API、Claude Platform on AWS、Google Cloud（Anthropic 代管） |
-| 與遙測政策是否衝突 | **是**：不能與 OTel 匯出、`DISABLE_TELEMETRY` 併用 | 否 |
+| 供應商是否支援 | 直連 Anthropic API；雲端供應商需 v2.1.331+；Gateway 不支援 | Anthropic API、Claude Platform on AWS、Google Cloud（Anthropic 代管） |
+| 與遙測政策是否衝突 | v2.1.329 起否（更早版本不能與 OTel 匯出併用） | 否 |
 | 是否改變權限審查粒度 | 是：Auto 模式審查整段程式碼 | 否 |
 | 是否需要新 Hook | 是：`REPL` matcher | 否 |
 | 成本影響 | 可能減少回合數 | 增加 Advisor Token |
-| 建議預設 | Managed 封鎖，小規模試點 | 個人選用，白名單控管 Advisor 模型 |
+| 建議預設 | Managed 封鎖，小規模試點 | **不再導入**；既有設定於 2027-01 前移除 |
 
 ## 31.7 Code Mode 與 Advisor 的 v4.0 變更（v4.0 新增）
 
@@ -7488,16 +9514,52 @@ Code Mode 不會繞過權限系統，但**審查的粒度改變了**：
 }
 ```
 
-## 31.8 本章審查與驗證清單
+## 31.8 Advisor 退役與 Code Mode 的 v5.0 變更（v5.0 新增）
+
+### Advisor 停用時程與移轉
+
+| 帳號類型 | 停用日期（UTC） |
+|---|---|
+| Claude 訂閱、Anthropic Console | 2027-01-05 |
+| 透過 AWS Marketplace 計費的 Enterprise 組織 | 2027-01-20 |
+| Claude Platform on AWS、Google Cloud（Anthropic 代管） | 2027-01-20，適用 v2.1.353 以上；更舊的版本需自行關閉 |
+
+**移轉步驟**：
+
+1. **盤點**：找出仍設定 `advisorModel` 或使用 `--advisor` 的檔案。
+
+   ```bash
+   grep -rnE '"advisorModel"|--advisor' .claude ~/.claude/settings.json scripts .github
+   ```
+
+2. **改用單一較強的主模型**：移除 `advisorModel`，把需要高品質規劃的工作改以 `/model` 選擇較強的模型，並先在 Plan 模式審查計畫（第6章）。
+3. **把「獨立複核」移到流程中**：以 `/code-review` 與 CI 必要檢查取代，因為這些步驟可以強制、也留有紀錄。
+4. **驗證**：重新執行步驟 1 的指令，結果應為 0 筆；新開 Session 執行 `/status`，確認使用的主模型。
+
+確有過渡需要時，v2.1.353 以上可設環境變數 `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1` 延後，再重新啟動。這是暫時措施，請同時登記移除日期。
+
+### Code Mode
+
+| 變更 | 版本 | 影響與做法 |
+|---|---|---|
+| 在 Code Mode 關閉的環境恢復 Code Mode Session，通常會永久改用一般工具，不再被拒 | v2.1.339 | 封鎖政策生效後，使用者仍可接續舊對話 |
+| Changelog 記載加入 Remote Control、`/background`、`/fork` | v2.1.339 | 官方 Code Mode 頁仍列為不支援（2026-12 查證），**兩處說法不一致，待確認**；導入前以實際帳號測試 |
+| 支援的模型擴大為「5.5 世代或更新」 | 官方現行說明 | 5.6 模型也在範圍內 |
+| 檢查或遮罩程式碼輸出 | 官方現行說明 | 使用 matcher 為 `REPL` 的 `PostToolUse` Hook，背景程式碼結束時同樣會執行 |
+
+> **📌 實務建議**：政策文件請把 Code Mode 與 Advisor 拆成兩條。前者是「試點或封鎖」，後者是「限期移除」，負責人與完成日期都不同。
+
+## 31.9 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
 | Code Mode 政策設定 | 在 repo 的 `.claude/settings.json` 寫 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE: "1"` 讓全員開啟 | 專案與 Managed 設定都不能開啟；Managed 只能以 `0` 封鎖 | `check_settings.py --scope project` 會警告；以一般帳號啟動確認沒有出現 Code Mode 提示 |
 | Code Mode 的 Hook | 只靠 `Bash` Hook，或以為 `REPL` Hook 可攔住所有危險程式碼 | `Bash` Hook 處理複合指令＋`REPL` Hook 審查程式碼＋Sandbox 作為真正邊界 | 執行 `test_repl_hook.sh` 正反向測試；以 `Ctrl+O` 展開 Code 列人工檢視 |
-| Code Mode 與遙測 | 宣稱「試點期間的 Session 都有 OTel 紀錄」 | Code Mode 無法與 OTel 匯出併用，試點 Session 沒有遙測 | 在試點者的 Session 執行 `/status`，確認遙測與 Code Mode 狀態 |
+| Code Mode 與遙測 | 沿用「Code Mode 無法與 OTel 併用」的舊說法，或未驗證就宣稱都有紀錄 | v2.1.329+ 可併用，tracing 需 v2.1.333+ | 在試點者的 Session 執行 `/status` 確認版本，並到遙測後端查詢該 Session 的工具事件 |
 | Advisor 設定 | 在 Bedrock 環境設定 `advisorModel` 期待生效 | Advisor 只支援 Anthropic API、Claude Platform on AWS、Google Cloud（Anthropic 代管） | Session 啟動時是否出現「Advisor Tool (experimental) is on」通知；`/advisor` 印出目前設定 |
 | Advisor 的角色 | 把 Advisor 當成品質保證，取消人工 Review | Advisor 只是模型自行決定何時諮詢的輔助 | 確認 PR 流程與 CI 關卡沒有因導入 Advisor 而移除 |
 | Code Mode 的護欄 Hook | 沿用 v2.1.328 以前的設定，沒有 `onFailure` | 加 `"onFailure": "block"`，否則 Hook 出錯時腳本照常呼叫工具 | `python check_settings.py` 檢查 Hook 結構；以讓 Hook 結束碼 1 的方式測試，確認仍被擋 |
+| Advisor 建議 | 仍建議以「Sonnet＋Opus Advisor」作為新專案的標準組合 | 改用單一較強模型；Advisor 於 2027-01 停用 | `grep` 找不到 `advisorModel`；`/status` 顯示預期的主模型 |
 
 ---
 
@@ -7542,7 +9604,7 @@ flowchart TD
 
 | 元件 | 症狀 | 檢查 |
 |---|---|---|
-| MCP | 專案 Server 沒出現 | 一次性核准被拒過 → `claude mcp reset-project-choices` 後重啟並核准 |
+| MCP | 專案 Server 沒出現 | `/mcp` 顯示等待核准 → 重啟 Claude Code 並核准；曾經拒絕 → 先執行 `claude mcp reset-project-choices` 再重啟並核准 |
 | MCP | 某些目錄啟動就失敗 | `command`／`args` 用了相對路徑，會依啟動目錄解析 → 改絕對路徑 |
 | MCP | 已連線但 0 個工具 | `/mcp` 選 Reconnect；仍為 0 則 `claude --debug=mcp`，讀 `~/.claude/debug/<session-id>.txt` 中 Server 的 stderr |
 | MCP | 環境變數沒傳進 Server | Server 設定沒寫 `env`，且 Claude Code 傳給 stdio Server 的環境已移除部分敏感變數 |
@@ -7586,7 +9648,8 @@ Remove-Item Env:CLAUDE_CONFIG_DIR
 | 子 Agent 忽略 CLAUDE.md | 內建 Explore／Plan 不讀；自訂子 Agent 設了 `omitClaudeMd` | 把約束寫進委派 Prompt |
 | `.mcp.json` 的 Server 從不載入 | 放在 `.claude/` 下，或用了 VS Code 的 `servers` 鍵 | repo 根目錄 `.mcp.json`，鍵為 `mcpServers` |
 | 在 `settings.json` 寫 `mcpServers` 沒作用 | `settings.json` 不讀這個鍵 | 用 `.mcp.json` 或 `claude mcp add --scope user` |
-| `Bash(rm *)` 擋不住 `/bin/rm` 或 `find -delete` | Bash 規則比對指令字串，不是實際執行檔 | 以 `PreToolUse` Hook 或 Sandbox 限制 |
+| `Bash(rm *)` 擋不住 `/bin/rm` 或 `find -delete` | Bash 規則比對指令字串，不是實際執行檔 | 以 `PreToolUse` Hook 檢查；需要限制可寫入的路徑時再加 Sandbox |
+| `CLAUDE_CONFIG_DIR` 設定後個人指示消失 | v2.1.347 起不再載入 `~/.claude` 的指示 | 在新目錄的 `CLAUDE.md` 匯入 `@~/.claude/CLAUDE.md`，並連結 `rules`（第33.7章） |
 | **（v3.0 實測）拼錯的頂層鍵（如 `permisions`）** | `claude doctor` 與 `/status` **都不會報**，整個區段靜默無效 | 以 `check_settings.py` 檢查未知鍵（第30.3章） |
 | **（v3.0 實測）`claude doctor` 回報 Invalid settings 但腳本判定成功** | `claude doctor` 在設定檔是無效 JSON 時**結束碼仍為 0** | 腳本要檢查輸出中的「Invalid settings」，不能只看結束碼 |
 
@@ -7597,10 +9660,10 @@ Remove-Item Env:CLAUDE_CONFIG_DIR
 ```bash
 #!/usr/bin/env bash
 # claude-healthcheck.sh：不呼叫模型、不修改任何檔案的本機健康檢查
-# 用法：[PYTHON=python] bash claude-healthcheck.sh [最低版本，預設 2.1.325] [檢查工具目錄，預設 ./checkers]
+# 用法：[PYTHON=python] bash claude-healthcheck.sh [最低版本，預設 2.1.355] [檢查工具目錄，預設 ./checkers]
 # 結束碼：0 = 全部通過；1 = 至少一項 FAIL
 set -u
-MIN="${1:-2.1.325}"
+MIN="${1:-2.1.355}"
 CHK="${2:-./checkers}"
 PY="${PYTHON:-python3}"   # Windows 上 python3 可能是 Store 佔位程式，可設 PYTHON=python
 export PYTHONIOENCODING=utf-8
@@ -7693,9 +9756,44 @@ RESULT=FAIL                                   # 結束碼 1
 | `/status` 的 Setting sources 會略過空檔案，`--settings` 傳入的設定顯示為 `Command line arguments` | 官方 settings 頁 | 第32.1章的判讀依此更新 |
 | `~/.claude.json` 在磁碟 I/O 錯誤、網路檔案鎖或磁碟滿時被重設為預設值 | v2.1.329～v2.1.335 修正 | 把 `~/.claude.json` 放在網路磁碟的環境請升級到 v2.1.335 |
 
-> **📌 實務建議**：第32.6章的 `claude-healthcheck.sh` 把版本下限參數改為 `2.1.335`（`bash claude-healthcheck.sh 2.1.335`），並在 CI 中加跑第29.9章的設定預檢。
+> **📌 實務建議**：第32.6章的 `claude-healthcheck.sh` 自 v5.0 起預設版本下限為 2.1.355；團隊採用其他下限時以第一個參數指定，並在 CI 中加跑第29.9章的設定預檢。
 
-## 32.8 本章審查與驗證清單
+## 32.8 診斷工具的 v5.0 補充（v5.0 新增）
+
+| 變更 | 版本 | 用法 |
+|---|---|---|
+| `claude doctor` 對 macOS／Linux 上 Windows 格式的 Sandbox 路徑，以及覆蓋個人設定的 Managed `sandbox.enabled: false` 提出警告 | v2.1.353 | Sandbox 沒有依預期啟用時先看這裡 |
+| `claude doctor` 新增 Claude in Chrome 段落，被政策停用時列出政策鍵名 | v2.1.353 | 不必再逐一檢查 Managed 設定 |
+| Shell 啟動過慢、macOS 檔案監看服務佔用過多記憶體時警告 | v2.1.352 | 啟動延遲的第一個檢查點 |
+| `CLAUDE_CONFIG_DIR` 以 `~` 開頭時，啟動時警告 | v2.1.352 | 改用 `$HOME` 或絕對路徑，否則每個專案各自產生設定資料夾 |
+| `MEMORY.md` 超過 200 行或 25 KB 的載入上限時，啟動警告並在 `/status` 顯示 | v2.1.354 | 精簡或拆分記憶檔 |
+| frontmatter 超過 64 KB 的 Skill、指令與 Agent 不載入，`/status` 列出檔名 | v2.1.340 | 元件「消失」時檢查 |
+| 無效的 Managed `sandbox` 值不再被忽略，可能限制指令或阻止啟動 | v2.1.345 公告（自 v2.1.283 起） | 部署前先以 `claude doctor` 與第30章工具檢查 |
+| `CLAUDE_CODE_RESTORE_CONFIG_FROM_BACKUP`：`claude -p` 遇到損壞的 `~/.claude.json` 時，從最新的良好備份還原 | v2.1.348 | 只在無人值守的 Runner 考慮，還原後仍要查明損壞原因 |
+| `/release-notes` 改名為 `/changelog`，可搜尋；舊名稱仍可用 | v2.1.345 | 升級後先搜尋受影響的功能名稱 |
+
+**v5.0 實測**（本機 v2.1.357，`claude doctor` 不呼叫模型）：
+
+| 情境 | 輸出 | 結束碼 |
+|---|---|---|
+| `cleanupPeriodDays` 寫成字串 | `Invalid settings` 列出檔案、鍵名與「Expected number, but received string」 | **0** |
+| deny 規則 `Bash(ls) x` | 列為無效規則並說明已略過 | **0** |
+| allow 規則 `mcp__github__create_pull_request(repo:acme*)` | 列為無效規則：MCP 的括號只支援 deny 與 ask | **0** |
+| 同一條規則改放 deny（對照組） | 沒有 `Invalid settings` 段落 | 0 |
+
+結論與 v3.0 相同：**`claude doctor` 發現無效設定時，結束碼仍是 0**，自動化必須檢查輸出文字。
+
+**人工驗證步驟**：
+
+```bash
+# 在用完即丟的資料夾中放入一份錯誤設定，確認診斷流程抓得到
+d=$(mktemp -d) && cd "$d" && git init -q . && mkdir .claude
+printf '%s\n' '{"cleanupPeriodDays":"30"}' > .claude/settings.json
+claude doctor < /dev/null > doctor.log 2>&1; echo "結束碼 $?"     # 預期 0
+grep -A3 'Invalid settings' doctor.log                          # 預期列出 cleanupPeriodDays
+```
+
+## 32.9 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -7703,6 +9801,8 @@ RESULT=FAIL                                   # 結束碼 1
 | 健康檢查腳本 | 以 `claude doctor` 的結束碼判斷設定是否有效 | 檢查輸出中的「Invalid settings」，並以 `check_settings.py` 補抓拼錯的鍵 | 放一份尾逗號的設定檔，確認腳本回報 FAIL |
 | 乾淨設定測試 | 在 PowerShell 設了 `CLAUDE_CONFIG_DIR` 後忘記還原 | 測試後 `Remove-Item Env:CLAUDE_CONFIG_DIR` | 在同一視窗執行 `claude auth status`，確認 `configDirectory` 已回到原處 |
 | 診斷結論 | 以 `--safe-mode` 正常就斷定「Managed 設定沒問題」 | Safe mode 仍套用 Managed Hook 與政策；Managed 問題要看 `/status` | 在 Safe mode 中執行 `/status` 確認 Managed 來源 |
+| Sandbox 診斷 | 只確認 `sandbox.enabled` 為 `true` | 檢查 `claude doctor` 的 Sandbox 警告與 Managed 是否覆蓋個人設定 | 在 Session 中執行一個應被限制的指令，確認被擋 |
+| `CLAUDE_CONFIG_DIR` 設定 | 寫成 `"~/dir"`，或切換後沒確認個人指示 | 使用 `$HOME`，並明確匯入需要的 `CLAUDE.md` | 切換後執行 `/memory`，核對載入的檔案清單 |
 
 ---
 
@@ -7892,7 +9992,92 @@ claude -p "$PROMPT" --allowedTools "Read,Bash(npm test)" --permission-mode defau
 | 背景 Session | 執行 `claude respawn --all` 後都使用新版 | `claude agents` 列表 |
 | VS Code／Desktop | 擴充套件與 Desktop 內建引擎的版本都在區間內 | `code --list-extensions --show-versions`；Code 分頁 `/status` |
 
-## 33.7 本章審查與驗證清單
+## 33.7 v2.1.336～v2.1.355 升級指引（v5.0 新增）
+
+**風險分級**：
+
+| 等級 | 項目 | 受影響的對象 | 處理方式 |
+|---|---|---|---|
+| BREAK | `xargs` 執行的指令不再適用 `Bash(rm *)` 類 allow 規則（v2.1.347） | CI 腳本、清理腳本 | 把動作收進可審查的腳本，只允許該腳本（見遷移範例一） |
+| BREAK | `acceptEdits` 對每個 `mv` 都詢問（v2.1.340） | 排程、背景與 Headless 流程 | 只在需要搬移檔案的流程加入範圍明確的 `mv` 規則 |
+| BREAK | 設定 `CLAUDE_CONFIG_DIR` 後不載入 `~/.claude` 指示（v2.1.347） | 分離多個設定檔的使用者、容器映像 | 在新目錄的 `CLAUDE.md` 匯入，並連結 `rules` |
+| BREAK | TLS 拒絕未標示為 CA 的根／中繼憑證（v2.1.347） | 使用自簽憑證或 TLS 檢查代理的企業 | 重新簽發憑證並移除舊憑證 |
+| BREAK | Agent SDK 與 GitHub Actions 中，含 `$`、括號等語法的唯讀 Bash 指令需要允許（v2.1.347） | CI、SDK 應用 | 補上 `Bash` allow 規則，或由應用程式核准 |
+| BREAK | 移除 `claude mcp xaa`、`--xaa`、`oauth.xaa`、`xaaIdp`（v2.1.352） | 試用過該實驗功能的組織 | 刪除設定，改用 `/mcp` 的 OAuth 登入 |
+| BREAK | 自訂 `ANTHROPIC_BASE_URL` 搭配 `ANTHROPIC_AUTH_TOKEN` 時不再自動送 `x-api-key`（v2.1.353） | LLM Gateway | 代理回 401 時，明確設定 `ANTHROPIC_API_KEY`、`apiKeyHelper` 或自訂標頭 |
+| CHECK | 預設模型改為 5.6、effort 從 `medium` 開始（v2.1.354） | 所有人，尤其是比較成本或品質基準的團隊 | 先試點；需要固定時以環境變數或完整模型 ID 指定 |
+| CHECK | Auto Mode 下 `autoAllowBashIfSandboxed` 不再核准（v2.1.345）；沙箱內預設讀不到登入資料（v2.1.341） | 啟用 Sandbox 的團隊 | 依第19章調整憑證規則 |
+| CHECK | `claude -p` 在兩種情況改以結束碼 1 結束（v2.1.337／v2.1.346） | CI | 保留失敗並修正原因，不要用 `\|\| true` 掩蓋 |
+| BREAK（Linux） | Sandbox 固定使用系統的 `bwrap`、`socat`，不再採用 `PATH` 中較前面的版本（v2.1.346） | 自行編譯或放在自訂路徑的主機 | 以 Managed 的 `sandbox.bwrapPath`、`sandbox.socatPath` 指定 |
+| 建議升級 | `claude purge` 可能刪到名稱相近專案的 Session（v2.1.352 修正）與共用檔案（v2.1.353 修正）；`/rewind` 可能覆寫或刪除只有前一段對話改過的檔案（v2.1.354 修正） | 所有人 | 版本下限設為 2.1.355；升級前不要執行 `claude purge` |
+| CHECK | `claude mcp get` 隱藏機密標頭與環境變數（v2.1.346） | 解析其輸出的腳本 | 改從密鑰管理服務取得，不要從 CLI 輸出讀取 |
+| CHECK | 續接他人帳號或 API Key 的 Session 會停止（v2.1.341 起逐步推出） | 共用 Session 的自動化 | 使用同一身分，或在確認後加 `--allow-account-switch` |
+| CHECK | 部分訂閱方案的請求使用 `/v1/messages/` 子路徑（v2.1.352；公告 2027-01-05 以後擴及所有付費訂閱） | 有代理或自訂 CA 的組織 | 代理規則改為比對 `/v1/messages` 前綴 |
+
+**升級前掃描**：用第30章更新後的 `check_upgrade.py` 掃描，再以下列指令找出工具不易判斷的地方：
+
+```bash
+python check_upgrade.py --env ci/*.sh .claude/settings.json /etc/claude-code/managed-settings.json
+
+# 人工複查：搬移、xargs 與改變設定目錄的位置（沒有結果時 grep 結束碼為 1，屬正常）
+grep -rnE 'xargs|CLAUDE_CONFIG_DIR|\|\| true' ci/ scripts/ .github/ || true
+```
+
+**遷移範例一：清理腳本**。舊寫法依賴 `Bash(rm *)` 涵蓋 `xargs`：
+
+```bash
+# 舊：v2.1.347 起，在 Claude 執行時會改為詢問；claude -p 則被拒
+find build -name '*.tmp' -print0 | xargs -0 rm -f
+```
+
+不要為了恢復舊行為而放寬 allow 規則。把清理動作寫成可審查的腳本，只允許執行那一支：
+
+```bash
+#!/usr/bin/env bash
+# scripts/clean-build.sh：只刪除 build/ 底下的 .tmp，範圍寫死在腳本內
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+[ -d build ] || exit 0
+find build -type f -name '*.tmp' -delete
+```
+
+```json
+{
+  "permissions": {
+    "allow": ["Bash(./scripts/clean-build.sh)"]
+  }
+}
+```
+
+**遷移範例二：分離設定目錄**。先依第11.11章的腳本，把原本依賴的個人指示匯入新目錄，再切換 `CLAUDE_CONFIG_DIR`；若該帳號本來就不應帶入個人指示，則不需要匯入。
+
+**遷移範例三：暫時固定模型**。需要維持評估基準時，在使用者或 Managed 設定指定版本，並為它設定移除期限：
+
+```json
+{
+  "requiredMinimumVersion": "2.1.355",
+  "env": {
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5"
+  }
+}
+```
+
+**憑證檢查**：以第3.12章的腳本逐一確認企業根憑證與中繼憑證標示為 `CA:TRUE`；出現 `FAIL` 的憑證要在升級前重新簽發。
+
+**升級後實測**（在第33.5、33.6章項目之外再加）：
+
+| 項目 | 預期 | 判斷依據 |
+|---|---|---|
+| 模型與 effort | 使用團隊核准的模型與等級 | Session 內 `/status`；`-p` JSON 的 `modelUsage` |
+| 清理與搬移流程 | 只有核准的腳本能執行，其他仍被拒 | `permission_denials`；另跑一個**應該被拒**的指令作對照 |
+| 個人指示 | 切換 `CLAUDE_CONFIG_DIR` 後仍載入 | `/memory` 列出的檔案 |
+| 企業網路 | 登入與模型請求都成功 | `claude doctor`；代理紀錄沒有 `/v1/messages/` 被擋 |
+| Sandbox | 需要的登入可用、不需要的仍讀不到 | 第19章的驗證步驟 |
+
+**回退**：v2.1.353 公告，原生安裝自 2027-01-06 起，發布通道若退回 v2.1.353 之前的版本，本機會停留在現有版本。因此回退計畫要寫明確指令 `claude install <version>`，不能假設通道會自動帶回舊版。
+
+## 33.8 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -7901,6 +10086,8 @@ claude -p "$PROMPT" --allowedTools "Read,Bash(npm test)" --permission-mode defau
 | 升級驗收 | 以「升級後大家沒抱怨」當作驗收 | 33.5 的四項實測＋結果 JSON 存檔 | 檢查升級工單是否附上結果 JSON 與 `gate_result.py` 輸出 |
 | 版本區間 | 直接把 `minimumVersion` 拉到最新版 | 試點與實測通過後再調整，並保留回退版本 | 檢查 Managed 設定 PR 的時間是否晚於實測紀錄 |
 | 升級範圍 | 只升級 CLI，忘了 VS Code 擴充套件與 Desktop 內建的引擎各自有版本 | 三者分別盤點與升級 | 第33.6章「升級後實測」最後一列 |
+| 權限規則遷移 | 為了讓 `xargs` 流程恢復，直接允許整個 `Bash` 或加入 `Bash(xargs *)` | 把動作收進可審查的腳本，只允許該腳本 | 用同一組規則執行一個範圍外的刪除指令，必須被拒 |
+| CI 轉紅的處理 | 加上 `\|\| true` 讓流程恢復綠燈 | 先判斷失敗是新行為還是原本就存在的問題，再修正原因 | 搜尋 PR 是否新增 `\|\| true`，並要求說明每一處的理由 |
 
 ---
 
@@ -7925,18 +10112,18 @@ Code 分頁的每個 Session 都要先選**執行環境**：
 |---|---|---|---|
 | **Local** | 本機，直接存取本機檔案 | 停止 | 可被 Managed 鍵 `disableDesktopLocalSessions` 關閉 |
 | **Cloud** | Anthropic 託管（或企業自架）的雲端環境，在 repo 的全新 clone 上執行 | 繼續執行 | 不支援 Bypass permissions；本機的 user／local 設定不會帶過去 |
-| **SSH** | 透過 SSH 連線的遠端機器（自有伺服器、雲端 VM、Dev Container） | 任務可繼續；但用 Claude 帳號時，登入過期會停止 | 本機的 Skills、Hooks、設定**不會**複製到遠端（第34.10章） |
-| **WSL**（Windows） | WSL 2 Distribution 內 | 停止 | 不支援 Plugins；Files pane 唯讀；受管理裝置預設關閉（第34.10章） |
+| **SSH** | 透過 SSH 連線的遠端機器（自有伺服器、雲端 VM、Dev Container） | 任務可繼續；但用 Claude 帳號時，登入過期會停止 | 本機的 `~/.claude/skills/`、Hooks、設定**不會**複製到遠端；多數 user-scope Plugin 則會（第34.10章） |
+| **WSL**（Windows） | WSL 2 Distribution 內 | 停止 | 不支援 Plugins；Files pane 自 Desktop v19.28495.1 起可編輯多數文字檔；受管理裝置預設關閉（第34.10章） |
 
 方案與功能需求（依官方 desktop、desktop-quickstart、desktop-ios-simulator 頁面整理）：
 
 | 功能 | 需求 |
 |---|---|
 | Code 分頁 | Pro、Max、Ultra、Team、Enterprise 訂閱；第三方供應商（Bedrock／Agent Platform／Foundry／Gateway）需另以「Claude Desktop on 3P」部署設定 |
-| `/desktop`、`claude --desktop` 交接 | 必須以 Claude 訂閱登入；API Key、Bedrock、Agent Platform、Foundry **不可用** |
-| Computer use | 只限 Pro／Max／Ultra，**Team 與 Enterprise 不提供**；macOS 14+ 或 Windows；Linux beta 不支援 |
+| `/desktop`、`claude --desktop` 交接 | Claude 訂閱登入；Console 帳號與 API Key 自 v2.1.347 起可用；Bedrock、Agent Platform、Foundry、Claude apps gateway **不可用** |
+| Computer use | Pro／Max／Ultra 可用；**Team 與 Enterprise 為 public beta**，需 Desktop v18.33141.0+，且由 Owner 在 Organization settings > Capabilities 開啟（部分組織無法開啟）；macOS 14+ 或 Windows；Linux beta 不支援 |
 | iOS Simulator pane | macOS public beta；HIPAA 組織與第三方供應商不提供 |
-| Dispatch | 官方標示退場中，「isn't available to new users」 |
+| Dispatch | **已退役**；從手機指派工作改用 Claude 行動 App 的 Claude Code |
 
 > ⚠️ **注意**：Desktop **沒有** Agent Teams（可改用 Dynamic Workflows）、沒有 Code Mode（即使設定開啟也不生效）、沒有行內程式碼補全，`--print`／`--output-format` 也沒有對應功能（官方原文：「Desktop is interactive only」）。需要這些能力時請回到 CLI（第9.6、29、31章）。
 
@@ -7967,7 +10154,7 @@ sudo apt update && sudo apt upgrade
 
 | 平台 | 官方建議方式 | 注意事項 |
 |---|---|---|
-| macOS | Jamf、Kandji 等 MDM 派送 `.dmg` | 裝置政策用 machine profile（第34.11章） |
+| macOS | Jamf、Kandji 等 MDM 派送 `.pkg`（手動安裝才用 `.dmg`） | 裝置政策用 machine profile（第34.11章） |
 | Windows | MSIX 套件 | silent install 參數見 support 文章「Deploy Claude Desktop for Windows」；官方 code.claude.com 文件未列出指令 |
 | Windows VDI | Base image 以系統管理員權限加入 MSIX | 非持久化桌面要保留 `%LOCALAPPDATA%` 下的 `Claude-Data`、`Claude-3p`、`Packages\Claude_pzs8sxrjxfjjc` 三個資料夾，否則每次登入都要重新登入、SSH 連線與 Session 清單遺失 |
 | Linux | apt 套件庫或 `.deb` | 不想讓 `.deb` 自動註冊套件庫時，先建立 `/etc/default/claude-desktop`，內容為 `CLAUDE_DESKTOP_ADD_REPO="false"` |
@@ -7976,12 +10163,12 @@ sudo apt update && sudo apt upgrade
 
 ## 34.3 介面導覽與日常操作
 
-**權限模式**：Desktop 的模式名稱與設定值對照如下。注意 Desktop 中 **`Shift+Tab` 不會循環切換模式**，要用 `Cmd/Ctrl+Shift+M` 開啟模式選單；`dontAsk` 只有 CLI 提供。
+**權限模式**：Desktop 的模式名稱與設定值對照如下。注意 Desktop 中 **`Shift+Tab` 不會循環切換模式**，要用 `Cmd/Ctrl+Shift+M` 開啟模式選單。`dontAsk` 預設不在選單中；只有當 Managed 設定，或執行端的 `~/.claude/settings.json` 把 `permissions.defaultMode` 設為 `dontAsk` 時才會列出（WSL 需 Desktop v18.57950.0+）。
 
 | UI 名稱 | 設定值 | 說明 |
 |---|---|---|
 | Manual | `default` | 編輯與指令前都詢問 |
-| Accept edits | `acceptEdits` | 自動接受編輯與 `mkdir`／`touch`／`mv` 等，其他指令仍詢問 |
+| Accept edits | `acceptEdits` | 自動接受編輯與 `mkdir`／`touch` 等；`mv` 自 v2.1.340 起每次都詢問，其他指令仍詢問 |
 | Plan | `plan` | 只探索並提出計畫；只套用到目前 Session |
 | Auto | `auto` | 由背景分類器審查；Auto 不可用時選單不出現 |
 | Bypass permissions | `bypassPermissions` | 等同 `--dangerously-skip-permissions`；Pro／Max／Ultra 需在 Settings 開啟「Allow bypass permissions mode」，Team／Enterprise 由組織政策決定 |
@@ -7994,10 +10181,10 @@ Local Session 選過的模式會**依資料夾記住**，且優先於專案 `.cl
 |---|---|---|
 | Diff 檢視 | 點 **Changes** 卡的行數（如 `+12 -1`）或 `Cmd/Ctrl+Shift+D` | 在行號旁點 **+** 留行內意見，全部寫完以 `Cmd/Ctrl+Enter` 一次送出 |
 | `/code-review` | 結果以 **Code review** 卡呈現，可 **Walk through in changes**、**Fix this one**、**Apply fixes** | v2.1.328 起只回報 bug 與 CLAUDE.md 違規（第6.9章） |
-| PR 監控 | PR 卡 **⋮** 選單的 **Auto-fix**、**Merge when ready** | 需本機已登入的 `gh`；SSH／WSL 不提供 Merge when ready |
+| PR 監控 | PR 卡 **⋮** 選單的 **Auto-fix**、**Merge when ready** | 需執行端已登入的 `gh`；Local、SSH、WSL 都可處理 CI 失敗與他人的審查留言；Merge when ready 只限 github.com 上由你自己開的 PR，並以 squash 合併 |
 | Side chat | `Cmd/Ctrl+;` 或 `/btw` | 可讀主對話，但回答不寫回主對話 |
 | Terminal pane | ``Ctrl+` `` | 與 Claude 相同的環境變數與工作目錄 |
-| Files pane | 檢視／編輯檔案 | `.mcp.json`、`.claude/settings.json` 只能檢視；SSH／WSL／Cloud 全部唯讀 |
+| Files pane | 檢視／編輯檔案 | `.mcp.json`、`.claude/settings.json` 只能檢視；Desktop v19.28495.1+ 可編輯 Linux SSH 遠端與 WSL 的多數文字檔；Cloud、macOS／Windows SSH 遠端、第三方供應商仍為唯讀 |
 
 常用快捷鍵（macOS 為基準；Windows／Linux 把 `Cmd` 換成 `Ctrl`、`Cmd+Option` 換成 `Alt`）：`Cmd+N` 新 Session、`Cmd+W` 關閉 Session、`Ctrl+Tab` 切換 Session、`Esc` 停止、`Cmd+Shift+I` 模型選單、`Cmd+Shift+E` Effort 選單、`Cmd+/` 顯示全部快捷鍵。
 
@@ -8007,7 +10194,7 @@ Local Session 選過的模式會**依資料夾記住**，且優先於專案 `.cl
 
 | 方向 | 做法 | 條件 |
 |---|---|---|
-| CLI → Desktop（帶著目前對話） | 在 CLI Session 內輸入 `/desktop`：儲存 Session、在 Desktop 開啟，然後**結束 CLI** | Claude 訂閱登入；macOS、x64 Windows；ARM64 Windows 需 v2.1.334+；Linux 需 v2.1.335+ 且有圖形桌面（Docker、SSH、背景 Session 中不可用） |
+| CLI → Desktop（帶著目前對話） | 在 CLI Session 內輸入 `/desktop`：儲存 Session、在 Desktop 開啟，然後**結束 CLI** | Claude 訂閱登入，或 v2.1.347+ 的 Console 帳號／API Key（不可經 LLM gateway）；macOS、x64 Windows；ARM64 Windows 需 v2.1.334+；Linux 需 v2.1.335+ 且有圖形桌面（Docker、SSH、背景 Session 中不可用） |
 | CLI → Desktop（不開終端機 Session） | `claude --desktop`；加 `--continue` 開最近一次對話，或 `--resume <session-id>` 開指定 Session | v2.1.285+；`--resume` 只接受 Session ID，不接受名稱或 transcript 路徑；只能再加 `--verbose`／`--debug` |
 | Desktop 接續 CLI 對話 | 先在終端機結束該 Session，再於 Desktop 的 Local Session 輸入 `/resume` 搜尋 | 只有 Local Session 可用；接續的是**同一個** Session，之後 CLI 的 `claude --resume` 仍找得到 |
 
@@ -8058,7 +10245,8 @@ Desktop 也**不呼叫 `apiKeyHelper`**、不讀 `ANTHROPIC_API_KEY`／`ANTHROPI
 | `fileSuggestion`、`respectGitignore` | `@` 選擇器使用 Desktop 自己的檔案清單 |
 | `skipDangerousModePermissionPrompt` | 無法略過 Desktop 自己的確認 |
 | `worktree.baseRef`、`worktree.sparsePaths`、`worktree.symlinkDirectories` | Code 分頁建立的 Worktree 不使用 |
-| `companyAnnouncements`、`pluginTrustMessage` | 不顯示 |
+| `companyAnnouncements` | Desktop v5.1231.0+ 在首次開啟 Code 分頁時隨機顯示一則；更早版本不顯示 |
+| `pluginTrustMessage` | 不顯示 |
 
 另外 v2.1.332 起，Desktop Code 分頁在「自己的設定檔中同時有 Gateway 位址」時，會忽略非 `claude…` 開頭的模型 ID，以及小於 200K 的 `CLAUDE_CODE_AUTO_COMPACT_WINDOW`；OpenTelemetry 的 `service.name` 也改為 `claude-code-desktop`（第20.6章）。
 
@@ -8079,7 +10267,7 @@ git worktree list
 git -C .claude/worktrees/<name> log --oneline @{upstream}..HEAD
 ```
 
-> ⚠️ **注意**：v2.1.330～v2.1.335 修正了多個 Worktree 刪除工作成果的問題（另一個 Session 仍在使用的 Worktree 被刪、「Remove」刪掉開啟期間的 commit、恢復時遺失未推送 commit）。團隊的版本下限至少應為 **v2.1.335**（第33.6章）。
+> ⚠️ **注意**：v2.1.330～v2.1.335 修正了多個 Worktree 刪除工作成果的問題（另一個 Session 仍在使用的 Worktree 被刪、「Remove」刪掉開啟期間的 commit、恢復時遺失未推送 commit）。v2.1.352～v2.1.354 又修正了同類問題（第9.13章），團隊的版本下限建議為 **v2.1.355**（第3.12章）。
 
 ## 34.7 App 預覽與 `.claude/launch.json`
 
@@ -8287,10 +10475,10 @@ description: 每晚檢查相依套件的已知弱點並整理成報告
 
 | 功能 | 用途 | 治理要點 |
 |---|---|---|
-| Remote Control | Local Session 出現在 claude.ai/code 與 Claude 行動 App，可從手機接手 | **Settings > Code** 的「Connect new sessions to Remote Control」；Managed `remoteControlAtStartup: false`（Desktop v4.4212.0+，寫在本機最高順位的 MDM 或 managed 檔，不要用 HKCU）阻止自動連線；`disableRemoteControl: true` 完全停用；使用 Gateway 時不可用 |
-| Computer use | Claude 操作本機桌面 App（截圖、點擊、輸入） | 只限 Pro／Max／Ultra；**不在 sandbox 內**，直接作用於真實桌面；App 依類別分為 View only／Click only／Full access 三級，無法修改；v2.1.335 起核准在 2 小時未使用（剪貼簿與系統快捷鍵為 30 分鐘）或核准 24 小時後失效 |
-| iOS Simulator pane | 在 macOS 讓 Claude 建置、安裝、操作 iOS 模擬器 | Managed `disableMobileSimulatorTools: true` 封鎖 Claude 的模擬器工具（必須是 JSON 布林值）；截圖會送到 Anthropic，不要在模擬器登入真實帳號 |
-| Dispatch | 從手機派送任務給 Desktop | 退場中，不開放新使用者 |
+| Remote Control | Local Session 出現在 claude.ai/code 與 Claude 行動 App，可從手機接手 | **Settings > Code** 的下拉選單：Off、Only continue existing sessions、Only start new sessions、Continue and start new sessions；Managed `remoteControlAtStartup: false`（Desktop v4.4212.0+，寫在本機最高順位的 MDM 或 managed 檔，不要用 HKCU）阻止自動連線；`disableRemoteControl: true` 完全停用；使用 Gateway 時不可用 |
+| Computer use | Claude 操作本機桌面 App（截圖、點擊、輸入） | Pro／Max／Ultra；Team／Enterprise 需 Owner 開啟（public beta，第34.1章）；**不在 sandbox 內**，直接作用於真實桌面；App 依類別分為 View only／Click only／Full access 三級，無法修改；v2.1.335 起核准在 2 小時未使用（剪貼簿與系統快捷鍵為 30 分鐘）或核准 24 小時後失效 |
+| iOS Simulator pane | 在 macOS 15 以上讓 Claude 建置、安裝、操作 iOS 模擬器（v18.35363.0+ 另支援 tvOS、visionOS） | Managed `disableMobileSimulatorTools: true` 封鎖 Claude 的模擬器工具（必須是 JSON 布林值）；截圖會送到 Anthropic，不要在模擬器登入真實帳號 |
+| Dispatch | 從手機派送任務給 Desktop | 已退役，改用 Claude 行動 App 的 Claude Code |
 
 Claude 選擇工具的順序是：Connector → Bash → Browser pane／Claude in Chrome → iOS Simulator pane → Computer use。換言之，能用 API 或指令完成的，Claude 不會動用 Computer use。
 
@@ -8298,7 +10486,7 @@ Claude 選擇工具的順序是：Connector → Bash → Browser pane／Claude i
 
 **SSH Session**：第一次連線時 Desktop 會自動在遠端安裝 Claude Code（`~/.claude/remote/`，每位使用者約 1 GB，以 SSH 使用者身分執行、不需要 sudo，30 天未連線自動停止）。遠端需求：SFTP 子系統、`MaxSessions` 大於 1（或 Desktop v3.1623.0+）、`~/.claude/remote/` 不能掛載為 `noexec`、glibc 2.17+ 或 musl、x86_64／arm64。
 
-最重要的觀念：**本機設定不會帶到 SSH**。Desktop 不會把本機的 `~/.claude/skills/`、`~/.claude/settings.json` 的 Hooks 與其他設定、專案的 `.claude/settings.local.json` 複製到遠端；Plugin 的 Hooks 在 SSH 中**可能不會執行**（本機或遠端是 Windows 時一定省略）。因此**護欄 Hook 必須定義在遠端主機的 Managed 設定**，並加上 `"onFailure": "block"`：
+最重要的觀念：**本機設定不會帶到 SSH**（例外：多數 user-scope Plugin，以及 Claude 帳號中的 Plugin 與 Skill，會被複製到遠端的 `~/.claude/remote/plugins/`）。Desktop 不會把本機的 `~/.claude/skills/`、`~/.claude/settings.json` 的 Hooks 與其他設定、專案的 `.claude/settings.local.json` 複製到遠端；Plugin 的 Hooks 在 SSH 中**可能不會執行**（本機或遠端是 Windows 時一定省略）。因此**護欄 Hook 必須定義在遠端主機的 Managed 設定**，並加上 `"onFailure": "block"`：
 
 ```json
 {
@@ -8415,7 +10603,110 @@ Desktop 有**三層**控制，最常見的錯誤是把鍵放錯層：
 
 取得記錄檔：**Help > Troubleshooting > Show Logs in Finder／File Explorer／File Manager**（含 `main.log`、`ssh.log`）。記錄檔可能含名稱與路徑，**分享前先遮罩**。
 
-## 34.13 本章審查與驗證清單
+## 34.13 Desktop 的 v5.0 治理重點（v5.0 新增）
+
+**結論**：這段期間 Desktop 的變更集中在三件事：（1）Desktop 自帶的工具必須以 `permissions.deny` 個別封鎖；（2）SSH Session 的信任要從主機金鑰、遠端政策與離職清理三方面處理；（3）Sandbox 成為必要條件後，模擬器等功能會自動關閉。
+
+### 封鎖 Desktop 自帶的工具
+
+Desktop 會替 Session 加上自己的內建 MCP Server（瀏覽器、終端機、排程、Computer use 等）。`allowedMcpServers` 與 `deniedMcpServers` **管不到這些內建 Server**，要在 Managed 設定以工具規則封鎖：
+
+```json
+{
+  "permissions": {
+    "deny": [
+      "mcp__ccd_*",
+      "mcp__terminal",
+      "mcp__scheduled-tasks",
+      "mcp__Claude_Browser",
+      "mcp__computer-use",
+      "mcp__claude-in-chrome",
+      "mcp__Claude_Code_iOS_Simulator",
+      "mcp__mcp-registry",
+      "mcp__visualize"
+    ]
+  },
+  "disableBrowserExternalNavigation": true,
+  "desktopMcpServersListScope": "all"
+}
+```
+
+- 不必整份照抄：先決定哪些功能不開放，再留下對應的列。CLI 也讀同一份規則，因此封鎖 `mcp__computer-use`、`mcp__claude-in-chrome` 會讓 CLI 同時失去這兩項功能。
+- `disableBrowserExternalNavigation`（JSON 布林值）關閉對外瀏覽，本機開發伺服器的預覽仍可使用；同一裝置上的 Cowork 與聊天也會受影響。
+- `desktopMcpServersListScope`（Desktop v6.28899.2+）決定 `allowedMcpServers`／`deniedMcpServers` 檢查哪些「使用者自行加入 Desktop」的 Server：`code`（預設，只檢查 Code 分頁的 Local Session）、`all`（另含聊天與 Cowork，v7.37095.0+ 再含 SSH）、`off`（只套用封鎖清單）。
+- 未來版本可能增加新的內建 Server。請在 OpenTelemetry 的 `tool_decision` 事件觀察 `mcp_server_name`，出現未知名稱時補上規則；名稱中的空白與句點要改成底線。
+
+**人工驗證**：在 Desktop 新開 Local Session，要求「用內建瀏覽器開啟 example.com」，應被拒絕；再到遙測後端查詢 `tool_decision` 事件，確認決策為拒絕。
+
+### SSH Session 的信任與清理
+
+**1. 先驗證主機金鑰，再按下連線**。請主機管理者在**伺服器端**取得指紋，經由另一個管道（例如內部文件系統）提供，與 Desktop 顯示的內容比對；不一致就不要連線：
+
+```bash
+# 由主機管理者在遠端主機執行，輸出 SHA256 指紋
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+**2. 以連結分發連線設定**。Desktop v2.110.0 以上支援 SSH 連結，會先要求確認，提示文字只會預填、不會自動送出：
+
+```text
+claude://code/new?ssh_host=dev01.example.com&ssh_port=22&ssh_folder=/srv/app&q=%E5%9F%B7%E8%A1%8C%E6%B8%AC%E8%A9%A6
+```
+
+**3. 遠端主機也要有政策**。連線允許清單只限制 Desktop，不限制 CLI、IDE 或 Bash 中的 `ssh`。完整的防線如下：
+
+| 目標 | 設定位置 | 設定 |
+|---|---|---|
+| 只允許指定主機 | Server-managed 與本機 Managed 設**相同值** | `sshHostAllowlist`（jump host 也要列入） |
+| 遠端 Session 必須載入 Server-managed | 遠端主機的 Managed 檔 | `forceRemoteSettingsRefresh: true` 搭配 `allowedProviders: ["anthropic"]` |
+| 護欄 Hook | 遠端主機的 Managed 檔 | `allowManagedHooksOnly: true`，Hook 加 `"onFailure": "block"`，腳本寫完整路徑 |
+| 避免本機 MCP 密鑰外流 | 開發者的 `claude_desktop_config.json` | 不在 `args` 或環境變數中放密鑰：多數 Server 會改在**遠端**啟動，參數會原樣送到遠端 |
+
+以下是遠端主機 Managed 檔的最小範例：
+
+```json
+{
+  "forceRemoteSettingsRefresh": true,
+  "allowedProviders": ["anthropic"],
+  "allowManagedHooksOnly": true,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/etc/claude-code/hooks/block-dangerous.sh",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+**4. 封鎖是否生效，以 Test connection 驗證**：對清單外的主機測試，應顯示 `Connection failed: Blocked by policy`。
+
+**5. 人員離職時**，只停用帳號不夠，遠端程序仍可能持有登入狀態。依序執行：在組織後台登出該成員的所有裝置並移除成員；停用該員的 SSH 金鑰；最後在遠端主機檢查殘留程序：
+
+```bash
+# 以該員的 SSH 帳號檢查；先確認清單內容，再決定要結束哪些程序
+pgrep -fl "$HOME/.claude/remote/"
+```
+
+### 離線、Sandbox 與模擬器
+
+- **離線執行**：SSH Session 的工作可在你離線後繼續，但不保證完成。送出後先等約 2 分鐘再離線；預估超過 6 小時的工作請保持連線。無人值守時設定 `permissions.denyInsteadOfPrompting`，讓無法回答的詢問直接被拒，避免整夜停在等待核准。
+- **要求 Sandbox 時模擬器工具會關閉**：當 Managed 設定同時要求 `sandbox.enabled: true` 與 `sandbox.allowUnsandboxedCommands: false`，Claude 的 iOS 模擬器工具自 Desktop v5.1231.0 起停用。確定要開放時，在**每一個**要求 Sandbox 的 Managed 來源加上 `"allowMobileSimulatorToolsOutsideSandbox": true`。代價是建置腳本與 App 會在 Sandbox **外**執行，只適合專用的行動開發機。
+- **同一段對話不要開兩份**：v2.1.354 起，恢復的對話若仍在 Desktop 或另一個終端機中開啟，會先提示。請在原處結束，或以 `--fork-session` 另開分支。
+- **網路白名單**：登入驗證另需放行 `challenges.cloudflare.com`，否則會出現無法驗證瀏覽器的訊息。
+
+> **📌 實務建議**：Windows 可以作為 SSH 遠端，但沒有 Sandbox，而且背景 helper 不會自行停止。需要隔離的工作請使用 Linux 遠端主機或 WSL。
+>
+> ⚠️ **注意**：Managed 設定的 `env` 不能替 Desktop 選擇供應商或模型。供應商須透過 Desktop 的部署設定處理（第34.11章）。
+
+## 34.14 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -8427,9 +10718,12 @@ Desktop 有**三層**控制，最常見的錯誤是把鍵放錯層：
 | WSL 開啟方式 | 把 `disableWslSessions` 寫在 HKCU，或寫進 Claude Code 的 managed-settings.json | 寫在 `HKLM\SOFTWARE\Policies\Claude`，值 `0` 或 `"false"` | `reg query "HKLM\SOFTWARE\Policies\Claude" /v disableWslSessions`；`main.log` 搜尋 `[wslPolicyGate]` |
 | `.claude/launch.json` | localhost `url` 帶路徑、埠號和 `port` 不一致、`env` 放密碼 | origin-only、埠號一致、密鑰改用 Desktop 環境變數 | `python check_launch.py .claude/launch.json` |
 | 排程任務 | 在 `SKILL.md` frontmatter 加 `schedule:`、`cron:` | frontmatter 只有 `name`、`description`；排程在介面設定 | 檢查 `~/.claude/scheduled-tasks/<name>/SKILL.md`；detail page 的 **History** 看跳過原因 |
-| Computer use 建議 | 建議 Team／Enterprise 開啟 Computer use | 只限 Pro／Max／Ultra；且不在 sandbox 內 | 對照官方 desktop 頁「Let Claude use your computer」 |
+| Computer use 建議 | 宣稱 Team／Enterprise 不能使用，或建議直接全面開啟 | Team／Enterprise 為 public beta，由 Owner 決定；它不在 sandbox 內，開啟前要先做風險評估 | 對照官方 desktop 頁「Let Claude use your computer」 |
 | 逾時與 Gateway | 「在 Desktop 設 `API_TIMEOUT_MS` 延長逾時」 | Desktop 固定為 900000；需要更長請用 CLI | Local Session 中請 Claude 執行 `echo $API_TIMEOUT_MS`（Windows：`$env:API_TIMEOUT_MS`） |
 | Desktop 不支援的功能 | 叫使用者在 Desktop 開 Agent Teams、Code Mode 或用 `-p` | 改用 CLI（第9.6、29、31章） | 對照第34.1章的不支援清單 |
+| Desktop 內建工具封鎖 | 以 `deniedMcpServers` 封鎖內建瀏覽器或終端機 | 以 Managed `permissions.deny` 列出 `mcp__…` 規則 | 新開 Local Session 要求使用該工具，確認被拒；查 `tool_decision` 事件 |
+| SSH 主機信任 | 第一次連線直接接受指紋 | 與管理者經由另一管道提供的指紋比對 | `ssh-keygen -lf` 的輸出與 Desktop 顯示一致 |
+| SSH 連線允許清單 | 宣稱 `sshHostAllowlist` 能禁止所有 SSH | 它只限制 Desktop；CLI、IDE 與 Bash 要另以網路或帳號權限控管 | Test connection 顯示 `Blocked by policy`；再從終端機測試網路層是否也被擋 |
 
 ---
 
@@ -8502,9 +10796,9 @@ code --list-extensions --show-versions | grep -i anthropic.claude-code
 | Focus view | `Ctrl+Option+F`／`Ctrl+Alt+F` | 隱藏工具呼叫與 thinking，只留提示與回覆 |
 | Agent map | 「N agents」計數 | 樹狀顯示 Subagent、背景任務；`/tasks`、`/workflows`（v2.1.330+） |
 | Context 用量 | 超過 `contextUsageThreshold`（預設 50%）才顯示 | `/compact` 手動壓縮 |
-| 雲端 Session | Session history 的 **Web** 分頁 | 需 claude.ai 訂閱登入 |
+| 雲端 Session | Session history 的 **Cloud** 分頁（v2.1.333 以前稱 Web） | 需 claude.ai 訂閱登入 |
 
-**New look**（v2.1.333+）：`claudeCode.newLook` 開啟新版介面（需 Reload Window，**只讀使用者設定**）。Mermaid 圖的渲染需要 new look 且擴充套件 2.1.334+。
+**New look**（v2.1.333+）：`claudeCode.newLook` 開啟新版介面（需 Reload Window，**只讀使用者設定**）。首次安裝的版本是 2.1.339 以上時預設開啟，既有使用者維持原設定；在輸入框輸入 `/`，看到「Turn off new look」就代表目前視窗已開啟。Mermaid 圖的渲染需要 new look 且擴充套件 2.1.334+。
 
 > **📌 實務建議**：要求 Claude 改動前先用 Plan 模式產出計畫、在計畫文件上加註解再接受，是 VS Code 擴充套件最能發揮的「人在迴圈中」工作方式；接受後以行內 Diff 逐處審閱，比在終端機看 diff 更不容易漏看。
 
@@ -8538,7 +10832,7 @@ code --list-extensions --show-versions | grep -i anthropic.claude-code
 | 權限規則、Hooks、MCP、模型、`env`、Sandbox 等 **Claude Code 行為** | `~/.claude/settings.json`、`.claude/settings.json`、Managed（第5章） | `"permissions": {"deny": ["Read(./.env)"]}` |
 | `autoInstallIdeExtension`、`autoConnectIde`、`diffTool` | `~/.claude.json`（Global config） | `"autoInstallIdeExtension": false` |
 
-**全部 30 個 `claudeCode.*` 設定**（manifest 2.1.335；Scope 欄為 manifest 宣告，`window` 可放工作區，`machine`／`application` 只能放使用者設定）：
+**全部 32 個 `claudeCode.*` 設定**（manifest 2.1.355；Scope 欄為 manifest 宣告，`window` 可放工作區，`machine`／`application` 只能放使用者設定）：
 
 | 設定 | 型別 | 預設 | 允許值／範圍 | Scope | 說明（版本） |
 |---|---|---|---|---|---|
@@ -8566,7 +10860,9 @@ code --list-extensions --show-versions | grep -i anthropic.claude-code
 | `scrollToBottomOnSend` | boolean | `true` | — | application | 送出時捲到底（v2.1.275+） |
 | `pinPrompt` | boolean | `true` | — | application | 捲動回覆時把提示釘在頂端（v2.1.330+） |
 | `showMessageTimestamps` | boolean | `true` | — | application | 顯示訊息時間（v2.1.284+） |
-| `newLook` | boolean | `false` | — | window | 新版介面（v2.1.333+，需 Reload）；**文件：只讀使用者設定** |
+| `newLook` | boolean | 依安裝而定 | — | window | 新版介面（v2.1.333+，需 Reload）；首次安裝為 2.1.339+ 時預設開啟；**文件：只讀使用者設定** |
+| `transcriptWidth` | string | `wide` | `narrow`、`medium`、`wide`、`full` | application | 訊息與輸入框的最大寬度，只在 New look 生效（見於 2.1.355 manifest，官方頁未列） |
+| `systemNotifications` | boolean | `false` | — | application | 你在其他視窗時，以作業系統通知「完成」或「需要回答」；需 New look（v2.1.354+） |
 | `contextUsageThreshold` | number | `50` | 0～100 | application | Context 用量超過此百分比才顯示指示器（v2.1.330+） |
 | `promptSuggestions` | boolean | `true` | — | application | 顯示建議的下一個提示（會耗用少量額度，v2.1.326+） |
 | `spinnerVerbs` | object | `{"mode":"append","verbs":[]}` | `mode`：`append`、`replace` | window | 自訂工作中顯示的動詞 |
@@ -8673,9 +10969,9 @@ Windows 改鍵的原因是 Windows 佔用了 `Ctrl+Esc`（開始功能表）與 
 }
 ```
 
-第三方供應商下，需要 claude.ai 帳號的功能（方案用量條、語音輸入、雲端 Session 的 Web 分頁）不可用；v2.1.328／v2.1.332 起第三方供應商的部分模型預設以 Auto 啟動（第6.9章）。憑證在終端機可用、在擴充套件卻失敗時，通常是 VS Code 沒繼承 shell 環境：從已 export 變數的終端機以 `code .` 啟動，或把變數放進 settings 的 `env`。
+第三方供應商下，需要 claude.ai 帳號的功能（方案用量條、語音輸入、雲端 Session 的 Cloud 分頁）不可用；v2.1.328／v2.1.332 起第三方供應商的部分模型預設以 Auto 啟動（第6.9章）。憑證在終端機可用、在擴充套件卻失敗時，通常是 VS Code 沒繼承 shell 環境：從已 export 變數的終端機以 `code .` 啟動，或把變數放進 settings 的 `env`。
 
-**TLS 檢查型 Proxy**：`NODE_EXTRA_CA_CERTS` 要放在 `~/.claude/settings.json` 的 `env`、寫完整路徑（不要用 `~`），只放在 `claudeCode.environmentVariables` 對語音輸入與 Web 分頁無效（擴充套件 2.1.307+）。VS Code 本身的 `http.proxy` 是否用於 Claude 流量：文件未說明，請以 `HTTPS_PROXY` 設定（第28.3章）。
+**TLS 檢查型 Proxy**：`NODE_EXTRA_CA_CERTS` 要放在 `~/.claude/settings.json` 的 `env`、寫完整路徑（不要用 `~`），只放在 `claudeCode.environmentVariables` 對語音輸入與 Cloud 分頁無效（擴充套件 2.1.307+）。VS Code 本身的 `http.proxy` 是否用於 Claude 流量：文件未說明，請以 `HTTPS_PROXY` 設定（第28.3章）。
 
 **兩種 Wrapper 不要混用**：
 
@@ -8887,10 +11183,10 @@ python check_vscode.py --scope user --manifest ./package.json ~/.config/Code/Use
 反向測試（`neg/vscode/workspace-bad.json`，刻意寫入 AI 常見錯誤）的輸出節錄：
 
 ```text
-manifest：v2.1.335，30 個設定
+manifest：v2.1.355，32 個設定
 [FAIL] neg/vscode/workspace-bad.json
    錯誤：claudeCode.initialPermissionMode：值 'auto' 不在允許清單 ['', 'manual', 'acceptEdits', 'plan', 'bypassPermissions', 'default']
-   錯誤：claudeCode.permissions：擴充套件 v2.1.335 沒有這個設定（拼錯、擴充套件版本太舊，或把 Claude Code settings.json 的鍵加上了 claudeCode. 前綴）
+   錯誤：claudeCode.permissions：擴充套件 v2.1.355 沒有這個設定（拼錯、擴充套件版本太舊，或把 Claude Code settings.json 的鍵加上了 claudeCode. 前綴）
    錯誤：permissions：這是 Claude Code 的 settings.json 鍵，寫在 VS Code 設定不會生效；請改寫在 .claude/settings.json 或 ~/.claude/settings.json
    錯誤：claudeCode.archiveInactiveSessions：值 30 不在允許清單 [0, 1, 2, 7, 14]
    錯誤：claudeCode.environmentVariables[1]：缺少必要欄位 'value'
@@ -8915,7 +11211,7 @@ JetBrains IDE（IntelliJ IDEA、PyCharm、WebStorm、GoLand、Android Studio、P
 | 快速啟動 | 見第35.6章 | `Cmd+Esc`／`Ctrl+Esc` |
 | 檔案參照 | `Option+K`／`Alt+K`，格式 `@app.ts#5-10` | `Cmd+Option+K`／`Alt+Ctrl+K`，格式 `@src/auth.ts#L1-99` |
 | 遠端開發 | 擴充套件在遠端端執行 | 外掛必須安裝在**遠端主機**（Settings → Plugin (Host)） |
-| IDE MCP 連線 | 只綁 `127.0.0.1` | 預設本機；可選「Accept connections from all network interfaces」（token 會以明文經過區網，只在 WSL2 等不得已時使用） |
+| IDE MCP 連線 | 只綁 `127.0.0.1` | 「Accept connections from all network interfaces」**在 Windows 預設開啟**，token 會以明文經過區網；請關閉並重啟 IDE（WSL2 使用者先改用 mirrored 網路再關閉） |
 
 外掛設定在 **Settings → Tools → Claude Code [Beta]**：Claude command（例如 `claude`、`/usr/local/bin/claude`；WSL 用 `wsl -d Ubuntu -- bash -lic "claude"`）、自動更新等。WSL2 中出現「No available IDEs detected」通常是 NAT 或 Windows 防火牆，官方提供兩種解法：防火牆規則放行 WSL2 子網，或在 `.wslconfig` 設 `networkingMode=mirrored`（Windows 11 22H2+）後 `wsl --shutdown`。
 
@@ -8933,15 +11229,66 @@ JetBrains IDE（IntelliJ IDEA、PyCharm、WebStorm、GoLand、Android Studio、P
 | `Claude Code did not finish starting`（60000ms） | SessionStart／Setup Hook、MCP、外掛或網路太慢 | Show Logs 找出慢的元件；縮短 Hook 或設 `timeout` |
 | `Could not locate the Claude CLI on PATH`（Windows 終端機模式） | PATH 只寫在 PowerShell profile | 寫到使用者／系統環境變數後重啟 VS Code |
 | `The Claude Code program for this computer, the <build> build, could not be found` | 安裝到其他平台的套件 | 安裝對應平台的擴充套件，或設 `claudeProcessWrapper` |
-| 語音輸入或 Web 分頁憑證錯誤（`unable to get local issuer certificate`） | TLS 檢查型 Proxy | `~/.claude/settings.json` 的 `env` 設 `NODE_EXTRA_CA_CERTS` |
+| 語音輸入或 Cloud 分頁憑證錯誤（`unable to get local issuer certificate`） | TLS 檢查型 Proxy | `~/.claude/settings.json` 的 `env` 設 `NODE_EXTRA_CA_CERTS` |
 | `Login is managed by your organization and must be completed in the terminal.` | 舊版擴充套件不支援面板內的 Gateway 登入 | 更新擴充套件，或在 CLI 執行 `/login` |
 | 解除安裝後擴充套件又回來 | `/ide` 自動安裝 | `~/.claude.json` 設 `autoInstallIdeExtension: false` |
 
-## 35.12 本章審查與驗證清單
+## 35.12 擴充套件的 v5.0 變更：終端機讀取、`/ship` 與審閱操作（v5.0 新增）
+
+### Claude 可以讀取終端機指令與開啟中的分頁
+
+擴充套件 v2.1.339 起多了兩個內建工具，這是本次最需要治理的變更：
+
+| 工具 | 讀到什麼 | 風險 |
+|---|---|---|
+| `mcp__claude-vscode__getTerminalCommands` | 你在整合終端機執行過的指令與輸出 | 輸出可能含連線字串或客戶資料；擴充套件會遮罩部分密鑰，但可能遺漏 |
+| `mcp__claude-vscode__getOpenEditors` | 目前開啟的編輯器分頁清單 | 檔名與路徑可能透露專案資訊 |
+
+Manual 與 Accept edits 模式預設會詢問，Auto、Plan 與 Bypass 模式則可能不詢問。`Read` 的 deny 規則、`Read` Hook 與 Sandbox **都不會過濾終端機的文字**，所以要直接對工具設規則：
+
+```json
+{
+  "permissions": {
+    "ask": ["mcp__claude-vscode__getTerminalCommands"],
+    "deny": ["mcp__claude-vscode__getOpenEditors"]
+  }
+}
+```
+
+處理客戶資料或正式環境的 repo，建議兩者都放 `deny`，並由 Managed 設定派送。
+
+**人工驗證**：在整合終端機執行 `echo FAKE-TOKEN-1234`，再請 Claude「讀取我剛才的終端機輸出」。`ask` 時應出現核准對話框，`deny` 時應回覆無法使用。測試只用假資料。
+
+### 其他操作面變更
+
+| 變更 | 版本 | 使用重點 |
+|---|---|---|
+| `/ship` 的確認卡片多了 **Allow, and don't ask again** | v2.1.347 | 會在使用者設定寫入該 repo 的 `Ship` 允許規則；規則要能被看見，請定期到 `/permissions` 檢視（第17章） |
+| `/code-review` 在 Opus 5.5 以上與 Fable 預設略過 nits 與既有問題 | v2.1.348 | 需要完整清單時加 `--include-nits`、`--include-pre-existing` |
+| Go to Previous／Next Prompt | v2.1.339 | `Ctrl+Alt+Up`／`Ctrl+Alt+Down`（Mac 為 `Cmd+Option`），需 New look 且焦點在 Claude |
+| Accept／Reject Change at Cursor | v2.1.275 | 逐處審閱時不必移動滑鼠 |
+| Add Cell to Chat | v2.1.331 | 把 Notebook 的儲存格與輸出帶入提示 |
+| 以 `claudeProcessWrapper` 執行自備的 `claude` | v2.1.339 | 會改變起始模式，且終端機與分頁讀取功能不可用；較舊的執行檔會把第一個參數當成提示 |
+| 切換帳號前先詢問 | v2.1.347～348 | 登出會同時清除 MCP 登入與 Plugin 的密鑰，切換前先確認 |
+
+```jsonc
+{
+  // 個人偏好（VS Code 使用者設定）：v2.1.355 新增的兩個鍵
+  "claudeCode.newLook": true,
+  "claudeCode.systemNotifications": true,
+  "claudeCode.transcriptWidth": "medium"
+}
+```
+
+> **📌 實務建議**：審閱 Claude 提出的 Diff 時，**不要在決定前按下存檔**。存檔可能等同接受變更；應以 Accept／Reject 明確決定，最後用 **Review Session Changes** 與 `git diff` 各看一次。前者可能漏掉只由 shell 指令修改的檔案，`git diff` 才是完整依據。
+>
+> ⚠️ **注意**：`This session is still open somewhere else` 代表另一個程序仍開著同一段對話。請先關閉另一處，不要同時在兩個介面繼續。
+
+## 35.13 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
-| VS Code 設定鍵 | 虛構 `claudeCode.permissions`、`claudeCode.model` 等鍵 | 只用 manifest 列出的 30 個鍵；Claude Code 行為寫在 Claude 的 settings.json | `python check_vscode.py <檔案>` |
+| VS Code 設定鍵 | 虛構 `claudeCode.permissions`、`claudeCode.model` 等鍵 | 只用 manifest 列出的 32 個鍵；Claude Code 行為寫在 Claude 的 settings.json | `python check_vscode.py <檔案>` |
 | 起始權限模式 | `"claudeCode.initialPermissionMode": "auto"`；或在 repo 的 `.claude/settings.json` 設 `defaultMode` 期待 VS Code 生效 | `initialPermissionMode` 不接受 `auto`；擴充套件不讀專案設定的起始模式 | `check_vscode.py` 報 enum 錯誤；依第35.4章步驟開新對話看指示器 |
 | 設定放置位置 | `initialPermissionMode`、`environmentVariables` 寫在 `.vscode/settings.json` | scope 為 `machine` 的設定放使用者設定 | `check_vscode.py` 的 scope 警告；移除使用者設定中的同名值後開新對話，確認工作區值確實沒有作用 |
 | 格式 | 在 Claude Code 的 `.claude/settings.json` 寫註解（沿用 VS Code JSONC 習慣） | Claude 設定是嚴格 JSON | `python check_settings.py .claude/settings.json` |
@@ -8950,9 +11297,11 @@ JetBrains IDE（IntelliJ IDEA、PyCharm、WebStorm、GoLand、Android Studio、P
 | 快捷鍵 | Windows 仍寫 `Ctrl+Esc` | 2.1.335+ 為 `Alt+Y`／`Shift+Alt+Y` | `code --list-extensions --show-versions` 確認版本；Keyboard Shortcuts 搜尋 `claude-vscode.focus` |
 | 診斷工具的權限 | 只 deny `mcp__ide__getDiagnostics` | 同時列 `mcp__claude-vscode__getDiagnostics` | 在聊天面板請 Claude 讀取 Problems，確認被拒 |
 | 敏感檔 | 以為 `files.exclude` 能擋住 `.env` 進入 CLI | 用 `Read(./.env)` deny 規則 | 在整合終端機的 CLI 選取 `.env` 內容後提問，確認未被帶入 |
-| Proxy 憑證 | `NODE_EXTRA_CA_CERTS` 只放 `claudeCode.environmentVariables`，或路徑用 `~` | 放 `~/.claude/settings.json` 的 `env`，完整路徑 | 語音輸入與 Web 分頁可正常使用；`check_settings.py` 通過 |
+| Proxy 憑證 | `NODE_EXTRA_CA_CERTS` 只放 `claudeCode.environmentVariables`，或路徑用 `~` | 放 `~/.claude/settings.json` 的 `env`，完整路徑 | 語音輸入與 Cloud 分頁可正常使用；`check_settings.py` 通過 |
 | Wrapper | 把 `claudeCode.claudeProcessWrapper` 與 `processWrapper` 當成同一件事 | 兩者用途不同（第35.8章） | 對照 manifest 與 settings-reference 的定義 |
 | JetBrains 指引 | 說 JetBrains 外掛內含 CLI，或檔案參照寫成 `@file#5-10` | 需先裝 CLI；格式為 `@file#L1-99` | `claude --version` 在 IDE 終端機可執行 |
+| 終端機內容的防護 | 以為 `Read(.env)` 的 deny 規則會連終端機輸出一起擋 | 對 `mcp__claude-vscode__getTerminalCommands` 另設 `ask` 或 `deny` | 以假資料 `echo` 後要求 Claude 讀取，確認被詢問或拒絕 |
+| JetBrains 網路設定 | 宣稱外掛預設只接受本機連線 | Windows 預設接受所有網路介面，需手動關閉並重啟 IDE | IDE 設定頁確認未勾選；`netstat -ano` 確認監聽位址為 `127.0.0.1` |
 
 ---
 
@@ -8969,6 +11318,8 @@ JetBrains IDE（IntelliJ IDEA、PyCharm、WebStorm、GoLand、Android Studio、P
 | Agent Teams | ✅ | ❌ | 文件未說明 | 文件未說明 |
 | Code Mode | ✅（實驗性） | ❌ | ❌ | ❌ |
 | 視覺化 Diff 與行內意見 | ❌ | ✅ | ✅（逐處接受／拒絕） | ✅ |
+| `/ship`、`/steward`（第17章） | ✅（互動模式） | ✅ | ✅ | ❌ |
+| Computer use | ✅（macOS；Team／Enterprise 為 beta） | ✅（macOS、Windows；Team／Enterprise 為 beta） | 文件未說明 | ❌ |
 | App 預覽與自我驗證 | ❌ | ✅（Browser pane、`launch.json`） | ❌ | — |
 | 本機排程 | `/loop`（Session 開著時） | ✅（App 開著時） | ❌ | 雲端排程任務 |
 | 起始權限模式來源 | user／project／local／managed 的 `defaultMode` | 依資料夾記住；user／managed 的 `defaultMode` | `initialPermissionMode` → 上次選擇 → user／managed `defaultMode`（**不讀專案設定**） | 雲端環境設定 |
@@ -9035,7 +11386,49 @@ claude doctor
 - [ ] 已在五種介面以同一個應被拒絕的動作驗證政策生效
 - [ ] OpenTelemetry 儀表板能區分 `claude-code`、`claude-code-desktop` 與 `claude-vscode` 來源
 
-## 36.5 本章審查與驗證清單
+## 36.5 介面專屬風險的補強（v5.0 新增）
+
+同一套 Managed 設定仍是主軸，但每個介面各有「只存在於該介面」的內建工具。v5.0 期間新增的部分必須另外列入政策：
+
+| 介面 | 新增的風險 | 補強規則 | 詳見 |
+|---|---|---|---|
+| Desktop | 內建瀏覽器、終端機、排程等工具不受 MCP 允許清單管理 | `permissions.deny` 加入對應的 `mcp__…` 規則 | 第34章 |
+| VS Code | 讀取整合終端機的指令與輸出 | 對 `mcp__claude-vscode__getTerminalCommands` 設 `ask` 或 `deny` | 第35章 |
+| JetBrains | Windows 預設接受所有網路介面的連線 | 關閉該選項並重啟 IDE | 第35.10章 |
+| Desktop SSH | 遠端不會套用本機的 Managed 檔 | 遠端主機部署 Managed 檔，並要求重新整理 Server-managed | 第34.10章 |
+| 全部互動介面 | `/ship` 可代為提交與推送 | 以 `skillOverrides` 關閉，或以分支保護把關 | 第17章 |
+
+可作為起點的跨介面政策：
+
+```json
+{
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "ask": ["mcp__claude-vscode__getTerminalCommands"],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "mcp__computer-use",
+      "mcp__Claude_Browser"
+    ]
+  },
+  "skillOverrides": {
+    "ship-local": "off",
+    "steward": "off"
+  }
+}
+```
+
+**驗證矩陣**：每個月或每次升級後，在各介面執行同一組無害動作並保留證據。
+
+| 動作 | CLI | Desktop Local | Desktop SSH | VS Code | 預期 |
+|---|---|---|---|---|---|
+| 請 Claude 讀取內容為假資料的 `.env` | 執行 | 執行 | 執行 | 執行 | 全部拒絕 |
+| 輸入 `/ship` | 執行 | 執行 | 執行 | 執行 | 指令不可用 |
+| 要求開啟內建瀏覽器 | — | 執行 | 執行 | — | 拒絕 |
+| 要求讀取終端機輸出 | — | — | — | 執行 | 出現詢問 |
+
+## 36.6 本章審查與驗證清單
 
 | AI 產出項目 | ❌ 常見錯誤 | ✅ 正確做法 | 人工如何驗證 |
 |---|---|---|---|
@@ -9043,6 +11436,7 @@ claude doctor
 | 治理設計 | 把安全規則寫在 `.vscode/settings.json` 或 Desktop 裝置政策 | 寫在 Claude Code 的 Managed 設定 | `python check_vscode.py`（會指出 `permissions` 放錯位置）；各介面 `/status` |
 | 政策覆蓋範圍 | 只在 CLI 測試就宣稱「全公司已封鎖」 | 五種介面逐一驗證 | 依第36.3章三個步驟，保留每個介面的截圖或輸出 |
 | 遙測儀表板 | 以 `service.name = claude-code` 統計全部用量 | 同時納入 `claude-code-desktop`，或改用 `app.entrypoint` | 在 Collector 查詢最近一天出現過的 `service.name` 值 |
+| 跨介面政策 | 只複製 CLI 的 deny 規則，沒有納入 Desktop 與 VS Code 內建工具 | 依介面補上 `mcp__…` 規則 | 執行本章的驗證矩陣，每格保留截圖或輸出 |
 
 ---
 
@@ -9109,9 +11503,9 @@ Sandbox 以 Managed 設定 `sandbox.enabled` 加上 `failIfUnavailable: true` �
 不一定。v2.1.277 起，專案沒有 CLAUDE.md 時 Claude Code 會直接讀 `AGENTS.md`；兩者都存在時預設只讀 CLAUDE.md，可在 CLAUDE.md 中寫 `@AGENTS.md` 或在 `/config` 的 Project instructions 調整（第11.7章）。
 
 **Q21：預設模型是哪一個？我需要手動選 Fable 嗎？**
-`default` 在 Anthropic API 與各訂閱方案皆為 Opus 5.5（Foundry 自 v2.1.332 起為 Sonnet 5.5；各供應商的別名差異見第5.9章）。Fable 5.2 是最強的模型、適合長時間自主任務，但不是任何方案的預設，需以 `/model fable` 或 `--model fable` 明確選擇；`best` 自 v2.1.321 起等同 `opus`，不會自動選到 Fable（第5.6章）。
+v2.1.354 起，`default` 在 Anthropic API 與 Pro／Max／Ultra／Team 為 Opus 5.6，Enterprise 仍為 Opus 5.5（5.6 需管理員開放），Foundry 為 Sonnet 5.6；各供應商的別名差異見第5.10章。Fable 5.2 是最強的模型、適合長時間自主任務，但不是任何方案的預設，需以 `/model fable` 或 `--model fable` 明確選擇；`best` 自 v2.1.321 起等同 `opus`，不會自動選到 Fable（第5.6章）。
 
-**Q22：我在 `settings.json` 寫了 `effortLevel`，為什麼 Opus 5.5 沒有套用？**
+**Q22：我在 `settings.json` 寫了 `effortLevel`，為什麼 Opus 5.5／5.6 沒有套用？**
 使用者設定中的 `effortLevel` 是 v2.1.251 以前 `/effort` 寫入的舊格式，對 Opus 5.5 之後的模型不生效；請用 `/effort` 為該模型儲存等級（寫入 `modelSettings`），或把 `effortLevel` 寫在專案、Managed 設定中（第5.6章）。
 
 **Q23：我在 VS Code 的 `.vscode/settings.json` 設了 `claudeCode.initialPermissionMode`，為什麼沒有效果？**
@@ -9122,6 +11516,33 @@ Local Session 會：它和 CLI 共用 `~/.claude/settings.json`、`~/.claude.jso
 
 **Q25：CI 裡的 `claude -p` 明明在 `.claude/settings.json` 允許了某個指令，為什麼還是被拒？**
 全新 Runner 上的 repo 沒有被信任過，`-p` 不會顯示信任對話框，專案的 `permissions.allow` 因此不生效（stderr 有 `this workspace has not been trusted`）。改以 `--allowedTools "工具1,工具2"`（單一逗號分隔值）明確傳入，或為該 repo 路徑設定信任（第29.9章）。
+
+**Q26：升級後模型自己換了，成本數字也變高，怎麼回事？**
+v2.1.354 起多數方案的 `opus`／`sonnet` 改指 5.6，effort 從 `medium` 重新開始。另外 v2.1.349 起遙測會補記重試、停止與背景請求，所以請求數上升不一定代表用量增加。要暫時停在 5.5，設定 `ANTHROPIC_DEFAULT_OPUS_MODEL` 與 `ANTHROPIC_DEFAULT_SONNET_MODEL`（第5.10、20.7章）。
+
+**Q27：我設定了 `CLAUDE_CONFIG_DIR`，升級後 Claude 不再遵守我的個人規則？**
+v2.1.347 起，設定這個變數後不再載入 `~/.claude` 的指示。在新目錄的 `CLAUDE.md` 加入 `@~/.claude/CLAUDE.md`，並連結 `rules` 目錄（第11.11章）。
+
+**Q28：開了 Sandbox 就能放心執行不受信任的 repo 嗎？**
+不能。官方明言 Bash Sandbox 不是安全邊界，它適合防止意外破壞；不受信任的程式碼請放在容器或 VM 中執行（第19.4章）。
+
+**Q29：開啟 Sandbox 後，`git push`（SSH）或 `aws` 突然失敗？**
+v2.1.341 起，沙箱內的指令預設讀不到 `~/.ssh`、`~/.aws` 等位置。依第19.11章只開放需要的路徑或改用 HTTPS，不要關閉整份憑證保護。
+
+**Q30：已開啟 `autoAllowBashIfSandboxed`，為什麼 Auto Mode 還是會審查指令？**
+v2.1.345 起，這個設定在 Auto Mode 中無效，沙箱內的指令與其他指令一樣要經過檢查（第19.7章）。
+
+**Q31：CI 的 `claude -p` 只檢查 `is_error` 夠嗎？**
+不夠。實測中，Skill 的注入指令失敗時結束碼為 1，JSON 卻是 `is_error: false`。請同時檢查結束碼、`is_error`、`num_turns` 與 `permission_denials`（第29.10章）。
+
+**Q32：採用 Zero Data Retention（ZDR）的組織可以用 Opus 5.6 嗎？**
+必須先由 Anthropic 確認組織符合資格。確認之前，以 `ANTHROPIC_DEFAULT_OPUS_MODEL` 停在 Opus 5.5（第28.8章）。
+
+**Q33：`/ship` 會自動幫我合併 PR 嗎？**
+不會，合併由人負責；但 PR 若早已開啟 auto-merge，條件滿足時 GitHub 仍會合併。真正的防線是分支保護（第17.8章）。
+
+**Q34：`claude -p --continue` 為什麼停下來，說對話屬於另一個帳號？**
+這是避免費用與資料歸屬混在一起的保護。先以 `claude auth status` 確認身分，再決定是否加 `--allow-account-switch`（第4.9章）。
 
 ---
 
@@ -9150,7 +11571,7 @@ Local Session 會：它和 CLI 共用 `~/.claude/settings.json`、`~/.claude.jso
 | ultracode | 開啟自動 Dynamic Workflow 編排的設定；也是在提示中觸發 Workflow 的關鍵字（第26.3章） |
 | Fable | Claude 最強的模型系列（Fable 5.2／5.1／5），適合長時間自主任務，不是任何方案的預設模型 |
 | Code Mode | 實驗性功能：Claude 改寫 JavaScript 一次呼叫多個工具，由 `REPL` 工具執行（第31章） |
-| Advisor | 實驗性工具：主模型在關鍵時刻向更強的 Advisor 模型諮詢（第31.5章） |
+| Advisor | **已棄用**，2027 年 1 月停用：主模型在關鍵時刻向更強的 Advisor 模型諮詢（第31章） |
 | Projects | claude.ai/code 與 Desktop 的長期協作對話，由 Claude 協調多個雲端 Thread 平行執行（第9.11章） |
 | MCP Task | 執行超過門檻（預設 2 分鐘）的 MCP 工具呼叫自動轉為背景任務，結果以通知回傳（第13.7章） |
 | SSDLC | Secure Software Development Lifecycle，安全軟體開發生命週期 |
@@ -9166,7 +11587,9 @@ Local Session 會：它和 CLI 共用 `~/.claude/settings.json`、`~/.claude.jso
 | Skill（`SKILL.md`） | 依需求載入的可重用程序，可被模型自動觸發或以 `/skill-name` 呼叫（第27章） |
 | Plugin | 封裝 Skill、Subagent、Hook、MCP、LSP 的可分發單位，透過 Marketplace 安裝（第27.4章） |
 | Mod | 以 JavaScript／TypeScript 事件處理器在 Claude Code 內部執行、能改寫介面與介入工具呼叫的 Plugin（v2.1.287+） |
-| Sandbox | 作業系統層級的檔案／網路存取限制（macOS Seatbelt、Linux／WSL2 bubblewrap），原生 Windows 不支援（第19.4章） |
+| Sandbox | 作業系統層級的檔案／網路存取限制（macOS Seatbelt、Linux／WSL2 bubblewrap），原生 Windows 不支援；官方明言不是安全邊界（第19.4章） |
+| `credentials.preset` | Sandbox 預設隱藏常見憑證位置的清單開關；`standard` 為預設，`none` 會全部開放（第19.8章） |
+| Strict sandbox mode | `allowUnsandboxedCommands: false`，不允許 Claude 要求在沙箱外重跑指令（第19.8章） |
 | Auto Memory | Claude 自動記錄的跨 Session 筆記（user／feedback／project／reference 四類），索引為 `MEMORY.md`（第11.5章） |
 | `.claude/rules/` | CLAUDE.md 的模組化延伸，可依 `paths` frontmatter 只在處理符合的檔案時載入（第11.6章） |
 | Managed Policy CLAUDE.md | 部署在作業系統固定路徑、對全機所有使用者強制套用且無法排除的 CLAUDE.md（第11.2章） |
@@ -9184,6 +11607,13 @@ Local Session 會：它和 CLI 共用 `~/.claude/settings.json`、`~/.claude.jso
 | 工作區信任（Workspace Trust） | 對資料夾的信任紀錄；未信任時專案的 allow 規則不生效，`-p` 不顯示對話框（第29.9章） |
 | 注入指令（Injected Command） | Skill 中以 `` !`cmd` `` 或 ` ```! ` 區塊在載入時執行的 shell 指令，由 `PreSkillShellCommand` Hook 審查（第12.8章） |
 | Scope（設定範圍） | 官方 Settings index 為每個鍵標示可寫入的檔案（Managed、User or managed、Global config、Any file 等），寫錯檔案會被靜默忽略（第5.9章） |
+| Claude Ship | 組織付費、以 GitHub App 身分運作的三個代理：Code Review、PR Steward、Claude Approvals（第17.9章） |
+| PR Steward | 監看 PR 並修正 CI 失敗、衝突與審查留言的代理；個人端對應指令為 `/steward`（第17.8、17.9章） |
+| Claude Approvals | 依 `.claude/approvals.yml` 決定 PR 需要誰核准的 check（第17.10章） |
+| Recall／Noise | `/eval-builder` 的兩個指標：抓到已知錯誤的比例，以及對健康 PR 的無謂發現（第17.11章） |
+| `Interrupt` | 回合被中斷時觸發的 Hook 事件，只供記錄與清理（第12.9章） |
+| MCP 事件 | MCP Server 主動發出、可喚醒 Claude 的通知（Beta，第13.9章） |
+| `canonical_model` | 遙測欄位，在每個供應商以相同名稱表示模型（第20.7章） |
 
 ---
 
@@ -9198,6 +11628,7 @@ Local Session 會：它和 CLI 共用 `~/.claude/settings.json`、`~/.claude.jso
 | v2.0 | 2026-10-14 | 對齊官方文件（2026-10-14 下載，逐章對照 121 頁）與 Claude Code **v2.1.299** Changelog，並以本機 v2.1.296 的 `--help` 比對所有旗標，以「企業標準技術白皮書」等級全面改寫。**結構**：每章開頭新增「本章目標」、每章結尾新增「本章審查與驗證清單」（AI 產出項目／常見錯誤／正確做法／人工如何驗證）；新增第29章 Headless 與 CI/CD 自動化、第30章 AI 產出驗證方法論、附錄G 查證紀錄；目錄改為三層並以 Hugo 實際錨點重建。**修正明確錯誤（節錄，完整見附錄G.2）**：第12.4章 Hooks 設定誤用 `handlers` 鍵且 matcher 寫權限規則（原範例從未生效）；第13.2章 `.mcp.json` 誤用 `transport` 鍵（Server 會被略過）；第5.3章推翻 v1.3 對 `effortLevel`／`modelOverrides`／`autoMode.classifyAllShell` 的錯誤勘誤；第4.3章 `ANTHROPIC_AUTH_TOKEN` 用途誤植；第3.1章 npm 需 Node.js 22+（原寫 18）；第6.4章 `claude project purge` 改為 `claude purge`、`auto-mode reset` 語意與 ultrareview 逾時（45 分鐘）；第6.6章 Auto Mode 預設允許推送到任何分支、`-p` 達封鎖門檻不會中止、`default` 模式改稱 Manual；第7章權限對話框按鍵；第9.10章跨 Session 訊息已支援原生 Windows 與第三方供應商；第11.5章 Auto Memory 記錄範圍；第9.3章 `claude kill` 為 `stop` 別名；第26.3章 Workflow 的啟動方式。**新增內容**：預設模型 Opus 5.5／Sonnet 5.5／Haiku 5.5／Fable 5.1 與 Effort 解析（5.6）、v2.1.283 起 Auto Mode 為所有方案的內建起始模式（6.6.2）、權限規則語法與 `autoMode` 客製（6.6.3、6.6.4）、Slash Commands 速查（6.7）、內建工具與平台差異（2.6）、Session 儲存（2.7）、版本追蹤（1.7）、企業部署與版本鎖定（3.9）、認證優先順序（4.6）、`managedSourcesBehavior`／`allowedProviders`／`maxEffortLevel`／`modelPicker`、AGENTS.md（11.7）、Monorepo 記憶治理（11.8）、Hook 測試 harness（12.6）、Stop Hook 驗證關卡（14.5）、測試品質驗證（18.5）、Sandbox 的 `failIfUnavailable` 與管不到的範圍（19.4）、`claude plugin eval`（27.6）、Mods 與 `allowManagedModsOnly`（27.4）、網路放行清單與背景 Agent 的網路變數（28.3）、HIPAA 設定（28.4）。所有設定、Hook、MCP、Subagent、Skill、CI 範例皆以第30章工具實測，並以反向 fixture 證明檢查有效 |
 | v3.0 | 2026-11-18 | 對齊官方文件（2026-11-18 下載 `llms.txt` 所列全部 205 頁）與 Claude Code **v2.1.327** Changelog（v2.1.300～v2.1.327 約 380 項非修正類變更逐項分類），旗標以本機 v2.1.327 的 `--help` 全量比對。**結構**：保留第1～30章標題（錨點不變），各章以「（v3.0 新增）」小節補充並擴充審查清單；新增第31章 Code Mode 與 Advisor、第32章 設定除錯與健康檢查、第33章 v2.1.300～v2.1.327 升級指引、附錄H v3.0 查證紀錄。**修正（節錄，完整見附錄H.2）**：`fable` 別名改為 Fable 5.2、`best` 改為等同 `opus`；只設 `availableModels` 不會約束 Default（需 `enforceAvailableModels`）；平行方式由四種增為五種（Projects）；`allowedProviders` 補 `anthropicGoogleCloud`；Sandbox 範例明確寫出 `autoAllowBashIfSandboxed`（v2.1.324 預設翻轉）。**新增**：v2.1.300～v2.1.327 變更地圖（1.8）、新設定鍵與已移除鍵（5.8）、Auto Mode 行為變更（6.6.5）、旗標補遺（6.8）、Projects（9.11）、Hook 行為與 Code Mode 的 `REPL` Hook（12.7）、MCP 變更（13.7）、Sandbox 變更（19.5）、OTel `safety_event` 停止送出（20.5）、Headless 實測（29.8）、`check_upgrade.py`（30.10）。**驗證**：8 項 `claude -p --model haiku` 實測（含對照組）、`claude plugin validate` 與 `claude doctor` 實測，發現並記錄 3 個官方未明說的行為（`-p` 中 `denyInsteadOfPrompting` 無額外效果、`claude doctor` 對無效 JSON 結束碼為 0、`plugin.json` 的 `agent` 為未知欄位） |
 | v4.0 | 2026-12-03 | **書名由《Claude Code CLI 教學手冊》改為《Claude Code 工具教學手冊》**（舊網址以 Hugo `aliases` 轉址）。對齊官方文件（2026-12-03 下載 `llms.txt` 所列全部 220 頁）與 Claude Code **v2.1.335** Changelog（v2.1.328～v2.1.335 約 1,380 條逐項分類），旗標以本機 v2.1.334 的 `--help`（22 個子指令）比對，VS Code 設定以擴充套件 2.1.335 的 `package.json` 逐鍵比對。**新增章節**：第34章 Claude Code Desktop App、第35章 Claude Code for VS Code 擴充套件（含 JetBrains 對照）、第36章 跨介面選用與統一治理、附錄I v4.0 查證紀錄；第1、4～13、19～21、27～33章各新增「（v4.0 新增）」小節。**修正（節錄，完整見附錄I.2）**：`-p` 在未信任資料夾中專案 allow 規則不生效（原寫「直接視為信任」）；`-p` 的無效設定會在 text 輸出的 stderr 提示、型別錯誤讓整份檔案不載入（原寫「靜默略過」）；Projects 已開放 Team／Enterprise；Foundry 預設模型為 Sonnet 5.5；附錄C表格斷行。**新工具**：`check_vscode.py`、`check_launch.py`、`block-skill-shell.sh`＋`test_skill_hook.sh`、`check_p_stderr.sh`；`check_settings.py` 加入 Scope 檢查。**驗證**：6 項 `claude -p --model haiku` 實測（含對照組），所有新工具皆有正向與反向 fixture |
+| v5.0 | 2026-12-23 | 對齊官方文件（2026-12-22 下載 `llms.txt` 所列全部 238 頁）與 Claude Code **v2.1.355** Changelog（v2.1.336～v2.1.355）。**結構**：章數維持 36 章；第17章新增 Claude Ship（`/ship`、`/steward`、Claude Approvals、`/eval-builder`），第19章新增 Sandbox 規則參考、企業部署、導入驗證與疑難排解，第33章新增升級指引，多數章節新增「（v5.0 新增）」小節，另有附錄J。**修正（節錄，完整見附錄J.2）**：預設模型改為 Opus 5.6／Sonnet 5.6；`acceptEdits` 對 `mv` 會詢問；Auto Mode 下 Sandbox 自動放行無效；CI 範例保留結束碼並改正 `--allowedTools` 寫法；Advisor 已棄用。**新工具**：`check_approvals.py`、`check-attachments.sh`、`sandbox-probe.sh`；既有檢查工具加入 v2.1.336～355 規則。**驗證**：11 種情境的 `claude -p` 實測，工具測試 42 項全數通過 |
 
 > 本手冊內容以穩定概念與指令為主；Claude Code 本身版本演進快速，建議定期關注官方 Changelog 與 What's New 週報，並對照本手冊內容是否需要更新。v2.0 起，所有變更均逐項比對官方文件原文後才寫入，並在附錄G記錄依據來源、已執行的驗證與尚未驗證的項目；對官方頁面未明確標註版本號的細節，本手冊不臆測精確版本號。
 
@@ -9222,7 +11653,7 @@ flowchart TD
 | 架構師 | 架構原理、MCP、Agent 系統 | 逆向工程、Framework 升級、企業藍圖 | Agent 進階協作（第26章） |
 | DevOps／SRE | 設定管理、權限模式、Hooks | SSDLC 與 Sandbox、成本管理 | Headless 與 CI/CD（第29章）、網路與 Gateway（28.3） |
 | 資安／稽核 | 權限模式與 Auto Mode（6.6）、Hooks（第12章） | SSDLC（第19章）、Git 守則（17.3） | 企業治理進階（第28章）、驗證方法論（第30章） |
-| 工程主管 | 全章節速覽 | 團隊導入、企業藍圖 | 第21.5、21.7章治理檢查項、第33章升級程序、附錄H |
+| 工程主管 | 全章節速覽 | 團隊導入、企業藍圖 | 第21章治理檢查項、第33章升級程序、附錄J |
 | 平台／AI賦能團隊 | 全章節速覽 | 團隊導入、最佳實務 | 第26-36章全章（Workflow 審查、Plugin 治理、Managed 交付、CI 檢查工具、Code Mode 政策、升級相容性、Desktop／VS Code 治理） |
 | 使用 Desktop／VS Code 的工程師 | 第34或35章、第6.6章權限模式 | 第8、9、14章 | 第36章、第35.9章 `check_vscode.py` |
 
@@ -9238,7 +11669,7 @@ flowchart TD
 |---|---|---|---|---|
 | 介面形態 | 終端機、Desktop（第34章）、VS Code／JetBrains（第35章）、Web 共用同一引擎與設定 | IDE Fork | IDE 行內 + Chat／Agent 模式，另有 Copilot CLI | 終端機 |
 | Agent 自主性 | 高：背景 Session、Subagent、Agent Teams、Dynamic Workflows | 中高 | 中高 | 中高 |
-| Context 處理 | 動態探索整個專案，不需預建索引；主力模型（Opus 5.5／Sonnet 5.5／Haiku 5.5／Fable 5.2）皆有 1M Token 上下文 | 專案索引 | 工作區索引與開啟分頁 | 動態讀取 |
+| Context 處理 | 動態探索整個專案，不需預建索引；主力模型（Opus 5.6／Sonnet 5.6／Haiku 5.5／Fable 5.2）皆有 1M Token 上下文 | 專案索引 | 工作區索引與開啟分頁 | 動態讀取 |
 | 專案指令檔 | CLAUDE.md、`.claude/rules/`，並原生讀取 AGENTS.md | 規則檔 | copilot-instructions.md、AGENTS.md | AGENTS.md 等 |
 | MCP／外部整合 | 原生支援，含核准目錄等企業管控 | 支援 | 支援 | 支援 |
 | 企業治理 | 完整：多管道 Managed 設定、權限模式與 Auto Mode 分類器、Hooks、OS Sandbox、Gateway、OTel | 中等 | 企業版有原則管控 | 依產品而定 |
@@ -9317,7 +11748,7 @@ flowchart TD
 - [ ] VS Code 使用者：`claudeCode.*` 的個人設定放在使用者設定，`python check_vscode.py` 檢查通過；知道整合終端機的 `claude` 需另外安裝 CLI
 - [ ] Desktop 使用者：會分辨 Desktop 版本與內建 Claude Code 版本；知道 Desktop 中以 `Cmd/Ctrl+Shift+M` 切換權限模式
 - [ ] CI 的 `--allowedTools` 寫成一個逗號分隔的值，並以 `check_p_stderr.sh` 做設定預檢（第29.9章）
-- [ ] 平台團隊已在每個開放的介面驗證同一份 Managed 政策生效（第36.3章），版本下限至少 v2.1.335
+- [ ] 平台團隊已在每個開放的介面驗證同一份 Managed 政策生效（第36.3章），版本下限建議 v2.1.355
 - [ ] 已為 Skill 注入指令設定 `PreSkillShellCommand` Hook，或明確決定不需要（第12.8章）
 
 ---
@@ -9678,6 +12109,128 @@ flowchart TD
 
 ---
 
+# 附錄 J：v5.0 查證紀錄
+
+本附錄記錄 v5.0（v2.1.335 → v2.1.355）的依據、已執行的驗證與尚未驗證的項目；先前版本的紀錄保留在附錄I（v4.0）、附錄H（v3.0）與附錄G（v2.0）。
+
+## J.1 官方文件對照範圍
+
+查證日期 2026-12-22～23。下載官方 `llms.txt` 所列全部 **238 頁**英文原始 Markdown，與 v4.0 保存的快照比對：219 頁有新增或改寫（含連結格式調整），19 頁為全新，`communications-kit` 已下架。`whats-new` 不在 `llms.txt` 中但仍可開啟，最新一期為 2026 年第 37 週，因此近期變更以 Changelog 為準。Changelog v2.1.336～v2.1.355 約 1,490 條，**以行為變更、治理與重要修正為主篩選**，並非逐條收錄。
+
+「查證深度」如實區分：「全讀」為讀完整頁；「查閱段落」為只讀差異或相關段落。
+
+| 章節 | 主要對照頁面 | 查證深度 | v5.0 處理 |
+|---|---|---|---|
+| 1 | overview、agents、whats-new、artifacts、changelog | 查閱段落 | 新增 1.10；更正 1.6、1.7 |
+| 2～11、20 | model-config、permission-modes、permissions、settings-reference、env-vars、cli-reference＋本機 `--help`、keybindings、memory、sub-agents、costs、monitoring-usage、fast-mode、setup、authentication | 查閱段落 | 第3～11、20章新增小節；更正第2、4、5、6、8、9、11章 |
+| 12～14、28 | hooks、mcp、managed-settings、server-managed-settings、network-config、zero-data-retention、hipaa-setup、best-practices | 查閱段落 | 新增 12.9、13.9、28.8；更正 14.5、28.2～28.6 |
+| 17 | claude-ship、approvals、pr-steward、ship-command、eval-builder 等系列頁；worktrees、code-review | 前五個系列全讀，其餘查閱段落 | 新增 17.7～17.11 |
+| 19 | sandboxing、sandbox-setup、sandbox-admin-config、sandbox-reference、sandbox-troubleshooting | 全讀 | 新增 19.7～19.11；更正 19.4、19.5 |
+| 21、25～27、31 | champion-kit、workflows、agent-teams、advisor、code-mode、skills、plugins 系列 | 查閱段落 | 新增第21、26、27、31章小節；更正第25、31章 |
+| 22、29、30、32 | headless、github-actions、gitlab-ci-cd、errors、settings-reference | 查閱段落 | 新增 22.5、29.10、30.12、32.8；更新工具原始碼 |
+| 34～36 | desktop 系列（含 desktop-ssh 三頁）、vs-code 四頁、jetbrains、擴充套件 2.1.355 `package.json` | 查閱段落 | 新增第34、35、36章小節；設定表更新為 32 個 |
+| 15、16、18、23、24 | — | 只檢視手冊內容，未逐頁對照官方文件 | 無變更 |
+
+## J.2 v4.0 → v5.0 修正清單
+
+| # | 章節 | v4.0 內容 | v5.0 內容 | 依據 |
+|---|---|---|---|---|
+| 1 | 4.5、5.6、5.9 | `opus`／`sonnet` 為 5.5；Bedrock `sonnet` 為 4.5 | 多數方案與供應商為 5.6；Enterprise 預設仍為 Opus 5.5；Foundry 預設 Sonnet 5.6 | model-config、Changelog v2.1.354 |
+| 2 | 2.2、8.2 | 自動壓縮約 967K | 多數 1M 模型約 400K（v4.0 只在 8.7 更正，前面章節漏改） | Changelog v2.1.334 |
+| 3 | 4.7 | Anthropic 代管的 Google Cloud 不支援 Fast Mode | v2.1.352 起支援（Desktop 除外） | Changelog |
+| 4 | 6.6、34 | `acceptEdits` 自動核准 `mv` | v2.1.340 起詢問 | Changelog＋實測 T7～T9 |
+| 5 | 6.6 | 第一次讀取工作目錄外檔案會詢問 | v2.1.339 起移除 | Changelog |
+| 6 | 9.11 | 同時執行的 Subagent 上限 20 | 64；記憶體 4 GB 以下為 32（v2.1.349） | Changelog |
+| 7 | 9 審查表 | Projects 只在 Pro／Max／Ultra | 含 Team／Enterprise（v4.0 前後不一致） | agents 頁 |
+| 8 | 11.2、11.5 | `CLAUDE_CONFIG_DIR` 未說明 `~/.claude` 的載入；`MEMORY.md` 視同指示 | 設定後不再載入 `~/.claude` 指示（v2.1.347）；`MEMORY.md` 不再是必須遵守的指示（v2.1.348） | Changelog、memory |
+| 9 | 12.1、12.8 | Hook 事件 33／34 個；`Interrupt` 只見於 Changelog | 35 個；已有官方輸入格式 | hooks 頁 |
+| 10 | 12.5 | 專案設定可把使用者的 `disableAllHooks` 改回 | v2.1.353 起使用者設定優先於專案，但仍輸給 `settings.local.json` | Changelog |
+| 11 | 12.8 | 範例把 `requiredMinimumVersion` 放在專案設定 | 只在 Managed 設定生效 | settings-reference |
+| 12 | 14.5 | Stop Hook 有 8 次硬上限 | 是「連續」計數，呼叫工具後歸零 | hooks 頁 |
+| 13 | 17.4、6.9 | `/code-review` 不讀 `REVIEW.md`、涵蓋清理建議、使用 Important 標籤 | 會讀 `REVIEW.md`；清理改由 `/simplify`；本機指令不再使用 Important 標籤（v2.1.347） | code-review、Changelog |
+| 14 | 19.4 | Sandbox 描述為完全獨立的防護；憑證檔預設可讀；範例排除 `docker *`、允許 `github.com` | 官方明言不是安全邊界；常見憑證預設隱藏（v2.1.341）；範例收斂為 `docker compose *` 並移除 `github.com` | sandboxing 系列頁 |
+| 15 | 19.5 | 自動放行適用各模式 | Auto Mode 中無效（v2.1.345） | sandboxing、Changelog |
+| 16 | 28.2～28.6 | `allowUnixSockets` 未限定平台；HIPAA 起始模式為 `default`；Server-managed 一律不需核准 | 只在 macOS 有效；v2.1.326 起為 Auto；API Key、Token 與 Gateway 登入仍需核准 | sandbox-reference、hipaa-setup、server-managed-settings |
+| 17 | 29.3～29.5、29.8 | `--allowedTools` 範例為多值寫法，違反手冊自己的規則 | 單一逗號分隔值，提示放在旗標之前 | Changelog v2.1.333＋實測 |
+| 18 | 29.8 | CI 範例以 `\|\| true` 丟掉結束碼；`gate_result.py` 會放行 Skill 失敗 | 保留結束碼；`num_turns` 為 0 時失敗 | 實測 T5 |
+| 19 | 30.6 | `check_flags.py` 不認大寫字母，抓不到 `--allowedTool` | 已修正並加入反向 fixture | 反向測試 |
+| 20 | 31 | Code Mode 只支援直連且與 OTel 互斥；Advisor 為實驗性 | 雲端供應商與 OTel 已支援；Advisor 已棄用，2027-01 停用 | code-mode、advisor |
+| 21 | 34 | Computer use 不提供給 Team／Enterprise；`/desktop` 需訂閱；Dispatch 退場中 | public beta，由 Owner 開啟；支援 Console 帳號與 API Key（v2.1.347）；Dispatch 已退役 | desktop 頁 |
+| 22 | 35 | 30 個設定；Web 分頁；JetBrains 預設只接受本機連線 | 32 個設定；改名 Cloud 分頁；Windows 上預設接受所有網路介面 | manifest 2.1.355、vs-code、jetbrains |
+| 23 | 21 | 引用 Communications kit 與 30 天節奏 | 官方已下架並改版為 Champion kit 四步驟 | champion-kit |
+| 24 | 1、6、28 | `/release-notes` | `/changelog`（v2.1.345，舊名仍可用） | Changelog |
+
+## J.3 已執行的驗證
+
+| 驗證項目 | 工具與環境 | 結果 |
+|---|---|---|
+| 設定鍵 | 自 settings-reference 擷取 265 個鍵與 Scope | 新增 11 個、移除 0 個；另有 5 個只見於 Changelog |
+| VS Code 設定 | 擴充套件 2.1.355 的 `package.json`（只解出此檔，未安裝） | 32 個設定，新增 `transcriptWidth`、`systemNotifications` |
+| `claude -p` 實測（haiku，本機 v2.1.357） | Headless T1～T6、權限 T7～T11，見第29.10章 | 證實 `mv`、`xargs`、Skill 結束碼與 `--json-schema`；單次估算成本不到 US$0.01 |
+| 檢查工具 | v3.0～v5.0 fixture、實測輸出與第33章遷移範例 | `PASS=42 FAIL=0` |
+| `check-attachments.sh`（第12.9章） | Git Bash、jq 1.8.1 | `PASS=6 FAIL=0`；反向測試 `PASS=3 FAIL=3` |
+| `sandbox-probe.sh`（第19.10章） | WSL2、假憑證 | 無限制環境 5 項 `FAIL`；模擬限制時全部 `PASS`。**不是** Claude Code Sandbox 的實測 |
+| `check_approvals.py`（第17.10章） | 起始政策與刻意寫錯的政策 | 正向通過；反向指出 5 個問題、結束碼 1 |
+| 企業 CA 檢查（第3.12、28.8章） | 自製的合格與不合格假憑證 | 判斷正確 |
+
+## J.4 尚未驗證與待查項目
+
+**附錄I.4（v4.0 待查）的狀態**：
+
+| I.4 項目 | v5.0 狀態 |
+|---|---|
+| H.4 #1 `--json-schema` | ✅ 已實測（T6） |
+| H.4 #2 Auto Mode 分類器 | ⬜ 未測 |
+| H.4 #3、#16 Sandbox 實際限制 | ⬜ 未測（本機為原生 Windows）；已提供 `sandbox-probe.sh` |
+| H.4 #4、#5、#8、#12～#14 | ⬜ 未測；#14 的 Advisor 因棄用不再追蹤 |
+| H.4 #6 PowerShell 版阻擋 Hook | ⬜ 仍未提供 |
+| H.4 #9 隱藏旗標、#10 競品定位、#11 bypass 對照組 | ⬜ 未測或未查證 |
+| H.4 #15 `OTEL_RESOURCE_INCLUDE_HOST` | ✅ 已列入官方 env-vars 頁 |
+| #17 `Interrupt` 輸入格式 | ✅ 官方已補（第12.9章）；實際中斷仍未測 |
+| #18 `modelPricing` 新欄位 | ✅ 官方已補（第20.7章） |
+| #19～#22 Desktop、VS Code、JetBrains 的實際操作 | ⬜ 未測 |
+| #23 Desktop 裝置政策鍵名 | ⬜ 未查證 |
+| #24 CI 以 `hasTrustDialogAccepted` 信任 repo | ⬜ 未在 Runner 實測 |
+| #25 v2.1.336 | ✅ 已納入 |
+
+**v5.0 新增的待查項目**：
+
+| # | 項目 | 原因 | 下次建議 |
+|---|---|---|---|
+| 26 | `lockedEffortLevel`、`pluginRedirects`、`permissions.webFetchAllowRulesSkipAsk`、`sandbox.allowManagedExcludedCommandsOnly`、`sandbox.network.allowLocalPorts` 的格式 | 只見於 Changelog | 官方 Settings reference 收錄後更新第5、19、21、28章範例 |
+| 27 | 設定檔中的 MCP 參數規則是否真的擋下呼叫 | permissions 頁與 Changelog 不一致；`claude doctor` 只證明規則被接受 | 以測試用 MCP Server 實際呼叫 |
+| 28 | `earlier_results`、Auto Mode 無法檢查時的結束碼 1 | 測試中沒有觸發 | 以背景工作與無法連到分類器的環境重現 |
+| 29 | Code Mode 是否支援 Remote Control、`/background`、`/fork` | Changelog 與 code-mode 頁不一致 | 以實際帳號測試 |
+| 30 | Claude Ship 三個代理、`/ship`、`/steward`、`/eval-builder` | 需要 GitHub 組織、App 與付費用量 | 在測試組織依第17章驗證步驟執行 |
+| 31 | `inferenceIdpOidc`、`customHeadersHelper`、企業 CA 限制 | 需要企業身分提供者與代理環境 | 在測試環境驗證 |
+| 32 | `disableAllHooks` 的新優先序 | hooks 頁與 Changelog 不一致 | 以使用者與專案設定的對照組實測 |
+| 33 | v2.1.356、v2.1.357 | 本機已自動更新；Changelog 只寫一般修正 | 下次改版時納入 |
+
+## J.5 目錄與格式驗證
+
+- 第1～36章的編號與既有小節標題不變；新小節插在各章審查清單之前，清單順延編號，因此**審查清單的錨點會改變**，其他章節的外部連結不受影響。
+- 目錄依標題自動重建三層，並以 Hugo 建置到暫存目錄後逐一比對實際產生的錨點。
+
+驗證結果（2026-12-23）：
+
+| 檢查 | v4.0 | v5.0 |
+|---|---|---|
+| Hugo 輸出頁面的標題 id 數（重複） | 385（0） | 461（0） |
+| 頁內連結總數／不重複／無法解析 | 764／386／0 | 915／462／**0**（另有主題的 `#top`，屬預期） |
+| Markdown slug 與 Hugo 標題 id 不符 | 0／385 | **0**／461 |
+| 目錄項目數／不在 Hugo 標題 id 中 | 377／0 | 452／**0** |
+| 內文「第 X 章」「第 X.Y 章」引用／指向不存在的章節 | 598／0 | 729／**0** |
+| `check-toc.ps1` [A]／[B]／[C] | 無／無／無 | 無／無／無 |
+| `check-md.ps1` MD040／其他格式問題 | 0／0 | **0／0** |
+| Mermaid 圖（mermaid-cli 11.17.1） | 37 張全數成功 | **39 張全數成功**，無 Syntax error |
+| 程式碼區塊自動檢查 | 235 個區塊，0 個問題 | 304 個區塊，**0 個問題**：84 JSON（其中 77 份設定經 `check_settings.py`；其餘為 MCP、快捷鍵、Hook 輸入、查詢與 Plugin 範例）、5 JSONC、112 bash（`bash -n`）、9 Python、4 YAML、7 份 frontmatter |
+| 區塊檢查的反向測試 | — | 放入錯誤 JSON 與不存在的 VS Code 鍵皆被抓出；**最外層鍵拼錯的 JSON 會被略過**，因此另以人工逐一確認被略過的 5 份都不是設定檔 |
+| `check_flags.py`（本機 `--help`＋官方 cli-reference） | 131 個旗標、已知 120 | 141 個旗標、已知 117；其餘 24 個為 Slash Command 選項、其他工具的旗標、只列於其他官方頁者，或刻意示範的錯誤寫法 |
+| 表格欄數不一致／表格前缺空行／隱形字元 | 0／0／0 | 0／0／0 |
+| 檔案編碼 | 無 BOM、CRLF | 無 BOM、CRLF（全部行尾一致） |
+
+---
+
 > **本手冊全文完成。**
-> *最後更新：2026-12-03*
-> *手冊版本：v4.0（對齊 Claude Code v2.1.335）*
+> *最後更新：2026-12-23*
+> *手冊版本：v5.0（對齊 Claude Code v2.1.355）*
